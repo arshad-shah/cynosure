@@ -27,8 +27,9 @@ const entry = (await import(pathToFileURL(join(server, "entry-server.js")).href)
   site: SiteData;
   routes: string[];
   render: (route: string | null) => Promise<{ html: string; title: string; page: PageData | null }>;
+  withBase: (href: string) => string;
 };
-const { site } = entry;
+const { site, withBase } = entry;
 const template = readFileSync(join(dist, "index.html"), "utf8");
 // The saved colour mode is applied before the first paint, so a dark-mode visitor never sees a light flash.
 const init = `<script>${themeInitScript()}</script>`;
@@ -48,11 +49,13 @@ async function write(route: string | null, file: string) {
     address ? `<meta property="og:url" content="${address}" />` : "",
     site.brand.shareImage ? `<meta property="og:image" content="${site.url}${site.brand.shareImage}" />` : "",
     `<meta name="twitter:card" content="${site.brand.shareImage ? "summary_large_image" : "summary"}" />`,
-    site.brand.favicon ? `<link rel="icon" href="${site.brand.favicon}" sizes="any" />` : "",
+    site.brand.favicon ? `<link rel="icon" href="${withBase(site.brand.favicon)}" sizes="any" />` : "",
     site.brand.mark?.endsWith(".svg")
-      ? `<link rel="icon" href="${site.brand.mark}" type="image/svg+xml" />`
+      ? `<link rel="icon" href="${withBase(site.brand.mark)}" type="image/svg+xml" />`
       : "",
-    site.brand.appleTouchIcon ? `<link rel="apple-touch-icon" href="${site.brand.appleTouchIcon}" />` : "",
+    site.brand.appleTouchIcon
+      ? `<link rel="apple-touch-icon" href="${withBase(site.brand.appleTouchIcon)}" />`
+      : "",
     init,
   ]
     .filter(Boolean)

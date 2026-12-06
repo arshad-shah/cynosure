@@ -55,8 +55,16 @@ export interface DocsConfig {
   repo: string;
   /** The branch "Edit this page" and source links point at. Default: `main`. */
   branch?: string;
-  /** Where the site is published, e.g. `https://cynosure.arshadshah.com`. */
+  /**
+   * Where the site is published, e.g. `https://cynosure.arshadshah.com`, or `https://docs.example.com/product` when
+   * it is served under a sub-path. `DOCS_URL` at build time overrides it.
+   */
   url: string;
+  /**
+   * The path the site is served under, e.g. `/cynosure/` when it is one section of a bigger site. Every link,
+   * asset and route follows it. `DOCS_BASE` at build time overrides it. Default: `/`.
+   */
+  base?: string;
   /** The product's own website, when it has one besides these docs. */
   website?: string;
   /**

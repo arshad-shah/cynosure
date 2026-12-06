@@ -2,6 +2,12 @@
 
 ## Status
 
+**Now (2026-12-06): the documentation site can be built for a sub-path (branch `chore/docs-consolidation`).** For docs.arshadshah.com, which serves this site at `/cynosure/`.
+- `DOCS_BASE` (or `base` in `docs.config.ts`) and `DOCS_URL` set the path and address. Routes stay root-relative inside the engine; `site/engine/app/base.ts` adds the base to every written link and removes it from the address the router reads.
+- With the default `/`, every built HTML page is byte-identical to before; only the entry script's hash changed.
+- `links` now fails on a link outside the base, and CI builds with `DOCS_BASE=/cynosure/`.
+- **Verification:** site `check`, `cy check`, biome, `links` at `/` and `/cynosure/`, in-browser navigation, back and search under `/cynosure/` with a clean console. `pnpm verify` was not run (only `site/` changed).
+
 **Now (2026-11-18, later): every Facet icon checked for overdraw, grazing and slash clearance (Arshad: "over line drawing is against design", "list-todo is not legible", the new file icons "look bad").**
 - **Rules** (now in `src/icons/AGENTS.md`): a stroke is drawn once; lines meet by ending on each other; strokes that do not meet keep a gap; a slash runs 3.5 to 20.5 and everything it crosses out is cut 0.75 clear of it.
 - **Tooling:** `tools/icon-geometry.ts` reads paths, rects and circles into exact lines, cubics and arcs. `tests/unit/icons.test.ts` adds "never draws one stroke over another" and "keeps a slash clear". The slash cuts and overdraw trims were computed exactly, not by hand.

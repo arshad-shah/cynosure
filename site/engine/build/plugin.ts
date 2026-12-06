@@ -53,7 +53,12 @@ export function docs(config: DocsConfig, siteDir: string): Plugin {
     },
     configureServer(server) {
       server.middlewares.use(async (request, response, next) => {
-        const file = (await get()).assets[request.url?.split("?")[0] ?? ""];
+        // Under a base (`/cynosure/`) the artwork is asked for at `/cynosure/logo.svg`; it is listed as `/logo.svg`.
+        const path = request.url?.split("?")[0] ?? "";
+        const base = server.config.base;
+        const assets = (await get()).assets;
+        const file =
+          assets[path] ?? (path.startsWith(base) ? assets[`/${path.slice(base.length)}`] : undefined);
         if (!file) return next();
         response.setHeader("Content-Type", TYPES[extname(file)] ?? "application/octet-stream");
         response.end(readFileSync(file));
