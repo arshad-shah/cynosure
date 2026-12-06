@@ -1,6 +1,6 @@
 # site/
 
-The documentation site at https://cynosure.arshadshah.com, and the template every other product's documentation is made from. Read `README.md` in this folder first: it says how the site is managed and how it works. The plan and the remaining work are in issue #152.
+The documentation site published at https://docs.arshadshah.com/cynosure/, and the template every other product's documentation is made from. Read `README.md` in this folder first: it says how the site is managed and how it works. The plan and the remaining work are in issue #152.
 
 - **No framework.** Vite, React and the engine in `engine/`. `engine/build` runs in Node at build time (reads the repository, writes HTML); `engine/app` is the React app. Astro is gone; do not bring a site framework back.
 - **Data-driven.** The app renders `PageData` (`engine/types.ts`) and never reads files; `engine/build/scan.ts` is the only place that knows where content lives. A new kind of page is a new `kind` with data, not a hand-written route.

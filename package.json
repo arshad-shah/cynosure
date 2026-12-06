@@ -8,7 +8,7 @@
     "type": "git",
     "url": "git+https://github.com/arshad-shah/cynosure.git"
   },
-  "homepage": "https://cynosure.arshadshah.com",
+  "homepage": "https://docs.arshadshah.com/cynosure/",
   "type": "module",
   "packageManager": "pnpm@10.33.0",
   "engines": {

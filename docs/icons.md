@@ -7,7 +7,7 @@ Cynosure ships two kinds of icon, both drawn by the same `Icon` component.
 
 ## Facet icons
 
-One grammar: a 24 grid, a 1.75 round stroke, softened-square geometry, strokes only. The categories (`ICON_CATEGORIES`) are arrows, navigation, actions, editing, files, data, media, communication, status, time, security, people, devices, design, layout, maths, faith, commerce, nature, travel, health, development, charts, home and social. Search them at the top of the [Icons page](https://cynosure.arshadshah.com/icons/), or browse them in Storybook: **Foundations → Icon → Gallery** (hover a tile to see its motion).
+One grammar: a 24 grid, a 1.75 round stroke, softened-square geometry, strokes only. The categories (`ICON_CATEGORIES`) are arrows, navigation, actions, editing, files, data, media, communication, status, time, security, people, devices, design, layout, maths, faith, commerce, nature, travel, health, development, charts, home and social. Search them at the top of the [Icons page](https://docs.arshadshah.com/cynosure/icons/), or browse them in Storybook: **Foundations → Icon → Gallery** (hover a tile to see its motion).
 
 ```tsx
 import { Icon } from "@arshad-shah/cynosure";

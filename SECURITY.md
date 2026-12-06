@@ -40,7 +40,7 @@ In scope:
 
 - Components shipped under `@arshad-shah/cynosure-*` packages.
 - Published build artefacts on npm.
-- Docs site at `cynosure.arshadshah.com`.
+- Docs site at `docs.arshadshah.com/cynosure`.
 
 Out of scope:
 

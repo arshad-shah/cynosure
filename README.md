@@ -31,7 +31,7 @@ export const App = () => (
 );
 ```
 
-**Documentation:** https://cynosure.arshadshah.com (every component with live examples, its props and its keyboard behaviour).
+**Documentation:** https://docs.arshadshah.com/cynosure/ (every component with live examples, its props and its keyboard behaviour).
 
 ## Docs
 

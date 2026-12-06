@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "The Cynosure documentation site (cynosure.arshadshah.com): a data-driven docs template built with Cynosure from this repository.",
+  "description": "The Cynosure documentation site (docs.arshadshah.com/cynosure): a data-driven docs template built with Cynosure from this repository.",
   "scripts": {
     "dev": "pnpm -w build && vite",
     "build": "pnpm -w build && node engine/build/build.ts",
