@@ -42,6 +42,7 @@ import {
   useState,
 } from "react";
 import type { Example } from "../types";
+import { withBase } from "./base";
 import { colourJsx, writeJsx } from "./jsx";
 import { Tokens } from "./Markdown";
 
@@ -239,7 +240,7 @@ export function Canvas({
               variant="ghost"
               icon={external}
               label="Open in Storybook"
-              href={inStorybook}
+              href={withBase(inStorybook)}
               target="_blank"
             />
           )}

@@ -36,6 +36,22 @@ Run from the repository root.
 
 Before pushing: `check`, `build:site`, `links`, `sweep`, and `pnpm lint`.
 
+### Serving the site under a sub-path
+
+The site can be built for a sub-path of another site, e.g. `https://docs.arshadshah.com/cynosure/`:
+
+| Variable    | What it sets                                                                       | Default                              |
+| ----------- | ---------------------------------------------------------------------------------- | ------------------------------------ |
+| `DOCS_BASE` | The path every page, link and asset sits under, e.g. `/cynosure/`                  | `base` in `docs.config.ts`, else `/` |
+| `DOCS_URL`  | The published address with that path: canonical links, social cards, `sitemap.xml` | `url` in `docs.config.ts`            |
+
+```sh
+DOCS_BASE=/cynosure/ DOCS_URL=https://docs.arshadshah.com/cynosure pnpm build:site
+DOCS_BASE=/cynosure/ pnpm --filter @arshad-shah/cynosure-site links
+```
+
+`site/dist` is then copied to the other site's `/cynosure/`. With the default `/` the build is the same as before. Inside the engine every route stays root-relative (`/theming/`); `engine/app/base.ts` adds the base where a link is written and takes it off where the address is read. `links` fails on any link that starts at the root but outside the base.
+
 ## What is live, and what is a preview
 
 The site uses the library in this repository (`workspace:*`), so a build's pages, examples, props tables, styles and version all come from one commit. Which commit is live is decided by the release:

@@ -24,6 +24,7 @@ import { external, globe, search as searchIcon } from "@arshad-shah/cynosure/ico
 import { type ReactNode, useMemo, useState } from "react";
 import config from "../../docs.config";
 import type { NavNode, SearchEntry } from "../types";
+import { withBase } from "./base";
 import { useRouter } from "./router";
 
 const icons = config.icons ?? {};
@@ -35,7 +36,7 @@ function entries(nodes: NavNode[]): NavEntry[] {
     return {
       id: node.id,
       label: node.label,
-      ...(node.href ? { href: node.href } : {}),
+      ...(node.href ? { href: withBase(node.href) } : {}),
       ...(icon ? { icon } : {}),
       ...(node.items ? { items: entries(node.items) as never } : {}),
     };
@@ -48,7 +49,7 @@ const TABS: NavEntry[] = site.tabs.flatMap((id) => {
   const icon = icons[id];
   if (!page) return [];
   const label = id === "home" ? "Home" : id === "start" ? "Start" : page.title;
-  return [{ id, label, href: page.route, ...(icon ? { icon } : {}) }];
+  return [{ id, label, href: withBase(page.route), ...(icon ? { icon } : {}) }];
 });
 
 /** Until the full index has loaded, search knows the pages. */
@@ -98,7 +99,7 @@ export function Shell({ children }: { children: ReactNode }) {
           variant="ghost"
           icon={item.icon ?? external}
           label={item.label}
-          href={item.href}
+          href={withBase(item.href)}
         />
       ))}
       <IconButton size="sm" variant="ghost" icon={github} label="GitHub" href={site.repo} />
@@ -114,9 +115,9 @@ export function Shell({ children }: { children: ReactNode }) {
           header={
             <div className="docs-bar">
               <div className="docs-bar-brand">
-                <Link href="/" tone="neutral" className="docs-brand">
+                <Link href={withBase("/")} tone="neutral" className="docs-brand">
                   {/* Decorative: the name beside it is the link's text. */}
-                  {site.brand.mark && <img className="docs-logo" src={site.brand.mark} alt="" />}
+                  {site.brand.mark && <img className="docs-logo" src={withBase(site.brand.mark)} alt="" />}
                   {site.name}
                 </Link>
                 <Badge size="sm" tone="neutral" variant="outline">

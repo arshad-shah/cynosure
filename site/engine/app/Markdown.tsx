@@ -7,6 +7,7 @@ import { link as linkIcon } from "@arshad-shah/cynosure/icons";
 import type { Blockquote, Code, Heading, Table as MdTable, PhrasingContent, RootContent } from "mdast";
 import { Fragment, type ReactNode } from "react";
 import type { CodeToken } from "../types";
+import { withBase } from "./base";
 
 /** Code coloured by Cynosure's `syntax.css`, which styles Prism's class names. */
 export function Tokens({ lines }: { lines: CodeToken[][] }) {
@@ -65,12 +66,12 @@ function Inline({ nodes }: { nodes: readonly PhrasingContent[] }): ReactNode {
         return <br key={key} />;
       case "link":
         return (
-          <Link key={key} href={node.url} size="inherit" external={/^https?:/.test(node.url)}>
+          <Link key={key} href={withBase(node.url)} size="inherit" external={/^https?:/.test(node.url)}>
             <Inline nodes={node.children} />
           </Link>
         );
       case "image":
-        return <img key={key} src={node.url} alt={node.alt ?? ""} loading="lazy" />;
+        return <img key={key} src={withBase(node.url)} alt={node.alt ?? ""} loading="lazy" />;
       default:
         // `<kbd>Enter</kbd>` in the source (see engine/build/markdown.ts).
         if ((node.type as string) === "kbd")

@@ -26,6 +26,7 @@ import { arrowLeft, arrowRight, edit, external, search } from "@arshad-shah/cyno
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import config from "../../docs.config";
 import type { PageData, PageLink, PropRow, TocEntry } from "../types";
+import { withBase } from "./base";
 import { Canvas } from "./Canvas";
 import { Gallery } from "./Gallery";
 import { Markdown } from "./Markdown";
@@ -91,7 +92,7 @@ function Toc({ entries }: { entries: TocEntry[] }) {
 function Neighbour({ link, direction }: { link: PageLink; direction: "previous" | "next" }) {
   const next = direction === "next";
   return (
-    <Card variant="outline" href={link.route} className="docs-neighbour" data-direction={direction}>
+    <Card variant="outline" href={withBase(link.route)} className="docs-neighbour" data-direction={direction}>
       <Stack gap="1" align={next ? "end" : "start"}>
         <Inline gap="1" align="center">
           {!next && <Icon icon={arrowLeft} size="sm" tone="muted" />}
@@ -129,11 +130,11 @@ function Foot({ page }: { page: PageData }) {
               Published documentation
             </Link>
           )}
-          <Link href="/changelog/" size="sm" tone="neutral">
+          <Link href={withBase("/changelog/")} size="sm" tone="neutral">
             Changelog
           </Link>
           {(config.links ?? []).map((item) => (
-            <Link key={item.href} href={item.href} size="sm" tone="neutral">
+            <Link key={item.href} href={withBase(item.href)} size="sm" tone="neutral">
               {item.label}
             </Link>
           ))}
@@ -232,7 +233,7 @@ function ComponentPage({ page }: { page: PageData }) {
             Source
           </Button>
           {component.storybook && (
-            <Button size="sm" icon={external} href={component.storybook}>
+            <Button size="sm" icon={external} href={withBase(component.storybook)}>
               Storybook
             </Button>
           )}
@@ -321,7 +322,13 @@ function Catalogue({ page }: { page: PageData }) {
           </Inline>
           <Grid minItemWidth="16rem" gap="4" as="ul" className="docs-cards">
             {group.items.map((item) => (
-              <Card key={item.name} as="li" variant="outline" href={item.route} className="docs-card">
+              <Card
+                key={item.name}
+                as="li"
+                variant="outline"
+                href={withBase(item.route)}
+                className="docs-card"
+              >
                 <Stack gap="1">
                   <strong>{item.name}</strong>
                   <span className="docs-small docs-clamp">{item.summary}</span>
@@ -378,7 +385,7 @@ function Home({ page }: { page: PageData }) {
               v{site.version}
             </Badge>
             {home?.latest && (
-              <Link href={home.latest.route} size="sm" tone="neutral">
+              <Link href={withBase(home.latest.route)} size="sm" tone="neutral">
                 What changed
               </Link>
             )}
@@ -389,11 +396,15 @@ function Home({ page }: { page: PageData }) {
             <CodeBlock language="sh" code={site.install} labels={{ region: "Install command" }} />
           </div>
           <Inline gap="3" wrap>
-            <Button size="lg" variant="solid" tone="accent" iconEnd={arrowRight} href="/start/">
+            <Button size="lg" variant="solid" tone="accent" iconEnd={arrowRight} href={withBase("/start/")}>
               Get started
             </Button>
             {site.pages.some((candidate) => candidate.id === "components") && (
-              <Button size="lg" {...(icons.components ? { icon: icons.components } : {})} href="/components/">
+              <Button
+                size="lg"
+                {...(icons.components ? { icon: icons.components } : {})}
+                href={withBase("/components/")}
+              >
                 Browse components
               </Button>
             )}
@@ -406,7 +417,7 @@ function Home({ page }: { page: PageData }) {
           {(home?.cards ?? []).map((card) => {
             const icon = icons[card.id];
             return (
-              <Card key={card.id} as="li" variant="outline" href={card.route} className="docs-card">
+              <Card key={card.id} as="li" variant="outline" href={withBase(card.route)} className="docs-card">
                 <Stack gap="2">
                   {icon && <Icon icon={icon} tone="accent" size="lg" />}
                   <strong>{card.title}</strong>
@@ -450,7 +461,7 @@ function Home({ page }: { page: PageData }) {
                   </li>
                 ))}
               </ul>
-              <Link href={home.latest.route} size="sm">
+              <Link href={withBase(home.latest.route)} size="sm">
                 Read the full changelog
               </Link>
             </Stack>
@@ -471,7 +482,7 @@ export function NotFound() {
           <h1 className="docs-title">This page does not exist</h1>
           <p className="docs-lead">It may have moved. Search for it, or start from the overview.</p>
           <Inline gap="3">
-            <Button variant="solid" tone="accent" href="/">
+            <Button variant="solid" tone="accent" href={withBase("/")}>
               Go to the overview
             </Button>
           </Inline>

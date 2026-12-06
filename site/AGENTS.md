@@ -11,6 +11,7 @@ The documentation site at https://cynosure.arshadshah.com, and the template ever
 - **Content is not copied.** Pages come from `docs/*.md`, the root README, `CHANGELOG.md` and each component's docs page; a correction is made in the source file.
 - **The site is public.** Notes for people working on Cynosure or its products (plans, progress, migration, conventions) stay in the repository: list them in `exclude`.
 - **Navigation lists only pages that exist:** it is built from the scanned pages, never typed.
+- **Links go through `withBase`.** The site can be built under a sub-path (`DOCS_BASE`, see README). Routes in page data stay root-relative (`/theming/`); every internal `href` or `src` the app or `build.ts` writes goes through `withBase` (`engine/app/base.ts`), and every address read from the browser through `stripBase`. CI builds with `DOCS_BASE=/cynosure/` and `links` fails on any link outside the base.
 - **Examples** are the stories a docs page shows in `<Canvas>`. Their code is written from what they render (`engine/app/jsx.ts`); never print a story's source, which is test scaffolding.
 - **Node runs the build's TypeScript directly:** files in `engine/build` import each other with the `.ts` extension and use only erasable syntax (no enums, no parameter properties).
 

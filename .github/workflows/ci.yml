@@ -69,6 +69,12 @@ jobs:
         run: test -f site/dist/index.html && test -f site/dist/storybook/index.html
       - name: Every internal link resolves
         run: pnpm --filter @arshad-shah/cynosure-site links
+      # docs.arshadshah.com serves the site at /cynosure/: every link must stay inside that base.
+      - name: Builds under a sub-path, every link inside it
+        env:
+          DOCS_BASE: /cynosure/
+          DOCS_URL: https://docs.arshadshah.com/cynosure
+        run: pnpm --filter @arshad-shah/cynosure-site build && pnpm --filter @arshad-shah/cynosure-site links
 
   # The one required status check on main's branch rules. It fans in to every job, so the rules never need touching
   # when jobs are added or renamed (a renamed job would otherwise make protection pass silently, or wait forever).
