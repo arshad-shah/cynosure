@@ -6,7 +6,7 @@ A QR code drawn as one SVG path: crisp at any size, coloured by tokens. It encod
 import { Icon, QRCode } from "@arshad-shah/cynosure";
 import { globe } from "@arshad-shah/cynosure/icons";
 
-<QRCode value="https://cynosure.arshadshah.com" label="Open the documentation on your phone" />
+<QRCode value="https://docs.arshadshah.com/cynosure/" label="Open the documentation on your phone" />
 <QRCode value={inviteUrl} size="lg" icon={<Icon icon={globe} />} />
 <QRCode value={wifi} size={240} level="Q" />
 ```

@@ -1,6 +1,6 @@
 # The documentation site
 
-The site at https://cynosure.arshadshah.com, and a template for the documentation of any other product. It is built entirely from Cynosure components, and it is data-driven: you write Markdown and the site works out the pages, the navigation, the version, the changelog and search from the repository. There is no framework underneath, only Vite and a small engine in `engine/`.
+The site published at https://docs.arshadshah.com/cynosure/, and a template for the documentation of any other product. It is built entirely from Cynosure components, and it is data-driven: you write Markdown and the site works out the pages, the navigation, the version, the changelog and search from the repository. There is no framework underneath, only Vite and a small engine in `engine/`.
 
 ## Everyday tasks
 
@@ -40,15 +40,15 @@ Before pushing: `check`, `build:site`, `links`, `sweep`, and `pnpm lint`.
 
 The site uses the library in this repository (`workspace:*`), so a build's pages, examples, props tables, styles and version all come from one commit. Which commit is live is decided by the release:
 
-| Build                           | From                   | Shows                                                                                                                          |
-| ------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| https://cynosure.arshadshah.com | the `docs-live` branch | The published version. `tools/publish.sh` moves `docs-live` to the commit it has just published, and Cloudflare Pages rebuilds |
-| `main`'s preview                | `main`                 | What the next release will hold. Marked "Unreleased" while a changeset is pending                                              |
-| A pull request's preview        | its branch             | That pull request. Marked "Unreleased" if it carries a changeset                                                               |
-- Nothing to do after a release: there is no dependency to raise.
-- A documentation fix merged to `main` while no changeset is pending goes live at once (the release workflow runs, finds nothing to publish and moves `docs-live`). While library changes are pending it goes live with their release.
+| Build                                 | From                                    | Shows                                                                                                                                                                         |
+| ------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| https://docs.arshadshah.com/cynosure/ | the commit pinned in `arshad-shah/docs` | The published version. That repository builds this site with `pnpm build:site` from the commit in its `sources.json`; move the pin with `node scripts/pin.mjs cynosure <sha>` |
+| `main`'s preview                      | `main`                                  | What the next release will hold. Marked "Unreleased" while a changeset is pending                                                                                             |
+| A pull request's preview              | its branch                              | That pull request. Marked "Unreleased" if it carries a changeset                                                                                                              |
+- After a release, move the pin in `arshad-shah/docs` to the published commit. There is no dependency to raise.
+- A documentation fix merged to `main` goes live when the pin moves to a commit that has it.
 - "Unreleased" is worked out from `.changeset/`: a pending changeset means the code is ahead of the published version. The footer then links to the published documentation.
-- Cloudflare Pages: the production branch is `docs-live`; every other branch gets a preview. The build command and output directory are the same for all (`pnpm build:site`, `site/dist`).
+- The old Cloudflare Pages project (cynosure.arshadshah.com, which now redirects to https://docs.arshadshah.com/cynosure/) still builds `docs-live` and gives every other branch a preview until it is removed. The build command and output directory are the same for all (`pnpm build:site`, `site/dist`).
 
 ## How it works
 

@@ -39,8 +39,9 @@ else
   gh release create "$tag" --title "$tag" --notes "$notes" --verify-tag --latest
 fi
 
-# The live documentation (https://cynosure.arshadshah.com) is built from `docs-live`, never from `main`: Cloudflare
-# Pages rebuilds it on this push. This script only runs when no change is waiting for a release, so this commit is
+# `docs-live` fed the old documentation site (cynosure.arshadshah.com, a Cloudflare Pages project that rebuilds on
+# this push). That address now redirects to https://docs.arshadshah.com/cynosure/, which the arshad-shah/docs
+# repository builds from its own pinned commit. This script only runs when no change is waiting for a release, so this commit is
 # exactly the published version (or that version with documentation fixes on top). `main` only ever moves forward,
 # so this is a plain fast-forward; if it is ever refused, the release is already out and the next run tries again.
 # The workflow's checkout is shallow, and git refuses a push it cannot see is a fast-forward ("rejected, fetch
