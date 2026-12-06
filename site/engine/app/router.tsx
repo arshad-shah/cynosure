@@ -7,6 +7,7 @@ import pages from "virtual:docs/pages";
 import site from "virtual:docs/site";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { PageData } from "../types";
+import { stripBase, withBase } from "./base";
 
 /** `/theming` and `/theming/index.html` are `/theming/`. */
 export const normalise = (path: string) => {
@@ -56,7 +57,7 @@ export function RouterProvider({
   const [state, setState] = useState({ page: initial, route: initialRoute });
 
   const show = useCallback(async (url: URL, push: boolean) => {
-    const route = normalise(url.pathname);
+    const route = normalise(stripBase(url.pathname));
     const page = await loadPage(route);
     if (push) history.pushState(null, "", url.pathname + url.search + url.hash);
     setState({ page, route });
@@ -71,8 +72,9 @@ export function RouterProvider({
 
   const navigate = useCallback(
     (href: string) => {
-      const url = new URL(href, location.href);
-      if (url.origin !== location.origin || !pages[normalise(url.pathname)]) {
+      // A route (`/theming/`, as search hands over) or a link's full address, which already carries the base.
+      const url = new URL(withBase(href), location.href);
+      if (url.origin !== location.origin || !pages[normalise(stripBase(url.pathname))]) {
         location.assign(url.href);
         return;
       }
@@ -93,7 +95,7 @@ export function RouterProvider({
       const anchor = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!anchor || anchor.target || anchor.hasAttribute("download")) return;
       const url = new URL(anchor.href, location.href);
-      if (url.origin !== location.origin || !pages[normalise(url.pathname)]) return;
+      if (url.origin !== location.origin || !pages[normalise(stripBase(url.pathname))]) return;
       event.preventDefault();
       navigate(anchor.href);
     };

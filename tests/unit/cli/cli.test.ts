@@ -38,7 +38,8 @@ function sandbox(): string {
     "docs",
   ])
     cpSync(join(repo, p), join(dir, p), { recursive: true });
-  symlinkSync(join(repo, "node_modules"), join(dir, "node_modules"));
+  // A junction on Windows: a directory symlink there needs admin rights or Developer Mode. Ignored elsewhere.
+  symlinkSync(join(repo, "node_modules"), join(dir, "node_modules"), "junction");
   return dir;
 }
 afterEach(() => {

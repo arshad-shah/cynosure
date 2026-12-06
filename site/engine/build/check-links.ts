@@ -2,12 +2,16 @@
  * Every internal link in the built site must lead to a page or file that exists. Run after the build
  * (`pnpm links`). External links are left to the browser; a Storybook built beside the site is trusted to its own
  * build.
+ *
+ * A site built under a base (`DOCS_BASE=/cynosure/ pnpm build`, then `DOCS_BASE=/cynosure/ pnpm links`) is checked as
+ * it will be served: every root-relative link must start with the base, and resolves inside `dist/` without it.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../dist/", import.meta.url));
+const base = `/${(process.env.DOCS_BASE ?? "/").replace(/^\/+|\/+$/g, "")}/`.replace(/^\/\/$/, "/");
 const pages: string[] = [];
 const walk = (dir: string) => {
   for (const name of readdirSync(dir)) {
@@ -34,7 +38,12 @@ for (const page of pages) {
       continue;
     }
     if (!href.startsWith("/") || href.startsWith("//")) continue;
-    const path = decodeURI(href.split(/[?#]/)[0] ?? "");
+    // Under a base, a link that starts at the root leaves the site.
+    if (!href.startsWith(base)) {
+      missing.push(`${where}: ${href} (outside the base ${base})`);
+      continue;
+    }
+    const path = decodeURI(`/${href.slice(base.length)}`.split(/[?#]/)[0] ?? "");
     if (path.startsWith("/storybook/") && !existsSync(join(root, "storybook"))) continue;
     if (!exists(path)) missing.push(`${where}: ${href}`);
   }

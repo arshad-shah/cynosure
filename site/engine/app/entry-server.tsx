@@ -5,6 +5,7 @@ import { renderToString } from "react-dom/server";
 import { App } from "./App";
 import { loadPage, titleOf } from "./router";
 
+export { withBase } from "./base";
 export { site };
 export const routes = Object.keys(pages);
 
