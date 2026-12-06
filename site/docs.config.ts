@@ -25,7 +25,8 @@ export default defineDocs({
     "React components, Facet icons and a token system that restyles all of it. Built once and used by all my projects: extensions, web apps and sites.",
   package: "@arshad-shah/cynosure",
   repo: "https://github.com/arshad-shah/cynosure",
-  url: "https://cynosure.arshadshah.com",
+  url: "https://docs.arshadshah.com/cynosure",
+  base: "/cynosure/",
 
   brand: {
     mark: "brand/cynosure-mark.svg",
