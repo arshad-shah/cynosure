@@ -12,7 +12,7 @@ import { useClientLayoutEffect } from "../../foundations/client-layout-effect.js
 import { useControllableState } from "../../foundations/controllable.js";
 import { useDrag } from "../../foundations/drag.js";
 import { LiveRegion, useLiveMessage } from "../../foundations/LiveRegion/LiveRegion.js";
-import { seekEnabled } from "../../foundations/listbox.js";
+import { isTypeaheadKey, seekEnabled, useTypeahead } from "../../foundations/listbox.js";
 import { clamp } from "../../foundations/math.js";
 import { moveItems } from "../../foundations/reorder.js";
 import type { ScrollAlign } from "../../foundations/scroll-align.js";
@@ -94,6 +94,11 @@ export interface VirtualListProps<T> {
    * until they arrive. Not called again while the same rows stay in view.
    */
   onRangeChange?: ((start: number, end: number) => void) | undefined;
+  /**
+   * The text of a row, for type-ahead: typing letters moves focus to the next usable row whose text starts with them
+   * (WAI-ARIA APG listbox), scrolling to it. Rows draw anything, so without it typing does nothing.
+   */
+  getText?: (item: T) => string;
   /** Return true for rows that cannot be selected; the arrow keys skip them. */
   isDisabled?: (item: T) => boolean;
   /** "none" (a list to act on), "single" (default) or "multiple". */
@@ -151,6 +156,7 @@ export function VirtualList<T>({
   getKey,
   renderItem,
   isDisabled,
+  getText,
   selectionMode = "single",
   selected,
   defaultSelected,
@@ -181,6 +187,7 @@ export function VirtualList<T>({
   const [focusKey, setFocusKey] = useState<string | null>(null);
   const moveFocus = useRef(false);
   const anchor = useRef<number | null>(null);
+  const typeTo = useTypeahead();
   const text = { ...DEFAULT_LABELS, ...labels };
   const [said, setSaid] = useLiveMessage();
   /** While dragging: the rows moved and the gap they would drop into (0 to the row count). */
@@ -440,13 +447,23 @@ export function VirtualList<T>({
         if (onAction) onAction(items[stop] as T, stop);
         else toggle(stop);
         return;
-      case "a":
-        if (multi && (event.ctrlKey || event.metaKey)) {
+      default:
+        if (multi && event.key === "a" && (event.ctrlKey || event.metaKey)) {
           event.preventDefault();
           choose(keys.filter((_, i) => !off(i)));
+          return;
         }
-        return;
-      default:
+        if (!getText || !isTypeaheadKey(event)) return;
+        event.preventDefault();
+        target = typeTo(
+          event.key,
+          items.map((item, i) => (off(i) ? null : getText(item))),
+          stop,
+        );
+        if (target < 0) return;
+        // A jump moves focus only: it neither chooses nor extends the selection.
+        anchor.current = target;
+        go(target);
         return;
     }
     event.preventDefault();
