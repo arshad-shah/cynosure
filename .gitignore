@@ -29,3 +29,7 @@ src/styles/generated-css.ts
 __screenshots__/**/__diff__/
 site/dist
 site/.server
+
+# Local leftovers, never shared: the pre-0.1 monorepo tree and browser-tool scratch.
+/packages/
+/.playwright-mcp/
