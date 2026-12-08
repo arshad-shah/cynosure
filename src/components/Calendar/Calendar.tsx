@@ -17,6 +17,7 @@ import {
   firstDayOfWeek,
   fromISODate,
   inMonth,
+  isISODate,
   toISODate,
   weekendDays,
 } from "./dates.js";
@@ -268,10 +269,10 @@ function MonthPicker({
  * the week's ends, Enter or Space chooses.
  */
 export function Calendar({
-  value,
-  defaultValue = null,
+  value: valueProp,
+  defaultValue: defaultProp = null,
   onChange,
-  defaultFocusedDate,
+  defaultFocusedDate: focusProp,
   month: monthProp,
   defaultMonth,
   onMonthChange,
@@ -290,6 +291,11 @@ export function Calendar({
   style,
 }: CalendarProps) {
   const text = { ...DEFAULT_LABELS, ...labels };
+  // A date that is not real ("2026-02-30", "soon") is no date: nothing selected, the focus where it would rest.
+  const real = (date: string | null | undefined) => (date && isISODate(date) ? date : null);
+  const value = valueProp === undefined ? undefined : real(valueProp);
+  const defaultValue = real(defaultProp);
+  const defaultFocusedDate = real(focusProp) ?? undefined;
   const id = useId();
   // The device's date, its language and the default locale are only known in the browser. Until they settle there
   // (before the first paint), the calendar draws what a server would: no day marked as today, names in `locale` or

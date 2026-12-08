@@ -1,6 +1,7 @@
 import { type CSSProperties, type KeyboardEvent, useId } from "react";
 import { ChoiceBase } from "../../foundations/ChoiceBase/ChoiceBase.js";
 import { useControllableState } from "../../foundations/controllable.js";
+import { idPart } from "../../foundations/dom-id.js";
 import { HiddenValue } from "../../foundations/HiddenValue/HiddenValue.js";
 import { Icon } from "../../foundations/Icon/Icon.js";
 import { iconSizeFor } from "../../foundations/icon-size.js";
@@ -98,7 +99,9 @@ export function SegmentedControl({
     const option = options[index];
     if (!option) return;
     event.preventDefault();
-    (event.currentTarget.querySelector(`[id="${groupName}-${option.value}"]`) as HTMLElement | null)?.focus();
+    (
+      event.currentTarget.querySelector(`[id="${groupName}-${idPart(option.value)}"]`) as HTMLElement | null
+    )?.focus();
     if (option.value !== current) setCurrent(option.value);
   };
   return (
@@ -123,12 +126,12 @@ export function SegmentedControl({
       {options.map((option) => (
         <label
           key={option.value}
-          htmlFor={`${groupName}-${option.value}`}
+          htmlFor={`${groupName}-${idPart(option.value)}`}
           className="cy-segmented-control-segment"
           data-disabled={disabled || option.disabled ? "" : undefined}
         >
           <ChoiceBase
-            id={`${groupName}-${option.value}`}
+            id={`${groupName}-${idPart(option.value)}`}
             type="radio"
             name={groupName}
             // Belongs to no form: the hidden field above submits the value under the caller's name.

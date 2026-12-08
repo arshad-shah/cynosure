@@ -72,6 +72,29 @@ export const ClearButton: Story = {
   },
 };
 
+export const ReadOnlyHasNoClearButton: Story = {
+  args: { clearable: true, defaultValue: "locked", readOnly: true },
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole("textbox", { name: "Email" });
+    // A read-only value cannot be changed, so no button offers to clear it.
+    await expect(input).toHaveAttribute("readonly");
+    await expect(canvas.queryByRole("button", { name: "Clear" })).toBeNull();
+    await expect(input).toHaveValue("locked");
+  },
+};
+
+export const AriaRequiredMarksWithoutTheNativeCheck: Story = {
+  args: { "aria-required": true, defaultValue: "" },
+  play: async ({ canvas, canvasElement }) => {
+    const input = canvas.getByRole("textbox", { name: /Email/ }) as HTMLInputElement;
+    // For a field whose value is checked elsewhere (a hidden form value): the marker and the ARIA, no native check.
+    await expect(input).toHaveAttribute("aria-required", "true");
+    await expect(input.required).toBe(false);
+    await expect(input.checkValidity()).toBe(true);
+    await expect(canvasElement.querySelector("[data-required]")).not.toBeNull();
+  },
+};
+
 export const FormResetAndRequired: Story = {
   render: () => (
     <form data-testid="form">

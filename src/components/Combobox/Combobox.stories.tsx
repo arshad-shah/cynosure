@@ -112,7 +112,8 @@ export const TrailingDimmedAndAFooterAction: Story = {
     await expect(activeOption(input)).toHaveTextContent("Local");
     // It stays when nothing matches the text, still reachable.
     await userEvent.keyboard("zz");
-    await expect(canvas.getByRole("option", { name: "No matches" })).toBeVisible();
+    // The list filters after the keys; under load WebKit had not shown the note yet (CI, 2026-12-08).
+    await waitFor(() => expect(canvas.getByRole("option", { name: "No matches" })).toBeVisible());
     await userEvent.keyboard("{ArrowDown}");
     await expect(activeOption(input)).toHaveTextContent("New connection");
     // Enter runs it: the list closes, focus stays, the value does not change.
@@ -380,6 +381,28 @@ export const FormValueRequiredAndReset: Story = {
     form.reset();
     await waitFor(() => expect(input).toHaveValue(""));
     await expect(new FormData(form).get("fruit")).toBe("");
+  },
+};
+
+export const RequiredIsCheckedOnTheValueNotTheText: Story = {
+  args: { name: "fruit", required: true, defaultValue: "", labels: { required: "Pick a fruit." } },
+  render: (args) => (
+    <form data-testid="form" onSubmit={(e) => e.preventDefault()}>
+      <Combobox {...args} />
+    </form>
+  ),
+  play: async ({ canvas }) => {
+    const form = canvas.getByTestId("form") as HTMLFormElement;
+    const input = canvas.getByRole("combobox", { name: /Fruit/ }) as HTMLInputElement;
+    // Required is told to assistive technology and drawn on the label, but the typed text is not what is checked:
+    // the chosen value is, so the browser's own bubble never shows beside the field's message.
+    await expect(input).toHaveAttribute("aria-required", "true");
+    await expect(input.required).toBe(false);
+    await expect(input.checkValidity()).toBe(true);
+    await expect(form.checkValidity()).toBe(false);
+    form.requestSubmit();
+    await waitFor(() => expect(input).toHaveFocus());
+    await expect(canvas.getByText("Pick a fruit.")).toBeVisible();
   },
 };
 

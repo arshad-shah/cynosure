@@ -1,6 +1,6 @@
 # SearchField
 
-A `TextField` preset for search: `role="searchbox"`, the Facet `search` icon, clearable by default, Enter calls `onSubmit(value)` (ignored during IME composition), Escape clears and a second Escape blurs.
+A `TextField` preset for search: `role="searchbox"`, the Facet `search` icon, clearable by default, Enter calls `onSubmit(value)` (ignored during IME composition), Escape clears it; on an empty or read-only field Escape is left alone, so a Popover or Dialog around the field closes on it. A read-only field shows no Clear button.
 
 ```tsx
 <SearchField label="Search documents" onSubmit={runSearch} onChange={setQuery} />;

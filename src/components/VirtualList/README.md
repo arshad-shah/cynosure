@@ -47,7 +47,7 @@ import { VirtualList } from "@arshad-shah/cynosure";
 - `onRangeChange(start, end)` reports the rows in view whenever they change (mount, scroll, resize), never twice for the same rows: fetch rows held in a worker or on a server by position and render a placeholder until they arrive.
 - A row that expands (details shown under its line) needs `wrap`: its height is measured again whenever it changes, and the rows after it move.
 - `onAtBottomChange` and `overlay` make a "3 new" pill: count what arrives while `atBottom` is false, show it in `overlay`, and call `handle.scrollToEnd()` from it. Following is shared with ScrollArea (`useFollow` in `src/foundations/use-follow.ts`). The list always sits in an [OverlayFrame](../OverlayFrame/README.md) as wide as its parent, so the overlay can come and go without remounting the list.
-- `isHeader` rows are announced as dimmed options, in reading order, and the keys step over them. A copy of the current heading is pinned at the top (hidden from screen readers, which already have the real one).
+- `isHeader` rows are not options: they are read as text between the options, in reading order, and leave the options' `aria-posinset` and `aria-setsize` (which count only the options); the keys step over them. A copy of the current heading is pinned at the top (hidden from screen readers, which already have the real one).
 
 ## Tokens
 

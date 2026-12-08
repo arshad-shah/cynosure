@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { expect, fn } from "storybook/test";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { SearchField, type SearchFieldProps } from "./SearchField.js";
@@ -67,17 +67,57 @@ export const EscapeDuringCompositionKeepsTheQuery: Story = {
   },
 };
 
-export const EscapeClearsThenBlurs: Story = {
+// A layer around the field (a Popover, a Dialog) closes on an Escape the field leaves to it.
+function InALayer(props: SearchFieldProps) {
+  const layer = useRef<HTMLDivElement>(null);
+  const [escapes, setEscapes] = useState(0);
+  useEffect(() => {
+    // Listened for on the document, as a layer's dismissal does, so it runs after the field's own handler.
+    const el = layer.current?.ownerDocument;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented) setEscapes((n) => n + 1);
+    };
+    el?.addEventListener("keydown", onKey);
+    return () => el?.removeEventListener("keydown", onKey);
+  }, []);
+  return (
+    <div ref={layer}>
+      <SearchField {...props} />
+      <output aria-label="Escapes passed on">{escapes}</output>
+    </div>
+  );
+}
+
+export const EscapeClearsThenPassesOn: Story = {
   args: { defaultValue: "draft" },
+  render: (args) => <InALayer {...args} />,
+  play: async ({ canvas, args, userEvent }) => {
+    const box = canvas.getByRole("searchbox");
+    const passed = canvas.getByLabelText("Escapes passed on");
+    await userEvent.click(box);
+    await userEvent.keyboard("{Escape}");
+    // The first Escape clears the field and is consumed.
+    await expect(box).toHaveValue("");
+    await expect(args.onChange).toHaveBeenLastCalledWith("");
+    await expect(box).toHaveFocus();
+    await expect(passed).toHaveTextContent("0");
+    // On an empty field Escape passes on to the layer around it, and focus stays put.
+    await userEvent.keyboard("{Escape}");
+    await expect(passed).toHaveTextContent("1");
+    await expect(box).toHaveFocus();
+  },
+};
+
+export const ReadOnlyEscapeKeepsTheValue: Story = {
+  args: { defaultValue: "locked", readOnly: true },
   play: async ({ canvas, args, userEvent }) => {
     const box = canvas.getByRole("searchbox");
     await userEvent.click(box);
     await userEvent.keyboard("{Escape}");
-    await expect(box).toHaveValue("");
-    await expect(args.onChange).toHaveBeenLastCalledWith("");
-    await expect(box).toHaveFocus();
-    await userEvent.keyboard("{Escape}");
-    await expect(box).not.toHaveFocus();
+    // A read-only search is never cleared, by Escape or by a button.
+    await expect(box).toHaveValue("locked");
+    await expect(args.onChange).not.toHaveBeenCalled();
+    await expect(canvas.queryByRole("button", { name: "Clear" })).toBeNull();
   },
 };
 
