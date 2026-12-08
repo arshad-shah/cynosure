@@ -7,6 +7,9 @@ minimumReleaseAge: 20160 # 14 days: never install a version younger than two wee
 # Our own packages (detent) are trusted the day they are published. The site uses the library beside it, not npm's.
 minimumReleaseAgeExclude:
   - "@arshad-shah/*"
+  # Owner, 2026-12-08: adopt Storybook 11 on release (Storybook, its addons and the MCP server ship together).
+  - storybook
+  - "@storybook/*"
 onlyBuiltDependencies:
   - esbuild
   - simple-git-hooks

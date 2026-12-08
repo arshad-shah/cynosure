@@ -14,8 +14,21 @@ const config: StorybookConfig = {
     "@storybook/addon-vitest",
   ],
   core: { disableTelemetry: true },
-  // Storybook 10's built-in onboarding: the sidebar checklist and the guide page in the menu.
+  // Storybook's built-in onboarding: the sidebar checklist and the guide page in the menu.
   features: { sidebarOnboardingChecklist: false, menuOnboardingChecklist: false },
   staticDirs: [{ from: "../brand", to: "/brand" }],
+  // Sidebar order: the component groups in the README's order (tools/component-groups.ts). Components inside a group
+  // and stories inside a component keep their file order.
+  storySorts: [
+    {
+      order: [
+        "Introduction",
+        "Components",
+        ["Controls", "Structure", "Overlays", "Feedback and display"],
+        "Foundations",
+        "Contracts",
+      ],
+    },
+  ],
 };
 export default config;

@@ -1,6 +1,7 @@
 import type { Decorator, Preview } from "@storybook/react-vite";
 import { useEffect } from "react";
 import "../src/styles/base.css";
+import { bridge } from "../src/test/bridge";
 import { hostileHostCss } from "../src/test/hostile";
 import { CynosureTheme } from "../src/theme";
 import { createTheme, type Scale } from "../src/tokens";
@@ -65,22 +66,13 @@ const choice = (title: string, items: string[], icon?: string) => ({
 
 const preview: Preview = {
   decorators: [withCynosure],
+  // The Vitest run's own hooks (.storybook/vitest.setup.ts): focus the frame, park the pointer, take screenshots.
+  // Nothing in the published Storybook, where the setup file never runs.
+  beforeEach: () => bridge("cyBeforeEach")?.(),
+  afterEach: ({ id, tags, canvasElement }) => bridge("cyAfterEach")?.({ id, tags, canvasElement }),
   parameters: {
     a11y: { test: "error" },
     layout: "fullscreen",
-    // Sidebar order: the component groups in the README's order (tools/component-groups.ts). Components inside a group
-    // and stories inside a component keep their file order.
-    options: {
-      storySort: {
-        order: [
-          "Introduction",
-          "Components",
-          ["Controls", "Structure", "Overlays", "Feedback and display"],
-          "Foundations",
-          "Contracts",
-        ],
-      },
-    },
   },
   globalTypes: {
     mode: choice("Mode", ["light", "dark", "system"], "mirror"),
