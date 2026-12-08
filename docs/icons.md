@@ -58,6 +58,7 @@ Brands let their logos be used only as they publish them, so these are never red
 The marks come from [Simple Icons](https://simpleicons.org) (CC0). The trademarks remain their owners'. The list is `tools/brands.json`; regenerate with `node --import tsx tools/brands.ts <unpacked simple-icons package>`.
 
 **Not included, at the owners' request:** some companies ask icon sets not to carry their marks. Use their own brand kits instead:
+
 - LinkedIn: <https://brand.linkedin.com/>
 - Slack: <https://slack.com/media-kit>
 - OpenAI: <https://openai.com/brand>

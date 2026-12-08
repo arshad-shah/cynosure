@@ -127,6 +127,7 @@ cynosure/
 ```
 
 **Exports (subpath map):**
+
 - `@arshad-shah/cynosure`: components and `createTheme`, ESM, `sideEffects: ["*.css"]`.
   No JS file imports CSS.
 - `@arshad-shah/cynosure/icons`: icon data, one named export per icon.
@@ -394,6 +395,7 @@ nothing. Each generator has tests.
 ## 12. Progress and resumption
 
 `docs/PROGRESS.md` is the single source of truth for status:
+
 - phases and milestones with checkboxes
 - the current task
 - the next concrete step
@@ -425,6 +427,7 @@ branch is pushed to `origin/next` after each meaningful step.
 
 When Milestone 2 is done (or when Arshad asks), open one issue per product repo describing
 the migration scope:
+
 - full: prism, aperture-css, smart-audio-capture, request-interceptor, session-recorder,
   snapforge, algo-visual (Stepframe), algosnap, whetstone, planr, exposure-map
 - adopt at start: verql
