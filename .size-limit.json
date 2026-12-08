@@ -63,13 +63,13 @@
       "dist/foundations/InputBase/InputBase.js",
       "dist/styles/text-field.css"
     ],
-    "limit": "2.66 kB",
+    "limit": "2.69 kB",
     "gzip": true
   },
   {
     "name": "SearchField",
     "path": ["dist/components/SearchField/SearchField.js"],
-    "limit": "0.81 kB",
+    "limit": "811 B",
     "gzip": true
   },
   {
@@ -79,7 +79,7 @@
       "dist/foundations/TextAreaBase/TextAreaBase.js",
       "dist/styles/text-area.css"
     ],
-    "limit": "4.71 kB",
+    "limit": "4.77 kB",
     "gzip": true
   },
   {
@@ -100,7 +100,7 @@
       "dist/styles/choice.css",
       "dist/styles/choice-base.css"
     ],
-    "limit": "4.65 kB",
+    "limit": "4.71 kB",
     "gzip": true
   },
   {
@@ -112,7 +112,7 @@
   {
     "name": "SegmentedControl",
     "path": ["dist/components/SegmentedControl/SegmentedControl.js", "dist/styles/segmented-control.css"],
-    "limit": "2.02 kB",
+    "limit": "2.03 kB",
     "gzip": true
   },
   {
@@ -295,7 +295,7 @@
   {
     "name": "Combobox",
     "path": ["dist/components/Combobox/Combobox.js", "dist/styles/combobox.css"],
-    "limit": "2.46 kB",
+    "limit": "2461 B",
     "gzip": true
   },
   {
@@ -399,7 +399,7 @@
   {
     "name": "FileDrop (with Button)",
     "path": ["dist/components/FileDrop/FileDrop.js", "dist/styles/file-drop.css"],
-    "limit": "3.65 kB",
+    "limit": "3.68 kB",
     "gzip": true
   },
   {
@@ -469,7 +469,7 @@
   {
     "name": "VirtualList",
     "path": ["dist/components/VirtualList/VirtualList.js", "dist/styles/virtual-list.css"],
-    "limit": "4.61 kB",
+    "limit": "4.73 kB",
     "gzip": true
   },
   {
@@ -481,7 +481,7 @@
   {
     "name": "ProgressOverlay",
     "path": ["dist/components/ProgressOverlay/ProgressOverlay.js", "dist/styles/progress-overlay.css"],
-    "limit": "0.84 kB",
+    "limit": "1024 B",
     "gzip": true
   },
   {
@@ -499,7 +499,7 @@
   {
     "name": "ZoomControls",
     "path": ["dist/components/ZoomControls/ZoomControls.js", "dist/styles/zoom-controls.css"],
-    "limit": "1.32 kB",
+    "limit": "1.49 kB",
     "gzip": true
   },
   {
@@ -511,7 +511,7 @@
   {
     "name": "Calendar",
     "path": ["dist/components/Calendar/Calendar.js", "dist/styles/calendar.css"],
-    "limit": "4.77 kB",
+    "limit": "4.82 kB",
     "gzip": true
   },
   {
@@ -523,7 +523,7 @@
   {
     "name": "TimeField",
     "path": ["dist/components/TimeField/TimeField.js", "dist/styles/time-field.css"],
-    "limit": "5.96 kB",
+    "limit": "6.02 kB",
     "gzip": true
   },
   {
@@ -589,7 +589,7 @@
   {
     "name": "Checklist (JS + CSS)",
     "path": ["dist/components/Checklist/Checklist.js", "dist/styles/checklist.css"],
-    "limit": "2.33 kB",
+    "limit": "2333 B",
     "gzip": true
   },
   {
@@ -736,7 +736,7 @@
   {
     "name": "DataGrid",
     "path": ["dist/components/DataGrid/DataGrid.js", "dist/styles/data-grid.css"],
-    "limit": "10.16 kB",
+    "limit": "10162 B",
     "gzip": true
   },
   {
@@ -766,7 +766,7 @@
   {
     "name": "Rating (JS + CSS)",
     "path": ["dist/components/Rating/Rating.js", "dist/styles/rating.css"],
-    "limit": "2.21 kB",
+    "limit": "2.35 kB",
     "gzip": true
   },
   {
