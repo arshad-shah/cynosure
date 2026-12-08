@@ -40,11 +40,12 @@ function computedToHex(computed: string): string {
 /**
  * Resolves any CSS colour value (a colour, `var(--x)`, a bare `--x`, `color-mix()`, `light-dark()`) as `host` sees
  * it, as `#rrggbb` (or `#rrggbbaa` when translucent). `scheme` is the colour scheme `light-dark()` picks from. Returns
- * "" for a value that is no colour, a custom property that is not set, and on the server. A probe element is added to
+ * "" for a value that is no colour, a custom property that is not set, a host that is not in the page, and on the server. A probe element is added to
  * `host` and removed before returning, so nothing is left behind and nothing is painted.
  */
 export function resolveCssColor(value: string, host: Element | null, scheme: "light" | "dark"): string {
-  if (!host || typeof getComputedStyle !== "function") return "";
+  // A host outside the page computes no styles: its colour is unknown, as on the server (never black).
+  if (!host?.isConnected || typeof getComputedStyle !== "function") return "";
   const trimmed = value.trim();
   const css = trimmed.startsWith("--") ? `var(${trimmed})` : trimmed;
   const bare = /^var\(\s*(--[\w-]+)\s*\)$/.exec(css);
@@ -63,7 +64,8 @@ export function resolveCssColor(value: string, host: Element | null, scheme: "li
   if (!probe.style.getPropertyValue("color")) return "";
   host.appendChild(probe);
   try {
-    return computedToHex(getComputedStyle(probe).color);
+    const computed = getComputedStyle(probe).color;
+    return computed ? computedToHex(computed) : "";
   } finally {
     probe.remove();
   }
