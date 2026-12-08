@@ -4,8 +4,8 @@ export const zoomFitWidth: IconData = {
   name: "zoom-fit-width",
   category: "layout",
   body: [
-    ["rect", { x: 8, y: 3.5, width: 8, height: 17, rx: 2 }],
-    ["path", { d: "M5.5 12h-3m2-2-2 2 2 2m14-2h3m-2-2 2 2-2 2", animate: true }],
+    ["rect", { x: 9, y: 4, width: 6, height: 16, rx: 2 }],
+    ["path", { d: "M6.25 12H2.5M5 9.5 2.5 12 5 14.5M17.75 12h3.75M19 9.5l2.5 2.5-2.5 2.5", animate: true }],
   ],
   motion: "pop",
 };
