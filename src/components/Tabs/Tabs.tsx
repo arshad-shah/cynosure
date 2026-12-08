@@ -17,6 +17,7 @@ import { ButtonBase } from "../../foundations/ButtonBase/ButtonBase.js";
 import { useClientLayoutEffect } from "../../foundations/client-layout-effect.js";
 import { useControllableState } from "../../foundations/controllable.js";
 import { isRtl } from "../../foundations/dir.js";
+import { idPart } from "../../foundations/dom-id.js";
 import { ariaKeyShortcuts, shortcutKeys } from "../../foundations/hotkey.js";
 import { Icon } from "../../foundations/Icon/Icon.js";
 import { LiveRegion, useLiveMessage } from "../../foundations/LiveRegion/LiveRegion.js";
@@ -199,18 +200,14 @@ export function Tabs({
     if (next !== undefined) setCurrent(next);
   });
 
-  // An id from any value, one to one: letters, digits and "-" stay; every other character (including "_") becomes
-  // "_<code>_", so "a b" and "a_b" never share an id.
-  const safe = (v: string) =>
-    v.replace(/[^A-Za-z0-9-]/gu, (c) => `_${(c.codePointAt(0) as number).toString(36)}_`);
   return (
     <Context.Provider
       value={{
         value: current,
         select,
         activation,
-        tabId: (v) => `${base}-tab-${safe(v)}`,
-        panelId: (v) => `${base}-panel-${safe(v)}`,
+        tabId: (v) => `${base}-tab-${idPart(v)}`,
+        panelId: (v) => `${base}-panel-${idPart(v)}`,
         size,
         variant,
         panels,

@@ -75,6 +75,33 @@ export const HomeAndEndJumpToTheEnds: Story = {
   },
 };
 
+/** Any text is a value: quotes, spaces and brackets in values still label their segment and work with Home and End. */
+export const AnyTextIsAValue: Story = {
+  args: {
+    defaultValue: 'say "hi"',
+    options: [
+      { value: 'say "hi"', label: "Quoted" },
+      { value: "a b", label: "Spaced" },
+      { value: "a_b", label: "Underscored" },
+      { value: "x]'\\", label: "Brackets" },
+    ],
+  },
+  play: async ({ canvas, args, userEvent }) => {
+    // Every segment is named by its label (the label's `for` finds its radio).
+    await userEvent.click(canvas.getByText("Spaced"));
+    await expect(canvas.getByRole("radio", { name: "Spaced" })).toBeChecked();
+    await userEvent.click(canvas.getByText("Underscored"));
+    await expect(canvas.getByRole("radio", { name: "Underscored" })).toBeChecked();
+    await expect(canvas.getByRole("radio", { name: "Spaced" })).not.toBeChecked();
+    await userEvent.keyboard("{End}");
+    await expect(canvas.getByRole("radio", { name: "Brackets" })).toHaveFocus();
+    await expect(args.onChange).toHaveBeenLastCalledWith("x]'\\");
+    await userEvent.keyboard("{Home}");
+    await expect(canvas.getByRole("radio", { name: "Quoted" })).toHaveFocus();
+    await expect(args.onChange).toHaveBeenLastCalledWith('say "hi"');
+  },
+};
+
 export const IconOnlySegmentsAreNamed: Story = {
   tags: ["visual"],
   args: {
