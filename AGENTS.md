@@ -22,6 +22,8 @@ Node 24 (`.nvmrc`), pnpm via `packageManager` (installs refuse versions younger 
 | `pnpm cy new token <component.token> --doc "…"`                                    | Add a component token                                                              |
 | `pnpm cy progress`                                                                 | Print the current task and next step                                               |
 
+While `pnpm storybook` runs, it is also an MCP server at http://localhost:6006/mcp (registered in `.mcp.json`): look components, props and stories up there, and run story tests with its `test-run` tool. See `docs/coding-agents.md`.
+
 ## Non-negotiable rules
 
 1. **Native interactive elements only in `src/foundations/`.** Composites use `Button`, `IconButton`, `TextField`… never `<button>`, `<a>`, `<input>`, `<select>`, `<details>`, `<dialog>`. Once a component exists, every other component reuses it. **No duplication:** before adding a component, check whether an existing one can take a prop instead; before writing behaviour (drag, slider keys, type-ahead, popover show/hide, clamp…), use the shared helper listed in `src/foundations/AGENTS.md`.
