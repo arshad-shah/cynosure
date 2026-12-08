@@ -5,9 +5,8 @@ export const chartBar: IconData = {
   category: "charts",
   body: [
     ["path", { d: "M4 20h16" }],
-    ["rect", { x: 6, y: 12, width: 3, height: 6, rx: 1 }],
-    ["rect", { x: 10.5, y: 6, width: 3, height: 12, rx: 1, animate: true }],
-    ["rect", { x: 15, y: 9, width: 3, height: 9, rx: 1 }],
+    ["path", { d: "M7 16.5V12m10 4.5V9" }],
+    ["path", { d: "M12 16.5V6", animate: true }],
   ],
   motion: "lift",
 };
