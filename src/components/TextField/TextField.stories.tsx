@@ -83,6 +83,18 @@ export const ReadOnlyHasNoClearButton: Story = {
   },
 };
 
+export const AriaRequiredMarksWithoutTheNativeCheck: Story = {
+  args: { "aria-required": true, defaultValue: "" },
+  play: async ({ canvas, canvasElement }) => {
+    const input = canvas.getByRole("textbox", { name: /Email/ }) as HTMLInputElement;
+    // For a field whose value is checked elsewhere (a hidden form value): the marker and the ARIA, no native check.
+    await expect(input).toHaveAttribute("aria-required", "true");
+    await expect(input.required).toBe(false);
+    await expect(input.checkValidity()).toBe(true);
+    await expect(canvasElement.querySelector("[data-required]")).not.toBeNull();
+  },
+};
+
 export const FormResetAndRequired: Story = {
   render: () => (
     <form data-testid="form">

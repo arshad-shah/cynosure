@@ -299,7 +299,9 @@ export function Combobox({
         iconStart={iconStart}
         placeholder={placeholder}
         disabled={disabled}
-        required={required}
+        // The chosen value is what is required (the hidden field below checks it), not the typed text: a native
+        // `required` here would show the browser's bubble beside the field's own message.
+        aria-required={required || undefined}
         autoComplete="off"
         role="combobox"
         aria-autocomplete={match ? "list" : "none"}

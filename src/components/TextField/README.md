@@ -27,7 +27,7 @@ Single-line input with label, description, error, icons and an optional clear bu
 | `required`, `disabled`, `readOnly`, `name`, `maxLength`, `autoComplete`, `inputMode`, … | –           | Native input attributes                                                                                                                                       |
 | `className` / `style`                                                                   | –           | Layout only                                                                                                                                                   |
 
-Works in native forms: `FormData`, `form.reset()` and `required` validation. With `type="search"` the browser's own search decorations are hidden (use `clearable`).
+Works in native forms: `FormData`, `form.reset()` and `required` validation. `aria-required` without `required` draws the required marker and tells assistive technology, without the native check (for a field whose value is checked elsewhere, as Combobox's hidden value). With `type="search"` the browser's own search decorations are hidden (use `clearable`).
 
 ## Tokens
 

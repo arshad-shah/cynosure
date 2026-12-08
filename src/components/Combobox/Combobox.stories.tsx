@@ -383,6 +383,28 @@ export const FormValueRequiredAndReset: Story = {
   },
 };
 
+export const RequiredIsCheckedOnTheValueNotTheText: Story = {
+  args: { name: "fruit", required: true, defaultValue: "", labels: { required: "Pick a fruit." } },
+  render: (args) => (
+    <form data-testid="form" onSubmit={(e) => e.preventDefault()}>
+      <Combobox {...args} />
+    </form>
+  ),
+  play: async ({ canvas }) => {
+    const form = canvas.getByTestId("form") as HTMLFormElement;
+    const input = canvas.getByRole("combobox", { name: /Fruit/ }) as HTMLInputElement;
+    // Required is told to assistive technology and drawn on the label, but the typed text is not what is checked:
+    // the chosen value is, so the browser's own bubble never shows beside the field's message.
+    await expect(input).toHaveAttribute("aria-required", "true");
+    await expect(input.required).toBe(false);
+    await expect(input.checkValidity()).toBe(true);
+    await expect(form.checkValidity()).toBe(false);
+    form.requestSubmit();
+    await waitFor(() => expect(input).toHaveFocus());
+    await expect(canvas.getByText("Pick a fruit.")).toBeVisible();
+  },
+};
+
 export const InsideADialogEscapeClosesOneThingAtATime: Story = {
   render: (args) => (
     <Dialog title="Order" defaultOpen>

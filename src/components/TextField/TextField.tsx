@@ -187,7 +187,8 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
       width={width}
       description={description}
       error={error}
-      required={required}
+      // `aria-required` alone draws the marker too: a field whose value is checked elsewhere (a hidden form value).
+      required={required || rest["aria-required"] === true || rest["aria-required"] === "true"}
       size={size}
       describedBy={describedBy}
       id={id}
