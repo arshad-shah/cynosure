@@ -458,7 +458,12 @@ export const SelectRows: Story = {
     // Shift+Space extends from the row last chosen (Grace, toggled off) to the focused row.
     await userEvent.keyboard("{ArrowDown}{Shift>} {/Shift}");
     await expect(selectedRowNames(canvasElement)).toEqual(["Grace", "ada"]);
-    // Ctrl+A selects every row.
+    // Ctrl+A selects every row, with Caps Lock on too (the key is then "A").
+    await userEvent.keyboard("{ArrowDown} ");
+    await expect(selectedRowNames(canvasElement)).toEqual(["Linus"]);
+    await userEvent.keyboard("{Control>}A{/Control}");
+    await expect(selectedRowNames(canvasElement)).toEqual(["Grace", "ada", "Linus", "Barbara"]);
+    await userEvent.keyboard("{ArrowDown} ");
     await userEvent.keyboard("{Control>}a{/Control}");
     await expect(selectedRowNames(canvasElement)).toEqual(["Grace", "ada", "Linus", "Barbara"]);
   },
