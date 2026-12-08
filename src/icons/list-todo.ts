@@ -4,9 +4,9 @@ export const listTodo: IconData = {
   name: "list-todo",
   category: "editing",
   body: [
-    ["path", { d: "m3.75 7.25 2 2 3.5-3.75", animate: true }],
-    ["rect", { x: 4, y: 14.25, width: 5.25, height: 5.25, rx: 1.5 }],
-    ["path", { d: "M12.5 7.25h8m-8 9.5h8" }],
+    ["path", { d: "M3.5 7.25 5.75 9.5l4-4.25", animate: true }],
+    ["rect", { x: 3.5, y: 14, width: 6.5, height: 6.5, rx: 1.75 }],
+    ["path", { d: "M13.5 7.25h7m-7 10h7" }],
   ],
   motion: "pop",
 };
