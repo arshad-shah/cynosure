@@ -25,7 +25,9 @@
   font-weight: inherit;
   letter-spacing: normal;
   text-transform: none;
-  border-radius: calc((var(--_h) - var(--_pad) * 2) * var(--cy-radius-segment));
+  /* Concentric with the track: the pill sits inside the track's padding, so its corners are the track's minus that
+     padding, and the two curves stay parallel at the first and last segment. */
+  border-radius: max(var(--cy-space-0, 0px), var(--_radius) - var(--_pad));
   color: var(--cy-color-muted);
   cursor: pointer;
   user-select: none;
@@ -72,6 +74,7 @@
 .cy-segmented-control.cy-segmented-control {
   --_h: var(--cy-control-height-md);
   --_pad: var(--cy-segmented-control-padding, var(--cy-space-1));
+  --_radius: var(--cy-segmented-control-radius, calc(var(--_h) * var(--cy-radius-factor)));
   --_active: var(--cy-color-ink);
   box-sizing: border-box !important;
   display: inline-flex;
@@ -81,7 +84,7 @@
   margin: 0;
   padding: var(--_pad);
   border: 0;
-  border-radius: var(--cy-segmented-control-radius, calc(var(--_h) * var(--cy-radius-factor)));
+  border-radius: var(--_radius);
   background: var(--cy-segmented-control-track-bg, var(--cy-color-soft));
   font-family: var(--cy-font-sans);
   font-size: var(--cy-font-size-md);
