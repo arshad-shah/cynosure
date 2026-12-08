@@ -8,7 +8,7 @@
 # first checks whether it is already done: a version already on npm is not published again, an existing tag or
 # release is left alone. A run that failed half-way is finished by the next one.
 #
-# The tag and release are made here, not by the Changesets action (`createGithubReleases: false` in release.yml):
+# The tag and release are made here, not by the Changesets action (`create-github-releases: false` and `push-git-tags: false` in release.yml):
 # with the documentation site in the workspace the action expects a tag named `<package>@<version>`, and this
 # repository's tags are `v<version>`.
 set -euo pipefail

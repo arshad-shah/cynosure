@@ -18,9 +18,9 @@ jobs:
   release:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -31,16 +31,18 @@ jobs:
       - name: Gates before publishing
         run: pnpm check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm exec publint && pnpm attw && pnpm size
       - name: Version pull request, or publish
-        uses: changesets/action@v1
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
-          version: pnpm version-packages
-          publish: tools/publish.sh
-          # tools/publish.sh tags `v<version>`, makes the GitHub release itself and asks the docs repository to re-pin.
-          createGithubReleases: false
-          title: "chore(release): version packages"
-          commit: "chore(release): version packages"
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          version-script: pnpm version-packages
+          publish-script: tools/publish.sh
+          # tools/publish.sh tags `v<version>`, makes the GitHub release itself and asks the docs repository to re-pin. Since v2 the
+          # action tags on its own unless told not to, so both are off here.
+          create-github-releases: false
+          push-git-tags: false
+          pr-title: "chore(release): version packages"
+          commit-message: "chore(release): version packages"
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # For `gh` in tools/publish.sh.
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Optional: lets tools/publish.sh dispatch `docs-sync` to arshad-shah/docs (fine-grained, that repo only).
