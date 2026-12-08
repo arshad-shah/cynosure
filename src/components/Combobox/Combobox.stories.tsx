@@ -112,7 +112,8 @@ export const TrailingDimmedAndAFooterAction: Story = {
     await expect(activeOption(input)).toHaveTextContent("Local");
     // It stays when nothing matches the text, still reachable.
     await userEvent.keyboard("zz");
-    await expect(canvas.getByRole("option", { name: "No matches" })).toBeVisible();
+    // The list filters after the keys; under load WebKit had not shown the note yet (CI, 2026-12-08).
+    await waitFor(() => expect(canvas.getByRole("option", { name: "No matches" })).toBeVisible());
     await userEvent.keyboard("{ArrowDown}");
     await expect(activeOption(input)).toHaveTextContent("New connection");
     // Enter runs it: the list closes, focus stays, the value does not change.
