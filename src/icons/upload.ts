@@ -5,7 +5,7 @@ export const upload: IconData = {
   category: "actions",
   body: [
     ["path", { d: "M12 14V4M8 8l4-4 4 4", animate: true }],
-    ["rect", { x: 4, y: 17, width: 16, height: 3, rx: 1 }],
+    ["path", { d: "M4 15.5v2A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5v-2" }],
   ],
   motion: "lift",
 };
