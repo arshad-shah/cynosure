@@ -790,9 +790,12 @@ export const RowActionsShowOnHover: Story = {
   args: { label: "Schema", items: explorer, defaultExpanded: ["tables"] },
   play: async ({ canvasElement }) => {
     const users = row(canvasElement, "users 1.2k");
-    if (!(await realHover(users))) return;
+    // The pointer goes over the row's label (inside the row, so the row is hovered): moved onto the row element itself,
+    // Firefox under Vitest 5 crashed the page (2026-12-08); plain Playwright hovering the same row does not.
+    const label = users.querySelector(".cy-tree-label") ?? users;
+    if (!(await realHover(label))) return;
     await waitFor(() => expect(shows(actionsOf(users))).toBe(true));
-    await realHover(users, false);
+    await realHover(label, false);
     await waitFor(() => expect(shows(actionsOf(users))).toBe(false));
   },
 };

@@ -1,86 +1,121 @@
 name: CI
+# Pull requests cover every branch; pushes run only on main (after a merge).
 on:
   push:
-    branches: [next, main]
+    branches: [main]
   pull_request:
 permissions:
   contents: read
+# One run per pull request (its branch) or per pushed ref; a newer commit cancels the run in flight.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 # Runners are pinned to Ubuntu 24.04, not `ubuntu-latest`: the visual baselines are rendered on it, and a new image is
 # adopted on purpose (with fresh baselines), not on the day GitHub moves the label.
+# Every story runs once per engine: Chromium in `coverage` (with the touch project and the coverage floor), Firefox
+# and WebKit in `stories`, and Chromium again only for the visual comparison, which renders stories differently.
 jobs:
-  verify:
+  checks:
+    name: Conventions, lint, types, React 18, build, package, size
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # GitHub's runners could not resolve Ubuntu's package servers on 2026-11-11 (the browsers' system packages come
-      # from them), while public resolvers could. Harmless when the runner's own resolver works.
-      - name: Resolve package servers through public DNS
-        run: |
-          sudo mkdir -p /etc/systemd/resolved.conf.d
-          printf '[Resolve]\nDNS=1.1.1.1 8.8.8.8\nDomains=~.\n' | sudo tee /etc/systemd/resolved.conf.d/public-dns.conf
-          sudo systemctl restart systemd-resolved
-      - run: pnpm exec playwright install --with-deps chromium firefox webkit
-      - name: Conventions, lint, types, unit
-        run: pnpm check && pnpm lint && pnpm typecheck && pnpm test
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Conventions, lint, types
+        run: pnpm check && pnpm lint && pnpm typecheck
       - name: React 18 smoke (oldest supported peer)
         run: pnpm test:react18
-      - name: Stories (Chromium, Firefox, WebKit, touch)
-        run: pnpm test:stories
-      - name: Coverage floor (95%)
-        run: pnpm coverage
-      - name: Visual regression (Chromium)
-        if: hashFiles('**/__screenshots__/**') != '' && !contains(github.event.head_commit.message, '[baselines]')
-        run: pnpm test:visual
       - name: Build, package checks, size budgets
         run: pnpm build && pnpm exec publint && pnpm attw && pnpm size
+
+  # Unit and Preact tests, and every story on Chromium (desktop and touch), with the 95% coverage floor.
+  coverage:
+    name: Unit tests, Chromium stories, coverage
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+        with:
+          browsers: chromium
+      - run: pnpm coverage
+
+  # Each engine's stories in four shards. All ~130 story files run as frames inside one browser page per job, and
+  # with every file in one job the page ran out of memory and crashed ("The firefox page crashed … ran out of memory",
+  # VITEST_BROWSER_CONNECTION_CLOSED) on most runs of 2026-12-08, after every test had passed.
+  stories:
+    name: Stories (${{ matrix.browser }} ${{ matrix.shard }}/4)
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+        with:
+          browsers: ${{ matrix.browser }}
+      - run: pnpm css
+      - run: pnpm exec vitest run --project stories --shard=${{ matrix.shard }}/4
+        env:
+          CY_BROWSERS: ${{ matrix.browser }}
+      # Serial files run one at a time, each in a fresh browser: a dozen in one Firefox page still ran it out of
+      # memory (2026-12-08), though every file passes on its own.
+      - name: Serial stories, one browser per file
+        run: |
+          files=$(pnpm exec vitest list --project serial --shard=${{ matrix.shard }}/4 --filesOnly | sed -n 's/^\[serial ([a-z]*)\] //p')
+          for f in $files; do
+            echo "::group::$f"
+            pnpm exec vitest run --project serial --passWithNoTests "$f"
+            echo "::endgroup::"
+          done
+        env:
+          CY_BROWSERS: ${{ matrix.browser }}
+
+  # Screenshots of `visual` stories against the baselines in __screenshots__ (refreshed by visual-baselines.yml).
+  visual:
+    name: Visual regression (Chromium)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+        with:
+          browsers: chromium
+      - name: Compare with the baselines
+        if: hashFiles('**/__screenshots__/**') != '' && !contains(github.event.head_commit.message, '[baselines]')
+        run: pnpm test:visual
       - name: Upload visual diffs
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: visual-diffs
           path: "**/__screenshots__/**"
           if-no-files-found: ignore
-  # The documentation site (site/): types, then the same build Cloudflare Pages runs (site plus Storybook in site/dist).
+
+  # The documentation site (site/), built once the way docs.arshadshah.com builds it: under /cynosure/, with Storybook
+  # in site/dist/storybook. Its types need the library, which the build makes first.
   site:
     runs-on: ubuntu-24.04
+    env:
+      DOCS_BASE: /cynosure/
+      DOCS_URL: https://docs.arshadshah.com/cynosure
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # The site uses the library beside it (workspace:*), so the library is built first; its types need it too.
-      - name: Site and Storybook build
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Site and Storybook build (under /cynosure/)
         run: pnpm build:site
       - name: Site types
         run: pnpm --filter @arshad-shah/cynosure-site check
       - name: The build holds the site and Storybook
         run: test -f site/dist/index.html && test -f site/dist/storybook/index.html
-      - name: Every internal link resolves
+      - name: Every internal link resolves, inside the base
         run: pnpm --filter @arshad-shah/cynosure-site links
-      # docs.arshadshah.com serves the site at /cynosure/: every link must stay inside that base.
-      - name: Builds under a sub-path, every link inside it
-        env:
-          DOCS_BASE: /cynosure/
-          DOCS_URL: https://docs.arshadshah.com/cynosure
-        run: pnpm --filter @arshad-shah/cynosure-site build && pnpm --filter @arshad-shah/cynosure-site links
 
   # The one required status check on main's branch rules. It fans in to every job, so the rules never need touching
   # when jobs are added or renamed (a renamed job would otherwise make protection pass silently, or wait forever).
   gate:
     name: CI gate
-    needs: [verify, site]
+    needs: [checks, coverage, stories, visual, site]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     steps:

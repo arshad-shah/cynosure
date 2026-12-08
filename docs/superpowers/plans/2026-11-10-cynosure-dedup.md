@@ -36,6 +36,7 @@
 - [x] **Task 7: Sheet.** Kept (Arshad, 2026-11-10). It is one line over the shared `DialogFrame` with its own tokens and a different job: a panel docked to an edge at every size (a filters or navigation drawer). Any Dialog still becomes a bottom sheet in a narrow container; that behaviour is Dialog's and stays.
 
 **Kept apart on purpose:**
+
 - Stack and Inline: a common design-system pair whose CSS is already shared.
 - SegmentedControl and RadioGroup: one is a compact strip, the other carries Field wiring and per-option descriptions.
 - Tooltip and HoverCard: one is an accessible description, the other is passive and aria-hidden.
