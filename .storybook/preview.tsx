@@ -3,6 +3,7 @@ import addonA11y from "@storybook/addon-a11y";
 import addonDocs from "@storybook/addon-docs";
 import { type Decorator, definePreview } from "@storybook/react-vite";
 import { useEffect } from "react";
+import { definePreviewAddon } from "storybook/internal/csf";
 import type { GlobalTypes } from "storybook/internal/types";
 import "../src/styles/base.css";
 import { bridge } from "../src/test/bridge";
@@ -71,17 +72,24 @@ const choice = (title: string, items: string[], icon: ToolbarIcon) => ({
 });
 
 /**
+ * The Vitest run's own hooks (.storybook/vitest.setup.ts): focus the frame, park the pointer, take the screenshots.
+ * Nothing in the published Storybook, where the setup file never runs. An addon listed first, not the preview's own
+ * hooks: Storybook runs afterEach hooks last-registered first, so listed before the a11y addon these run after its
+ * check, and the screenshots' dark themes never show to axe.
+ */
+const vitestRun = definePreviewAddon({
+  beforeEach: () => bridge("cyBeforeEach")?.(),
+  afterEach: ({ id, tags, canvasElement }) => bridge("cyAfterEach")?.({ id, tags, canvasElement }),
+});
+
+/**
  * The project annotations (CSF Next): every story file builds its meta with `preview.meta({...})` from this object,
  * so stories are typed against these addons, decorators and globals. The sidebar order lives in main.ts
  * (`storySorts`).
  */
 export default definePreview({
-  addons: [addonDocs(), addonA11y()],
+  addons: [vitestRun, addonDocs(), addonA11y()],
   decorators: [withCynosure],
-  // The Vitest run's own hooks (.storybook/vitest.setup.ts): focus the frame, park the pointer, take screenshots.
-  // Nothing in the published Storybook, where the setup file never runs.
-  beforeEach: () => bridge("cyBeforeEach")?.(),
-  afterEach: ({ id, tags, canvasElement }) => bridge("cyAfterEach")?.({ id, tags, canvasElement }),
   parameters: {
     a11y: { test: "error" },
     layout: "fullscreen",
