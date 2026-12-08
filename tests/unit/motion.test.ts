@@ -15,6 +15,21 @@ describe("motionMs", () => {
     expect(motionMs(el)).toBe(350);
     expect(motionMs(el, "fast")).toBe(120);
   });
+  it("reads a token written in seconds as milliseconds", () => {
+    stub(false, ".3s");
+    expect(motionMs(el)).toBe(300);
+    stub(false, " 0.25s ");
+    expect(motionMs(el)).toBe(250);
+    // A bare number stays milliseconds, as before.
+    stub(false, "200");
+    expect(motionMs(el)).toBe(200);
+  });
+  it("is the fallback when the token is not a time", () => {
+    stub(false, "  ");
+    expect(motionMs(el)).toBe(180);
+    stub(false, "fast");
+    expect(motionMs(el)).toBe(180);
+  });
   it("is the fallback when the element has no token, and 0 under reduced motion", () => {
     stub(false, "");
     expect(motionMs(el)).toBe(180);

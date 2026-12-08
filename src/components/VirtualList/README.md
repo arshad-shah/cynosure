@@ -35,10 +35,11 @@ import { VirtualList } from "@arshad-shah/cynosure";
 | `onMove`                              | –        | `(keys, to)`: rows moved and where the first lands; `moveItems` applies it                                                      |
 | `labels`                              | –        | `{ moved(count, position, total) }`: "Moved 3 rows to position 5 of 120"                                                        |
 | `isDisabled`                          | –        | Disabled rows are skipped by the keys and cannot be chosen                                                                      |
+| `getText`                             | –        | A row's text for type-ahead: typing letters focuses the next usable row starting with them (none without it)                    |
 | `empty`                               | –        | Shown when there are no items                                                                                                   |
 | `size`                                | `md`     | `sm` · `md`                                                                                                                     |
 | `className` / `style`                 | –        | Layout only (`style={{ blockSize: … }}` sets the height)                                                                        |
-- Keys: arrows move, Page Up/Down move a screenful, Home and End jump, Space chooses, Enter acts (or chooses). With `multiple`, Shift+arrows extend and Ctrl/Cmd+A chooses all.
+- Keys: arrows move, Page Up/Down move a screenful, Home and End jump, letters jump to a row starting with them (with `getText`), Space chooses, Enter acts (or chooses). With `multiple`, Shift+arrows extend and Ctrl/Cmd+A chooses all.
 - With `onMove`, Alt+Up/Down moves the selection (or the focused row) one place, and a mouse or pen drags it; a line shows where it will land, the list scrolls near its edges, and Escape cancels. Chosen rows move together and close up. A finger scrolls the list as usual. Moves are announced.
 - The focused row is always rendered, so focus survives scrolling it far out of view; each row carries `aria-posinset` and `aria-setsize`.
 - Row height comes from CSS (the `rowHeight` token, and 44px on touch screens) and is measured, never passed in. With `wrap`, every row is measured, and rows not yet seen are guessed at one line, so the scrollbar settles as you scroll.

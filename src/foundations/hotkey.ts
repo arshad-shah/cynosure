@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useClientLayoutEffect } from "./client-layout-effect.js";
+import { isComposing } from "./keys.js";
 
 /** True on Apple platforms, where `mod` means Command; elsewhere it means Control. */
 export const isApple = () =>
@@ -90,7 +91,7 @@ export function useHotkey(combo: string | false, handler: (event: KeyboardEvent)
     if (!combo) return;
     const plain = !/(^|\+)(mod|ctrl|meta|alt)\+/.test(combo.toLowerCase());
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.isComposing || !matchesHotkey(combo, event)) return;
+      if (event.defaultPrevented || isComposing(event) || !matchesHotkey(combo, event)) return;
       const path = event.composedPath().filter((n): n is Element => n instanceof Element);
       if (path.some((el) => el.getAttribute("data-cy-hotkeys") === "off")) return;
       if (plain && path[0] && editable(path[0])) return;

@@ -164,6 +164,84 @@ export const DisabledRowsAreSkipped: Story = {
   },
 };
 
+/** FEW, then 2,000 more rows with one "Omega" far below what is rendered, and an "Echo 2" after it. */
+const WORDS: Entry[] = [
+  ...FEW,
+  ...Array.from({ length: 2000 }, (_, i) =>
+    i === 1500
+      ? { id: "omega", name: "Omega" }
+      : i === 1800
+        ? { id: "echo2", name: "Echo 2" }
+        : { id: `z${i}`, name: `Zulu ${i}` },
+  ),
+];
+
+export const TypingJumpsToARow: Story = {
+  render: (args) => (
+    <Files {...(args as Partial<VirtualListProps<Entry>>)} items={WORDS} getText={(e) => e.name} />
+  ),
+  play: async ({ args, canvas, canvasElement, userEvent }) => {
+    await userEvent.tab();
+    await expect(canvas.getByRole("option", { name: "Alpha" })).toHaveFocus();
+    // A letter moves focus to the next row starting with it, without choosing it.
+    await userEvent.keyboard("c");
+    await expect(canvas.getByRole("option", { name: "Charlie" })).toHaveFocus();
+    await expect(args.onSelectionChange).not.toHaveBeenCalled();
+    // A row far below, not yet rendered, is scrolled to and focused.
+    await expect(canvas.queryByRole("option", { name: "Omega" })).toBeNull();
+    await userEvent.keyboard("o");
+    await waitFor(() => expect(canvas.getByRole("option", { name: "Omega" })).toHaveFocus());
+    await expect(list(canvasElement).scrollTop).toBeGreaterThan(0);
+    // The same letter again cycles through the rows it begins: Echo, then Echo 2, then Echo again.
+    await new Promise((r) => setTimeout(r, 600));
+    await userEvent.keyboard("e");
+    await waitFor(() => expect(canvas.getByRole("option", { name: "Echo 2" })).toHaveFocus());
+    await new Promise((r) => setTimeout(r, 600));
+    await userEvent.keyboard("e");
+    await waitFor(() => expect(canvas.getByRole("option", { name: "Echo" })).toHaveFocus());
+    // Letters typed quickly make a word; a disabled row (Bravo) is never a match.
+    await new Promise((r) => setTimeout(r, 600));
+    await userEvent.keyboard("de");
+    await expect(canvas.getByRole("option", { name: "Delta" })).toHaveFocus();
+    await new Promise((r) => setTimeout(r, 600));
+    await userEvent.keyboard("b");
+    await expect(canvas.getByRole("option", { name: "Delta" })).toHaveFocus();
+    // Space still chooses (it is not a type-ahead key), and Ctrl+A is not one either.
+    await userEvent.keyboard(" ");
+    await expect(args.onSelectionChange).toHaveBeenLastCalledWith(["d"]);
+  },
+};
+
+export const MultipleSelectionTypesAheadOnA: Story = {
+  render: (args) => (
+    <Files
+      {...(args as Partial<VirtualListProps<Entry>>)}
+      items={[...FEW, { id: "f", name: "Apple" }]}
+      selectionMode="multiple"
+      getText={(e) => e.name}
+    />
+  ),
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.tab();
+    // In a multiple list, plain "a" types ahead, and Ctrl+A still chooses every usable row.
+    await userEvent.keyboard("a");
+    await expect(canvas.getByRole("option", { name: "Apple" })).toHaveFocus();
+    await expect(args.onSelectionChange).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Control>}a{/Control}");
+    await expect(args.onSelectionChange).toHaveBeenLastCalledWith(["a", "c", "d", "e", "f"]);
+  },
+};
+
+export const WithoutTextNoTypeAhead: Story = {
+  render: (args) => <Files {...(args as Partial<VirtualListProps<Entry>>)} items={FEW} />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    // Rows draw anything, so without `getText` there is no text to match: typing leaves focus where it is.
+    await userEvent.keyboard("c");
+    await expect(canvas.getByRole("option", { name: "Alpha" })).toHaveFocus();
+  },
+};
+
 export const LockedEnds: Story = {
   render: () => (
     <Files

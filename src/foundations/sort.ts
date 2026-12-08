@@ -7,7 +7,13 @@ export interface TableSort {
 }
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
-const empty = (v: unknown) => v === null || v === undefined || v === "";
+/** Sorted last in either direction: no value, empty text, NaN and an invalid Date (neither orders against anything). */
+const empty = (v: unknown) =>
+  v === null ||
+  v === undefined ||
+  v === "" ||
+  Number.isNaN(v) ||
+  (v instanceof Date && Number.isNaN(v.getTime()));
 
 /** A value that orders as a number: a number, a bigint, a boolean (false first) or a valid Date (by its time). */
 const numeric = (v: unknown): number | bigint | undefined =>
@@ -15,7 +21,7 @@ const numeric = (v: unknown): number | bigint | undefined =>
     ? v
     : typeof v === "boolean"
       ? Number(v)
-      : v instanceof Date && !Number.isNaN(v.getTime())
+      : v instanceof Date
         ? v.getTime()
         : undefined;
 
@@ -30,7 +36,7 @@ function compare(x: unknown, y: unknown): number {
 /**
  * `rows` sorted by `get(row)` (a new array): numbers, bigints, booleans (false first) and dates (by time) as numbers,
  * everything else in the locale's order with numbers inside text compared as numbers; empty values (null, undefined,
- * "") last in either direction.
+ * "", NaN, an invalid Date) last in either direction.
  */
 export function sortRows<Row>(
   rows: readonly Row[],
