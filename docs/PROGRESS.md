@@ -2,6 +2,8 @@
 
 ## Status
 
+**Now (2026-12-08): library audit, fixes in batches (see "Current task").** On `main`: #181 (site builds under a sub-path) and #182 (links point at docs.arshadshah.com/cynosure) merged, 0.9.0 released (#180, `bf67b5af`, tag `v0.9.0`). Work now goes on feature branches into `main`; `next` is retired.
+
 **Now (2026-12-06): the documentation site can be built for a sub-path (branch `chore/docs-consolidation`).** For docs.arshadshah.com, which serves this site at `/cynosure/`.
 - `DOCS_BASE` (or `base` in `docs.config.ts`) and `DOCS_URL` set the path and address. Routes stay root-relative inside the engine; `site/engine/app/base.ts` adds the base to every written link and removes it from the address the router reads.
 - With the default `/`, every built HTML page is byte-identical to before; only the entry script's hash changed.
@@ -126,6 +128,28 @@ Plan 9 (`docs/superpowers/plans/2026-11-10-cynosure-migrations.md`, tracked in i
 - **Migration issues:** one per product repo (20, opened 2026-11-10); see "Waiting on Arshad".
 
 ## Current task
+
+**Library audit and fixes (2026-12-08, Arshad: "audit the ui library … bugs, duplications and bad segregation … perf, dep … make sure documentations are correctly updated").** Five read-only reviews (foundations/overlay/tokens/theme, components A–K, components L–Z, build/deps/CI, docs) found 56 items; the top ones were re-checked in the code. They are worked in batches, one branch and one pull request into `main` each, every bug with a failing test first and a changeset:
+
+| Batch | Branch                                | Holds                                                                                                                                                                                                                                                                                                                                                                          |
+| ----- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1     | `fix/packaging` (#183)                | detent external (it was bundled into `dist/node_modules`), the inline CSS typed `string` (the `.d.ts` held the 280 kB stylesheet), no maps for data modules, Biome reads `.gitignore`, dead config                                                                                                                                                                             |
+| 2     | `docs/publishing-after-consolidation` | the release dispatches `docs-sync` to `arshad-shah/docs` instead of moving `docs-live`; `site/docs.config.ts` `url`; release, site, AGENTS, README, testing and architecture docs; this file                                                                                                                                                                                   |
+| 3     | `fix/foundation-bugs`                 | focusable list (select, contenteditable, iframe), Safari IME Escape, closed shadow roots in `dismiss.ts`, RTL `anchoredScroll`, `motionMs` seconds, NaN in `sort.ts`, `resolveColor` when disconnected, `canvas-size` guards, `persisted` rejection, VirtualList type-ahead                                                                                                    |
+| 4     | `fix/component-bugs`                  | SearchField Escape, read-only Clear, Rating touch and reset, ZoomControls focus at limits, SegmentedControl ids, TimeField stale timer, Calendar invalid value, FileDrop drag counter, Combobox `required`, read-only Checklist, DataGrid Ctrl+A, live-region noise, VirtualList headers                                                                                       |
+| 5     | `chore/deps-and-ci`                   | every dependency to latest, size budgets that follow imports, Dependabot cooldown, actions pinned by SHA, CI runs each story engine once                                                                                                                                                                                                                                       |
+| 6     | `refactor/…` (after 3–5)              | reaching into other components' classes (KeyValueEditor, Accordion, Pagination, RadioGroup), SelectionFrame and SignaturePad drag outside `useDrag`, StatusBar on Toolbar, CommandPalette on OptionList, shared `useEditableRows`, `useSortable`, `useReturnTarget`, hand-written clamps, `read-color` and `dates` to foundations, floating offsets as tokens, `*Base` exports |
+| 7     | `perf/…` (after 6)                    | the per-frame `getBoundingClientRect` loop in `use-anchored-position`, DataGrid and DocumentViewport per-render layout reads, Tabs context and `fit()`, Table re-sorting, RowActions observers, `useMediaQuery`, `useApple`, CynosureTheme style object                                                                                                                        |
+
+Chromatic is not used (removed with the old monorepo); visual regression is the in-repo `test:visual`. Do not add Chromatic back: its snapshot quota is limited.
+
+## Next step
+
+Merge each batch's pull request when CI is green (Arshad's go-ahead for this audit, 2026-12-08), then batches 6 and 7. In `arshad-shah/docs`: move the Cynosure pin to the 0.9.0 commit `bf67b5af` (it was still `bac07eac`, 0.8.0 with pending changesets), and give CONTRIBUTING a Cynosure exception to "prose is written here only".
+
+## Earlier task notes
+
+### Current task until 2026-12-08
 
 **Tools migration gaps, round 2 (2026-11-16, issue #171; branch `gaps/b`, which merges `ccr-ce18c204-wsx17a` (gaps/a and the new icons); not pushed, not in a pull request yet).** What `arshad-shah/tools` still needed before it uses only Cynosure, with no hand-made UI and no native interactive elements. Arshad approved everything below as built. Tools will be redesigned from Cynosure's own palette, type scale and spacing, so nothing was added only to copy tools' old look (no window-based Grid breakpoints, no 3xl–5xl steps, no extra Text tones). The type scale was already themeable (`createTheme({ tokens: { font: { size } } })`).
 - **Done (gaps/a, fields):** Select, Slider and NumberField take `id`; Select, Slider, NumberField, Checkbox and Switch take `aria-labelledby` and `aria-describedby` (merged before their own description and error), with `labelHidden`. TextField, TextArea, NumberField, RadioGroup and HotkeyField keep a caller's `aria-describedby`. Checkbox `onChange(checked, event)` and `tabIndex`. NumberField `commit="input"` (empty applies `null` unless `required`), `unit`, stepper icons, `steppersFocusable`. Button keeps a caller's `aria-disabled` and `aria-busy`. SegmentedControl Home and End. IconButton `tooltipDelay`; Tooltip `delay={0}` and warm-up across neighbours. `useColorMode` and ThemeToggle follow another tab. Table's selection checkboxes use `labelHidden`. Ten icons (`deleteLeft`, panel collapse/expand pairs, `fileRepair`).
@@ -254,7 +278,7 @@ Size budgets raised to what the build measures: Calendar 3.25 to 4.75 kB (the mo
 - **Verification:** check, lint, typecheck, 513 unit tests, build, size; 1207 stories in Chromium and touch. Budgets raised to what the build measures: Checkbox + Switch 4.25 kB, Inline 1.5 kB, Dialog 3.6 kB.
 - **CI on #164 (2026-11-12):** WebKit failed DeviceFrame's corner clip test (WebKit ignores a border-radius clip when hit-testing): the content now clips with a rounded `clip-path`. TimeField's `TheDayTrack` screenshot depended on the hour (the "Now" button shows only inside the limits): the story holds the clock at 20:00. Visual baselines were recorded on CI's runner by the `visual-baselines` workflow (dispatched on the branch): new ones for the new components, and 1–2 px updates for Button (the descender fix) and components showing Buttons, plus Heading's new `3xl` row. Then monospace screenshots (Kbd, Badge, Inline's row of Badges) passed one run and failed the next against the same baseline: the theme's mono stack names no Linux font, so runners picked different faces. Visual runs now pin `--cy-font-mono` to `"Liberation Mono", monospace` (`.storybook/vitest.setup.ts`), the baselines workflow installs the same browser packages as CI, and the mono baselines were re-recorded.
 
-## Next step
+### Next step until 2026-12-08
 
 **Plan 10 (Verql rework), agreed with Arshad 2026-11-12:** all five phases are done on `ccr-8805e2b4-tv4poj` (below), except Phase 0 item 33 (DocumentViewport fit-width oscillation; needs a headed browser). Arshad approved every decision listed under each phase as proposed (2026-11-13). Next: the draft pull request #167 to `main` so CI runs Firefox, WebKit and the touch project; the `visual-baselines` workflow was dispatched on the branch for the new `visual` stories; then Verql's migration (verql#290) can start. Follow-ups noted by the agents: Switch in a Field split row, CodeBlock punctuation in RTL, ZoomControls' fit modes on a canvas, ContextMenu controlled `open`, DataGrid editing/reorder/filter row.
 
@@ -330,10 +354,10 @@ Size budgets raised to what the build measures: Calendar 3.25 to 4.75 kB (the mo
 
 ## Waiting on Arshad
 
-- **After 0.1.0:** delete the `NPM_TOKEN` secret and revoke the token on npmjs.com, then add the trusted publisher for `@arshad-shah/cynosure` (GitHub Actions, repository `arshad-shah/cynosure`, workflow `release.yml`). Later versions publish through OIDC alone.
-- **Branches:** `main` deletes merged head branches, which removed `next` twice. `next` is recreated each time; turning off "Automatically delete head branches" (or protecting `next`) would stop it.
+- **`NPM_TOKEN`:** unused since 0.2.0 (trusted publishing); delete the secret and revoke the token if not done.
+- **`DOCS_DISPATCH_TOKEN`:** create it (fine-grained, `arshad-shah/docs` only, Contents read and write) and add it as an Actions secret here, so releases move the docs pin (`docs/release.md`).
+- **`docs-live`:** delete the branch with the old Cloudflare Pages project; nothing builds it.
 - **Deprecation message:** the six old packages carry npm's default message; `npm deprecate "@arshad-shah/cynosure-<name>" "Replaced by @arshad-shah/cynosure"` would point people to the new one.
-- **GitHub Pages:** turn it off once the new site (#152) is live.
 
 ## Plans
 
@@ -594,7 +618,7 @@ None. Publishing waits for Arshad to merge to `main` and add the npm credential;
 ## How to resume
 
 ```bash
-git clone https://github.com/arshad-shah/cynosure.git && cd cynosure && git checkout next
+git clone https://github.com/arshad-shah/cynosure.git && cd cynosure   # work on a feature branch off main
 nvm use && corepack enable && pnpm install
 pnpm exec playwright install chromium firefox webkit   # blocked in Claude cloud containers: Chromium only there
 pnpm --dir tests/react18 install && pnpm cy progress && pnpm verify

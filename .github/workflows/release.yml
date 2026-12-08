@@ -2,8 +2,8 @@ name: Release
 # Publishes @arshad-shah/cynosure to npm from `main` with Changesets. Each merge to `main` that carries changesets
 # opens (or updates) a "Version packages" pull request; merging that pull request publishes the new version. Publishing
 # is npm trusted publishing: GitHub's OIDC token (id-token: write) proves the run, so no npm token is stored, and npm
-# adds provenance itself. It only happens when Arshad merges, never from `next`. The same step moves `docs-live`, the
-# branch the live documentation is built from, to the published commit (tools/publish.sh; docs/release.md).
+# adds provenance itself. It only happens when Arshad merges. The same step asks arshad-shah/docs to pin the published
+# commit, which rebuilds https://docs.arshadshah.com/cynosure/ from it (tools/publish.sh; docs/release.md).
 on:
   push:
     branches: [main]
@@ -35,7 +35,7 @@ jobs:
         with:
           version: pnpm version-packages
           publish: tools/publish.sh
-          # tools/publish.sh tags `v<version>`, makes the GitHub release itself and moves `docs-live`.
+          # tools/publish.sh tags `v<version>`, makes the GitHub release itself and asks the docs repository to re-pin.
           createGithubReleases: false
           title: "chore(release): version packages"
           commit: "chore(release): version packages"
@@ -43,3 +43,5 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # For `gh` in tools/publish.sh.
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Optional: lets tools/publish.sh dispatch `docs-sync` to arshad-shah/docs (fine-grained, that repo only).
+          DOCS_DISPATCH_TOKEN: ${{ secrets.DOCS_DISPATCH_TOKEN }}

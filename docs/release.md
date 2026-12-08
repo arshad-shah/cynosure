@@ -5,19 +5,20 @@ Cynosure is published to npm by GitHub Actions (`.github/workflows/release.yml`)
 ## How a release happens
 
 1. **Describe the change.** With each user-facing change, run `pnpm changeset`, pick the bump (patch, minor or major) and write one line for the changelog. Commit the generated file in `.changeset/`.
-2. **Merge to `main`.** Work happens on `next`; merging `next` into `main` is Arshad's call. On `main`, the workflow runs the gates, then opens (or updates) a pull request called "chore(release): version packages". That pull request bumps the version and writes `CHANGELOG.md`.
+2. **Merge to `main`.** Work happens on feature branches (`fix/…`, `feat/…`, `docs/…`), each merged into `main` by pull request; merging is Arshad's call. On `main`, the workflow runs the gates, then opens (or updates) a pull request called "chore(release): version packages". That pull request bumps the version and writes `CHANGELOG.md`.
 3. **Merge the version pull request.** The workflow runs again and `tools/publish.sh` publishes the new version to npm, tags the commit `v<version>` and makes the GitHub release from that version's changelog entry. Each step is skipped when already done (a version on npm, an existing tag or release), so a run that failed half-way is finished by the next one.
-4. **Move the documentation pin.** The documentation is published at https://docs.arshadshah.com/cynosure/, built by the `arshad-shah/docs` repository from the Cynosure commit pinned in its `sources.json`. Pin the published commit there (`node scripts/pin.mjs cynosure <sha>`) so the site matches npm. The same script still moves the `docs-live` branch to the published commit; that branch fed the old Cloudflare Pages site at cynosure.arshadshah.com, which now redirects to the new address. The site uses the library in the repository, so there is nothing to raise or install (see `site/README.md`, "What is live, and what is a preview").
+4. **The documentation pin moves.** The documentation is published at https://docs.arshadshah.com/cynosure/, built by the `arshad-shah/docs` repository from the Cynosure commit pinned in its `sources.json`. After publishing, `tools/publish.sh` sends that repository a `docs-sync` dispatch with the published commit; its "Docs sync" workflow moves the pin, builds, and opens a pull request there to merge. Without the `DOCS_DISPATCH_TOKEN` secret (see below) the script prints a notice instead: move the pin by hand in the docs repository (`node scripts/pin.mjs cynosure <sha>`, or Actions → Docs sync → project `cynosure`), through a pull request. The site uses the library in the repository, so there is nothing to raise or install (see `site/README.md`, "What is live, and what is a preview").
 
 Publishing uses npm **trusted publishing**: npm trusts this repository's `release.yml` through GitHub's OIDC token, so no npm token is stored as a secret, and every version carries provenance (a signed record of the commit and workflow that built it).
 
-Nothing publishes from `next`, and nothing publishes without a merge to `main`.
+Nothing publishes without a merge to `main`.
 
 `main`'s branch rules require two checks: **CI gate** (the last job of `ci.yml`, green only when every other CI job is) and **Require changeset or skip-changeset label** (`changeset-check.yml`). Keep those names; add new jobs to the gate's `needs` (today `verify` and `site`). Every pull request into `main` must add a changeset or carry the `skip-changeset` label: the "Changeset Check" workflow (`changeset-check.yml`) is a required check on `main`. Bot pull requests, the version pull request among them, pass without one.
 
 ## One-time setup (Arshad)
 
 - **Trusted publisher:** on npmjs.com, in the settings of `@arshad-shah/cynosure`, the trusted publisher is GitHub Actions, user `arshad-shah`, repository `cynosure`, workflow `release.yml`, no environment, with "Allow npm publish" ticked (set up 2026-11-11). The workflow passes no npm token: every version from 0.2.0 on is published through OIDC alone. `0.1.0` went out with a short-lived `NPM_TOKEN` because npm offers trusted publishing only for a package that already exists; that secret is no longer read and can be deleted, and the token revoked.
+- **Docs dispatch token:** a fine-grained token (resource owner `arshad-shah`, repository `arshad-shah/docs` only, Contents read and write, Metadata read, one-year expiry) saved in this repository as the Actions secret `DOCS_DISPATCH_TOKEN`. `GITHUB_TOKEN` cannot dispatch to another repository. Until it exists, releases still publish and the pin is moved by hand.
 - **Actions permissions:** Settings → Actions → General → Workflow permissions: allow GitHub Actions to create pull requests.
 
 ## Before a release
@@ -68,9 +69,6 @@ On 2026-11-11 the GitHub releases and tags of the six retired packages were remo
 
 ## The live documentation and the release are one commit
 
-`main` receives work before it is released, so the live site is not built from `main`. It is built from `docs-live`:
+`main` receives work before it is released, so the live site is not built from `main`: it is built from the commit pinned in `arshad-shah/docs`, which the release moves to the published commit (step 4). A pinned commit with a pending changeset says "Unreleased" on the site, so pin only release commits.
 
-- `tools/publish.sh` ends by moving `docs-live` to the commit it is on. The workflow's checkout is shallow, and git refuses a push it cannot see is a fast-forward, so the script first fetches the whole history and the branch and checks that this commit is ahead of it (on 2026-11-12 the 0.3.0 release published, tagged, made its GitHub release and then failed at this push with "rejected, fetch first"; tested since against a shallow clone with the branch behind, missing, already there and diverged). Changesets only runs that script when no changeset is pending, so the commit it pushes is exactly what is on npm (or that plus documentation-only fixes).
-- Cloudflare Pages has `docs-live` as its production branch. `main` and pull requests are previews, marked "Unreleased" while a changeset is pending.
-- **One-time setup (Arshad, in Cloudflare Pages → Settings → Builds → Branch control):** set the production branch to `docs-live` and leave preview deployments on for all other branches. `docs-live` was created on 2026-11-11 at the 0.2.0 release commit (`233f3ba`), so switching changes nothing that is live. Do it before merging unreleased work to `main`; until it is done, production still builds from `main`.
-- Never push to `docs-live` by hand, and never protect it against the workflow's push.
+The `docs-live` branch fed the old Cloudflare Pages site (cynosure.arshadshah.com, which now redirects). Nothing builds it any more and the release no longer moves it; delete it when the old Pages project is removed.
