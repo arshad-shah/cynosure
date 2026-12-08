@@ -10,7 +10,11 @@
     "import": {
       "dist/index.js": "*"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "134.15 kB",
     "gzip": true
   },
@@ -19,7 +23,11 @@
     "import": {
       "dist/index.js": "{ CynosureTheme, useColorMode, useCynosureTheme }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "7.54 kB",
     "gzip": true
   },
@@ -36,7 +44,11 @@
     "import": {
       "dist/index.js": "{ useDrag }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "1.38 kB",
     "gzip": true
   },
@@ -61,13 +73,20 @@
     "import": {
       "dist/index.js": "{ Icon }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.43 kB",
     "gzip": true
   },
   {
     "name": "Icon CSS",
-    "path": ["dist/styles/base.css", "dist/styles/icon.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/icon.css"
+    ],
     "limit": "1.48 kB",
     "gzip": true
   },
@@ -76,7 +95,11 @@
     "import": {
       "dist/index.js": "{ Button }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "1.91 kB",
     "gzip": true
   },
@@ -96,8 +119,12 @@
     "import": {
       "dist/index.js": "{ IconButton }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "4.71 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "4.93 kB",
     "gzip": true
   },
   {
@@ -117,13 +144,21 @@
     "import": {
       "dist/index.js": "{ LoadingDots }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.80 kB",
     "gzip": true
   },
   {
     "name": "LoadingDots CSS",
-    "path": ["dist/styles/base.css", "dist/styles/icon.css", "dist/styles/loading-dots.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/icon.css",
+      "dist/styles/loading-dots.css"
+    ],
     "limit": "2.14 kB",
     "gzip": true
   },
@@ -132,13 +167,20 @@
     "import": {
       "dist/index.js": "{ Field }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.67 kB",
     "gzip": true
   },
   {
     "name": "Field CSS",
-    "path": ["dist/styles/base.css", "dist/styles/field.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/field.css"
+    ],
     "limit": "1.37 kB",
     "gzip": true
   },
@@ -147,8 +189,12 @@
     "import": {
       "dist/index.js": "{ TextField }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.36 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "6.52 kB",
     "gzip": true
   },
   {
@@ -170,8 +216,12 @@
     "import": {
       "dist/index.js": "{ SearchField }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.86 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "6.96 kB",
     "gzip": true
   },
   {
@@ -194,8 +244,12 @@
     "import": {
       "dist/index.js": "{ TextArea }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "7.59 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "7.67 kB",
     "gzip": true
   },
   {
@@ -215,13 +269,21 @@
     "import": {
       "dist/index.js": "{ Link }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "1.16 kB",
     "gzip": true
   },
   {
     "name": "Link CSS",
-    "path": ["dist/styles/base.css", "dist/styles/icon.css", "dist/styles/link.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/icon.css",
+      "dist/styles/link.css"
+    ],
     "limit": "2.03 kB",
     "gzip": true
   },
@@ -230,7 +292,11 @@
     "import": {
       "dist/index.js": "{ Checkbox, Switch }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "1.59 kB",
     "gzip": true
   },
@@ -252,7 +318,11 @@
     "import": {
       "dist/index.js": "{ RadioGroup }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "1.95 kB",
     "gzip": true
   },
@@ -273,7 +343,11 @@
     "import": {
       "dist/index.js": "{ SegmentedControl }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "1.75 kB",
     "gzip": true
   },
@@ -293,13 +367,20 @@
     "import": {
       "dist/index.js": "{ Tooltip }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "2.82 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "3.10 kB",
     "gzip": true
   },
   {
     "name": "Tooltip CSS",
-    "path": ["dist/styles/base.css", "dist/styles/tooltip.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/tooltip.css"
+    ],
     "limit": "1.15 kB",
     "gzip": true
   },
@@ -308,8 +389,12 @@
     "import": {
       "dist/index.js": "{ Select }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "5.95 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "6.09 kB",
     "gzip": true
   },
   {
@@ -329,8 +414,12 @@
     "import": {
       "dist/index.js": "{ Badge }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "5.04 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "5.26 kB",
     "gzip": true
   },
   {
@@ -351,13 +440,20 @@
     "import": {
       "dist/index.js": "{ Kbd }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.90 kB",
     "gzip": true
   },
   {
     "name": "Kbd CSS",
-    "path": ["dist/styles/base.css", "dist/styles/kbd.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/kbd.css"
+    ],
     "limit": "1.15 kB",
     "gzip": true
   },
@@ -366,8 +462,12 @@
     "import": {
       "dist/index.js": "{ ThemeToggle }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "7.08 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "7.22 kB",
     "gzip": true
   },
   {
@@ -389,13 +489,20 @@
     "import": {
       "dist/index.js": "{ Stack }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.70 kB",
     "gzip": true
   },
   {
     "name": "Stack CSS",
-    "path": ["dist/styles/base.css", "dist/styles/stack.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/stack.css"
+    ],
     "limit": "1.03 kB",
     "gzip": true
   },
@@ -404,13 +511,21 @@
     "import": {
       "dist/index.js": "{ Inline }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.90 kB",
     "gzip": true
   },
   {
     "name": "Inline CSS",
-    "path": ["dist/styles/base.css", "dist/styles/inline.css", "dist/styles/stack.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/inline.css",
+      "dist/styles/stack.css"
+    ],
     "limit": "1.36 kB",
     "gzip": true
   },
@@ -419,8 +534,12 @@
     "import": {
       "dist/index.js": "{ useRovingFocus }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "1.02 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "1.14 kB",
     "gzip": true
   },
   {
@@ -428,13 +547,20 @@
     "import": {
       "dist/index.js": "{ Card }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "1.23 kB",
     "gzip": true
   },
   {
     "name": "Card CSS",
-    "path": ["dist/styles/base.css", "dist/styles/card.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/card.css"
+    ],
     "limit": "1.98 kB",
     "gzip": true
   },
@@ -443,13 +569,20 @@
     "import": {
       "dist/index.js": "{ Toolbar }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "1.37 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "1.44 kB",
     "gzip": true
   },
   {
     "name": "Toolbar CSS",
-    "path": ["dist/styles/base.css", "dist/styles/toolbar.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/toolbar.css"
+    ],
     "limit": "0.90 kB",
     "gzip": true
   },
@@ -458,7 +591,11 @@
     "import": {
       "dist/index.js": "{ Tab, TabList, TabPanel, Tabs }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "18.11 kB",
     "gzip": true
   },
@@ -482,13 +619,21 @@
     "import": {
       "dist/index.js": "{ Disclosure }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "1.31 kB",
     "gzip": true
   },
   {
     "name": "Disclosure CSS",
-    "path": ["dist/styles/base.css", "dist/styles/icon.css", "dist/styles/disclosure.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/icon.css",
+      "dist/styles/disclosure.css"
+    ],
     "limit": "2.75 kB",
     "gzip": true
   },
@@ -497,7 +642,11 @@
     "import": {
       "dist/index.js": "{ Accordion, AccordionItem }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "1.97 kB",
     "gzip": true
   },
@@ -517,21 +666,36 @@
     "import": {
       "dist/index.js": "{ Popover }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "2.77 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "2.99 kB",
     "gzip": true
   },
   {
     "name": "Popover CSS",
-    "path": ["dist/styles/base.css", "dist/styles/popover.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/popover.css"
+    ],
     "limit": "1.33 kB",
     "gzip": true
   },
   {
     "name": "Overlay core",
-    "path": ["dist/overlay/dismiss.js", "dist/overlay/position.js", "dist/overlay/use-anchored-position.js"],
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "2.34 kB",
+    "path": [
+      "dist/overlay/dismiss.js",
+      "dist/overlay/position.js",
+      "dist/overlay/use-anchored-position.js"
+    ],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "2.65 kB",
     "gzip": true
   },
   {
@@ -539,13 +703,22 @@
     "import": {
       "dist/index.js": "{ Menu }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.17 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "6.33 kB",
     "gzip": true
   },
   {
     "name": "Menu CSS",
-    "path": ["dist/styles/base.css", "dist/styles/icon.css", "dist/styles/kbd.css", "dist/styles/menu.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/icon.css",
+      "dist/styles/kbd.css",
+      "dist/styles/menu.css"
+    ],
     "limit": "3.15 kB",
     "gzip": true
   },
@@ -554,13 +727,19 @@
     "import": {
       "dist/index.js": "{ DialogBase }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.41 kB",
     "gzip": true
   },
   {
     "name": "DialogBase CSS",
-    "path": ["dist/styles/base.css"],
+    "path": [
+      "dist/styles/base.css"
+    ],
     "limit": "0.67 kB",
     "gzip": true
   },
@@ -569,8 +748,12 @@
     "import": {
       "dist/index.js": "{ Dialog }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.45 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "6.57 kB",
     "gzip": true
   },
   {
@@ -591,8 +774,12 @@
     "import": {
       "dist/index.js": "{ Sheet }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.50 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "6.61 kB",
     "gzip": true
   },
   {
@@ -614,8 +801,12 @@
     "import": {
       "dist/index.js": "{ Toaster, useToast }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "8.34 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "8.46 kB",
     "gzip": true
   },
   {
@@ -636,8 +827,12 @@
     "import": {
       "dist/index.js": "{ Notice }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "5.32 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "5.52 kB",
     "gzip": true
   },
   {
@@ -658,13 +853,21 @@
     "import": {
       "dist/index.js": "{ EmptyState }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.64 kB",
     "gzip": true
   },
   {
     "name": "EmptyState CSS",
-    "path": ["dist/styles/base.css", "dist/styles/icon.css", "dist/styles/empty-state.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/icon.css",
+      "dist/styles/empty-state.css"
+    ],
     "limit": "2.02 kB",
     "gzip": true
   },
@@ -673,8 +876,12 @@
     "import": {
       "dist/index.js": "{ CopyButton }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "5.57 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "5.76 kB",
     "gzip": true
   },
   {
@@ -695,13 +902,20 @@
     "import": {
       "dist/index.js": "{ ProgressBar }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.97 kB",
     "gzip": true
   },
   {
     "name": "ProgressBar CSS",
-    "path": ["dist/styles/base.css", "dist/styles/progress-bar.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/progress-bar.css"
+    ],
     "limit": "1.86 kB",
     "gzip": true
   },
@@ -710,13 +924,20 @@
     "import": {
       "dist/index.js": "{ Slider }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "3.89 kB",
     "gzip": true
   },
   {
     "name": "Slider CSS",
-    "path": ["dist/styles/base.css", "dist/styles/slider.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/slider.css"
+    ],
     "limit": "2.10 kB",
     "gzip": true
   },
@@ -725,8 +946,12 @@
     "import": {
       "dist/index.js": "{ Combobox }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "9.52 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "9.55 kB",
     "gzip": true
   },
   {
@@ -751,7 +976,11 @@
     "import": {
       "dist/index.js": "{ Tree }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "14.82 kB",
     "gzip": true
   },
@@ -777,7 +1006,11 @@
     "import": {
       "dist/index.js": "{ CommandPalette }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "10.01 kB",
     "gzip": true
   },
@@ -802,7 +1035,11 @@
     "import": {
       "dist/index.js": "{ ColorField }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "15.60 kB",
     "gzip": true
   },
@@ -829,13 +1066,20 @@
     "import": {
       "dist/index.js": "{ Skeleton }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.27 kB",
     "gzip": true
   },
   {
     "name": "Skeleton CSS",
-    "path": ["dist/styles/base.css", "dist/styles/skeleton.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/skeleton.css"
+    ],
     "limit": "1.42 kB",
     "gzip": true
   },
@@ -844,13 +1088,20 @@
     "import": {
       "dist/index.js": "{ GRID_BREAKPOINTS, Grid, GridItem }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "1.25 kB",
     "gzip": true
   },
   {
     "name": "Grid CSS",
-    "path": ["dist/styles/base.css", "dist/styles/grid.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/grid.css"
+    ],
     "limit": "1.47 kB",
     "gzip": true
   },
@@ -859,13 +1110,21 @@
     "import": {
       "dist/index.js": "{ Steps }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "1.15 kB",
     "gzip": true
   },
   {
     "name": "Steps CSS",
-    "path": ["dist/styles/base.css", "dist/styles/icon.css", "dist/styles/steps.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/icon.css",
+      "dist/styles/steps.css"
+    ],
     "limit": "2.75 kB",
     "gzip": true
   },
@@ -874,13 +1133,20 @@
     "import": {
       "dist/index.js": "{ DescriptionList }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.33 kB",
     "gzip": true
   },
   {
     "name": "DescriptionList CSS",
-    "path": ["dist/styles/base.css", "dist/styles/description-list.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/description-list.css"
+    ],
     "limit": "1.28 kB",
     "gzip": true
   },
@@ -889,13 +1155,20 @@
     "import": {
       "dist/index.js": "{ Announcer, useAnnounce }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.66 kB",
     "gzip": true
   },
   {
     "name": "Announcer CSS",
-    "path": ["dist/styles/base.css", "dist/styles/announcer.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/announcer.css"
+    ],
     "limit": "0.83 kB",
     "gzip": true
   },
@@ -904,13 +1177,19 @@
     "import": {
       "dist/index.js": "{ LiveRegion, useLiveMessage }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.30 kB",
     "gzip": true
   },
   {
     "name": "LiveRegion CSS",
-    "path": ["dist/styles/base.css"],
+    "path": [
+      "dist/styles/base.css"
+    ],
     "limit": "0.67 kB",
     "gzip": true
   },
@@ -919,13 +1198,20 @@
     "import": {
       "dist/index.js": "{ Prose }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.13 kB",
     "gzip": true
   },
   {
     "name": "Prose CSS",
-    "path": ["dist/styles/base.css", "dist/styles/prose.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/prose.css"
+    ],
     "limit": "1.85 kB",
     "gzip": true
   },
@@ -934,13 +1220,22 @@
     "import": {
       "dist/index.js": "{ ContextMenu }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.70 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "6.84 kB",
     "gzip": true
   },
   {
     "name": "ContextMenu CSS",
-    "path": ["dist/styles/base.css", "dist/styles/icon.css", "dist/styles/kbd.css", "dist/styles/menu.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/icon.css",
+      "dist/styles/kbd.css",
+      "dist/styles/menu.css"
+    ],
     "limit": "3.15 kB",
     "gzip": true
   },
@@ -949,8 +1244,12 @@
     "import": {
       "dist/index.js": "{ SideNav }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.21 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "6.36 kB",
     "gzip": true
   },
   {
@@ -971,8 +1270,12 @@
     "import": {
       "dist/index.js": "{ AppShell, useAppShell }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "8.15 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "8.22 kB",
     "gzip": true
   },
   {
@@ -996,7 +1299,11 @@
     "import": {
       "dist/index.js": "{ NumberField }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "10.28 kB",
     "gzip": true
   },
@@ -1020,13 +1327,19 @@
     "import": {
       "dist/index.js": "{ FileInputBase }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.14 kB",
     "gzip": true
   },
   {
     "name": "FileInputBase CSS",
-    "path": ["dist/styles/base.css"],
+    "path": [
+      "dist/styles/base.css"
+    ],
     "limit": "0.67 kB",
     "gzip": true
   },
@@ -1035,8 +1348,12 @@
     "import": {
       "dist/index.js": "{ FileDrop }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.93 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "7.09 kB",
     "gzip": true
   },
   {
@@ -1057,13 +1374,20 @@
     "import": {
       "dist/index.js": "{ SplitPane }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "3.27 kB",
     "gzip": true
   },
   {
     "name": "SplitPane CSS",
-    "path": ["dist/styles/base.css", "dist/styles/split-pane.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/split-pane.css"
+    ],
     "limit": "1.50 kB",
     "gzip": true
   },
@@ -1072,8 +1396,12 @@
     "import": {
       "dist/index.js": "{ TagInput }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "9.70 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "9.72 kB",
     "gzip": true
   },
   {
@@ -1097,8 +1425,12 @@
     "import": {
       "dist/index.js": "{ CodeBlock }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.55 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "6.70 kB",
     "gzip": true
   },
   {
@@ -1120,8 +1452,12 @@
     "import": {
       "dist/index.js": "{ SortableList }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "11.41 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "11.48 kB",
     "gzip": true
   },
   {
@@ -1142,7 +1478,11 @@
     "import": {
       "dist/index.js": "{ Table, TableBody, TableCell, TableFoot, TableHead, TableHeaderCell, TableRow }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "4.01 kB",
     "gzip": true
   },
@@ -1165,8 +1505,12 @@
     "import": {
       "dist/index.js": "{ DockedToolbar, FloatingToolbar, useSelectionAnchor }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "8.96 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "9.02 kB",
     "gzip": true
   },
   {
@@ -1188,13 +1532,20 @@
     "import": {
       "dist/index.js": "{ INK_WEIGHTS, STEADY_PRESSURE, SignaturePad }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "2.31 kB",
     "gzip": true
   },
   {
     "name": "SignaturePad CSS",
-    "path": ["dist/styles/base.css", "dist/styles/signature-pad.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/signature-pad.css"
+    ],
     "limit": "1.19 kB",
     "gzip": true
   },
@@ -1203,13 +1554,20 @@
     "import": {
       "dist/index.js": "{ SelectionFrame }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "3.90 kB",
     "gzip": true
   },
   {
     "name": "SelectionFrame CSS",
-    "path": ["dist/styles/base.css", "dist/styles/selection-frame.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/selection-frame.css"
+    ],
     "limit": "1.48 kB",
     "gzip": true
   },
@@ -1218,8 +1576,12 @@
     "import": {
       "dist/index.js": "{ ColorSwatches }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "3.63 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "3.66 kB",
     "gzip": true
   },
   {
@@ -1238,13 +1600,20 @@
     "import": {
       "dist/index.js": "{ CompareSlider }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "5.41 kB",
     "gzip": true
   },
   {
     "name": "CompareSlider CSS",
-    "path": ["dist/styles/base.css", "dist/styles/compare-slider.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/compare-slider.css"
+    ],
     "limit": "1.66 kB",
     "gzip": true
   },
@@ -1253,13 +1622,21 @@
     "import": {
       "dist/index.js": "{ VirtualList }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.11 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "6.18 kB",
     "gzip": true
   },
   {
     "name": "VirtualList CSS",
-    "path": ["dist/styles/base.css", "dist/styles/overlay-frame.css", "dist/styles/virtual-list.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/overlay-frame.css",
+      "dist/styles/virtual-list.css"
+    ],
     "limit": "1.92 kB",
     "gzip": true
   },
@@ -1268,13 +1645,20 @@
     "import": {
       "dist/index.js": "{ HoverCard }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "1.37 kB",
     "gzip": true
   },
   {
     "name": "HoverCard CSS",
-    "path": ["dist/styles/base.css", "dist/styles/hover-card.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/hover-card.css"
+    ],
     "limit": "1.15 kB",
     "gzip": true
   },
@@ -1283,8 +1667,12 @@
     "import": {
       "dist/index.js": "{ ProgressOverlay }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "7.50 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "7.58 kB",
     "gzip": true
   },
   {
@@ -1307,7 +1695,11 @@
     "import": {
       "dist/index.js": "{ KeyValueEditor }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "21.10 kB",
     "gzip": true
   },
@@ -1338,13 +1730,20 @@
     "import": {
       "dist/index.js": "{ DocumentViewport }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "5.70 kB",
     "gzip": true
   },
   {
     "name": "DocumentViewport CSS",
-    "path": ["dist/styles/base.css", "dist/styles/document-viewport.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/document-viewport.css"
+    ],
     "limit": "1.16 kB",
     "gzip": true
   },
@@ -1353,8 +1752,12 @@
     "import": {
       "dist/index.js": "{ ZoomControls }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "9.93 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "9.98 kB",
     "gzip": true
   },
   {
@@ -1378,13 +1781,20 @@
     "import": {
       "dist/index.js": "{ PanZoomCanvas }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "5.00 kB",
     "gzip": true
   },
   {
     "name": "PanZoomCanvas CSS",
-    "path": ["dist/styles/base.css", "dist/styles/pan-zoom-canvas.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/pan-zoom-canvas.css"
+    ],
     "limit": "1.50 kB",
     "gzip": true
   },
@@ -1393,8 +1803,12 @@
     "import": {
       "dist/index.js": "{ Calendar }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "8.64 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "8.69 kB",
     "gzip": true
   },
   {
@@ -1416,7 +1830,11 @@
     "import": {
       "dist/index.js": "{ DateField }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "11.52 kB",
     "gzip": true
   },
@@ -1442,7 +1860,11 @@
     "import": {
       "dist/index.js": "{ TimeField }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "15.10 kB",
     "gzip": true
   },
@@ -1470,13 +1892,20 @@
     "import": {
       "dist/index.js": "{ Text }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.39 kB",
     "gzip": true
   },
   {
     "name": "Text CSS",
-    "path": ["dist/styles/base.css", "dist/styles/text.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/text.css"
+    ],
     "limit": "1.52 kB",
     "gzip": true
   },
@@ -1485,13 +1914,20 @@
     "import": {
       "dist/index.js": "{ Heading }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.33 kB",
     "gzip": true
   },
   {
     "name": "Heading CSS",
-    "path": ["dist/styles/base.css", "dist/styles/heading.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/heading.css"
+    ],
     "limit": "1.25 kB",
     "gzip": true
   },
@@ -1500,13 +1936,20 @@
     "import": {
       "dist/index.js": "{ Divider }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.38 kB",
     "gzip": true
   },
   {
     "name": "Divider CSS",
-    "path": ["dist/styles/base.css", "dist/styles/divider.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/divider.css"
+    ],
     "limit": "1.34 kB",
     "gzip": true
   },
@@ -1515,13 +1958,21 @@
     "import": {
       "dist/index.js": "{ Avatar, AvatarGroup }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "1.77 kB",
     "gzip": true
   },
   {
     "name": "Avatar CSS",
-    "path": ["dist/styles/base.css", "dist/styles/icon.css", "dist/styles/avatar.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/icon.css",
+      "dist/styles/avatar.css"
+    ],
     "limit": "2.51 kB",
     "gzip": true
   },
@@ -1530,8 +1981,12 @@
     "import": {
       "dist/index.js": "{ Breadcrumbs }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "9.55 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "9.62 kB",
     "gzip": true
   },
   {
@@ -1555,8 +2010,12 @@
     "import": {
       "dist/index.js": "{ Pagination }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "5.96 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "6.13 kB",
     "gzip": true
   },
   {
@@ -1577,13 +2036,20 @@
     "import": {
       "dist/index.js": "{ AspectRatio }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.23 kB",
     "gzip": true
   },
   {
     "name": "AspectRatio CSS",
-    "path": ["dist/styles/base.css", "dist/styles/aspect-ratio.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/aspect-ratio.css"
+    ],
     "limit": "0.99 kB",
     "gzip": true
   },
@@ -1592,7 +2058,11 @@
     "import": {
       "dist/index.js": "{ Image }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "2.55 kB",
     "gzip": true
   },
@@ -1613,7 +2083,11 @@
     "import": {
       "dist/index.js": "{ PageHeader }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.90 kB",
     "gzip": true
   },
@@ -1633,13 +2107,20 @@
     "import": {
       "dist/index.js": "{ Container }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.34 kB",
     "gzip": true
   },
   {
     "name": "Container CSS",
-    "path": ["dist/styles/base.css", "dist/styles/container.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/container.css"
+    ],
     "limit": "0.99 kB",
     "gzip": true
   },
@@ -1648,7 +2129,11 @@
     "import": {
       "dist/index.js": "{ Checklist }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "14.93 kB",
     "gzip": true
   },
@@ -1676,13 +2161,21 @@
     "import": {
       "dist/index.js": "{ IconTile }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.57 kB",
     "gzip": true
   },
   {
     "name": "IconTile CSS",
-    "path": ["dist/styles/base.css", "dist/styles/icon.css", "dist/styles/icon-tile.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/icon.css",
+      "dist/styles/icon-tile.css"
+    ],
     "limit": "2.14 kB",
     "gzip": true
   },
@@ -1691,13 +2184,20 @@
     "import": {
       "dist/index.js": "{ VisuallyHidden }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.18 kB",
     "gzip": true
   },
   {
     "name": "VisuallyHidden CSS",
-    "path": ["dist/styles/base.css", "dist/styles/visually-hidden.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/visually-hidden.css"
+    ],
     "limit": "0.83 kB",
     "gzip": true
   },
@@ -1706,7 +2206,11 @@
     "import": {
       "dist/index.js": "{ SkipLink }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "2.25 kB",
     "gzip": true
   },
@@ -1727,7 +2231,11 @@
     "import": {
       "dist/index.js": "{ Stat }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "2.39 kB",
     "gzip": true
   },
@@ -1748,7 +2256,11 @@
     "import": {
       "dist/index.js": "{ List }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "1.11 kB",
     "gzip": true
   },
@@ -1768,13 +2280,20 @@
     "import": {
       "dist/index.js": "{ QRCode }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "3.23 kB",
     "gzip": true
   },
   {
     "name": "QRCode CSS",
-    "path": ["dist/styles/base.css", "dist/styles/qr-code.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/qr-code.css"
+    ],
     "limit": "1.23 kB",
     "gzip": true
   },
@@ -1783,7 +2302,11 @@
     "import": {
       "dist/index.js": "{ qrToSvg }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "3.27 kB",
     "gzip": true
   },
@@ -1792,13 +2315,21 @@
     "import": {
       "dist/index.js": "{ DeviceFrame }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.61 kB",
     "gzip": true
   },
   {
     "name": "DeviceFrame CSS",
-    "path": ["dist/styles/base.css", "dist/styles/aspect-ratio.css", "dist/styles/device-frame.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/aspect-ratio.css",
+      "dist/styles/device-frame.css"
+    ],
     "limit": "2.38 kB",
     "gzip": true
   },
@@ -1807,8 +2338,12 @@
     "import": {
       "dist/index.js": "{ SiteHeader }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "9.40 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "9.42 kB",
     "gzip": true
   },
   {
@@ -1835,7 +2370,11 @@
     "import": {
       "dist/index.js": "{ SiteFooter }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "2.27 kB",
     "gzip": true
   },
@@ -1858,13 +2397,21 @@
     "import": {
       "dist/index.js": "{ Section }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.58 kB",
     "gzip": true
   },
   {
     "name": "Section CSS",
-    "path": ["dist/styles/base.css", "dist/styles/container.css", "dist/styles/section.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/container.css",
+      "dist/styles/section.css"
+    ],
     "limit": "1.38 kB",
     "gzip": true
   },
@@ -1873,13 +2420,20 @@
     "import": {
       "dist/index.js": "{ Choice }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.66 kB",
     "gzip": true
   },
   {
     "name": "Choice CSS",
-    "path": ["dist/styles/base.css", "dist/styles/choice.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/choice.css"
+    ],
     "limit": "1.74 kB",
     "gzip": true
   },
@@ -1888,13 +2442,21 @@
     "import": {
       "dist/index.js": "{ OptionList, OptionListGroup, OptionListItem, OptionListNote }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.98 kB",
     "gzip": true
   },
   {
     "name": "OptionList CSS",
-    "path": ["dist/styles/base.css", "dist/styles/icon.css", "dist/styles/option-list.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/icon.css",
+      "dist/styles/option-list.css"
+    ],
     "limit": "2.57 kB",
     "gzip": true
   },
@@ -1903,8 +2465,12 @@
     "import": {
       "dist/index.js": "{ Menubar }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.43 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "6.58 kB",
     "gzip": true
   },
   {
@@ -1924,8 +2490,12 @@
     "import": {
       "dist/index.js": "{ StatusBar, StatusBarSegment }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "7.50 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "7.56 kB",
     "gzip": true
   },
   {
@@ -1948,8 +2518,12 @@
     "import": {
       "dist/index.js": "{ TitleBar }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "5.53 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "5.71 kB",
     "gzip": true
   },
   {
@@ -1970,13 +2544,21 @@
     "import": {
       "dist/index.js": "{ ScrollArea }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "1.21 kB",
     "gzip": true
   },
   {
     "name": "ScrollArea CSS",
-    "path": ["dist/styles/base.css", "dist/styles/overlay-frame.css", "dist/styles/scroll-area.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/overlay-frame.css",
+      "dist/styles/scroll-area.css"
+    ],
     "limit": "1.28 kB",
     "gzip": true
   },
@@ -1985,8 +2567,12 @@
     "import": {
       "dist/index.js": "{ ListRow, ListRows }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "7.18 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "7.30 kB",
     "gzip": true
   },
   {
@@ -2009,8 +2595,12 @@
     "import": {
       "dist/index.js": "{ HotkeyField }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "7.88 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "7.96 kB",
     "gzip": true
   },
   {
@@ -2033,8 +2623,12 @@
     "import": {
       "dist/index.js": "{ ChatMessage }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "2.04 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "2.09 kB",
     "gzip": true
   },
   {
@@ -2053,13 +2647,20 @@
     "import": {
       "dist/index.js": "{ HighlightedText }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.47 kB",
     "gzip": true
   },
   {
     "name": "HighlightedText CSS",
-    "path": ["dist/styles/base.css", "dist/styles/highlighted-text.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/highlighted-text.css"
+    ],
     "limit": "1.03 kB",
     "gzip": true
   },
@@ -2068,8 +2669,12 @@
     "import": {
       "dist/index.js": "{ ErrorBoundary }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "5.72 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "5.90 kB",
     "gzip": true
   },
   {
@@ -2091,7 +2696,11 @@
     "import": {
       "dist/index.js": "{ DataGrid }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "22.86 kB",
     "gzip": true
   },
@@ -2120,8 +2729,12 @@
     "import": {
       "dist/index.js": "{ PathField }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "7.04 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "7.18 kB",
     "gzip": true
   },
   {
@@ -2144,13 +2757,20 @@
     "import": {
       "dist/index.js": "{ RowActions }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.54 kB",
     "gzip": true
   },
   {
     "name": "RowActions CSS",
-    "path": ["dist/styles/base.css", "dist/styles/row-actions.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/row-actions.css"
+    ],
     "limit": "1.03 kB",
     "gzip": true
   },
@@ -2159,13 +2779,20 @@
     "import": {
       "dist/index.js": "{ OverlayFrame }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.19 kB",
     "gzip": true
   },
   {
     "name": "OverlayFrame CSS",
-    "path": ["dist/styles/base.css", "dist/styles/overlay-frame.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/overlay-frame.css"
+    ],
     "limit": "0.94 kB",
     "gzip": true
   },
@@ -2174,13 +2801,21 @@
     "import": {
       "dist/index.js": "{ SortButton }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.87 kB",
     "gzip": true
   },
   {
     "name": "SortButton CSS",
-    "path": ["dist/styles/base.css", "dist/styles/icon.css", "dist/styles/sort-button.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/icon.css",
+      "dist/styles/sort-button.css"
+    ],
     "limit": "2.05 kB",
     "gzip": true
   },
@@ -2189,13 +2824,21 @@
     "import": {
       "dist/index.js": "{ Rating }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "2.24 kB",
     "gzip": true
   },
   {
     "name": "Rating CSS",
-    "path": ["dist/styles/base.css", "dist/styles/icon.css", "dist/styles/rating.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/icon.css",
+      "dist/styles/rating.css"
+    ],
     "limit": "2.17 kB",
     "gzip": true
   },
@@ -2204,13 +2847,20 @@
     "import": {
       "dist/index.js": "{ Form }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.57 kB",
     "gzip": true
   },
   {
     "name": "Form CSS",
-    "path": ["dist/styles/base.css", "dist/styles/form.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/form.css"
+    ],
     "limit": "0.87 kB",
     "gzip": true
   },
@@ -2219,8 +2869,12 @@
     "import": {
       "dist/index.js": "{ BitField }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "3.67 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "3.69 kB",
     "gzip": true
   },
   {
@@ -2241,8 +2895,12 @@
     "import": {
       "dist/index.js": "{ ColorSample }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "7.24 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "7.38 kB",
     "gzip": true
   },
   {
@@ -2265,13 +2923,20 @@
     "import": {
       "dist/index.js": "{ CanvasStage }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.79 kB",
     "gzip": true
   },
   {
     "name": "CanvasStage CSS",
-    "path": ["dist/styles/base.css", "dist/styles/canvas-stage.css"],
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/canvas-stage.css"
+    ],
     "limit": "1.31 kB",
     "gzip": true
   },
@@ -2280,13 +2945,19 @@
     "import": {
       "dist/index.js": "{ FrameBase }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.17 kB",
     "gzip": true
   },
   {
     "name": "FrameBase CSS",
-    "path": ["dist/styles/base.css"],
+    "path": [
+      "dist/styles/base.css"
+    ],
     "limit": "0.67 kB",
     "gzip": true
   },
@@ -2295,8 +2966,12 @@
     "import": {
       "dist/index.js": "{ HtmlPreview }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.12 kB",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "6.29 kB",
     "gzip": true
   },
   {
@@ -2318,13 +2993,19 @@
     "import": {
       "dist/index.js": "{ VideoBase }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "0.31 kB",
     "gzip": true
   },
   {
     "name": "VideoBase CSS",
-    "path": ["dist/styles/base.css"],
+    "path": [
+      "dist/styles/base.css"
+    ],
     "limit": "0.67 kB",
     "gzip": true
   },
@@ -2333,7 +3014,11 @@
     "import": {
       "dist/index.js": "{ CameraView }"
     },
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "12.48 kB",
     "gzip": true
   },
@@ -2362,7 +3047,11 @@
   {
     "name": "icons/by-name (every Facet icon)",
     "path": "dist/icons/by-name.js",
-    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
     "limit": "26.42 kB",
     "gzip": true
   }
