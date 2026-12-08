@@ -65,6 +65,7 @@ A collapsed SideNav works on its own, without AppShell, as an editor's activity 
 ```
 
 Footer entries are ordinary items, sections and actions. In `layout="bar"` they end the row.
+
 - Rows are at least 24px tall, 44px on touch screens.
 
 ## A primary action

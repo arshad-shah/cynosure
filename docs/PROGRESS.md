@@ -5,12 +5,14 @@
 **Now (2026-12-08): library audit, fixes in batches (see "Current task").** On `main`: #181 (site builds under a sub-path) and #182 (links point at docs.arshadshah.com/cynosure) merged, 0.9.0 released (#180, `bf67b5af`, tag `v0.9.0`). Work now goes on feature branches into `main`; `next` is retired.
 
 **Now (2026-12-06): the documentation site can be built for a sub-path (branch `chore/docs-consolidation`).** For docs.arshadshah.com, which serves this site at `/cynosure/`.
+
 - `DOCS_BASE` (or `base` in `docs.config.ts`) and `DOCS_URL` set the path and address. Routes stay root-relative inside the engine; `site/engine/app/base.ts` adds the base to every written link and removes it from the address the router reads.
 - With the default `/`, every built HTML page is byte-identical to before; only the entry script's hash changed.
 - `links` now fails on a link outside the base, and CI builds with `DOCS_BASE=/cynosure/`.
 - **Verification:** site `check`, `cy check`, biome, `links` at `/` and `/cynosure/`, in-browser navigation, back and search under `/cynosure/` with a clean console. `pnpm verify` was not run (only `site/` changed).
 
 **Now (2026-11-18, later): every Facet icon checked for overdraw, grazing and slash clearance (Arshad: "over line drawing is against design", "list-todo is not legible", the new file icons "look bad").**
+
 - **Rules** (now in `src/icons/AGENTS.md`): a stroke is drawn once; lines meet by ending on each other; strokes that do not meet keep a gap; a slash runs 3.5 to 20.5 and everything it crosses out is cut 0.75 clear of it.
 - **Tooling:** `tools/icon-geometry.ts` reads paths, rects and circles into exact lines, cubics and arcs. `tests/unit/icons.test.ts` adds "never draws one stroke over another" and "keeps a slash clear". The slash cuts and overdraw trims were computed exactly, not by hand.
 - **Fixed:**
@@ -23,12 +25,14 @@
 - **Verification:** `icons:optimize --check` (every icon stored as small as it draws), icon tests (540), the whole set at 1x in light and dark.
 
 **Now (2026-11-18): 47 more Facet icons (526 in all), same branch.** Proposed from the gaps in the set and the products on the migration list, shown to Arshad as drafts, then the weak ones redrawn after comparing with Lucide and Tabler (reference only; every drawing is Facet's own): `fingerprint` (three open ridges 3 apart, not a blob), `phone-off` (handset in two parts; its slash runs the other way because the handset lies along the usual one), `file-audio` (a note, as `music`), `audio-waveform` (five bars), `circle-progress` (a quarter wedge; a half disc read as "D" and a split circle is `contrast`), `flashlight-off`.
+
 - **The set:** "off" states cut around the slash (`bell-off`, `mic-off`, `video-off`, `camera-off`, `cloud-off`, `pin-off`, `plug-off`, `phone-off`, `flashlight-off`), `filter-x`, double chevrons, two-way arrows, four people icons, task status (`circle-dashed`, `circle-progress`, `kanban`, `list-todo`), calendars, `alarm-clock`, `sunset`, media (`audio-waveform`, `music`, `film`, `volume-1`, `shuffle`, `picture-in-picture`, `captions`, `circle-pause`, `monitor-up`), `cloud-upload`, `cloud-download`, `file-audio`, `file-video`, `phone`, `reply`, `mail-open`, `fingerprint`, `flashlight`, `gamepad`, `aspect-ratio`.
 - **Left out as duplicates:** `rss` (a brand mark already; `tests/unit/brands.test.tsx` caught it), `file-spreadsheet` (draws as `file-grid`), `volume-2` (is `volume`), `milestone` (`flag`, `signpost`), `badge-check` (`shield-check`), `plug-zap` (`plug`), `webhook` (every drawing read as `share` or `network`; "webhook" is now a search word of `api`), `swatch-book` (read as a letter; `palette`).
 - Added through `cy new icon` (optimised path data), motion set per icon, search words for each, checked at 16 and 20px at 1x and at 16 to 48px at 2x, light and dark. `ICONS_BY_NAME_BUDGET` 25 → 27.25 kB (26.89 measured).
 - **Verification:** lint, typecheck, check, test (1002), `icons:optimize --check`, size, Icon stories pass.
 
 **Now (2026-11-17, duplication pass): Arshad: "remember no duplication".** Today's work was checked for copies and each one now has a single source.
+
 - `tabStops(root)` in `focus.ts` replaces the same `FOCUSABLE` selector in Popover and Dialog. Both now open on the first control Tab reaches (a radio group's checked radio): story `OpeningFocusesTheFirstTabStop`, which failed first.
 - `cssPixels(el, value, fallback)` in `layout.ts` is the one way to read a token's length in script. It serves Popover's offset (moved from `floatingOffset`), DocumentViewport's gap (its `row-gap` CSS workaround removed) and Tabs' reveal padding (a `parseFloat` of a custom property).
 - `cy new token` and `tests/unit/component-tokens.test.ts` use the real token naming (`to-css.ts` `kebab`) and `check.ts` `kebabName`, not copies.
@@ -37,6 +41,7 @@
 - Budgets raised by a few bytes: createTheme + themeToCss 7.54 kB, TextArea 4.71 kB, Tabs 8.27 kB.
 
 **Now (2026-11-17, later): six Facet icons for tools (479 in all), same branch.** `flip-horizontal` and `flip-vertical` (editing, flip: two triangles pointing away from a dashed axis, so they never read as `swap`), `pixelate` (editing, pop: uneven mosaic blocks in a frame, unlike `grid` and `table`), `image-code` (media, pop), `step-marker` (editing, pop: a circled 1) and `key-pair` (security, tilt: a padlock and an upright key; two horizontal keys read as sliders). Made with `cy new icon`, motion set by hand, search words in `keywords.ts`, checked at 16, 20 and 24px in light and dark beside the stand-ins they replace. `ICONS_BY_NAME_BUDGET` 24.5 → 25 kB (24.68 measured).
+
 - **Size budgets corrected:** the review's fixes were measured before the last two fixers finished, so the pushed commit failed `pnpm size` on 21 entries. All are now set to what the build measures, for Arshad to review: DataGrid 9.98 → 10.16 kB, Tree 6.27 → 6.38, NumberField 3.33 → 3.43, CommandPalette 5.63 → 5.67, ColorField 3.72 → 3.78, CameraView 2.87 → 2.94, DialogBase 0.52 → 0.60, HoverCard 0.91 → 0.97, DateField 1.85 → 1.91, PathField 1.07 → 1.13, SplitPane 2.55 → 2.60, TimeField 5.93 → 5.96, Form 870 → 893 B, and under 20 B each for useRovingFocus, Card, Toolbar, Tabs, Popover, VirtualList, Rating and CanvasStage.
 - **Verification:** lint, typecheck, check, test (954), `icons:optimize --check`, size, and the Icon stories (Chromium) pass.
 
@@ -73,6 +78,7 @@
   - Page-overlay drawing was judged to be PDF product drawing and stays in tools.
 
 **Decisions:**
+
 - **Tooltips:** a tooltip opens on focus only after a navigation key (Tab, arrows, Home, End, Page Up or Down) within 500 ms, and closes on any focus move outside its trigger.
 - **Slider:** `onCommit` fires when the key is released, which changes the timing for every Slider user.
 - **DataGrid budget:** grows to about 9.97 kB, because it now uses Menu, Select and TextField.
@@ -83,6 +89,7 @@
 **CI on #176 (2026-11-16, afternoon):** branch coverage fell to 94.99% with the new components. Stories for CanvasStage, ColorSwatches and ScrollArea brought it back to 95.14% (2838 tests, Chromium). The visual job then failed on Pagination compact, Breadcrumbs collapses-the-middle and PanZoomCanvas fits-its-content. These diffs are intended: a script-focused button no longer shows its tooltip, and ZoomControls adds Fit width. Two Breadcrumbs `settled` timeouts only followed the screenshot retries, and pass once the screenshots match. The `visual-baselines` workflow regenerated the screenshots (660d9fb), and they were reviewed. Next: CI green, then Arshad merges #176 and the version PR (0.8.0).
 
 **Now (2026-11-16, later):** 0.7.0 is being assembled from three merged or open pull requests, all approved by Arshad, who also approved the release itself.
+
 - **#172** (merged): the tools migration gaps of issue #171, from branches `gaps/a` and `gaps/b`.
 - **#174** (merged): what the tools redesign needs.
   - themeInitScript follows the OS when nothing is saved;
@@ -113,6 +120,7 @@
 **Release:** the version pull request #173 merges into `main` and publishes. Its branch rules need Arshad's own approval and checks, so he merges it.
 
 **Decided by Arshad:**
+
 - SwiftChart is not wrapped: #123 is closed, and products use `@arshad-shah/swift-chart` directly with `swiftChartTheme`.
 - Code editing is not in Cynosure: tools uses CodeMirror 6 directly, themed with Cynosure's CSS variables.
 
@@ -152,6 +160,7 @@ Merge each batch's pull request when CI is green (Arshad's go-ahead for this aud
 ### Current task until 2026-12-08
 
 **Tools migration gaps, round 2 (2026-11-16, issue #171; branch `gaps/b`, which merges `ccr-ce18c204-wsx17a` (gaps/a and the new icons); not pushed, not in a pull request yet).** What `arshad-shah/tools` still needed before it uses only Cynosure, with no hand-made UI and no native interactive elements. Arshad approved everything below as built. Tools will be redesigned from Cynosure's own palette, type scale and spacing, so nothing was added only to copy tools' old look (no window-based Grid breakpoints, no 3xl–5xl steps, no extra Text tones). The type scale was already themeable (`createTheme({ tokens: { font: { size } } })`).
+
 - **Done (gaps/a, fields):** Select, Slider and NumberField take `id`; Select, Slider, NumberField, Checkbox and Switch take `aria-labelledby` and `aria-describedby` (merged before their own description and error), with `labelHidden`. TextField, TextArea, NumberField, RadioGroup and HotkeyField keep a caller's `aria-describedby`. Checkbox `onChange(checked, event)` and `tabIndex`. NumberField `commit="input"` (empty applies `null` unless `required`), `unit`, stepper icons, `steppersFocusable`. Button keeps a caller's `aria-disabled` and `aria-busy`. SegmentedControl Home and End. IconButton `tooltipDelay`; Tooltip `delay={0}` and warm-up across neighbours. `useColorMode` and ThemeToggle follow another tab. Table's selection checkboxes use `labelHidden`. Ten icons (`deleteLeft`, panel collapse/expand pairs, `fileRepair`).
 - **Done (gaps/b, overlays):** ContextMenu opened by the app at a point (`open`, `anchor` as Popover's, optional `children`; focus returns to what had it). Popover and Menu `align` (`start`, `center`, `end`) and `offset`. Popover `closeOnFocusOut`. Dialog and Sheet `closeButton={false}` (Escape and the backdrop still close; with `titleHidden` the header takes no room).
 - **Done (gaps/b, structure):** Table compound form (`TableHead`, `TableBody`, `TableFoot`, `TableRow`, `TableHeaderCell`, `TableCell`; same stylesheet, sortable headers through `sort` and `onSort`, parts throw outside their place) and a `ref` on Table's root in both forms (`TableComponent`). Inline `separator="dot" | "line"` for meta lines. The layout primitives (Stack, Inline, Grid, GridItem, Container, Section) take every event handler, `data-*`, `tabIndex`, `dir`, `lang` and a `ref`.
@@ -166,6 +175,7 @@ Merge each batch's pull request when CI is green (Arshad's go-ahead for this aud
 - **Next:** push `gaps/b` and open a pull request into `main` (Arshad's go-ahead), let CI run Firefox and WebKit, release, then the tools migration (tools#104).
 
 **Tools migration gaps (2026-11-15, Arshad's direction; branch `feat/tools-migration-gaps`, PR #169 into `main`).** What `arshad-shah/tools` still needs from Cynosure before it migrates (tools#104), released together. Charts (swiftchart) and code editing are out of scope. Each change is shown to Arshad as a throwaway proposal story first, then built with stories, docs and a changeset on this branch.
+
 - **Done:** Dialog `size="full"` and `titleHidden`. Storybook is grouped like the README (`Components/<group>/<Name>`; `cy check` rule `story-group`, `cy new component --group`, groups read by `tools/component-groups.ts`; ids changed, so links and the 502 visual baselines were renamed). Windows development fixes (`pnpm css`, `cy check`, unit tests). Storybook's onboarding is off.
 - **Done:** ProgressBar `meter`, `valueText` and `steps` (Arshad approved the proposal; `steps` also works without `meter`); "all CSS" budget 37.81 to 38 kB for it. Docs read against the source everywhere (about 75 corrections) and six documented CSS variables made real tokens.
 - **Done:** RadioGroup `variant="card"` with option `media` and `columns` (Choice gained `variant="card"` and `media`); budgets all CSS 38 to 38.25 kB and Checkbox + Switch 4.25 to 4.5 kB (Choice's stylesheet holds the card).
@@ -176,7 +186,6 @@ Merge each batch's pull request when CI is green (Arshad's go-ahead for this aud
 - **Open, for Arshad:** which new icon areas to add (commerce, weather and nature, travel, health and accessibility, development, charts, food and home, social); whether to redraw the dense existing icons `calendar-days`, `kaaba`, `mosque`, `prayer-beads`, `qr-code`.
 - **Next:** release (Arshad's go-ahead), then the tools migration (tools#104) (about 97 PDF glyphs from tools and the missing Lucide names, drawn as Facet icons).
 - **Not run on Windows:** Firefox, WebKit, touch, `test:react18`, `publint`, `attw`; CI covers them.
-
 
 **0.1.0 is published** (2026-11-11). Now: the documentation site, issue #152, and the library fixes it turns up. Everything is on `next`, in pull request #158 into `main`.
 
@@ -191,6 +200,7 @@ Merge each batch's pull request when CI is green (Arshad's go-ahead for this aud
 - **Milestone 2** is complete: `docs/accessibility.md` is written and on the site.
 
 **Library fixes found by building the site (in #158, changesets included; the release will be 0.2.0):**
+
 - AppShell: hidden text (a Table's hidden caption) escaped the scrolling content and gave a second page scrollbar. The content and navigation areas are now positioning parents.
 - SegmentedControl: two controls with the same `name` shared one selection and had clashing ids. Segments are grouped under the control's own name; `name` submits through a hidden field. The small size is 26px tall like other small controls, with a 24px hit area.
 - SegmentedControl in dark mode: the active segment's pill was as dark as the track (contrast 1.04), so only the text colour showed the choice. The pill is now the track lifted towards the ink on dark.
@@ -203,6 +213,7 @@ Merge each batch's pull request when CI is green (Arshad's go-ahead for this aud
 **Site:** the logo, favicon, home-screen icon and share image come from `brand/` through `brand` in `docs.config.ts`. `pnpm build:site` now generates the stylesheet module the stories need (a fresh checkout failed without it, which is what failed CI on the first push).
 
 **TimeField picker (2026-11-11, Arshad's direction; branch `ccr-892a2583-3xxim5`, not yet in a pull request).** TimeField can have a popup, chosen from three mock-ups (columns, one list, steppers): columns that roll under one lens, with a day track.
+
 - **What it is:** with `picker`, the clock is a button at the end of the field (as DateField's calendar). The Popover holds listbox columns for hours, minutes and (with `seconds`) seconds whose chosen rows sit in one lens; a Slider with `trackContent` drawn as the 24 hours, with the hours outside `min` and `max` hatched; a "Now" button when now is inside the limits.
 - **Decided by Arshad:** the picker is **off by default** (`picker` opts in; `dayTrack` is on with it and can be turned off); scrolling a column chooses the row it stops on; 12 or 24-hour is the **person's** choice: `hourCycle` defaults to `"auto"`, which follows the browser's language and region (or `locale`), and `12` or `24` pins it. The value, limits and form value stay 24-hour (through HiddenValue when shown as 12-hour). **This changes what existing fields show** in regions that use AM and PM; `hourCycle={24}` keeps the old form.
 - **Nothing reinvented:** TextField, Popover, IconButton, Button, SegmentedControl (AM/PM), Slider (day track), HiddenValue, and `seekEnabled`, `useTypeahead`, `isTypeaheadKey`, `clamp`, `useControllableState`. The only new behaviour is the column that rolls to the lens and chooses where it stops; nothing existing does that.
@@ -214,6 +225,7 @@ Merge each batch's pull request when CI is green (Arshad's go-ahead for this aud
 **Storybook link on the site (2026-11-11).** `links` in `site/docs.config.ts` puts a Storybook button in the header; the engine now also lists `links` in every page's footer, because the header's link buttons are hidden on phones.
 
 **The site and the release are now one commit (2026-11-11, Arshad's decision, in #160).** The MUI convention: the site uses the library beside it and the live site is deployed by the release.
+
 - `site/package.json` depends on `@arshad-shah/cynosure` as `workspace:*`; `pnpm build:site` builds the library first. Pages, examples, props tables, styles and version always come from the same commit. No dependency to raise after a release, and no stand-ins (the two that existed are gone).
 - `tools/publish.sh` ends by pushing the published commit to the `docs-live` branch. It only runs when no changeset is pending, so `docs-live` is always exactly what is on npm, or that plus documentation-only fixes.
 - Builds with a pending changeset (`main` between releases, pull requests) show an "Unreleased" badge beside the version and a link to the published documentation in the footer. The engine works this out from `.changeset/`.
@@ -232,11 +244,13 @@ Merge each batch's pull request when CI is green (Arshad's go-ahead for this aud
 **Missing components and the Planr findings (2026-11-11/12, Arshad's direction; branch `ccr-892a2583-3xxim5`, restarted from `main` after #160 merged). Changesets accumulate; Arshad releases in one go. Do not merge the "version packages" pull request until he says so.**
 
 New components (each with behavioural stories, README, docs page, tokens, changeset):
+
 - **Text** (`as`, `variant` body/lead/caption/eyebrow/code, `size`, `weight`, `tone`, `align`, `truncate`, `numeric`) and **Heading** (`level` for the element, `size` for the look, including `display`): typography outside Prose.
 - **Divider** (horizontal or vertical, optional label, decorative by default), **AspectRatio**, **Image** (reserved space, Skeleton while loading, a fallback on error, `caption`), **Avatar** and **AvatarGroup** (picture, initials, icon; `status`; `tone="auto"`).
 - **Breadcrumbs** (items as data, `maxItems` collapses the middle into a Menu), **Pagination** (`pageCount`, `pageRange`, `getHref` for real links, `variant="compact"`), **PageHeader** (breadcrumbs, eyebrow, title, description, meta, actions; made of Text and Heading), **Container** (the page column: `size`, gutters), **Checklist** (rows you add, tick, rename and remove; `reorderable` through SortableList).
 
 From Planr's migration:
+
 - Stack, Inline, Grid: `padding`, `paddingInline`, `paddingBlock`. Grid `columns` per breakpoint (`{ base, sm, md, lg, xl }`, on the grid's own width, CSS only; the scale `GRID_BREAKPOINTS` lives in Grid until it is promoted to a shared token).
 - AppShell: `useAppShell()` gives `{ narrow }`, plus `onNarrowChange`. Its drawer passes `keepMounted` so the navigation keeps its state.
 - SideNav: an entry of `kind: "action"` is a button (the raised "Add" in the tab bar).
@@ -259,6 +273,7 @@ Size budgets raised to what the build measures: Calendar 3.25 to 4.75 kB (the mo
 **0.3.0 is published (2026-11-12, 01:23 UTC).** #161 was merged, then the "version packages" pull request (#162). npm has `@arshad-shah/cynosure@0.3.0`, tag `v0.3.0` is on `69daea1`, and the GitHub release exists. **The last step failed: `docs-live` was not moved** (git refused the push from the workflow's shallow checkout), so the Release run is red and the live documentation is still the 0.2.0 commit. The script is fixed (see `docs/release.md`); merging that fix to `main` runs the release again, which finds 0.3.0 already published and only moves `docs-live`. Nobody should push `docs-live` by hand.
 
 **Product-site gaps (2026-11-12, branch `ccr-831f940e-k7zz89`; changesets pending, not released).** A product website's migration listed bugs, missing components, missing props and icons (its `docs/cynosure-gaps.md`, in that product's repository). All fixed here:
+
 - **Bugs:** `createTheme({ palettes })` derives from the patched palette (accentSoft from the palette's surface; a per-palette accent re-derives hover, active, soft, text, on-accent; the contrast palettes start from the product's palettes, so `prefers-contrast: more` keeps them). Button's label holds the font's full height (descenders in Plus Jakarta Sans). Avatar and Image show their picture in server HTML that is never hydrated (`useImageOutcome` starts at `pending`). `IconData` and the layout types are exported from the root. Stack and Inline (and Grid, GridItem, Container) type `id`, `role`, `aria-*`. Steps `current` is optional (a numbered how-to).
 - **Props:** `hideBelow`/`hideAbove` on the layout primitives (window width; CSS in `base.css`; scale now `BREAKPOINTS` in `Stack/space.ts`, `GRID_BREAKPOINTS` is the same object); Container `id`; Grid `columns` as a track list; GridItem `span`/`order` per breakpoint (grid width); `sticky`/`stickyOffset` on GridItem and Stack; Button `color`; Link `underline` and `aria-current`; ThemeToggle `storageKey`; PageHeader `titleSize` with Heading `3xl`; EmptyState `headingLevel={1}`; Card `aria-current`; print styles (Disclosure/Accordion open, every TabPanel via `usePrinting`); `@arshad-shah/cynosure/astro` (integration + `htmlAttributes`).
 - **Icons:** `calendarDays`, `checkSquare` (Lucide square-check-big), `bookMarked`, `listTree`, `refreshCw`, `qrCode`, and a new `faith` category: `mosque`, `kaaba`, `crescent`, `prayerBeads`. Lucide's layout-grid is the existing `grid` (search word added). Brand mark `googleplay` (Simple Icons 16.37.0). **Google's terms for carrying the Play mark could not be read from here** (host blocked): Arshad to confirm or drop it.
@@ -270,6 +285,7 @@ Size budgets raised to what the build measures: Calendar 3.25 to 4.75 kB (the mo
 - **Decisions to confirm:** Button `color` picks text by OKLCH lightness in CSS (relative colour syntax, no script). Responsive hide follows the window, Grid item steps follow the grid. Tab panels print in order without their tab names. "Used by" in the new READMEs is generic: name the products.
 
 **Component ownership (2026-11-12, Arshad's direction).** No hand-rolled copies of what the library has, and each component's styles in its own stylesheet. `cy check` enforces it (`tools/cli/lib/check.ts`, tests in `tests/unit/cli`): `own-styles` (one `<kebab-folder>.css` per folder, selecting only that folder's classes), `own-classes` (render a component, never put its classes on your elements), `hidden-text` (only the shared `.cy-visually-hidden`), `foundation-use` (`FOUNDATION_USERS`: who may build on ButtonBase, LinkBase… and why, in `src/foundations/AGENTS.md`). Rules: AGENTS.md rule 9 and "Ownership" in `docs/conventions.md`. Every violation was fixed:
+
 - **New components:** `Choice` (the row Checkbox, Switch and RadioGroup render; each now owns its control's look) and `OptionList` (the drop-down list Select, Combobox and TagInput render).
 - **New props/tokens instead of overrides:** Stack `direction` (Inline renders a row Stack, `inline.css`); TextField `addonStart` and `--cy-text-field-numeric`; Button `square`, link `id`/`linkRef`; IconButton `flipRtl`, `iconColor`, `wrapperClassName`; Icon `flipRtl`; Tooltip `className` on its anchor; SkipLink `contained` (SkipLink is now a Button link, its own tokens `offset` and `radius`).
 - **Renamed/removed stylesheets (in changesets):** `iconbutton.css`, `search-field.css`, `hidden-value.css` gone; `choice.css` is now Choice's and ChoiceBase's is `choice-base.css`; `switch.css`, `inline.css`, `option-list.css` new. SegmentedControl's classes are `cy-segmented-control-*`.
@@ -283,6 +299,7 @@ Size budgets raised to what the build measures: Calendar 3.25 to 4.75 kB (the mo
 **Plan 10 (Verql rework), agreed with Arshad 2026-11-12:** all five phases are done on `ccr-8805e2b4-tv4poj` (below), except Phase 0 item 33 (DocumentViewport fit-width oscillation; needs a headed browser). Arshad approved every decision listed under each phase as proposed (2026-11-13). Next: the draft pull request #167 to `main` so CI runs Firefox, WebKit and the touch project; the `visual-baselines` workflow was dispatched on the branch for the new `visual` stories; then Verql's migration (verql#290) can start. Follow-ups noted by the agents: Switch in a Field split row, CodeBlock punctuation in RTL, ZoomControls' fit modes on a canvas, ContextMenu controlled `open`, DataGrid editing/reorder/filter row.
 
 **Duplication and conventions pass, done 2026-11-13 (Arshad: "make sure we have not created duplication"):** six parallel clean-ups, then a fresh read-only audit of `origin/main...HEAD`.
+
 - **Shared once, now used everywhere:** `refs.ts` (`mergeRefs`), `listbox.ts` `useActiveOption`, `text-match.ts`, `scroll-align.ts` (now also Tabs' tab reveal and TimeField's centring), `canvas-size.ts`, `motion.ts`, `media-query.ts`, `layout.ts`, `draft.ts`, `icon-size.ts`, `edge.ts`, `focus.ts` `deepActiveElement`, `sort.ts`, `LiveRegion` (`useLiveMessage`; `cy check` rule `live-region`) and `src/test/bridge.ts`. New small components replace copies: RowActions, OverlayFrame, SortButton. `TONES` and `ThemeMode` live in the token schema.
 - **One vocabulary:** the field skin (`--cy-field-control-*`) now styles Select and TextArea as well. VirtualList takes `selected` / `defaultSelected` like Tree, Table and DataGrid (`selectedKeys` is a deprecated alias). `docs/conventions.md` now lists `selected` and `iconStart`/`iconEnd`, and says that menus keep `onSelect` while their hosts expose `onCommand`.
 - **Kept on purpose:** ListRow's `active` wash stays at 12% accent, not `--cy-color-accent-soft` (18%), because its muted text falls to 4.25:1 on the stronger tint. TitleBar's and AppShell's ResizeObservers measure the border box for a callback or threshold, so they do not move to `useCanvasSize`.
@@ -291,6 +308,7 @@ Size budgets raised to what the build measures: Calendar 3.25 to 4.75 kB (the mo
 - **Story stability:** a `serial` Vitest project for stories that emulate media or move the real pointer (`cy check` rule `serial-stories`); emulateMedia resets to explicit initial values (WebKit); the pointer is parked after hover stories.
 
 **Plan 10 Phases 3, 4 and 5, done 2026-11-12 (five parallel worktrees merged):**
+
 - **Phase 3, theming:** `createTheme({ mode })` fixes a theme to light or dark; `defineTheme(json)` validates a serialisable theme (`CynosureThemeError` on unknown fields, unsafe values or text below 4.5:1, muted text included); `createThemeRegistry()` (register, unregister, list, subscribe); `useCynosureTheme()` returns `{ theme, palette, colors, fontSize }` with concrete values; `seriesColors` (eight per palette, 3:1 on every surface, `--cy-color-series-1..8`); `resolveColors` and `swiftChartTheme` (no swift-chart dependency; also on the `/tokens` entry). `emulateMedia` takes `colorScheme`.
 - **Phase 3, canvas:** PanZoomCanvas `minScale`/`maxScale` (ZoomControls `min`/`max`), `renderScreen` gets `dpr`, `canvasProps` and `transform`, `claimPress` (drag nodes instead of panning; DOM or painted), `overlays` in four mirrored corners; `zoom.ts`/`useZoomGestures` take limits, `claim` and `ignore`.
 - **Phase 4, DataGrid:** rows and columns windowed (`useVirtualWindow` gained `axis: "x"` and `inset`), sort (`src/foundations/sort.ts`, shared with Table), resize by pointer and Alt+arrows, row/cell/range selection, TSV copy, APG grid keys, `onEndReached`, tooltips, tones; paging by composing Pagination. 100k × 50 renders under 400 cells.
@@ -301,6 +319,7 @@ Size budgets raised to what the build measures: Calendar 3.25 to 4.75 kB (the mo
 - **Verification (Chromium only):** check, lint, typecheck, build, size, publint, attw, React 18 (9), unit (630); every unit, Preact, story and touch test with coverage: 2244 passed, branches 95.87%, statements 98.84%, lines 99.81%. Not run: Firefox, WebKit, visual baselines.
 
 **Plan 10 Phase 2, done 2026-11-12 (six parallel worktrees merged):** lists, menus, tree and feedback.
+
 - **New components:** ListRow and ListRows (interactive rows: a list of buttons or links with one Tab stop, actions beside the row's control, `active`/`unread`/`dimmed`/`tone`), HighlightedText (`positions` or `query`), ErrorBoundary (fallback with retry, `resetKey`, `onError`), HotkeyField (records a shortcut `useHotkey` matches; `hotkeyFromEvent` exported from hotkey.ts), ChatMessage (user/assistant, `streaming`, `actions`; the thread pattern is ScrollArea `follow` plus `useAnnounce`).
 - **Props:** Menu submenus (`items` on an item, any depth, also in ContextMenu and Menubar), unlabelled sections (separators), controlled `open`/`defaultOpen`/`onOpenChange` on Menu; Tree is generic (`Tree<T>`) with `kind: "group"`, `iconTone`/`iconColor`, `trailing`, `data`, `actions`, `contextMenu`, `onCommand`, `handle.reload`, `loadingIds`/`errorIds`/`onRetry`, `renderError`/`renderEmpty`, `filter`; Combobox and CommandPalette mark matches; LoadingDots `variant="spinner"`; Toast `toast({ id })` updates in place, `loading`, `onDismiss(id, reason)`; Popover `initialFocus` (`first`/`panel`/`none`) and `width` (`content`/`trigger`/`fixed`); TextArea mentions (`trigger`, `suggestions`, `onMention`); SearchField `trailing` (announced politely); `useRovingFocus` `current` option; positioner `align: "flush"`.
 - **Test helper:** `emulateMedia` also takes `forcedColors`.
@@ -310,6 +329,7 @@ Size budgets raised to what the build measures: Calendar 3.25 to 4.75 kB (the mo
 - **Verification (Chromium only):** check, lint, typecheck, build, size, publint, attw, React 18 (9), unit (578); every unit, Preact, story and touch test with coverage: 2100 passed, branches 95.48%, statements 98.74%, lines 99.8%. Not run: Firefox, WebKit, visual baselines.
 
 **Plan 10 Phase 1, done 2026-11-12 (branch `ccr-8805e2b4-tv4poj`, eight parallel worktrees merged):** layout and shell for Verql.
+
 - **New components:** ScrollArea (fills its parent; `follow`, `onAtBottomChange`, `overlay`, handle `scrollToEnd`/`scrollIntoView`), Menubar (APG menubar built on Menu's panel), StatusBar and StatusBarSegment (a toolbar of segments; dot, mono, popover upward), TitleBar (draggable bar for frameless and Window Controls Overlay apps; `controls` draws the window buttons; `overlay` uses `env(titlebar-area-*)`).
 - **Props:** Stack/Inline/Grid `grow`, `shrink`, `fill`, `minSize`, `overflow` (`BoxProps`); `DenseSize` with `xs` (20px, hit area kept at 24/44) on Button, IconButton, Select, TextField, ProgressBar, SegmentedControl; SplitPane `collapsed`/`defaultCollapsed`/`onCollapsedChange`, `onResizeEnd`, `anchor`; SideNav `placement`, `footer`, badge on the rail icon; Tabs `dirty`, middle-click close, TabList `scrollable` and `trailing`, Tab `contextMenu`/`onCommand`, label truncation with a tooltip; VirtualList `onAtBottomChange`, `overlay`; Badge `dot` without text (A6, early); Tooltip `disabled` and `describe`; Button `--cy-button-hover-bg`/`-ink` tokens.
 - **Icons:** 24 Facet icons (274 now); `function` is exported as `functionIcon`.
@@ -321,6 +341,7 @@ Size budgets raised to what the build measures: Calendar 3.25 to 4.75 kB (the mo
 - **Test infrastructure fixes found in full runs:** the real pointer (`realHover`) stayed where a story left it and hovered later stories (Calendar failed a contrast check mid-hover): the setup now parks it after any story that moved it. Real keys (`pressKey`) can land in another test file's iframe while files run in parallel: `pressKey` refocuses its frame first and ScrollArea's keyboard story presses again while its frame lacks focus.
 
 **Plan 10 Phase 0, done 2026-11-12 (branch `ccr-8805e2b4-tv4poj`, five parallel worktrees merged):** 35 of 37 bugs fixed plus the performance items, each with a failing story or unit test first and its own changeset.
+
 - Not a bug: item 24 (FileDrop's drag depth already resets at 0). Open: item 33 (DocumentViewport fit-width oscillation; headless Chromium hides scrollbars, so check headed; `sizesAt(scale)` also busts `useVirtualWindow`'s memo).
 - New shared helpers: `src/foundations/focus.ts` (`deepActiveElement`, used by dismiss, Popover, Toast, Dialog, CommandPalette), `src/foundations/motion.ts` (`transitionTime`, Toast and Dialog), `math.ts` `decimals`/`roundLike`/`plainNumber` (Slider, NumberField), `floatingOffset` in `overlay/floating.ts`.
 - Behaviour changes to know: `"use client"` is now decided by whether a built module imports React (pure helpers lose it; `overlay/*` hooks gain it). DateField/TimeField submit through HiddenValue and block invalid drafts with `setCustomValidity`. Calendar renders a neutral month on the server and settles today, language and weekend on the client (one extra render before paint). Tab gets `closeLabel` (minor); tab ids now encode every character outside `[A-Za-z0-9-]`. Slider/NumberField write exponent-sized values in full ("0.0000001") for ARIA and forms. Toast's swipe no longer starts on its buttons.
