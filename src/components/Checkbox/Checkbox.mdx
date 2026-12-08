@@ -33,7 +33,7 @@ import { Checkbox } from "@arshad-shah/cynosure";
 <Checkbox label="Buy oat milk" strikeWhenChecked checked={done} onChange={setDone} />
 ```
 
-`onChange` receives the new `checked` boolean. Use `checked` for controlled and `defaultChecked` for uncontrolled. `name`, `value`, `required` and `disabled` are passed to the native input.
+`onChange` receives the new `checked` boolean. Use `checked` for controlled and `defaultChecked` for uncontrolled. `name`, `value`, `required` and `disabled` are passed to the native input. `readOnly` keeps the box focusable, announced as read-only and submitted, while a click, a press on its label or Space changes nothing.
 
 ## Label and description
 
