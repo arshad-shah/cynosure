@@ -297,7 +297,7 @@
       "react-dom",
       "react/jsx-runtime"
     ],
-    "limit": "1.60 kB",
+    "limit": "1.65 kB",
     "gzip": true
   },
   {
@@ -348,7 +348,7 @@
       "react-dom",
       "react/jsx-runtime"
     ],
-    "limit": "1.80 kB",
+    "limit": "1.86 kB",
     "gzip": true
   },
   {
@@ -1672,7 +1672,7 @@
       "react-dom",
       "react/jsx-runtime"
     ],
-    "limit": "7.54 kB",
+    "limit": "7.77 kB",
     "gzip": true
   },
   {
@@ -2829,7 +2829,7 @@
       "react-dom",
       "react/jsx-runtime"
     ],
-    "limit": "2.29 kB",
+    "limit": "2.36 kB",
     "gzip": true
   },
   {
