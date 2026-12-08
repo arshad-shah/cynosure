@@ -4,9 +4,9 @@ export const signatureNext: IconData = {
   name: "signature-next",
   category: "editing",
   body: [
-    ["path", { d: "M3.5 13.5c1.2-2.5 2.2-2.8 2.7-1.4s1 1.9 2-.3 1.6-2.2 2.1-.3" }],
-    ["path", { d: "M3.5 17.5h8" }],
-    ["path", { d: "M15 12h5.5M18 9.5l2.5 2.5-2.5 2.5", animate: true }],
+    ["path", { d: "M3.5 13c1.25-2.5 2.5-2.5 3.25 0s2.25 2.5 3.5 0" }],
+    ["path", { d: "M3.5 17.5H11" }],
+    ["path", { d: "M14 12h6.5m-3-3 3 3-3 3", animate: true }],
   ],
   motion: "nudge",
 };
