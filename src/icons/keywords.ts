@@ -30,6 +30,10 @@ export const ICON_KEYWORDS = {
   "arrow-up-left": ["arrow", "up left", "diagonal", "north west", "back"],
   merge: ["combine", "join", "unite", "two into one", "git merge"],
   split: ["divide", "separate", "fork", "one into two", "branch"],
+  "chevrons-up": ["collapse all", "double up", "top", "scroll up", "fold", "arrows"],
+  "chevrons-down": ["expand all", "double down", "bottom", "scroll down", "unfold", "arrows"],
+  "corner-up-left": ["return", "back", "up and left", "turn", "reply", "arrow"],
+  "corner-down-right": ["forward", "continue", "down and right", "turn", "indent", "arrow"],
 
   // navigation
   "chevron-first": ["start", "beginning", "first page", "rewind", "pagination"],
@@ -78,6 +82,20 @@ export const ICON_KEYWORDS = {
   "zoom-in": ["magnify", "enlarge", "bigger", "plus", "closer"],
   "zoom-out": ["shrink", "smaller", "minus", "further", "reduce"],
   "ocr-scan": ["ocr", "recognise text", "scan text", "text recognition", "extract text", "read"],
+  hammer: ["build", "tool", "make", "construct", "craft", "fix", "nail", "judge"],
+  export: ["send out", "save as", "download", "share", "arrow out", "output", "extract"],
+  "copy-check": ["copied", "copy done", "duplicate", "clipboard", "confirmed", "tick"],
+  "refresh-ccw": [
+    "reload",
+    "sync",
+    "revert",
+    "refresh",
+    "counterclockwise",
+    "anticlockwise",
+    "cycle",
+    "arrows",
+  ],
+  "trash-restore": ["restore", "undelete", "undo delete", "recover", "bin", "recycle", "arrow up"],
 
   // editing
   "list-todo": ["checklist", "tasks", "to do list", "checkboxes", "done"],
@@ -194,6 +212,10 @@ export const ICON_KEYWORDS = {
   "file-image": ["image file", "photo file", "picture", "jpg", "png"],
   "folder-plus": ["new folder", "add folder", "create folder", "directory"],
   "image-off": ["no image", "image missing", "broken image", "no preview", "hidden"],
+  "file-check": ["file valid", "file done", "approved", "accepted", "verified", "document", "tick"],
+  "file-x": ["file rejected", "file error", "invalid", "remove file", "delete file", "document", "cross"],
+  "folder-search": ["find in folder", "search folder", "browse", "look up", "directory", "magnifier"],
+  "clipboard-check": ["copied", "done", "task complete", "checklist", "approved", "tick", "clipboard"],
 
   // data
   "cloud-download": ["download", "restore", "sync down", "fetch", "import from cloud"],
@@ -258,6 +280,8 @@ export const ICON_KEYWORDS = {
   volume: ["sound", "audio", "speaker", "loud", "unmute"],
   "volume-off": ["mute", "silent", "quiet", "no sound", "speaker"],
   "play-circle": ["play", "start", "video", "run", "resume", "circle play"],
+  rewind: ["seek back", "fast backward", "back", "previous", "player"],
+  "fast-forward": ["seek forward", "skip ahead", "next", "speed up", "player"],
 
   // communication
   "mail-open": ["read", "opened", "read email", "envelope open", "message read"],
@@ -274,6 +298,8 @@ export const ICON_KEYWORDS = {
   radio: ["broadcast", "signal", "live", "wireless", "antenna", "podcast"],
   send: ["submit", "paper plane", "message", "deliver", "post"],
   forward: ["send to", "pass on", "hand off", "route", "export"],
+  "message-circle": ["chat", "comment", "speech bubble", "talk", "conversation", "reply"],
+  messages: ["conversation", "thread", "chat", "discussion", "comments", "speech bubbles"],
 
   // status
   "circle-progress": ["in progress", "started", "partial", "doing", "under way"],
@@ -300,6 +326,9 @@ export const ICON_KEYWORDS = {
   zap: ["lightning", "bolt", "flash", "fast", "quick", "energy", "electric", "power"],
   flame: ["fire", "streak", "hot", "burn", "trending"],
   "plus-circle": ["add", "new", "create", "plus", "insert", "circle plus"],
+  lightbulb: ["idea", "tip", "hint", "suggestion", "insight", "bulb", "light"],
+  "bell-ring": ["notification", "alert", "ringing", "alarm", "reminder", "new", "bell"],
+  "alert-octagon": ["error", "stop", "critical", "danger", "octagon alert", "exclamation", "blocked"],
 
   // time
   "alarm-clock": ["alarm", "wake up", "reminder", "snooze", "ring"],
@@ -362,6 +391,7 @@ export const ICON_KEYWORDS = {
   "redact-search": ["find and redact", "search redact", "redact text", "find matches", "censor search"],
   "redact-apply": ["apply redactions", "confirm", "burn in", "finalise", "commit redaction"],
   "shield-x": ["blocked", "insecure", "not protected", "denied", "threat", "invalid signature", "shield"],
+  "shield-off": ["unprotected", "insecure", "protection off", "disabled", "guard off", "unsafe", "shield"],
 
   // people
   "circle-user": ["avatar", "profile", "account", "person", "me"],
@@ -374,6 +404,7 @@ export const ICON_KEYWORDS = {
   "user-plus": ["add person", "invite", "new member", "sign up", "add friend"],
   users: ["people", "team", "group", "members", "community", "audience"],
   "id-card": ["my details", "profile", "contact card", "identity", "badge", "autofill", "vcard"],
+  "user-cog": ["account settings", "profile settings", "user preferences", "manage user", "gear"],
 
   // devices
   "flashlight-off": ["torch off", "light off", "flash off", "no light"],
@@ -402,6 +433,10 @@ export const ICON_KEYWORDS = {
   "battery-full": ["full battery", "charged", "power level", "three bars"],
   "battery-charging": ["charging", "plugged in", "power", "bolt", "recharge"],
   "battery-warning": ["battery alert", "critical", "low power", "empty", "warning"],
+  cast: ["chromecast", "airplay", "screen mirror", "stream to tv", "broadcast"],
+  mouse: ["pointer", "computer mouse", "scroll", "click", "input device"],
+  usb: ["usb port", "connector", "flash drive", "cable", "peripheral"],
+  bluetooth: ["wireless", "pairing", "connect", "headset", "bt"],
 
   // design
   "aspect-ratio": ["ratio", "proportions", "resize", "crop ratio", "16:9", "frame size"],
@@ -437,6 +472,13 @@ export const ICON_KEYWORDS = {
   circle: ["shape", "ellipse", "round", "unchecked", "dot"],
   square: ["shape", "box", "rectangle", "unchecked"],
   wand: ["magic", "auto", "enhance", "auto format", "magic wand"],
+  frame: ["artboard", "frame tool", "board", "canvas", "container"],
+  "pen-tool": ["vector", "bezier", "path", "nib", "draw", "anchor point"],
+  group: ["group objects", "combine", "selection", "bundle", "layers"],
+  ungroup: ["ungroup objects", "separate", "split", "break apart", "layers"],
+  "align-center-vertical": ["align objects", "align horizontal centers", "centre", "center", "axis"],
+  "distribute-horizontal": ["distribute objects", "even spacing", "space around", "spacing", "arrange"],
+  magnet: ["snap", "snap to grid", "attract", "magnetic", "stick"],
 
   // layout
   kanban: ["board", "columns", "tasks", "workflow", "sprint", "project"],
@@ -484,6 +526,16 @@ export const ICON_KEYWORDS = {
   "panel-top-open": ["expand header", "show top panel", "open panel", "split pane", "chevron", "layout"],
   "panel-bottom-close": ["collapse console", "hide drawer", "close panel", "split pane", "chevron", "layout"],
   "panel-bottom-open": ["expand console", "show drawer", "open panel", "split pane", "chevron", "layout"],
+  "between-horizontal-start": [
+    "insert row",
+    "add between",
+    "insert",
+    "rows",
+    "gap",
+    "place between",
+    "stack",
+  ],
+  "layout-dashboard": ["dashboard", "overview", "home", "widgets", "tiles", "bento"],
 
   // maths
   divide: ["division", "obelus", "over", "split"],
@@ -523,6 +575,8 @@ export const ICON_KEYWORDS = {
   barcode: ["product", "sku", "price", "inventory", "upc", "label"],
   discount: ["sale", "offer", "coupon", "deal", "promotion", "reduction"],
   "shopping-bag": ["cart", "buy", "purchase", "shop", "store", "basket", "order"],
+  truck: ["delivery", "shipping", "lorry", "freight", "dispatch", "logistics"],
+  landmark: ["bank", "institution", "government", "museum", "court", "building"],
 
   // nature
   sunset: ["dusk", "evening", "maghrib", "sundown", "sun down"],
@@ -586,6 +640,10 @@ export const ICON_KEYWORDS = {
   code: ["developer", "source", "html", "programming", "angle brackets", "embed"],
   terminal: ["console", "command line", "shell", "prompt", "cli", "bash"],
   bug: ["issue", "defect", "error", "debug", "insect", "problem"],
+  "git-pull-request-closed": ["pr closed", "merge request closed", "rejected", "declined", "git"],
+  "git-pull-request-draft": ["pr draft", "merge request draft", "work in progress", "wip", "git"],
+  webhook: ["integration", "callback", "event", "http hook", "trigger"],
+  "test-tube": ["test", "experiment", "lab", "science", "chemistry", "sample"],
 
   // charts
   "chart-pie": ["share", "proportion", "percentage", "breakdown", "statistics", "segments"],
