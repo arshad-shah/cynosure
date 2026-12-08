@@ -16,3 +16,5 @@
 - **React 18:** `pnpm test:react18` runs a few core components on React 18 (`tests/react18`, its own install), the oldest supported peer.
 - **Published Storybook:** before telling Arshad the site is fine, build it (`pnpm build-storybook`) and load every story under `/storybook/`; play functions run there too and show as errors when they fail.
 - Never weaken a test to pass. Write the failing test first.
+
+**Storybook's test panel** (the Vitest addon in `pnpm storybook`) runs one story project: Chromium, every story but the `touch` ones. The addon renames each project that uses its plugin to `storybook:<configDir>`, so `vitest.config.ts` drops the split `serial` and `touch` projects when `VITEST_STORYBOOK=true`. Run those from the command line (`--project serial`, `--project touch`).
