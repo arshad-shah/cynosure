@@ -84,7 +84,7 @@ const log = useRef<VirtualListHandle>(null);
 
 <Canvas of={Stories.AtBottomChangeAndOverlay} />
 
-`isHeader` marks rows that head a section (a date, a folder). They cannot be focused or chosen, and the current section's heading stays pinned at the top while its rows scroll under it.
+`isHeader` marks rows that head a section (a date, a folder). They are not options (the options' positions and count leave them out), cannot be focused or chosen, and the current section's heading stays pinned at the top while its rows scroll under it.
 
 <Canvas of={Stories.SectionHeadingsStayPinned} />
 

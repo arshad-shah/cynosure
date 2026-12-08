@@ -201,6 +201,17 @@ export function VirtualList<T>({
   const pickedSet = useMemo(() => new Set(picked), [picked]);
   const header = (i: number) => !!isHeader?.(items[i] as T);
   const off = (i: number) => !!isDisabled?.(items[i] as T) || header(i);
+  // The options' places and count leave the section headings out (they are not options).
+  const positions = useMemo(() => {
+    if (!isHeader) return { at: null, count: items.length };
+    const at: number[] = [];
+    let count = 0;
+    items.forEach((item, i) => {
+      if (!isHeader(item)) count += 1;
+      at[i] = count;
+    });
+    return { at, count };
+  }, [items, isHeader]);
   const { firstEnabled, pickedIndex } = useMemo(() => {
     const usable = (i: number) => !isDisabled?.(items[i] as T) && !isHeader?.(items[i] as T);
     return {
@@ -521,6 +532,20 @@ export function VirtualList<T>({
           )}
           {win.indices.map((i) => {
             const key = keys[i] as string;
+            // A section heading is not an option (it would count in the options' positions): it is text between them.
+            if (header(i))
+              return (
+                <div
+                  key={key}
+                  role="presentation"
+                  data-index={i}
+                  className="cy-virtual-list-row cy-reset"
+                  data-header=""
+                  style={{ insetBlockStart: win.offsetOf(i) }}
+                >
+                  {renderItem(items[i] as T, { index: i, selected: false, disabled: true })}
+                </div>
+              );
             const disabled = off(i);
             const selected = selectionMode !== "none" && pickedSet.has(key);
             return (
@@ -531,12 +556,11 @@ export function VirtualList<T>({
                 data-index={i}
                 aria-selected={selectionMode === "none" ? undefined : selected}
                 aria-disabled={disabled || undefined}
-                aria-posinset={i + 1}
-                aria-setsize={items.length}
+                aria-posinset={positions.at ? positions.at[i] : i + 1}
+                aria-setsize={positions.count}
                 tabIndex={i === stop ? 0 : -1}
                 className="cy-virtual-list-row cy-reset"
                 data-moving={dragging?.has(key) ? "" : undefined}
-                data-header={header(i) ? "" : undefined}
                 style={{ insetBlockStart: win.offsetOf(i) }}
                 onClick={() => onRowClick(i)}
                 // Focus can arrive without our keys (a screen reader, a script): keys then act from here.
