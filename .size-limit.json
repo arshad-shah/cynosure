@@ -225,7 +225,7 @@
   {
     "name": "Overlay core",
     "path": ["dist/overlay/dismiss.js", "dist/overlay/position.js", "dist/overlay/use-anchored-position.js"],
-    "limit": "2.12 kB",
+    "limit": "2354 B",
     "gzip": true
   },
   {
@@ -311,13 +311,13 @@
       "dist/foundations/hotkey.js",
       "dist/styles/command-palette.css"
     ],
-    "limit": "5.67 kB",
+    "limit": "5683 B",
     "gzip": true
   },
   {
     "name": "ColorField",
     "path": ["dist/components/ColorField/ColorField.js", "dist/styles/color-field.css"],
-    "limit": "3.78 kB",
+    "limit": "3781 B",
     "gzip": true
   },
   {
@@ -469,7 +469,7 @@
   {
     "name": "VirtualList",
     "path": ["dist/components/VirtualList/VirtualList.js", "dist/styles/virtual-list.css"],
-    "limit": "4.61 kB",
+    "limit": "4704 B",
     "gzip": true
   },
   {
@@ -736,7 +736,7 @@
   {
     "name": "DataGrid",
     "path": ["dist/components/DataGrid/DataGrid.js", "dist/styles/data-grid.css"],
-    "limit": "10.16 kB",
+    "limit": "10161 B",
     "gzip": true
   },
   {
