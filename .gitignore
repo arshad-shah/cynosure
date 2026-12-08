@@ -17,8 +17,12 @@ test-results
 # They're transient build artefacts, never meant to ship or lint.
 tsup.config.bundled_*.mjs
 
-# Claude Code local settings — per-machine, not shared.
-.claude/
+# Claude Code: the shared project setup (settings.json, hooks, skills) is committed; per-machine settings and agent
+# worktrees are not.
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
+!.claude/skills/
 
 # Superpowers brainstorm scratch — per-session mockups.
 .superpowers/

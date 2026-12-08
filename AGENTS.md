@@ -22,6 +22,19 @@ Node 24 (`.nvmrc`), pnpm via `packageManager` (installs refuse versions younger 
 | `pnpm cy new token <component.token> --doc "…"`                                    | Add a component token                                                              |
 | `pnpm cy progress`                                                                 | Print the current task and next step                                               |
 
+## Agent setup (Claude Code)
+
+Shared in `.claude/`, so every machine and agent works the same way:
+- **Hooks** (`.claude/settings.json`):
+  - At session start, `cy progress` prints the current task and next step.
+  - After every Edit or Write, Biome formats the file (`.claude/hooks/format.mjs`).
+- **Permissions:** the gates (`pnpm check`, `lint`, `test`…) and read-only git and `gh` commands run without prompting. `git stash`, `rm -rf`, `npm publish` and force-push are denied.
+- **Skills** (`.claude/skills/`):
+  - `cynosure-component`: adding components, icons, tokens and props.
+  - `cynosure-bugfix`: failing test first, shared helper, changeset.
+  - `cynosure-ship`: branch, commit, push, pull request.
+- **Storybook MCP:** with `pnpm storybook` running, agents query components, props and stories, and run story tests, through the `storybook` MCP server (`docs/agents.md`).
+
 ## Non-negotiable rules
 
 1. **Native interactive elements only in `src/foundations/`.** Composites use `Button`, `IconButton`, `TextField`… never `<button>`, `<a>`, `<input>`, `<select>`, `<details>`, `<dialog>`. Once a component exists, every other component reuses it. **No duplication:** before adding a component, check whether an existing one can take a prop instead; before writing behaviour (drag, slider keys, type-ahead, popover show/hide, clamp…), use the shared helper listed in `src/foundations/AGENTS.md`.
