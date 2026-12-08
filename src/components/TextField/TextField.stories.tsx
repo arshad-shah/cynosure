@@ -72,6 +72,17 @@ export const ClearButton: Story = {
   },
 };
 
+export const ReadOnlyHasNoClearButton: Story = {
+  args: { clearable: true, defaultValue: "locked", readOnly: true },
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole("textbox", { name: "Email" });
+    // A read-only value cannot be changed, so no button offers to clear it.
+    await expect(input).toHaveAttribute("readonly");
+    await expect(canvas.queryByRole("button", { name: "Clear" })).toBeNull();
+    await expect(input).toHaveValue("locked");
+  },
+};
+
 export const FormResetAndRequired: Story = {
   render: () => (
     <form data-testid="form">

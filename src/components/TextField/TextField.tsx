@@ -223,7 +223,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
             }}
             onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => onKeyDown?.(e)}
           />
-          {clearable && filled && !disabled && (
+          {clearable && filled && !disabled && !rest.readOnly && (
             <IconButton
               icon={close}
               label={labels?.clear ?? "Clear"}
