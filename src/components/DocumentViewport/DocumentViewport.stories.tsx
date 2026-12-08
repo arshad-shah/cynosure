@@ -137,6 +137,78 @@ export const CtrlWheelZoomsAroundThePointer: Story = {
   },
 };
 
+/** Right to left at 100%, wider than the view: each page shows the part of it in view as `data-rect`. */
+function RtlReader() {
+  return (
+    <div dir="rtl" style={{ inlineSize: 500, blockSize: 400 }}>
+      <DocumentViewport
+        label="Contract"
+        pages={PAGES}
+        defaultZoom={{ kind: "percent", value: 100 }}
+        renderPage={({ id, visibleRect }) => <div data-testid={id} data-rect={JSON.stringify(visibleRect)} />}
+      />
+    </div>
+  );
+}
+
+/** The part of `page` inside the region's view, in page pixels, measured from the layout. */
+const shown = (region: HTMLElement, page: HTMLElement) => {
+  const r = region.getBoundingClientRect();
+  const p = page.getBoundingClientRect();
+  const left = r.left + region.clientLeft;
+  return { left: Math.max(0, left - p.left), right: Math.min(p.width, left + region.clientWidth - p.left) };
+};
+const reported = (canvasElement: HTMLElement, id: string) =>
+  JSON.parse(
+    (canvasElement.querySelector(`[data-testid="${id}"]`) as HTMLElement).dataset.rect as string,
+  ) as { left: number; width: number };
+
+export const RightToLeftReportsWhatIsInView: Story = {
+  render: () => <RtlReader />,
+  play: async ({ canvas, canvasElement }) => {
+    const region = viewport(canvasElement);
+    const page = canvas.getByRole("group", { name: "Page 1 of 40" });
+    // At either end of the horizontal scroll, what each page reports as in view is what the layout shows (whatever
+    // the scroller's direction: scrollLeft runs negative in a right-to-left one).
+    await waitFor(() => expect(region.scrollWidth).toBeGreaterThan(region.clientWidth));
+    for (const scrollLeft of [-region.scrollWidth, region.scrollWidth]) {
+      region.scrollLeft = scrollLeft;
+      await waitFor(() => {
+        const want = shown(region, page);
+        const got = reported(canvasElement, "p1");
+        expect(got.left).toBeCloseTo(want.left, 0);
+        expect(got.left + got.width).toBeCloseTo(want.right, 0);
+      });
+    }
+  },
+};
+
+export const RightToLeftZoomsAroundThePointer: Story = {
+  render: () => <RtlReader />,
+  play: async ({ canvas, canvasElement }) => {
+    const region = viewport(canvasElement);
+    const width = () => canvas.getByRole("group", { name: "Page 1 of 40" }).getBoundingClientRect().width;
+    await waitFor(() => expect(width()).toBeCloseTo(600, 0));
+    region.scrollLeft = -40;
+    region.scrollTop = 100;
+    const r = region.getBoundingClientRect();
+    const at = { clientX: r.right - 150, clientY: r.top + 150 };
+    const under = () => {
+      const p = canvas.getByRole("group", { name: "Page 1 of 40" }).getBoundingClientRect();
+      return [(at.clientX - p.left) / p.width, (at.clientY - p.top) / p.height];
+    };
+    const before = under();
+    const start = width();
+    region.dispatchEvent(
+      new WheelEvent("wheel", { ...at, deltaY: -200, ctrlKey: true, bubbles: true, cancelable: true }),
+    );
+    await waitFor(() => expect(width()).toBeGreaterThan(start * 1.2));
+    const after = under();
+    await expect(after[0]).toBeCloseTo(before[0] as number, 1);
+    await expect(after[1]).toBeCloseTo(before[1] as number, 1);
+  },
+};
+
 export const SpaceDragPans: Story = {
   render: () => <Reader start={{ kind: "percent", value: 250 }} />,
   play: async ({ canvasElement, userEvent }) => {

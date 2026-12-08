@@ -739,3 +739,29 @@ export const ResolvesProductColoursOnTheDocument: Story = {
     await expect(html.childElementCount).toBe(before);
   },
 };
+
+function DetachedColours() {
+  const { resolveColor } = useCynosureTheme();
+  const [resolved, setResolved] = useState<string[] | null>(null);
+  useEffect(() => {
+    // An element not in the page (just made, or already removed): nothing sees the colour from there.
+    const detached = document.createElement("div");
+    setResolved(["#ff0000", "var(--cy-color-accent)", "rgb(0 128 0)"].map((v) => resolveColor(v, detached)));
+  }, [resolveColor]);
+  return <output data-testid="resolved">{resolved ? JSON.stringify(resolved) : ""}</output>;
+}
+
+export const ResolvingFromADetachedElementGivesNothing: Story = {
+  args: { children: null },
+  render: () => (
+    <CynosureTheme>
+      <DetachedColours />
+    </CynosureTheme>
+  ),
+  play: async ({ canvas }) => {
+    const out = await canvas.findByTestId("resolved");
+    // Not black: a colour resolved from outside the page is unknown, as on the server.
+    await waitFor(() => expect(out.textContent).not.toBe(""));
+    await expect(JSON.parse(out.textContent as string)).toEqual(["", "", ""]);
+  },
+};

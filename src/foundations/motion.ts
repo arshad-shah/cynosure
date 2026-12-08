@@ -1,8 +1,9 @@
-/** A computed time ("0.2s" or "150ms") in milliseconds; 0 when it is not a time. */
+/** A time ("0.2s", ".2s" or "150ms"; a bare number counts as milliseconds) in milliseconds; 0 when it is not a time. */
 const toMs = (time: string) => {
   const n = Number.parseFloat(time);
   if (!Number.isFinite(n)) return 0;
-  return time.trim().endsWith("ms") ? n : n * 1000;
+  const t = time.trim();
+  return t.endsWith("s") && !t.endsWith("ms") ? n * 1000 : n;
 };
 
 /**
@@ -26,6 +27,7 @@ export function transitionTime(style: Pick<CSSStyleDeclaration, "transitionDurat
  */
 export function motionMs(el: Element, speed: "fast" | "base" | "slow" = "slow", fallback = 180) {
   if (globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return 0;
-  const ms = Number.parseFloat(getComputedStyle(el).getPropertyValue(`--cy-motion-${speed}`));
-  return Number.isFinite(ms) ? ms : fallback;
+  // A custom property computes to its text, so "0.3s" and ".3s" stay in seconds: read the unit too.
+  const time = getComputedStyle(el).getPropertyValue(`--cy-motion-${speed}`);
+  return Number.isFinite(Number.parseFloat(time)) ? toMs(time) : fallback;
 }

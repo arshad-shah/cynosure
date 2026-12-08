@@ -44,13 +44,20 @@ export function usePersistedState<T>(
     if (!persist) return;
     touched.current = false;
     let live = true;
+    // Text `parse` throws on is ignored like text that is not a value; it must not escape an async read as an
+    // unhandled rejection.
     const apply = (raw: string | null) => {
-      const parsed = raw === null ? undefined : latest.current.parse(raw);
+      let parsed: T | undefined;
+      try {
+        parsed = raw === null ? undefined : latest.current.parse(raw);
+      } catch {
+        return;
+      }
       if (live && parsed !== undefined && !touched.current) reset(parsed);
     };
     try {
       const raw = latest.current.storage.get(key);
-      if (raw instanceof Promise) raw.then(apply, () => {});
+      if (raw instanceof Promise) raw.then(apply).catch(() => {});
       else apply(raw);
     } catch {}
     return () => {

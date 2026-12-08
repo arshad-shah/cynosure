@@ -88,7 +88,7 @@ Popovers nest, and Escape closes one layer at a time: an inner popover first, th
 - **Anchor:** an anchor element counts as part of the popover, like the trigger: pressing it is not an outside press.
 - **Role:** the panel is a dialog named by `label`. With `modal` it is `aria-modal` and keeps Tab inside.
 - **Position:** the panel prefers `placement`, flips to the other side when there is no room, and stays inside the viewport. `start` and `end` follow the reading direction.
-- **Shadow DOM:** works inside shadow roots (extension content scripts).
+- **Shadow DOM:** works inside shadow roots, open or closed (extension content scripts): a press inside the panel stays inside.
 - **Motion:** a short fade and scale, removed under reduced motion.
 
 ## Theming

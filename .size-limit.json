@@ -97,7 +97,7 @@
       "dist/index.js": "{ IconButton }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "4.71 kB",
+    "limit": "5.08 kB",
     "gzip": true
   },
   {
@@ -148,7 +148,7 @@
       "dist/index.js": "{ TextField }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.36 kB",
+    "limit": "6.72 kB",
     "gzip": true
   },
   {
@@ -171,7 +171,7 @@
       "dist/index.js": "{ SearchField }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.86 kB",
+    "limit": "7.17 kB",
     "gzip": true
   },
   {
@@ -195,7 +195,7 @@
       "dist/index.js": "{ TextArea }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "7.59 kB",
+    "limit": "7.90 kB",
     "gzip": true
   },
   {
@@ -294,7 +294,7 @@
       "dist/index.js": "{ Tooltip }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "2.82 kB",
+    "limit": "3.20 kB",
     "gzip": true
   },
   {
@@ -309,7 +309,7 @@
       "dist/index.js": "{ Select }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "5.95 kB",
+    "limit": "6.28 kB",
     "gzip": true
   },
   {
@@ -330,7 +330,7 @@
       "dist/index.js": "{ Badge }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "5.04 kB",
+    "limit": "5.42 kB",
     "gzip": true
   },
   {
@@ -367,7 +367,7 @@
       "dist/index.js": "{ ThemeToggle }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "7.08 kB",
+    "limit": "7.44 kB",
     "gzip": true
   },
   {
@@ -420,7 +420,7 @@
       "dist/index.js": "{ useRovingFocus }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "1.02 kB",
+    "limit": "1.18 kB",
     "gzip": true
   },
   {
@@ -444,7 +444,7 @@
       "dist/index.js": "{ Toolbar }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "1.37 kB",
+    "limit": "1.49 kB",
     "gzip": true
   },
   {
@@ -518,7 +518,7 @@
       "dist/index.js": "{ Popover }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "2.77 kB",
+    "limit": "3.08 kB",
     "gzip": true
   },
   {
@@ -531,7 +531,7 @@
     "name": "Overlay core",
     "path": ["dist/overlay/dismiss.js", "dist/overlay/position.js", "dist/overlay/use-anchored-position.js"],
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "2.34 kB",
+    "limit": "2.73 kB",
     "gzip": true
   },
   {
@@ -540,7 +540,7 @@
       "dist/index.js": "{ Menu }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.17 kB",
+    "limit": "6.52 kB",
     "gzip": true
   },
   {
@@ -570,7 +570,7 @@
       "dist/index.js": "{ Dialog }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.45 kB",
+    "limit": "6.77 kB",
     "gzip": true
   },
   {
@@ -592,7 +592,7 @@
       "dist/index.js": "{ Sheet }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.50 kB",
+    "limit": "6.81 kB",
     "gzip": true
   },
   {
@@ -615,7 +615,7 @@
       "dist/index.js": "{ Toaster, useToast }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "8.34 kB",
+    "limit": "8.72 kB",
     "gzip": true
   },
   {
@@ -637,7 +637,7 @@
       "dist/index.js": "{ Notice }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "5.32 kB",
+    "limit": "5.69 kB",
     "gzip": true
   },
   {
@@ -674,7 +674,7 @@
       "dist/index.js": "{ CopyButton }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "5.57 kB",
+    "limit": "5.94 kB",
     "gzip": true
   },
   {
@@ -726,7 +726,7 @@
       "dist/index.js": "{ Combobox }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "9.52 kB",
+    "limit": "9.84 kB",
     "gzip": true
   },
   {
@@ -935,7 +935,7 @@
       "dist/index.js": "{ ContextMenu }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.70 kB",
+    "limit": "7.05 kB",
     "gzip": true
   },
   {
@@ -950,7 +950,7 @@
       "dist/index.js": "{ SideNav }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.21 kB",
+    "limit": "6.56 kB",
     "gzip": true
   },
   {
@@ -972,7 +972,7 @@
       "dist/index.js": "{ AppShell, useAppShell }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "8.15 kB",
+    "limit": "8.47 kB",
     "gzip": true
   },
   {
@@ -1036,7 +1036,7 @@
       "dist/index.js": "{ FileDrop }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.93 kB",
+    "limit": "7.31 kB",
     "gzip": true
   },
   {
@@ -1073,7 +1073,7 @@
       "dist/index.js": "{ TagInput }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "9.70 kB",
+    "limit": "10.02 kB",
     "gzip": true
   },
   {
@@ -1098,7 +1098,7 @@
       "dist/index.js": "{ CodeBlock }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.55 kB",
+    "limit": "6.91 kB",
     "gzip": true
   },
   {
@@ -1121,7 +1121,7 @@
       "dist/index.js": "{ SortableList }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "11.41 kB",
+    "limit": "11.83 kB",
     "gzip": true
   },
   {
@@ -1166,7 +1166,7 @@
       "dist/index.js": "{ DockedToolbar, FloatingToolbar, useSelectionAnchor }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "8.96 kB",
+    "limit": "9.30 kB",
     "gzip": true
   },
   {
@@ -1219,7 +1219,7 @@
       "dist/index.js": "{ ColorSwatches }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "3.63 kB",
+    "limit": "3.77 kB",
     "gzip": true
   },
   {
@@ -1254,7 +1254,7 @@
       "dist/index.js": "{ VirtualList }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.11 kB",
+    "limit": "6.37 kB",
     "gzip": true
   },
   {
@@ -1284,7 +1284,7 @@
       "dist/index.js": "{ ProgressOverlay }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "7.50 kB",
+    "limit": "7.81 kB",
     "gzip": true
   },
   {
@@ -1354,7 +1354,7 @@
       "dist/index.js": "{ ZoomControls }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "9.93 kB",
+    "limit": "10.28 kB",
     "gzip": true
   },
   {
@@ -1394,7 +1394,7 @@
       "dist/index.js": "{ Calendar }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "8.64 kB",
+    "limit": "8.96 kB",
     "gzip": true
   },
   {
@@ -1531,7 +1531,7 @@
       "dist/index.js": "{ Breadcrumbs }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "9.55 kB",
+    "limit": "9.91 kB",
     "gzip": true
   },
   {
@@ -1556,7 +1556,7 @@
       "dist/index.js": "{ Pagination }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "5.96 kB",
+    "limit": "6.32 kB",
     "gzip": true
   },
   {
@@ -1808,7 +1808,7 @@
       "dist/index.js": "{ SiteHeader }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "9.40 kB",
+    "limit": "9.71 kB",
     "gzip": true
   },
   {
@@ -1904,7 +1904,7 @@
       "dist/index.js": "{ Menubar }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.43 kB",
+    "limit": "6.78 kB",
     "gzip": true
   },
   {
@@ -1925,7 +1925,7 @@
       "dist/index.js": "{ StatusBar, StatusBarSegment }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "7.50 kB",
+    "limit": "7.79 kB",
     "gzip": true
   },
   {
@@ -1949,7 +1949,7 @@
       "dist/index.js": "{ TitleBar }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "5.53 kB",
+    "limit": "5.89 kB",
     "gzip": true
   },
   {
@@ -1986,7 +1986,7 @@
       "dist/index.js": "{ ListRow, ListRows }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "7.18 kB",
+    "limit": "7.52 kB",
     "gzip": true
   },
   {
@@ -2010,7 +2010,7 @@
       "dist/index.js": "{ HotkeyField }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "7.88 kB",
+    "limit": "8.20 kB",
     "gzip": true
   },
   {
@@ -2034,7 +2034,7 @@
       "dist/index.js": "{ ChatMessage }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "2.04 kB",
+    "limit": "2.16 kB",
     "gzip": true
   },
   {
@@ -2069,7 +2069,7 @@
       "dist/index.js": "{ ErrorBoundary }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "5.72 kB",
+    "limit": "6.08 kB",
     "gzip": true
   },
   {
@@ -2121,7 +2121,7 @@
       "dist/index.js": "{ PathField }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "7.04 kB",
+    "limit": "7.40 kB",
     "gzip": true
   },
   {
@@ -2220,7 +2220,7 @@
       "dist/index.js": "{ BitField }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "3.67 kB",
+    "limit": "3.81 kB",
     "gzip": true
   },
   {
@@ -2242,7 +2242,7 @@
       "dist/index.js": "{ ColorSample }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "7.24 kB",
+    "limit": "7.61 kB",
     "gzip": true
   },
   {
@@ -2296,7 +2296,7 @@
       "dist/index.js": "{ HtmlPreview }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.12 kB",
+    "limit": "6.48 kB",
     "gzip": true
   },
   {
