@@ -43,6 +43,32 @@ describe("sortRows", () => {
     expect(sortRows(days, (d) => d, "ascending").map((d) => d.getDate())).toEqual([1, 2, 5]);
     expect(sortRows(days, (d) => d, "descending").map((d) => d.getDate())).toEqual([5, 2, 1]);
   });
+  it("puts NaN and invalid dates last with the empty values, in either direction", () => {
+    const nums = [3, Number.NaN, 1, Number.NaN, 2, null, 0];
+    expect(sortRows(nums, (v) => v, "ascending").slice(0, 4)).toEqual([0, 1, 2, 3]);
+    expect(sortRows(nums, (v) => v, "descending").slice(0, 4)).toEqual([3, 2, 1, 0]);
+    expect(
+      sortRows(nums, (v) => v, "ascending")
+        .slice(4)
+        .every((v) => v === null || Number.isNaN(v)),
+    ).toBe(true);
+    const bad = new Date(Number.NaN);
+    const dates = [new Date(2026, 0, 5), bad, new Date(2026, 0, 1), bad, new Date(2026, 0, 2)];
+    expect(sortRows(dates, (d) => d, "ascending").map((d) => d.getDate())).toEqual([
+      1,
+      2,
+      5,
+      Number.NaN,
+      Number.NaN,
+    ]);
+    expect(sortRows(dates, (d) => d, "descending").map((d) => d.getDate())).toEqual([
+      5,
+      2,
+      1,
+      Number.NaN,
+      Number.NaN,
+    ]);
+  });
   it("sorts booleans false first and bigints as numbers", () => {
     expect(sortRows([true, false, true], (v) => v, "ascending")).toEqual([false, true, true]);
     expect(sortRows([10n, -2n, 9007199254740993n, -10n, 3n], (v) => v, "ascending")).toEqual([
