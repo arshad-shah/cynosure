@@ -95,6 +95,27 @@ export const StopsAtTheLimits: Story = {
   },
 };
 
+/** Reaching a limit disables the pressed button: focus moves to the other one instead of falling to the page. */
+export const FocusStaysAtTheLimits: Story = {
+  render: () => <Alone start={{ kind: "percent", value: 700 }} />,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const zoomIn = canvas.getByRole("button", { name: "Zoom in" });
+    const zoomOut = canvas.getByRole("button", { name: "Zoom out" });
+    zoomIn.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(zoomOf(canvasElement)).toEqual({ kind: "percent", value: 800 });
+    await expect(zoomIn).toBeDisabled();
+    await expect(zoomOut).toHaveFocus();
+    // And back down to the least: zoom in takes the focus.
+    for (let i = 0; i < 20 && !(zoomOut as HTMLButtonElement).disabled; i++)
+      await userEvent.keyboard("{Enter}");
+    await expect(zoomOf(canvasElement)).toEqual({ kind: "percent", value: 25 });
+    await expect(zoomIn).toHaveFocus();
+    // The toolbar's one tab stop follows the focus.
+    await expect(zoomIn).toHaveAttribute("tabindex", "0");
+  },
+};
+
 export const LimitsOfItsOwn: Story = {
   render: () => (
     <>

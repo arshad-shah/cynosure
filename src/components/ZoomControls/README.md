@@ -33,6 +33,7 @@ Zoom out, the current percent (a menu of fit modes and preset percents) and zoom
 - The menu button reads "Zoom 125%"; the current choice is checked.
 - A PanZoomCanvas applies every choice with its handle's `zoom(setting)`: a percent zooms around the centre, `fit-page` fits its `bounds`, `fit-width` fits their width. A DocumentViewport takes the setting as its `zoom`.
 - Actual size is disabled when 100% is outside `min` and `max`.
+- Zoom in or out disables at its limit; if it had focus, focus moves to the other one rather than falling to the page.
 
 ## Tokens
 
