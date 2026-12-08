@@ -1,5 +1,38 @@
 # @arshad-shah/cynosure
 
+## 0.10.0
+
+### Minor Changes
+
+- a419500: Checkbox and Switch take `readOnly`: the control stays focusable and is submitted, is announced as read-only, and a click or Space changes nothing. A read-only Checklist uses it, so its checkboxes are no longer announced as ones that can be ticked.
+- 93bb0a9: SegmentedControl's selected pill now has corners concentric with its track: the pill's radius is the track's radius minus the track's padding, so the two curves line up at the first and last segment at every size, with any theme roundness and with `--cy-segmented-control-radius`. Before, the two radii were worked out separately and drifted apart (most visibly with a custom track radius). The `radius.segment` theme token, which only fed the old calculation, is removed; theme roundness (`createTheme({ radius })`) still scales the control.
+- 68e06fc: VirtualList has type-ahead, as the WAI-ARIA listbox pattern recommends: pass `getText` (a row's text) and typing letters moves focus to the next usable row starting with them, scrolling to it even when it is far down the list. Letters typed quickly make a word and the same letter again cycles through the rows it begins; it moves focus only and never changes the selection. In a `multiple` list Ctrl/Cmd+A still chooses every row.
+
+### Patch Changes
+
+- a419500: Calendar (and DateField's picker) treats a `value` that is not a real date, such as "2026-02-30", as no value: it keeps its Tab stop on a day and its keys work, where before no day could be focused and the arrow keys threw.
+- 68e06fc: PanZoomCanvas, SignaturePad and the other components that measure themselves with `useCanvasSize` no longer throw where `matchMedia` is missing (an old engine or a test environment such as jsdom); they are measured on resize only there. The hook also stays at 0 by 0 instead of throwing when its element is not rendered.
+- 68e06fc: Overlays rendered inside a closed shadow root (an extension's content script, for example) no longer close on every press inside them. The page only sees such a press on the shadow host, so Popover, Menu, Select, Dialog and the other overlays now also listen inside the shadow roots they live in and decide there; a press on the host itself or elsewhere in the page still closes them, and a Dialog's backdrop press is recognised inside a closed root too.
+- a419500: A required Combobox no longer shows the browser's own "fill in this field" bubble beside its `labels.required` message: only the chosen value is checked, and the input carries `aria-required`. TextField draws its required marker for `aria-required` alone, without the native check.
+- a419500: DataGrid's Ctrl+A (Cmd+A) selects every row or cell with Caps Lock on too.
+- e61c991: `@arshad-shah/detent` is no longer bundled into the package: Cynosure imports the installed copy, so a product that also uses detent ships it once, and detent fixes reach products without a Cynosure release. The inline stylesheet's type is now `string` (the `.d.ts` no longer holds the whole stylesheet as a literal type), and the data modules `styles/generated-css` and `icons/keywords` no longer ship a source map (about 370 kB less in the package).
+- a419500: FileDrop counts a drag out only as it counted it in (file drags, on an enabled zone) and never below zero, so the highlight no longer drops while files are still over the zone; a remove the app does not carry out no longer moves focus later, when the list next changes; and two refusals with the same text are both listed.
+- 68e06fc: A modal Popover's Tab trap and the first focus of Dialog and Popover now find every control Tab can reach: selects, editable regions (`contenteditable`), frames, a disclosure's `summary`, and audio or video with controls. Controls disabled by a disabled `fieldset` are no longer counted as Tab stops, so focus is never sent to a control that cannot take it.
+- 68e06fc: On Safari, pressing Escape or a shortcut while an input method is composing text (Chinese, Japanese, Korean…) no longer closes the open overlay or fires the shortcut: dismissal and `useHotkey` now recognise Safari's composing keys (keyCode 229) as well as `isComposing`, through the same check the rest of the library uses.
+- 68e06fc: A theme that writes its motion durations in seconds (`--cy-motion-slow: .3s`) now animates SortableList's and Tabs' reorder for the intended time: the duration was read as 0.3 milliseconds instead of 300. Durations in milliseconds behave as before.
+- 68e06fc: A remembered value (CommandPalette's `recentKey`, AppShell's `navCollapsedKey`) read from async storage such as `chrome.storage` no longer causes an unhandled promise rejection when the stored text cannot be parsed; the text is ignored and the default is kept, as it already was for synchronous storage.
+- a419500: TextArea's counter is no longer re-announced on every key: it is read with the field and announced only as the text nears `maxLength`. ProgressOverlay announces its status at each quarter of the way and at the end instead of at every step.
+- a419500: Rating no longer sets a value when a finger that lands on the stars starts a page scroll: a tap rates when the finger lifts where it landed (a mouse or pen still rates on the press). A form reset now restores `defaultValue` even without `name`.
+- a419500: TextField no longer shows its Clear button on a read-only field, and SearchField no longer clears a read-only field on Escape.
+- 68e06fc: `useCynosureTheme().resolveColor` returns `""` when the element it resolves from is not in the page (just created, or already removed), as it does on the server. It used to return black (`#000000`), which a chart or canvas would then draw with.
+- a419500: SearchField leaves Escape on an empty field to its container instead of consuming it and blurring to the page, so a Popover or Dialog holding the field closes on Escape.
+- a419500: SegmentedControl works with any option value: a value with a quote, space or other punctuation no longer breaks Home and End or the segment ids (they are escaped as Tabs escapes its ids).
+- 68e06fc: Table and DataGrid sort a column holding `NaN` or an invalid Date reliably: those cells now go last with the empty ones, in either direction. Before, they compared inconsistently with the other values, so the rest of the column could come out in a scrambled order.
+- a419500: TimeField's picker keeps both choices when two columns are scrolled by hand and come to rest close together; before, the second column to settle put the first one back.
+- a419500: VirtualList's section headings (`isHeader`) are no longer disabled options: they are read as text between the options, and the options' position and count (`aria-posinset`, `aria-setsize`) leave them out, so "3 of 60" means the third of sixty rows.
+- a419500: VirtualList's Ctrl+A (Cmd+A) chooses every row with Caps Lock on too.
+- a419500: ZoomControls keeps focus when zoom in or zoom out reaches its limit and disables: focus moves to the other button instead of falling to the page.
+
 ## 0.9.0
 
 ### Minor Changes
