@@ -77,6 +77,16 @@ describe("useDismiss", () => {
     expect(close).not.toHaveBeenCalled();
   });
 
+  it("leaves an Escape that ends an input method's composition alone, Safari's keyCode 229 included", () => {
+    const close = vi.fn();
+    const { getByText } = render(<Layer name="one" onClose={close} />);
+    fireEvent.keyDown(getByText("one inner"), { key: "Escape", isComposing: true });
+    fireEvent.keyDown(getByText("one inner"), { key: "Escape", keyCode: 229 });
+    expect(close).not.toHaveBeenCalled();
+    fireEvent.keyDown(getByText("one inner"), { key: "Escape" });
+    expect(close).toHaveBeenCalledWith("escape");
+  });
+
   it("closes on a pointer down outside, not inside or on the trigger", () => {
     const close = vi.fn();
     const { getByText } = render(

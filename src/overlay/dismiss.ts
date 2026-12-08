@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useRef } from "react";
 import { deepActiveElement } from "../foundations/focus.js";
+import { isComposing } from "../foundations/keys.js";
 
 export type DismissReason = "escape" | "outside";
 
@@ -47,7 +48,7 @@ function topmost(pointer = false): Layer | undefined {
 
 function onKeyDown(event: KeyboardEvent) {
   // Components that handle Escape themselves (an open Select list) prevent default; leave those alone.
-  if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
+  if (event.key !== "Escape" || event.defaultPrevented || isComposing(event)) return;
   const top = topmost();
   if (!top) return;
   event.preventDefault();

@@ -66,6 +66,16 @@ describe("useHotkey", () => {
     expect(hit).toHaveBeenCalledTimes(1);
   });
 
+  it("ignores keys that belong to an input method's composition, Safari's keyCode 229 included", () => {
+    const hit = vi.fn();
+    const { getByText } = render(<Listen combo="mod+k" onHit={hit} />);
+    fireEvent.keyDown(getByText("elsewhere"), { key: "k", ctrlKey: true, isComposing: true });
+    fireEvent.keyDown(getByText("elsewhere"), { key: "k", ctrlKey: true, keyCode: 229 });
+    expect(hit).not.toHaveBeenCalled();
+    fireEvent.keyDown(getByText("elsewhere"), { key: "k", ctrlKey: true });
+    expect(hit).toHaveBeenCalledTimes(1);
+  });
+
   it("ignores events already handled, and can be switched off", () => {
     const hit = vi.fn();
     const { getByText, rerender } = render(<Listen combo="mod+k" onHit={hit} />);
