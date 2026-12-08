@@ -25,6 +25,7 @@ Node 24 (`.nvmrc`), pnpm via `packageManager` (installs refuse versions younger 
 ## Agent setup (Claude Code)
 
 Shared in `.claude/`, so every machine and agent works the same way:
+
 - **Hooks** (`.claude/settings.json`):
   - At session start, `cy progress` prints the current task and next step.
   - After every Edit or Write, Biome formats the file (`.claude/hooks/format.mjs`).
