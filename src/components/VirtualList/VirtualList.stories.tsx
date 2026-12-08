@@ -138,6 +138,11 @@ export const MultipleSelection: Story = {
     await expect(args.onSelectionChange).toHaveBeenLastCalledWith(["c", "d", "e"]);
     await userEvent.keyboard("{Control>}a{/Control}");
     await expect(args.onSelectionChange).toHaveBeenLastCalledWith(["a", "c", "d", "e"]);
+    // With Caps Lock on the key is "A": it still chooses every row.
+    await userEvent.click(canvas.getByRole("option", { name: "Alpha" }));
+    await expect(args.onSelectionChange).toHaveBeenLastCalledWith(["c", "d", "e"]);
+    await userEvent.keyboard("{Control>}A{/Control}");
+    await expect(args.onSelectionChange).toHaveBeenLastCalledWith(["a", "c", "d", "e"]);
   },
 };
 

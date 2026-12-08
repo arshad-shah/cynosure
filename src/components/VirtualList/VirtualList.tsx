@@ -440,7 +440,9 @@ export function VirtualList<T>({
         if (onAction) onAction(items[stop] as T, stop);
         else toggle(stop);
         return;
+      // Caps Lock (or Shift) makes the key "A".
       case "a":
+      case "A":
         if (multi && (event.ctrlKey || event.metaKey)) {
           event.preventDefault();
           choose(keys.filter((_, i) => !off(i)));
