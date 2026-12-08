@@ -299,12 +299,23 @@ export function scaffoldComponent(
   );
   const sizes = join(root, ".size-limit.json");
   const budget = JSON.parse(readFileSync(sizes, "utf8")) as object[];
-  budget.push({
-    name: `${Name} (JS + CSS)`,
-    path: [`dist/${group}/${Name}/${Name}.js`, `dist/styles/${k}.css`],
-    limit: "3 kB",
-    gzip: true,
-  });
+  // Import cost (the bundler follows every import, detent included; React is the app's) and the stylesheets the
+  // manifest lists for it. `pnpm size` says when the CSS list needs another file; set both limits to what it measures.
+  budget.push(
+    {
+      name: Name,
+      import: { "dist/index.js": `{ ${Name} }` },
+      ignore: ["react", "react-dom", "react/jsx-runtime"],
+      limit: "3 kB",
+      gzip: true,
+    },
+    {
+      name: `${Name} CSS`,
+      path: ["dist/styles/base.css", `dist/styles/${k}.css`],
+      limit: "3 kB",
+      gzip: true,
+    },
+  );
   writeFileSync(sizes, `${JSON.stringify(budget, null, 2)}\n`);
   return Object.keys(files).map((f) => join(dir, f));
 }

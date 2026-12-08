@@ -1,7 +1,7 @@
 /** `cy check`: every Cynosure convention as a rule. Pure: returns violations, never exits. */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
-import ts from "typescript";
+import ts from "@typescript/typescript6";
 import { COMPONENT_GROUPS, componentGroups } from "../../component-groups";
 
 export interface Violation {

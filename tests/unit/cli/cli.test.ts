@@ -407,7 +407,7 @@ describe("cy new component", () => {
     );
     expect(
       JSON.parse(readFileSync(join(root, ".size-limit.json"), "utf8")).map((e: { name: string }) => e.name),
-    ).toContain("ScaffoldProbe (JS + CSS)");
+    ).toEqual(expect.arrayContaining(["ScaffoldProbe", "ScaffoldProbe CSS"]));
     expect(new Set(rules(root))).toEqual(new Set(["scaffold-todo"]));
     // TypeScript's own entry through Node: the .bin shim is a .cmd file on Windows, which execFileSync cannot run.
     execFileSync(process.execPath, [join(repo, "node_modules/typescript/bin/tsc"), "-p", root], {

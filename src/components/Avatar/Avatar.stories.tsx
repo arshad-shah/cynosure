@@ -17,8 +17,9 @@ const STATUSES = ["online", "away", "busy", "offline"] as const;
 /** A picture that loads without the network. */
 const PICTURE =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%23245'/%3E%3Ccircle cx='32' cy='26' r='12' fill='%23fc9'/%3E%3C/svg%3E";
-/** A real address with no picture behind it. */
-const MISSING = "/no-such-avatar-picture.png";
+/** A picture that cannot be decoded. It fails without the network: under CI load a 404 from the test server could
+ * take longer than `waitFor`'s second (Firefox, 2026-12-08). */
+const MISSING = "data:image/png;base64,bm90IGFuIGltYWdl";
 
 const meta = preview.meta({
   title: "Components/Feedback and display/Avatar",
