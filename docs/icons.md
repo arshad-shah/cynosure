@@ -37,7 +37,7 @@ import { puzzle } from "@arshad-shah/cynosure/icons";
 - `icons` is the frozen record behind it, keyed by name (`IconName` is the union of the names), for listing or validating names up front.
 - This entry brings **every** icon with it (about 27 kB gzipped once bundled), which is why it is separate: the main entry and `@arshad-shah/cynosure/icons` never import it, so importing icons one by one stays tree-shaken. Use it only where names arrive at run time.
 
-**Adding one:** draw it on a 24 grid with strokes only, export the SVG, then run `pnpm cy new icon <name> --from icon.svg --category <category>`. In the generated file, set `motion` and mark the moving part `animate: true`. The generator stores the path data as small as it draws identically (svgo's path pass); after editing an icon by hand, run `pnpm icons:optimize`, which keeps a shorter form only when it renders to the same pixels, and `pnpm verify` checks that nothing is left to shorten. See `src/icons/AGENTS.md`. The by-name entry's budget is measured as one bundle by `tools/icons-size.ts`, which `pnpm size` runs after size-limit (size-limit's file plugin gzips each module on its own and overstated it about five times): when new icons push it over, raise `ICONS_BY_NAME_BUDGET` there to what it prints.
+**Adding one:** draw it on a 24 grid with strokes only, export the SVG, then run `pnpm cy new icon <name> --from icon.svg --category <category>`. In the generated file, set `motion` and mark the moving part `animate: true`. The generator stores the path data as small as it draws identically (svgo's path pass); after editing an icon by hand, run `pnpm icons:optimize`, which keeps a shorter form only when it renders to the same pixels, and `pnpm verify` checks that nothing is left to shorten. See `src/icons/AGENTS.md`. The by-name entry has a budget in `.size-limit.json` (`icons/by-name`), measured as one bundle like every other: when new icons push it over, raise its `limit` to what `pnpm size` prints plus about 3%.
 
 ## Brand marks
 
@@ -58,6 +58,7 @@ Brands let their logos be used only as they publish them, so these are never red
 The marks come from [Simple Icons](https://simpleicons.org) (CC0). The trademarks remain their owners'. The list is `tools/brands.json`; regenerate with `node --import tsx tools/brands.ts <unpacked simple-icons package>`.
 
 **Not included, at the owners' request:** some companies ask icon sets not to carry their marks. Use their own brand kits instead:
+
 - LinkedIn: <https://brand.linkedin.com/>
 - Slack: <https://slack.com/media-kit>
 - OpenAI: <https://openai.com/brand>
