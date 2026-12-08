@@ -28,7 +28,7 @@ import { Rating } from "@arshad-shah/cynosure";
 <Rating label="Your rating" value={stars} onChange={setStars} step={0.5} />  // interactive
 ```
 
-A rating with `value` and no `onChange` is read-only: one image, named "Rated 4.3 out of 5", with no focus stop. Give it `onChange` (or `defaultValue`) to make it interactive. `step` sets what keys, hover and taps move by: `1` for whole stars, `0.5` for halves. With `name` the value submits with a form.
+A rating with `value` and no `onChange` is read-only: one image, named "Rated 4.3 out of 5", with no focus stop. Give it `onChange` (or `defaultValue`) to make it interactive. `step` sets what keys, hover and taps move by: `1` for whole stars, `0.5` for halves. With `name` the value submits with a form; a form reset brings back `defaultValue`, with or without `name`.
 
 <Canvas of={Stories.HoverPreviewsPreciselyAndClickSets} />
 
@@ -45,7 +45,8 @@ A rating with `value` and no `onChange` is read-only: one image, named "Rated 4.
 | <kbd>Page Up</kbd>, <kbd>Page Down</kbd> | A whole star more or less |
 | <kbd>Home</kbd>, <kbd>End</kbd> | The least (one step) and the most |
 | Pointer over the stars | Previews the value under the pointer: the star it is over (the nearest one in a gap), stepped across that star's shape; past the last star it stays at the most |
-| Press, tap | Sets the value where it lands |
+| Mouse or pen press | Sets the value where it lands |
+| Tap | Sets the value when the finger lifts where it landed; a finger that moves (a scroll) sets nothing |
 
 - **Role:** interactive, a `slider` named by `label`, with `aria-valuenow` and `aria-valuetext` ("3.5 out of 5"). Read-only, a single `img` named "Rated 4.3 out of 5" (`labels.rated`).
 - **Exact drawing:** each star is Facet's `star` outline with a filled copy clipped to the filled part, measured across the star's drawn shape, so 0.3 of a star looks like 30%.
@@ -55,7 +56,7 @@ A rating with `value` and no `onChange` is read-only: one image, named "Rated 4.
 
 ## Touch
 
-The row of stars is the hit target: at least 24px tall, and 44px on touch screens. A tap sets the value where the finger lands.
+The row of stars is the hit target: at least 24px tall, and 44px on touch screens. A tap sets the value where the finger lands, once it lifts without moving: a page scroll that starts on the stars leaves the rating alone.
 
 ## Theming
 
