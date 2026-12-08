@@ -96,7 +96,7 @@ Then register it in the product's `.mcp.json`, and start it (`node tools/cynosur
 Storybook's own Claude Code plugin adds Storybook's skills (looking up component docs, writing and testing stories) to every project. It is experimental and not yet in Claude's marketplace, so add Storybook's marketplace first:
 
 ```sh
-claude plugin marketplace add storybookjs/storybook --scope user
+claude plugin marketplace add storybookjs/mcp@main --scope user
 claude plugin install storybook@storybook --scope user
 claude plugin list
 ```
