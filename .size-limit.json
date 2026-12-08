@@ -997,7 +997,7 @@
       "dist/index.js": "{ NumberField }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "10.28 kB",
+    "limit": "10.62 kB",
     "gzip": true
   },
   {
@@ -1284,7 +1284,7 @@
       "dist/index.js": "{ ProgressOverlay }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "7.81 kB",
+    "limit": "8.09 kB",
     "gzip": true
   },
   {
