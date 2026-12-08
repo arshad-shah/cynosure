@@ -49,10 +49,10 @@ Shared in `.claude/`, so every machine and agent works the same way:
 
 ## Git, branches and publishing
 
-- Work on branch `next`. Commits are conventional (`feat(button): …`) and carry **no AI attribution** (no Co-Authored-By or "Generated with" lines).
+- Work on a feature branch off `main` named for the change (`fix/…`, `feat/…`, `refactor/…`, `perf/…`, `docs/…`, `chore/…`) and open one pull request into `main` per branch. Commits are conventional (`feat(button): …`) and carry **no AI attribution** (no Co-Authored-By or "Generated with" lines).
 - Push with the personal account: `gh auth switch -h github.com -u arshad-shah`, `git push`, then `gh auth switch -h github.com -u ShahA_hmh`.
 - **Never** publish to npm, deprecate the old `cynosure-*` packages or merge to `main` without Arshad's explicit go-ahead.
-- Storybook and the documentation site are published at https://docs.arshadshah.com/cynosure/ (Storybook under `/storybook/`). The `arshad-shah/docs` repository builds them with `pnpm build:site` from the Cynosure commit pinned in its `sources.json`; after a release, move the pin there to the published commit (`node scripts/pin.mjs cynosure <sha>`) so the site matches npm. The old address, cynosure.arshadshah.com, redirects there. The release still moves the `docs-live` branch, which fed the old site; never push to it by hand.
+- Storybook and the documentation site are published at https://docs.arshadshah.com/cynosure/ (Storybook under `/storybook/`). The `arshad-shah/docs` repository builds them with `pnpm build:site` from the Cynosure commit pinned in its `sources.json`; the release asks that repository to move the pin to the published commit (`tools/publish.sh`, a `docs-sync` dispatch; by hand with `node scripts/pin.mjs cynosure <sha>` there when the `DOCS_DISPATCH_TOKEN` secret is missing), so the site matches npm. Changes in the docs repository go through a pull request. The old address, cynosure.arshadshah.com, redirects there. `docs-live` fed the old site and is no longer moved.
 
 ## End of every session
 

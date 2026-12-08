@@ -56,7 +56,7 @@ export interface DocsConfig {
   /** The branch "Edit this page" and source links point at. Default: `main`. */
   branch?: string;
   /**
-   * Where the site is published, e.g. `https://cynosure.arshadshah.com`, or `https://docs.example.com/product` when
+   * Where the site is published, e.g. `https://product.example.com`, or `https://docs.example.com/product` when
    * it is served under a sub-path. `DOCS_URL` at build time overrides it.
    */
   url: string;
