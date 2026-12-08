@@ -29,7 +29,7 @@ export interface SearchFieldProps extends Omit<TextFieldProps, "type" | "iconSta
   trailing?: ReactNode;
 }
 
-/** TextField preset for search: search icon, clearable, Enter submits, Escape clears then blurs. */
+/** TextField preset for search: search icon, clearable, Enter submits, Escape clears (an empty field leaves Escape to its container). */
 export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField(
   { onSubmit, clearable = true, onKeyDown, trailing, addonEnd, ...rest },
   forwarded,
@@ -68,12 +68,11 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
           onSubmit?.(input.value);
         }
         // Escape while an IME composes belongs to the IME (it cancels the composition), not to the field.
-        if (e.key === "Escape" && !isComposing(e)) {
+        // An empty or read-only field leaves Escape to whatever holds it (a Popover or Dialog closes on it).
+        if (e.key === "Escape" && !isComposing(e) && input.value && !input.readOnly) {
           e.preventDefault();
-          if (input.value) {
-            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, "");
-            input.dispatchEvent(new Event("input", { bubbles: true }));
-          } else input.blur();
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, "");
+          input.dispatchEvent(new Event("input", { bubbles: true }));
         }
       }}
     />
