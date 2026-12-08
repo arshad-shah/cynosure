@@ -58,4 +58,4 @@ export const App = () => (
 - **Feedback and display:** Notice, EmptyState, ErrorBoundary, ProgressBar, Steps, LoadingDots, Skeleton, DescriptionList, Stat, List, Table, Text, Heading, Prose, Avatar (`AvatarGroup`), IconTile, Image, CodeBlock, Announcer (`useAnnounce`), Badge, Kbd, Field, DataGrid, HighlightedText, ChatMessage, QRCode, DeviceFrame, ColorSample, HtmlPreview. **Theme:** CynosureTheme, useColorMode, themeInitScript, createTheme.
 - **Build:** optional Vite and Astro adapters (`@arshad-shah/cynosure/vite`, `@arshad-shah/cynosure/astro`), React-free tokens (`@arshad-shah/cynosure/tokens`) and self-hosted Hanken Grotesk (`fonts/hanken.css`).
 
-> Status: pre-release (`0.x`), developed on `next`. Releases publish to npm from `main` through GitHub Actions (see [Release](docs/release.md)).
+> Status: pre-release (`0.x`), developed on feature branches into `main`. Releases publish to npm from `main` through GitHub Actions (see [Release](docs/release.md)).

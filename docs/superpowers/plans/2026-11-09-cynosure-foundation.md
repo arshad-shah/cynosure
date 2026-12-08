@@ -39,12 +39,14 @@
 ### Task 1: Reset repo to the single-package skeleton
 
 **Files:**
+
 - Delete: `packages/`, `apps/`, `turbo.json`, `pnpm-workspace.yaml`, old `.storybook/`, `.size-limit.cjs`, `scripts/`, `wrangler.toml`, `storybook-static/`, `docs/specs/`, old files in `docs/superpowers/{specs,plans}` (keep the two 2026-11-09 files), `.changeset/*.md`.
 - Keep: `brand/`, `LICENSE`, `.gitignore` (add `.superpowers/`, `dist/`, `storybook-static/`, `coverage/`, `__screenshots__/__diff__/`).
 - Create: `package.json`, `tsconfig.json`, `biome.json`, `vite.config.ts`, `src/index.ts`, `.changeset/config.json`, `.size-limit.json`, `.npmrc` (`engine-strict=true`), `.nvmrc` (`24`).
 - Test: `tests/unit/package.test.ts`
 
 **Interfaces:**
+
 - Produces scripts: `build`, `typecheck`, `lint`, `test` (unit), `test:stories` (browser), `test:visual`, `storybook`, `build-storybook`, `size`, `check` (= `cy check`), `cy` (= `node --import tsx tools/cli/index.ts`), `verify` (all gates in order).
 - Produces `exports`: `"."`, `"./icons"`, `"./styles.css"`, `"./styles/*.css"`, `"./styles.inline"`, `"./vite"` (stub until Plan 2), `"./package.json"`.
 
@@ -58,10 +60,12 @@
 ### Task 2: Token schema, `createTheme`, `themeToCss`
 
 **Files:**
+
 - Create: `src/tokens/schema.ts`, `src/tokens/defaults.ts`, `src/tokens/color.ts` (OKLCH parse, convert, contrast), `src/tokens/create-theme.ts`, `src/tokens/to-css.ts`, `src/tokens/index.ts`
 - Test: `tests/unit/tokens.test.ts`
 
 **Interfaces:**
+
 - Produces:
   - `type Scale = "compact" | "comfortable" | "spacious" | number`
   - `interface ThemeInput { accent?: string; scale?: Scale; radius?: number; font?: Partial<Record<"sans"|"mono"|"display", string>>; star?: boolean | { size: number }; motion?: "reduced" | Partial<MotionTokens>; tokens?: DeepPartial<GlobalTokens>; components?: DeepPartial<ComponentTokens> }`
@@ -90,10 +94,12 @@
 ### Task 3: Base CSS, `CynosureTheme`, `useColorMode`
 
 **Files:**
+
 - Create: `src/styles/base.css` (scoped reset for `.cy-*`, focus ring, reduced motion, hit-target utility `.cy-hit`), `src/styles/inline.ts` (`export const css: string; export function createStyleSheet(): CSSStyleSheet`), `src/theme/CynosureTheme.tsx`, `src/theme/use-color-mode.ts`, `src/theme/theme.css`, `src/theme/CynosureTheme.stories.tsx`, `src/theme/README.md`
 - Test: `tests/unit/color-mode.test.ts`, plus story play tests
 
 **Interfaces:**
+
 - Consumes: `createTheme`, `themeToCss`, `Theme` (Task 2).
 - Produces:
   - `<CynosureTheme theme?: Theme mode?: "light"|"dark"|"system" contrast?: "normal"|"more"|"system" target?: "self"|"document" as?: "div"|"span" className? style? children />`. It renders `<div class="cy-theme" data-cy-mode data-cy-contrast>` with the theme's custom properties inline on itself. `target="document"` sets attributes and properties on `document.documentElement` in an effect and cleans up on unmount.
@@ -115,9 +121,11 @@
 ### Task 4: Storybook workbench and the browser test harness
 
 **Files:**
+
 - Create: `.storybook/main.ts`, `.storybook/preview.tsx`, `.storybook/manager.ts`, `.storybook/cynosure-theme.ts` (branded manager using `brand/cynosure-lockup.svg`), `.storybook/decorators/hostile-host.tsx`, `vitest.config.ts` (projects: `unit` on node, `stories` on browser with Playwright `chromium`, `firefox`, `webkit`), `src/docs/Introduction.mdx`, `src/docs/Foundations.mdx` (tokens table generated from `createTheme()`, modes, motion).
 
 **Interfaces:**
+
 - Produces toolbar globals:
   - `mode` (light/dark/system)
   - `contrast` (normal/more)
@@ -136,6 +144,7 @@
 ### Task 5: Icon foundation and the Facet icon set
 
 **Files:**
+
 - Create:
   - `src/icons/types.ts` (`interface IconData { name: string; body: IconNode[]; star?: { x: number; y: number; size?: number }; motion?: IconMotion }`, where `IconNode = ["path", {d:string}] | ["rect", {...}] | ["circle", {...}]` and `IconMotion = "tilt"|"rotate"|"flip"|"draw"|"lift"|"drop"|"spin"|"pop"|"nudge"|"slide"`)
   - `src/icons/<name>.ts` for: search, close, check, copy, chevron-down, chevron-right, plus, sliders, trash, download, menu, moon, sun, info, warning, external, folder, code, tree, expand, collapse, retry, arrow-up, arrow-down. Paths come from the approved mockup at `.superpowers/brainstorm/74991-1794227541/content/icon-style.html` (Facet set `F`); for icons not in the mockup, draw in the same grammar.
@@ -145,6 +154,7 @@
 - Test: `tests/unit/icons.test.ts`, plus Icon story play tests
 
 **Interfaces:**
+
 - Produces `<Icon icon={IconData} label?: string size?: "sm"|"md"|"lg"|number />`. Without `label` it is `aria-hidden="true"`; with `label` it gets `role="img"` and `aria-label`. The star fills with `var(--cy-icon-star, var(--cy-color-accent))`. The stroke width comes from token `--cy-icon-stroke` (default 1.75).
 - Component tokens: `icon: { size-sm: 14px; size-md: 16px; size-lg: 20px; stroke: 1.75; star: accent }`.
 
@@ -163,10 +173,12 @@
 ### Task 6: ButtonBase, Button and IconButton (the reference component)
 
 **Files:**
+
 - Create: `src/foundations/ButtonBase/{ButtonBase.tsx,README.md}`, `src/components/Button/{Button.tsx,button.css,Button.stories.tsx,README.md,index.ts}`, `src/components/IconButton/{IconButton.tsx,IconButton.stories.tsx,README.md,index.ts}`.
 - Modify: `src/index.ts` (exports) and `.size-limit.json` (budget: Button JS + CSS ≤ 3 kB gzip).
 
 **Interfaces:**
+
 - Consumes: Icon (Task 5) and tokens (Task 2).
 - Produces:
   - `ButtonBase`: a `<button>` with `type` defaulting to `"button"`, ref forwarding, and a `data-pressed` mirror of `aria-pressed`.
@@ -200,6 +212,7 @@
 ### Task 7: `cy` CLI (generators and convention checker)
 
 **Files:**
+
 - Create:
   - `tools/cli/index.ts` (`createCLI({ name: "cy", commands: [newCmd, check, progress] })`)
   - `tools/cli/commands/{new-component.ts,new-icon.ts,new-token.ts,check.ts,progress.ts}`
@@ -208,6 +221,7 @@
 - Test: `tests/unit/cli/*.test.ts` (each runs in a temp copy of fixture trees)
 
 **Interfaces:**
+
 - Consumes: `defineCommand` and `createCLI` from `@arshad-shah/clif` (devDependency); `validateIcon` (Task 5).
 - Produces commands:
   - `cy new component <Name> --kind foundation|composite`: creates the files and adds exports to `src/index.ts`, the CSS entry list in `tools/build-css.ts`, and a size-limit entry. It is idempotent: it refuses if the component exists.
@@ -237,6 +251,7 @@
 ### Task 8: Agent files, docs and the progress doc
 
 **Files:**
+
 - Create:
   - `AGENTS.md` (root rules: commands, gates, conventions, publishing and branch policy, account switching for pushes, "update PROGRESS.md and push at the end of every session")
   - `CLAUDE.md` (single line `@AGENTS.md`)
@@ -253,6 +268,7 @@
 ### Task 9: CI, visual baselines, GitHub Pages, push
 
 **Files:**
+
 - Create:
   - `.github/workflows/ci.yml` (push and PR: pnpm install with cache, `pnpm exec playwright install --with-deps`, then `check`, `lint`, `typecheck`, `test`, `test:stories` with `CY_VISUAL=1`, `build`, `publint`, `attw --pack . --profile esm-only`, `size`; it uploads `__screenshots__/__diff__` on failure)
   - `.github/workflows/pages.yml` (push to `next` and `main`: `build-storybook`, then `actions/upload-pages-artifact`, then `actions/deploy-pages`)

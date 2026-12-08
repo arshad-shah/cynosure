@@ -1,25 +1,36 @@
 version: 2
 updates:
   # GitHub Actions — keep pinned SHAs current. Dependabot rewrites the
-  # SHA in-place and updates the trailing `# vX` comment, so pinning
+  # SHA in-place and updates the trailing `# vX.Y.Z` comment, so pinning
   # stays both cryptographically sound AND human-readable over time.
   - package-ecosystem: github-actions
-    directory: /
+    # The workflows, and the composite setup action they share.
+    directories: ["/", "/.github/actions/*"]
     schedule:
       interval: weekly
       day: monday
+    # The same two weeks pnpm waits (minimumReleaseAge): a hijacked
+    # release is usually caught and pulled well inside that.
+    cooldown:
+      default-days: 14
     open-pull-requests-limit: 5
     groups:
       actions:
         patterns: ["*"]
 
-  # npm dependencies across the whole pnpm workspace. One weekly PR
-  # grouped per risk tier cuts review fatigue without hiding majors.
+  # npm dependencies across the whole pnpm workspace: the library (/)
+  # and the documentation site (/site). One weekly PR grouped per risk
+  # tier cuts review fatigue without hiding majors.
   - package-ecosystem: npm
-    directory: /
+    directories: ["/", "/site"]
     schedule:
       interval: weekly
       day: monday
+    # Matches pnpm-workspace.yaml: nothing younger than 14 days, except
+    # our own packages, which are trusted the day they are published.
+    cooldown:
+      default-days: 14
+      exclude: ["@arshad-shah/*"]
     open-pull-requests-limit: 10
     versioning-strategy: increase
     groups:
@@ -38,3 +49,20 @@ updates:
         update-types: [patch, minor]
     # Security updates bypass the schedule and get opened immediately.
     # Keep this default — no `ignore` for security-flagged versions.
+  # The React 18 smoke test (pnpm test:react18) has its own lockfile.
+  # It exists to run the oldest supported peer, so it takes 18.x
+  # patches and never a new major.
+  - package-ecosystem: npm
+    directory: /tests/react18
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 14
+    open-pull-requests-limit: 2
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      react18:
+        patterns: ["*"]

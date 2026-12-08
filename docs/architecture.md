@@ -13,7 +13,10 @@ src/styles       base.css (modes, inner reset) · inline.ts (CSS string + CSSSty
 src/fonts        self-hosted Hanken Grotesk (fonts/hanken.css)
 src/entries      tokens.ts: the React-free @arshad-shah/cynosure/tokens entry
 src/adapters     optional build-tool adapters (vite, astro)
-tools/           build-css.ts (Lightning CSS) · cli (cy)
+src/docs         Storybook's own pages (Introduction, Foundations) and their TokenTable
+src/test         story test helpers (hostile host, browser bridge, media, keys) and cross-component contract stories
+tools/           build-css.ts (Lightning CSS) · style-manifest.ts · cli (cy) · icon and brand scripts
+                 (icon-svgo.ts, optimize-icons.ts, brands.ts) · publish.sh (the release step)
 site/            the documentation site (its own engine; see site/README.md)
 ```
 
