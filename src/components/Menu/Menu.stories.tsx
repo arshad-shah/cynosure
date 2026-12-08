@@ -6,6 +6,7 @@ import { archive, copy, download, edit, flag, folder, share, tag, trash } from "
 import { createStyleSheet } from "../../styles/inline.js";
 import { backdrop, contrast, rgb } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
+import { pressKey } from "../../test/keys.js";
 import { shownFully } from "../../test/settle.js";
 import { Button } from "../Button/Button.js";
 import { Popover } from "../Popover/Popover.js";
@@ -25,6 +26,8 @@ const items: MenuEntry[] = [
 const meta = preview.meta({
   title: "Components/Overlays/Menu",
   component: Menu,
+  // Real Tab keys (pressKey) act on the whole page: the file runs in the serial project.
+  tags: ["serial"],
   args: {
     label: "File actions",
     items,
@@ -208,8 +211,9 @@ export const EscapeAndTabClose = meta.story({
     await expect(trigger).toHaveFocus();
     await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(isOpen(menu)).toBe(true));
-    // Tab closes the menu and moves on, like leaving the button.
-    await userEvent.tab();
+    // Tab closes the menu and moves on, like leaving the button. A real Tab key: user-event's emulated one aims at the
+    // closed menu's hidden items (src/test/keys.ts). Where nothing presses real keys (the published Storybook), stop.
+    if (!(await pressKey("Tab"))) return;
     await settledClosed(menu);
     await expect(canvas.getByRole("button", { name: "Next" })).toHaveFocus();
   },

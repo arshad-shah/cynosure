@@ -5,6 +5,7 @@ import preview from "../../../.storybook/preview";
 import { copy, edit, folder, save, search, trash } from "../../icons/index.js";
 import { createStyleSheet } from "../../styles/inline.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
+import { pressKey } from "../../test/keys.js";
 import { shownFully } from "../../test/settle.js";
 import { Button } from "../Button/Button.js";
 import { Menubar, type MenubarMenu } from "./Menubar.js";
@@ -38,6 +39,8 @@ const menus: MenubarMenu[] = [
 const meta = preview.meta({
   title: "Components/Overlays/Menubar",
   component: Menubar,
+  // Real Tab keys (pressKey) act on the whole page: the file runs in the serial project.
+  tags: ["serial"],
   args: { label: "Application", menus, onSelect: fn(), size: "md" },
   argTypes: {
     size: { control: "inline-radio", options: ["sm", "md", "lg"] },
@@ -174,7 +177,9 @@ export const EscapeReturnsFocusAndTabLeaves = meta.story({
     // Tab from inside an open menu closes it and leaves the menubar.
     await userEvent.keyboard("{ArrowDown}");
     await waitFor(() => expect(isOpen(menu)).toBe(true));
-    await userEvent.tab();
+    // A real Tab key: user-event's emulated one aims at the closed menu's hidden items (src/test/keys.ts). Where
+    // nothing presses real keys (the published Storybook), stop.
+    if (!(await pressKey("Tab"))) return;
     await settledClosed(menu);
     await expect(canvas.getByRole("button", { name: "After" })).toHaveFocus();
     // Coming back, the menubar is one tab stop: the title last used.
@@ -182,7 +187,7 @@ export const EscapeReturnsFocusAndTabLeaves = meta.story({
     await expect(view).toHaveFocus();
     await userEvent.keyboard("{ArrowDown}");
     await waitFor(() => expect(isOpen(menu)).toBe(true));
-    await userEvent.tab({ shift: true });
+    await pressKey("Tab", { shift: true });
     await settledClosed(menu);
     await expect(canvas.getByRole("button", { name: "Before" })).toHaveFocus();
   },

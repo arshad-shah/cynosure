@@ -7,14 +7,17 @@ import { bridge } from "./bridge.js";
  * real key, as in the published Storybook: the story should then stop checking what only a real key does. Another
  * test file can take focus between the press and its effect, so press again inside the check (`waitFor`) when a repeat
  * is harmless.
+ *
+ * Tab out of a menu is one of those: user-event's emulated Tab (Storybook 11) picks the next element by `tabindex`
+ * alone, so it aims at the hidden items of a menu that just closed, where a browser skips them. `shift` holds Shift.
  */
-export async function pressKey(key: string): Promise<boolean> {
+export async function pressKey(key: string, { shift = false }: { shift?: boolean } = {}): Promise<boolean> {
   const command = bridge("cyPressKey");
   if (!command) return false;
   // Test files run in iframes of one page, and a file starting in parallel focuses its own frame: a real key goes to
   // whichever frame has focus, so take it back first. Stories should still retry a press until its effect shows.
   window.focus();
-  await command(key);
+  await command(key, shift);
   return true;
 }
 

@@ -30,7 +30,7 @@ globalThis.cyHover = (el, over) => {
 };
 
 /* Stories press real keys (the browser's own scrolling, which synthetic events never start) through `pressKey`. */
-globalThis.cyPressKey = (key) => userEvent.keyboard(`{${key}}`);
+globalThis.cyPressKey = (key, shift) => userEvent.keyboard(shift ? `{Shift>}{${key}}{/Shift}` : `{${key}}`);
 
 /** Visual regression, Vitest-only: stories tagged "visual" are screenshotted when VITE_CY_VISUAL=1 (CI, Linux baselines). */
 const visual = import.meta.env.VITE_CY_VISUAL === "1";

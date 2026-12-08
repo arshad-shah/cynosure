@@ -17,7 +17,7 @@ export interface StoryRun {
  */
 export interface Bridge {
   cyHover: (el: Element | null, over: boolean) => Promise<void>;
-  cyPressKey: (key: string) => Promise<void>;
+  cyPressKey: (key: string, shift?: boolean) => Promise<void>;
   cyEmulateMedia: (media: EmulatedMedia) => Promise<void>;
   cyBeforeEach: () => void;
   cyAfterEach: (story: StoryRun) => Promise<void>;
