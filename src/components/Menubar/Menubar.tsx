@@ -85,13 +85,18 @@ export function Menubar({ label, menus, onSelect, size = "md", className, style 
     if (open === null || !(event.target as HTMLElement).closest('[role="menu"]')) return;
     if (event.key === "Tab") {
       // The menu closes itself. Tab and Shift+Tab leave the whole bar: focus its title (the bar's tab stop from now
-      // on) and take every title out of the tab order until the browser has moved focus on.
+      // on) and take every title out of the tab order until the browser has moved focus on. The menus too: the close
+      // has not rendered yet when the browser moves focus (Firefox), so the next stop after the title would be the
+      // closing menu's current item, and focus would come back to the title when it closes.
       const title = titles.current[open]?.current;
       title?.focus();
       const all = titles.current.map((t) => t.current).filter((t): t is HTMLButtonElement => !!t);
       for (const t of all) t.tabIndex = -1;
+      const menus = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="menu"]:not([inert])')];
+      for (const m of menus) m.inert = true;
       setTimeout(() => {
         if (title?.isConnected) title.tabIndex = 0;
+        for (const m of menus) m.inert = false;
       });
       return;
     }

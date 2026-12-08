@@ -1,5 +1,5 @@
 import { expect } from "vitest";
-import { commands, page, userEvent } from "vitest/browser";
+import { commands, page, server, userEvent } from "vitest/browser";
 import type { EmulatedMedia } from "../src/test/media";
 
 /* The Playwright command vitest.config.ts registers. */
@@ -30,7 +30,20 @@ globalThis.cyHover = (el, over) => {
 };
 
 /* Stories press real keys (the browser's own scrolling, which synthetic events never start) through `pressKey`. */
-globalThis.cyPressKey = (key, shift) => userEvent.keyboard(shift ? `{Shift>}{${key}}{/Shift}` : `{${key}}`);
+/*
+ * WebKit on macOS follows Safari's default: Tab reaches only text fields and lists, never a button, unless Option is
+ * held. Tab there holds Option, so it moves through every control as on the other engines and platforms.
+ */
+const macWebKit = server.browser === "webkit" && server.platform === "darwin";
+globalThis.cyPressKey = (key, shift) => {
+  const held = [...(shift ? ["Shift"] : []), ...(macWebKit && key === "Tab" ? ["Alt"] : [])];
+  return userEvent.keyboard(
+    `${held.map((k) => `{${k}>}`).join("")}{${key}}${held
+      .reverse()
+      .map((k) => `{/${k}}`)
+      .join("")}`,
+  );
+};
 
 /** Visual regression, Vitest-only: stories tagged "visual" are screenshotted when VITE_CY_VISUAL=1 (CI, Linux baselines). */
 const visual = import.meta.env.VITE_CY_VISUAL === "1";
