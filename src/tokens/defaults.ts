@@ -79,7 +79,7 @@ export const SYNTAX_HUES: Record<ThemeMode, Record<SyntaxHue, string>> = {
 /** Unscaled base values (px at comfortable scale). */
 export const BASE_GLOBAL: Omit<GlobalTokens, "scale"> = {
   control: { height: { xs: 20, sm: 26, md: 32, lg: 40 } },
-  radius: { factor: 0.3, segment: 0.22, sm: 0, md: 0, lg: 0, card: 14, full: 999 },
+  radius: { factor: 0.3, sm: 0, md: 0, lg: 0, card: 14, full: 999 },
   space: { "0": 0, "1": 2, "2": 4, "3": 6, "4": 8, "5": 12, "6": 16, "7": 20, "8": 24, "9": 32, "10": 40 },
   font: {
     sans: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',

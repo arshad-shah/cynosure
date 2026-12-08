@@ -112,7 +112,7 @@
   {
     "name": "SegmentedControl",
     "path": ["dist/components/SegmentedControl/SegmentedControl.js", "dist/styles/segmented-control.css"],
-    "limit": "2.02 kB",
+    "limit": "2.03 kB",
     "gzip": true
   },
   {

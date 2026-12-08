@@ -7,7 +7,7 @@ export const DEFAULT_SELECTOR = ":where(:root,:host)";
 export const kebab = (s: string) =>
   s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`).replace(/([a-z])(\d)/g, "$1-$2");
 const MS = new Set(["motion-fast", "motion-base", "motion-slow"]);
-const UNITLESS = /^(scale|radius-factor|radius-segment|font-weight-|font-line-height|z-)/;
+const UNITLESS = /^(scale|radius-factor|font-weight-|font-line-height|z-)/;
 
 function flatten(obj: object, prefix: string, out: [string, string][]): [string, string][] {
   for (const [k, v] of Object.entries(obj)) {

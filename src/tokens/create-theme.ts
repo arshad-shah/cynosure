@@ -50,7 +50,6 @@ function buildGlobal(input: ThemeInput): GlobalTokens {
   g.radius.card = px(g.radius.card);
   const factor = g.radius.factor * (input.radius ?? 1);
   g.radius.factor = factor;
-  g.radius.segment *= input.radius ?? 1;
   for (const k of ["sm", "md", "lg"] as const)
     g.radius[k] = Math.round(g.control.height[k] * factor * 100) / 100;
   if (input.radius === 0) g.radius.card = 0;

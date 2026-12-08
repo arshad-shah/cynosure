@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { CSSProperties } from "react";
 import { expect, fn, waitFor, within } from "storybook/test";
 import { code, moon, sun, tree } from "../../icons/index.js";
 import { contrast, textContrast } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { CynosureTheme } from "../../theme/index.js";
+import { createTheme } from "../../tokens/index.js";
 import { Button } from "../Button/Button.js";
 import { SegmentedControl } from "./SegmentedControl.js";
 
@@ -184,6 +186,46 @@ export const NameSubmitsTheValueWithItsForm: Story = {
     await expect(sent()).toEqual(["raw"]);
     form.reset();
     await waitFor(() => expect(sent()).toEqual(["tree"]));
+  },
+};
+
+export const SelectedSegmentCornersFollowTheTrack: Story = {
+  tags: ["visual"],
+  args: { defaultValue: "raw" },
+  render: (args) => (
+    <div style={{ display: "grid", gap: 12, justifyItems: "start" }}>
+      {(["xs", "sm", "md", "lg"] as const).map((size) => (
+        <SegmentedControl
+          key={size}
+          {...args}
+          name={`view-${size}`}
+          label={`View ${size}`}
+          size={size}
+          defaultValue={size === "md" ? "tree" : "raw"}
+        />
+      ))}
+      <div style={{ "--cy-segmented-control-radius": "16px" } as CSSProperties}>
+        <SegmentedControl {...args} name="view-custom" label="View custom" />
+      </div>
+      <CynosureTheme theme={createTheme({ radius: 2 })}>
+        <SegmentedControl {...args} name="view-round" label="View round" />
+      </CynosureTheme>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    // The selected pill sits inside the track's padding, so its corners must be the track's minus that padding: the
+    // two curves stay parallel at the first and the last segment, at every size, theme roundness and radius override.
+    const px = (value: string) => Number.parseFloat(value);
+    for (const group of canvasElement.querySelectorAll<HTMLElement>(".cy-segmented-control")) {
+      const track = getComputedStyle(group);
+      const segments = group.querySelectorAll<HTMLElement>(".cy-segmented-control-segment");
+      const expected = Math.max(0, px(track.borderTopLeftRadius) - px(track.paddingTop));
+      for (const segment of [segments[0], segments[segments.length - 1]] as HTMLElement[]) {
+        const style = getComputedStyle(segment);
+        await expect(px(style.borderTopLeftRadius)).toBeCloseTo(expected, 1);
+        await expect(px(style.borderBottomRightRadius)).toBeCloseTo(expected, 1);
+      }
+    }
   },
 };
 
