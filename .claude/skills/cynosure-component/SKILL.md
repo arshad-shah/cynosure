@@ -11,7 +11,7 @@ The rules live in `AGENTS.md` (root), `docs/conventions.md`, and the `AGENTS.md`
 
 - Read the README's `## Components` list and `src/foundations/AGENTS.md` (shared helpers).
 - If a component can take a prop instead of a new component existing, add the prop.
-- With `pnpm storybook` running, the Storybook MCP tools (`docs/agents.md`) list every component and its props. Ask them before reading folders by hand.
+- With `pnpm storybook` running, the Storybook MCP tools (`docs/coding-agents.md`) list every component and its props. Ask them before reading folders by hand.
 - Behaviour (drag, roving focus, type-ahead, dismiss, clamp, controllable state, reorder, sort, live announcements) comes from the helper that already does it. A second copy fails review.
 
 ## 2. Scaffold, never hand-create
@@ -24,7 +24,7 @@ The rules live in `AGENTS.md` (root), `docs/conventions.md`, and the `AGENTS.md`
 
 ## 3. Write the failing story first
 
-- Play tests drive real behaviour: pointer, keyboard (APG pattern), touch, focus, values, disabled and read-only, form reset, RTL, a11y, the hostile host. No "renders" or snapshot-only stories.
+- Stories are CSF Next (`preview.meta(…)`, `meta.story(…)`; see `docs/testing.md`). Play tests drive real behaviour: pointer, keyboard (APG pattern), touch, focus, values, disabled and read-only, form reset, RTL, a11y, the hostile host. No "renders" or snapshot-only stories.
 - Stories that emulate media or move the real pointer are tagged `serial`. Touch stories are tagged `touch` and `!dev`.
 - Run the one file: `pnpm css && CY_BROWSERS=chromium pnpm exec vitest run --project stories src/components/<Name>`. Watch it fail.
 

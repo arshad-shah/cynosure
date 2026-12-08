@@ -33,7 +33,7 @@ Shared in `.claude/`, so every machine and agent works the same way:
   - `cynosure-component`: adding components, icons, tokens and props.
   - `cynosure-bugfix`: failing test first, shared helper, changeset.
   - `cynosure-ship`: branch, commit, push, pull request.
-- **Storybook MCP:** with `pnpm storybook` running, agents query components, props and stories, and run story tests, through the `storybook` MCP server (`docs/agents.md`).
+- **Storybook MCP:** with `pnpm storybook` running, agents query components, props and stories, and run story tests, through the `storybook` MCP server (`docs/coding-agents.md`).
 
 ## Non-negotiable rules
 
