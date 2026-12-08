@@ -5,6 +5,7 @@
 **Source:** the tools repo's `document-viewport.tsx`, `use-viewport-gestures.ts` and `zoom-scale.ts` (audit 2026-11-10).
 
 **Constraints:**
+
 - As Plans 4–7. No duplication (AGENTS.md rule 1).
 - Pointer dragging goes through `useDrag`.
 - Windowing goes through `useVirtualWindow`.

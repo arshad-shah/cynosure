@@ -27,7 +27,7 @@ Run from the repository root.
 | Command                                            | What it does                                                                                                                                                                                 |
 | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `pnpm --filter @arshad-shah/cynosure-site dev`     | The site at http://localhost:5173, reloading as you edit Markdown or the engine                                                                                                              |
-| `pnpm build:site`                                  | The site into `site/dist`, then Storybook into `site/dist/storybook` (what Cloudflare Pages runs)                                                                                            |
+| `pnpm build:site`                                  | The site into `site/dist`, then Storybook into `site/dist/storybook` (what `arshad-shah/docs` runs, with `DOCS_BASE=/cynosure/`)                                                             |
 | `pnpm --filter @arshad-shah/cynosure-site build`   | The site alone                                                                                                                                                                               |
 | `pnpm --filter @arshad-shah/cynosure-site preview` | Serves the built site at http://localhost:4321                                                                                                                                               |
 | `pnpm --filter @arshad-shah/cynosure-site check`   | Types                                                                                                                                                                                        |
@@ -59,12 +59,10 @@ The site uses the library in this repository (`workspace:*`), so a build's pages
 | Build                                 | From                                    | Shows                                                                                                                                                                         |
 | ------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | https://docs.arshadshah.com/cynosure/ | the commit pinned in `arshad-shah/docs` | The published version. That repository builds this site with `pnpm build:site` from the commit in its `sources.json`; move the pin with `node scripts/pin.mjs cynosure <sha>` |
-| `main`'s preview                      | `main`                                  | What the next release will hold. Marked "Unreleased" while a changeset is pending                                                                                             |
-| A pull request's preview              | its branch                              | That pull request. Marked "Unreleased" if it carries a changeset                                                                                                              |
-- After a release, move the pin in `arshad-shah/docs` to the published commit. There is no dependency to raise.
+- The release asks `arshad-shah/docs` to move the pin to the published commit (`tools/publish.sh`, a `docs-sync` dispatch that opens a pull request there; without the `DOCS_DISPATCH_TOKEN` secret, move it by hand). There is no dependency to raise.
 - A documentation fix merged to `main` goes live when the pin moves to a commit that has it.
 - "Unreleased" is worked out from `.changeset/`: a pending changeset means the code is ahead of the published version. The footer then links to the published documentation.
-- The old Cloudflare Pages project (cynosure.arshadshah.com, which now redirects to https://docs.arshadshah.com/cynosure/) still builds `docs-live` and gives every other branch a preview until it is removed. The build command and output directory are the same for all (`pnpm build:site`, `site/dist`).
+- To see a branch before it is released, build it locally (`pnpm build:site`, then `preview`). The old address, cynosure.arshadshah.com, redirects to https://docs.arshadshah.com/cynosure/.
 
 ## How it works
 
