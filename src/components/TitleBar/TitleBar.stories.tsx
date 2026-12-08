@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { panelBottom, search, settings, windowMaximize, windowRestore } from "../../icons/index.js";
 import type { IconData } from "../../icons/types.js";
 import { createStyleSheet } from "../../styles/inline.js";
@@ -26,7 +26,7 @@ const controls = (): TitleBarControls => ({
   maximized: false,
 });
 
-const meta = {
+const meta = preview.meta({
   tags: ["serial"],
   title: "Components/Structure/TitleBar",
   component: TitleBar,
@@ -52,9 +52,7 @@ const meta = {
     controls: { control: "object" },
     labels: { control: "object" },
   },
-} satisfies Meta<typeof TitleBar>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const bar = (root: HTMLElement) => root.querySelector(".cy-title-bar") as HTMLElement;
 const box = (el: Element) => el.getBoundingClientRect();
@@ -85,7 +83,7 @@ const regionProp = () =>
       ? "-webkit-app-region"
       : null;
 
-export const Default: Story = {
+export const Default = meta.story({
   tags: ["visual"],
   play: async ({ canvas, canvasElement }) => {
     // A named group holding the app's own chrome, the title and the three window controls.
@@ -95,9 +93,9 @@ export const Default: Story = {
     for (const name of ["Minimize", "Maximize", "Close"])
       await expect(canvas.getByRole("button", { name })).toBeVisible();
   },
-};
+});
 
-export const WholeBarDragsAndControlsDoNot: Story = {
+export const WholeBarDragsAndControlsDoNot = meta.story({
   args: {
     trailing: (
       <>
@@ -122,9 +120,9 @@ export const WholeBarDragsAndControlsDoNot: Story = {
     await expect(interactive.length).toBeGreaterThanOrEqual(8);
     for (const el of interactive) await expect(region(el)).toBe("no-drag");
   },
-};
+});
 
-export const LeadingInsetReservesSpace: Story = {
+export const LeadingInsetReservesSpace = meta.story({
   render: (args) => (
     <div>
       <TitleBar {...args} leadingInset={0} label="Plain" leading={<span data-testid="plain">Menu</span>} />
@@ -155,9 +153,9 @@ export const LeadingInsetReservesSpace: Story = {
       88,
     );
   },
-};
+});
 
-export const OverlayUsesTheWindowControlsArea: Story = {
+export const OverlayUsesTheWindowControlsArea = meta.story({
   args: { overlay: true },
   play: async ({ canvasElement }) => {
     const el = bar(canvasElement);
@@ -171,9 +169,9 @@ export const OverlayUsesTheWindowControlsArea: Story = {
     await expect(rect.width).toBeCloseTo(document.documentElement.clientWidth, 0);
     await expect(rect.height).toBeCloseTo(px(canvasElement, "var(--cy-control-height-lg)"), 0);
   },
-};
+});
 
-export const OverlayHeightFollowsTheToken: Story = {
+export const OverlayHeightFollowsTheToken = meta.story({
   args: { overlay: true },
   render: (args) => (
     <div style={{ "--cy-title-bar-height": "52px" } as never}>
@@ -183,7 +181,7 @@ export const OverlayHeightFollowsTheToken: Story = {
   play: async ({ canvasElement }) => {
     await expect(box(bar(canvasElement)).height).toBeCloseTo(52, 0);
   },
-};
+});
 
 function Resizable(props: { onHeightChange: (h: number) => void }) {
   const [tall, setTall] = useState(false);
@@ -197,7 +195,7 @@ function Resizable(props: { onHeightChange: (h: number) => void }) {
   );
 }
 
-export const ReportsItsHeight: Story = {
+export const ReportsItsHeight = meta.story({
   render: (args) => <Resizable onHeightChange={args.onHeightChange as (h: number) => void} />,
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const spy = args.onHeightChange as ReturnType<typeof fn>;
@@ -208,9 +206,9 @@ export const ReportsItsHeight: Story = {
     await waitFor(() => expect(spy).toHaveBeenLastCalledWith(56));
     await expect(spy).toHaveBeenCalledTimes(2);
   },
-};
+});
 
-export const ControlsActByPointer: Story = {
+export const ControlsActByPointer = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     const c = args.controls as Required<TitleBarControls>;
     await userEvent.click(canvas.getByRole("button", { name: "Minimize" }));
@@ -220,9 +218,9 @@ export const ControlsActByPointer: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Close" }));
     await expect(c.close).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const ControlsActByKeyboard: Story = {
+export const ControlsActByKeyboard = meta.story({
   args: { leading: undefined, trailing: undefined, controls: controls() },
   play: async ({ args, canvas, userEvent }) => {
     const c = args.controls as Required<TitleBarControls>;
@@ -240,9 +238,9 @@ export const ControlsActByKeyboard: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(c.close).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const MaximizedShowsRestore: Story = {
+export const MaximizedShowsRestore = meta.story({
   render: function Render(args) {
     const [maximized, setMaximized] = useState(false);
     return (
@@ -264,9 +262,9 @@ export const MaximizedShowsRestore: Story = {
     await userEvent.click(restore);
     await expect(await canvas.findByRole("button", { name: "Maximize" })).toBe(middle);
   },
-};
+});
 
-export const OnlyTheControlsGiven: Story = {
+export const OnlyTheControlsGiven = meta.story({
   args: { controls: { close: fn() } },
   play: async ({ canvas }) => {
     // A window that cannot be resized (a settings window) shows only the controls it has callbacks for.
@@ -274,9 +272,9 @@ export const OnlyTheControlsGiven: Story = {
     await expect(canvas.queryByRole("button", { name: "Minimize" })).toBeNull();
     await expect(canvas.queryByRole("button", { name: /Maximize|Restore/ })).toBeNull();
   },
-};
+});
 
-export const NoControlsNoGap: Story = {
+export const NoControlsNoGap = meta.story({
   args: { controls: undefined, trailing: <span data-testid="end">End</span> },
   play: async ({ canvas, canvasElement }) => {
     // Without window controls (macOS, or Window Controls Overlay where the OS draws them) the trailing content keeps
@@ -285,9 +283,9 @@ export const NoControlsNoGap: Story = {
     const gap = box(bar(canvasElement)).right - box(canvas.getByTestId("end")).right;
     await expect(gap).toBeCloseTo(px(canvasElement, "var(--cy-space-4)"), 0);
   },
-};
+});
 
-export const ControlsFillTheBarsEnd: Story = {
+export const ControlsFillTheBarsEnd = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const el = bar(canvasElement);
     const inner = el.clientHeight;
@@ -306,9 +304,9 @@ export const ControlsFillTheBarsEnd: Story = {
       box(buttons[0] as HTMLElement).left,
     );
   },
-};
+});
 
-export const TitleIsCentredAndTruncates: Story = {
+export const TitleIsCentredAndTruncates = meta.story({
   render: (args) => (
     <div style={{ inlineSize: 720 }}>
       <TitleBar
@@ -340,9 +338,9 @@ export const TitleIsCentredAndTruncates: Story = {
       box(canvas.getByRole("menubar") as HTMLElement).right,
     );
   },
-};
+});
 
-export const CloseGoesDangerOnHover: Story = {
+export const CloseGoesDangerOnHover = meta.story({
   tags: ["!dev"],
   play: async ({ canvas, canvasElement }) => {
     const close = canvas.getByRole("button", { name: "Close" });
@@ -360,9 +358,9 @@ export const CloseGoesDangerOnHover: Story = {
     await expect(rgb(getComputedStyle(minimize).backgroundColor)).not.toEqual(danger);
     await realHover(null);
   },
-};
+});
 
-export const CloseHoverColoursAreTokens: Story = {
+export const CloseHoverColoursAreTokens = meta.story({
   tags: ["!dev"],
   render: (args) => (
     <div
@@ -383,9 +381,9 @@ export const CloseHoverColoursAreTokens: Story = {
     await expect(rgb(getComputedStyle(close).color)).toEqual([1, 2, 3]);
     await realHover(null);
   },
-};
+});
 
-export const TouchHitAreas: Story = {
+export const TouchHitAreas = meta.story({
   tags: ["touch", "!dev"],
   args: { controls: controls() },
   play: async ({ args, canvas, userEvent }) => {
@@ -399,9 +397,9 @@ export const TouchHitAreas: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: canvas.getByRole("button", { name: "Close" }) });
     await expect((args.controls as Required<TitleBarControls>).close).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   render: (args) => (
     <div dir="rtl">
       <TitleBar {...args} leading={<span data-testid="lead">قائمة</span>}>
@@ -421,9 +419,9 @@ export const RightToLeft: Story = {
     await expect(maximize.right).toBeLessThanOrEqual(minimize.left + 0.5);
     await expect(box(canvas.getByTestId("lead")).right).toBeGreaterThan(box(el).right - 40);
   },
-};
+});
 
-export const LabelsOverride: Story = {
+export const LabelsOverride = meta.story({
   args: {
     labels: { minimize: "Réduire", maximize: "Agrandir", restore: "Restaurer", close: "Fermer" },
     controls: { ...controls(), maximized: true },
@@ -433,9 +431,9 @@ export const LabelsOverride: Story = {
       await expect(canvas.getByRole("button", { name })).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "Close" })).toBeNull();
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const root = computeUnderHostileHost(canvasElement, ".cy-title-bar", [
       "display",
@@ -462,7 +460,7 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(control.hostile).toEqual(control.clean);
   },
-};
+});
 
 function ShadowTitleBar() {
   const host = useRef<HTMLDivElement>(null);
@@ -489,7 +487,7 @@ function ShadowTitleBar() {
   );
 }
 
-export const InsideShadowRoot: Story = {
+export const InsideShadowRoot = meta.story({
   render: () => <ShadowTitleBar />,
   play: async ({ canvas, canvasElement }) => {
     const host = await canvas.findByTestId("host");
@@ -508,4 +506,4 @@ export const InsideShadowRoot: Story = {
     const prop = regionProp();
     if (prop) await expect(getComputedStyle(close).getPropertyValue(prop)).toBe("no-drag");
   },
-};
+});

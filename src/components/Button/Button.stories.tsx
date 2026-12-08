@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import * as icons from "../../icons/index.js";
 import { chevronDown, copy, download, settings, trash } from "../../icons/index.js";
 import { createStyleSheet } from "../../styles/inline.js";
@@ -20,7 +20,7 @@ for (const value of Object.values(icons))
   if (typeof value === "object" && value && "body" in value) iconMapping[value.name] = value;
 const iconNames = Object.keys(iconMapping).filter((n) => n !== "none");
 
-const meta = {
+const meta = preview.meta({
   tags: ["serial"],
   title: "Components/Controls/Button",
   component: Button,
@@ -39,39 +39,37 @@ const meta = {
     children: { control: "text" },
     type: { control: "inline-radio", options: ["button", "submit", "reset"] },
   },
-} satisfies Meta<typeof Button>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const pseudo = (el: Element) => {
   const s = getComputedStyle(el, "::before");
   return { w: Number.parseFloat(s.width), h: Number.parseFloat(s.height) };
 };
 
-export const Primary: Story = {
+export const Primary = meta.story({
   tags: ["visual"],
   args: { variant: "solid", tone: "accent", icon: download },
   play: async ({ canvas, args, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Export" }));
     await expect(args.onClick).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const Outline: Story = {
+export const Outline = meta.story({
   tags: ["visual"],
   args: { variant: "outline", icon: copy, children: "Copy path" },
-};
-export const Soft: Story = {
+});
+export const Soft = meta.story({
   tags: ["visual"],
   args: { variant: "soft", tone: "accent", icon: copy, children: "Copy path" },
-};
-export const Ghost: Story = { tags: ["visual"], args: { variant: "ghost", children: "Cancel" } };
-export const Danger: Story = {
+});
+export const Ghost = meta.story({ tags: ["visual"], args: { variant: "ghost", children: "Cancel" } });
+export const Danger = meta.story({
   tags: ["visual"],
   args: { variant: "soft", tone: "danger", icon: trash, children: "Delete" },
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   tags: ["visual"],
   render: (args) => (
     <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
@@ -90,14 +88,14 @@ export const Sizes: Story = {
     const [sm, md, lg] = canvas.getAllByRole("button").map((b) => b.getBoundingClientRect().height);
     await expect([sm, md, lg]).toEqual([26, 32, 40]);
   },
-};
+});
 
-export const WithIcons: Story = {
+export const WithIcons = meta.story({
   tags: ["visual"],
   args: { icon: download, iconEnd: chevronDown, children: "Export as" },
-};
+});
 
-export const KeyboardActivation: Story = {
+export const KeyboardActivation = meta.story({
   play: async ({ canvas, args, userEvent }) => {
     const button = canvas.getByRole("button", { name: "Export" });
     await userEvent.tab();
@@ -106,9 +104,9 @@ export const KeyboardActivation: Story = {
     await userEvent.keyboard(" ");
     await expect(args.onClick).toHaveBeenCalledTimes(2);
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true },
   play: async ({ canvas, args, userEvent }) => {
     const button = canvas.getByRole("button", { name: "Export" });
@@ -119,9 +117,9 @@ export const Disabled: Story = {
     await expect(args.onClick).not.toHaveBeenCalled();
     await expect(button).toBeDisabled();
   },
-};
+});
 
-export const DisabledWithAReason: Story = {
+export const DisabledWithAReason = meta.story({
   render: (args) => (
     <form data-testid="form" onSubmit={(e) => e.preventDefault()}>
       <Button {...args} type="submit" aria-disabled="true" aria-describedby="why">
@@ -156,16 +154,16 @@ export const DisabledWithAReason: Story = {
     const opacity = (el: Element) => Number(getComputedStyle(el).opacity);
     await expect(opacity(button)).toBeLessThan(opacity(canvas.getByTestId("enabled")));
   },
-};
+});
 
-export const TouchTap: Story = {
+export const TouchTap = meta.story({
   play: async ({ canvas, args, userEvent }) => {
     await userEvent.pointer({ keys: "[TouchA]", target: canvas.getByRole("button", { name: "Export" }) });
     await expect(args.onClick).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const HitTargetCompact: Story = {
+export const HitTargetCompact = meta.story({
   render: (args) => (
     <CynosureTheme theme={createTheme({ scale: "compact" })}>
       <Button {...args} size="sm" />
@@ -177,9 +175,9 @@ export const HitTargetCompact: Story = {
     const hit = pseudo(button);
     await expect(Math.min(hit.w, hit.h)).toBeGreaterThanOrEqual(24);
   },
-};
+});
 
-export const HitTargetCoarsePointer: Story = {
+export const HitTargetCoarsePointer = meta.story({
   tags: ["touch", "!dev"],
   args: { size: "sm" },
   play: async ({ canvas, args, userEvent }) => {
@@ -190,9 +188,9 @@ export const HitTargetCoarsePointer: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: button });
     await expect(args.onClick).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const ExtraSmallForDenseChrome: Story = {
+export const ExtraSmallForDenseChrome = meta.story({
   args: { size: "xs", icon: download, children: "Export" },
   render: (args) => (
     <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
@@ -228,9 +226,9 @@ export const ExtraSmallForDenseChrome: Story = {
     await userEvent.keyboard(" ");
     await expect(args.onClick).toHaveBeenCalledTimes(3);
   },
-};
+});
 
-export const ExtraSmallCoarsePointer: Story = {
+export const ExtraSmallCoarsePointer = meta.story({
   tags: ["touch", "!dev"],
   args: { size: "xs" },
   play: async ({ canvas, args, userEvent }) => {
@@ -242,9 +240,9 @@ export const ExtraSmallCoarsePointer: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: button });
     await expect(args.onClick).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const Loading: Story = {
+export const Loading = meta.story({
   tags: ["visual"],
   args: { variant: "solid", tone: "accent", icon: download },
   render: (args) => (
@@ -268,9 +266,9 @@ export const Loading: Story = {
     const idle = canvas.getByTestId("idle");
     await expect(busy.getBoundingClientRect().width).toBeCloseTo(idle.getBoundingClientRect().width, 0);
   },
-};
+});
 
-export const Pressed: Story = {
+export const Pressed = meta.story({
   render: (args) => <PressedToggle {...args} />,
   play: async ({ canvas, userEvent }) => {
     const button = canvas.getByRole("button", { name: "Export" });
@@ -278,13 +276,13 @@ export const Pressed: Story = {
     await userEvent.click(button);
     await expect(button).toHaveAttribute("aria-pressed", "true");
   },
-};
+});
 
 /**
  * A pressed button stays readable in every variant and tone, light and dark: a solid one keeps its fill (its
  * text is made for it), the others take the tone's tint with the tone's text.
  */
-export const PressedIsReadable: Story = {
+export const PressedIsReadable = meta.story({
   render: () => (
     <>
       {(["light", "dark"] as const).map((mode) => (
@@ -311,14 +309,14 @@ export const PressedIsReadable: Story = {
       ).toBeGreaterThanOrEqual(4.5);
     }
   },
-};
+});
 
 function PressedToggle(props: React.ComponentProps<typeof Button>) {
   const [on, setOn] = useState(false);
   return <Button {...props} pressed={on} onClick={() => setOn(!on)} />;
 }
 
-export const NeverSubmitsByDefault: Story = {
+export const NeverSubmitsByDefault = meta.story({
   render: (args) => (
     <form
       data-testid="form"
@@ -334,9 +332,9 @@ export const NeverSubmitsByDefault: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Export" }));
     await expect(args.onClick).not.toHaveBeenCalled();
   },
-};
+});
 
-export const SubmitsWhenTypeSubmit: Story = {
+export const SubmitsWhenTypeSubmit = meta.story({
   render: (args) => (
     <form
       onSubmit={(e) => {
@@ -351,9 +349,9 @@ export const SubmitsWhenTypeSubmit: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(args.onClick).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const LongLabelTruncates: Story = {
+export const LongLabelTruncates = meta.story({
   args: {
     icon: download,
     children: "Export the entire workspace including every nested document and its history",
@@ -365,9 +363,9 @@ export const LongLabelTruncates: Story = {
     await expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
     await expect(button.getBoundingClientRect().height).toBe(32);
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   args: { icon: download, children: "تصدير" },
   render: (args) => (
     <div dir="rtl">
@@ -379,7 +377,7 @@ export const RightToLeft: Story = {
     const label = canvasElement.querySelector(".cy-button-label") as Element;
     await expect(icon.getBoundingClientRect().left).toBeGreaterThan(label.getBoundingClientRect().left);
   },
-};
+});
 
 const STABLE = [
   "color",
@@ -393,7 +391,7 @@ const STABLE = [
   "box-sizing",
 ];
 
-export const ALinkThatLooksLikeAButton: Story = {
+export const ALinkThatLooksLikeAButton = meta.story({
   render: () => (
     <div style={{ display: "flex", gap: 8 }}>
       <Button href="/docs" variant="solid" tone="accent">
@@ -414,9 +412,9 @@ export const ALinkThatLooksLikeAButton: Story = {
     // Only safe URLs are linked.
     await expect(canvas.getByText("Unsafe").closest("a")).not.toHaveAttribute("href");
   },
-};
+});
 
-export const CurrentPageInBothForms: Story = {
+export const CurrentPageInBothForms = meta.story({
   render: () => (
     <div style={{ display: "flex", gap: 8 }}>
       <Button href="/reports" aria-current="page" variant="soft" tone="accent" style={{ marginInlineEnd: 4 }}>
@@ -439,9 +437,9 @@ export const CurrentPageInBothForms: Story = {
     // Layout style reaches a link as it does a button.
     await expect(getComputedStyle(reports).marginInlineEnd).toBe("4px");
   },
-};
+});
 
-export const ConfirmInPlace: Story = {
+export const ConfirmInPlace = meta.story({
   args: { children: "Delete", confirm: "Press again to delete", tone: "danger", onClick: fn() },
   play: async ({ args, canvas, userEvent }) => {
     const button = canvas.getByRole("button", { name: "Delete" });
@@ -460,9 +458,9 @@ export const ConfirmInPlace: Story = {
     await expect(button).toHaveAccessibleName("Delete");
     await expect(args.onClick).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const KeepFocusForKeypads: Story = {
+export const KeepFocusForKeypads = meta.story({
   render: () => {
     function Keypad() {
       const [text, setText] = useState("");
@@ -490,9 +488,9 @@ export const KeepFocusForKeypads: Story = {
     await expect(field).toHaveValue("89");
     await expect(field).toHaveFocus();
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { variant: "solid", tone: "accent", icon: download },
   play: async ({ canvasElement }) => {
     const button = computeUnderHostileHost(canvasElement, "button", STABLE);
@@ -507,7 +505,7 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(label.hostile).toEqual(label.clean);
   },
-};
+});
 
 function ShadowButton() {
   const host = useRef<HTMLDivElement>(null);
@@ -534,7 +532,7 @@ function ShadowButton() {
   );
 }
 
-export const InsideShadowRoot: Story = {
+export const InsideShadowRoot = meta.story({
   render: () => <ShadowButton />,
   play: async ({ canvasElement, canvas }) => {
     const host = await canvas.findByTestId("host");
@@ -544,9 +542,9 @@ export const InsideShadowRoot: Story = {
     for (const p of ["height", "border-radius", "padding-inline-start", "font-size", "font-weight"])
       await expect(inside.getPropertyValue(p)).toBe(onPage.getPropertyValue(p));
   },
-};
+});
 
-export const FocusVisibleInForcedColors: Story = {
+export const FocusVisibleInForcedColors = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
     const style = getComputedStyle(canvas.getByRole("button"));
@@ -554,9 +552,9 @@ export const FocusVisibleInForcedColors: Story = {
     await expect(style.outlineStyle).toBe("solid");
     await expect(Number.parseFloat(style.outlineWidth)).toBeGreaterThan(0);
   },
-};
+});
 
-export const LargeWithTrailingIconAndLayoutProps: Story = {
+export const LargeWithTrailingIconAndLayoutProps = meta.story({
   args: {
     size: "lg",
     icon: download,
@@ -573,9 +571,9 @@ export const LargeWithTrailingIconAndLayoutProps: Story = {
     await expect(icons).toHaveLength(2);
     for (const icon of icons) await expect(icon.getBoundingClientRect().width).toBe(20);
   },
-};
+});
 
-export const FullWidth: Story = {
+export const FullWidth = meta.story({
   args: { fullWidth: true },
   render: (args) => (
     <div style={{ width: 480 }}>
@@ -585,9 +583,9 @@ export const FullWidth: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button").getBoundingClientRect().width).toBe(480);
   },
-};
+});
 
-export const DangerIsDistinctFromPrimary: Story = {
+export const DangerIsDistinctFromPrimary = meta.story({
   render: () => (
     <div style={{ display: "flex", gap: 12 }}>
       <Button variant="solid" tone="accent" data-testid="primary">
@@ -606,12 +604,12 @@ export const DangerIsDistinctFromPrimary: Story = {
     await expect(danger.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
     await expect(danger.color).not.toBe(primary.color);
   },
-};
+});
 
 const VARIANTS = ["solid", "soft", "outline", "ghost"] as const;
 const TONES = ["accent", "neutral", "danger", "success", "warning", "info"] as const;
 
-export const VariantsAndTones: Story = {
+export const VariantsAndTones = meta.story({
   tags: ["visual"],
   render: () => (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(4, max-content)", gap: 12 }}>
@@ -637,7 +635,7 @@ export const VariantsAndTones: Story = {
       await expect(looks.size).toBe(VARIANTS.length);
     }
   },
-};
+});
 
 /** The font's own ascent and descent at the element's computed font, in px (what a glyph like g or y can reach). */
 const fontExtent = (el: Element) => {
@@ -647,7 +645,7 @@ const fontExtent = (el: Element) => {
   return m.fontBoundingBoxAscent + m.fontBoundingBoxDescent;
 };
 
-export const DescendersAreNeverClipped: Story = {
+export const DescendersAreNeverClipped = meta.story({
   render: () => (
     <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
       {(["sm", "md", "lg"] as const).map((size) => (
@@ -674,9 +672,9 @@ export const DescendersAreNeverClipped: Story = {
       );
     }
   },
-};
+});
 
-export const OneOffColour: Story = {
+export const OneOffColour = meta.story({
   render: () => (
     <div style={{ display: "flex", gap: 8 }}>
       <Button color="#0b7a75" variant="solid" data-testid="teal-solid">
@@ -712,9 +710,9 @@ export const OneOffColour: Story = {
     await userEvent.tab();
     await expect(solid).toHaveFocus();
   },
-};
+});
 
-export const SquareForOneIcon: Story = {
+export const SquareForOneIcon = meta.story({
   args: { square: true, "aria-label": "Delete", children: <span data-testid="glyph">D</span> },
   play: async ({ canvas }) => {
     const button = canvas.getByRole("button", { name: "Delete" });
@@ -726,9 +724,9 @@ export const SquareForOneIcon: Story = {
     await expect(label).toHaveClass("cy-button-label");
     await expect(getComputedStyle(label).display).toBe("contents");
   },
-};
+});
 
-export const HoverColoursFromTokens: Story = {
+export const HoverColoursFromTokens = meta.story({
   tags: ["!dev"],
   args: { variant: "ghost", children: "Close" },
   render: (args) => (
@@ -753,9 +751,9 @@ export const HoverColoursFromTokens: Story = {
     await waitFor(() => expect(getComputedStyle(button).backgroundColor).toBe("rgba(0, 0, 0, 0)"));
     await expect(getComputedStyle(button).color).toBe(resting);
   },
-};
+});
 
-export const LinkTakesIdAndRef: Story = {
+export const LinkTakesIdAndRef = meta.story({
   render: function Render() {
     const ref = useRef<HTMLAnchorElement>(null);
     const [tag, setTag] = useState("");
@@ -775,9 +773,9 @@ export const LinkTakesIdAndRef: Story = {
     // linkRef receives the link element.
     await waitFor(() => expect(canvas.getByTestId("tag")).toHaveTextContent("A"));
   },
-};
+});
 
-export const RendersYourRoutersLink: Story = {
+export const RendersYourRoutersLink = meta.story({
   render: () => {
     const router = fakeRouter();
     (window as unknown as { buttonRouter: typeof router }).buttonRouter = router;
@@ -813,4 +811,4 @@ export const RendersYourRoutersLink: Story = {
     // A new tab keeps a safe rel.
     await expect(canvas.getByRole("link", { name: "Example" })).toHaveAttribute("rel", "noopener noreferrer");
   },
-};
+});

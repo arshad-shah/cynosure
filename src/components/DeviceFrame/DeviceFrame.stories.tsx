@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { CSSProperties } from "react";
 import { expect } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { contrast } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { CynosureTheme } from "../../theme/index.js";
@@ -13,7 +13,7 @@ const shot = (width: number, height: number) =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="#0f766e"/><rect x="8%" y="8%" width="84%" height="10%" rx="8" fill="#ccfbf1"/><circle cx="50%" cy="60%" r="${Math.min(width, height) / 5}" fill="#fbbf24"/></svg>`,
   )}`;
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Feedback and display/DeviceFrame",
   component: DeviceFrame,
   args: { device: "phone", orientation: "portrait" },
@@ -25,15 +25,13 @@ const meta = {
     label: { control: "text" },
     children: { control: false },
   },
-} satisfies Meta<typeof DeviceFrame>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const box = (el: Element) => el.getBoundingClientRect();
 const q = (el: ParentNode, selector: string) => el.querySelector(selector) as HTMLElement;
 const screenOf = (el: ParentNode) => q(el, ".cy-device-frame-screen");
 
-export const Phone: Story = {
+export const Phone = meta.story({
   tags: ["visual"],
   render: (args) => (
     <DeviceFrame {...args}>
@@ -58,9 +56,9 @@ export const Phone: Story = {
     await expect(Number.parseFloat(corner)).toBeGreaterThan(0);
     await expect(Number.parseFloat(corner)).toBeLessThan(Number.parseFloat(body));
   },
-};
+});
 
-export const ContentIsClippedToTheScreen: Story = {
+export const ContentIsClippedToTheScreen = meta.story({
   args: { device: "tablet" },
   render: (args) => (
     <div style={{ inlineSize: 300 }}>
@@ -85,11 +83,11 @@ export const ContentIsClippedToTheScreen: Story = {
     const corner = document.elementFromPoint(s.left + 1, s.top + 1);
     await expect(corner?.closest(".tall"), "content at the screen's rounded corner").toBeNull();
   },
-};
+});
 
 const WIDTHS = [120, 200, 280];
 
-export const KeepsItsShapeAtAnyWidth: Story = {
+export const KeepsItsShapeAtAnyWidth = meta.story({
   render: () => (
     <div style={{ display: "grid", gap: 12 }}>
       {(["phone", "tablet", "browser"] as const).flatMap((device) =>
@@ -121,9 +119,9 @@ export const KeepsItsShapeAtAnyWidth: Story = {
         for (const shape of shapes) await expect(shape).toBeCloseTo(shapes[0] as number, 2);
     }
   },
-};
+});
 
-export const LandscapeTurnsTheScreen: Story = {
+export const LandscapeTurnsTheScreen = meta.story({
   render: () => (
     <div style={{ display: "grid", gap: 12, inlineSize: 600 }}>
       <DeviceFrame device="phone" orientation="landscape" className="phone-l" />
@@ -157,9 +155,9 @@ export const LandscapeTurnsTheScreen: Story = {
       Number.parseFloat(island("phone-p").height),
     );
   },
-};
+});
 
-export const CustomRatio: Story = {
+export const CustomRatio = meta.story({
   render: () => (
     <div style={{ display: "grid", gap: 12, inlineSize: 400 }}>
       <DeviceFrame device="browser" ratio={2} className="wide" />
@@ -177,9 +175,9 @@ export const CustomRatio: Story = {
     // A ratio that is not above zero uses the device's own.
     await expect(shape("bad")).toBeCloseTo(3 / 4, 1);
   },
-};
+});
 
-export const BrowserWindow: Story = {
+export const BrowserWindow = meta.story({
   tags: ["visual"],
   args: { device: "browser", url: "https://cynosure.arshadshah.com/storybook/" },
   render: (args) => (
@@ -207,9 +205,9 @@ export const BrowserWindow: Story = {
     await expect(canvas.getByRole("img", { name: "The documentation home page" })).toBeVisible();
     await expect(box(canvas.getByRole("img")).width).toBeCloseTo(screen.width, 0);
   },
-};
+});
 
-export const LongAddressesAreCut: Story = {
+export const LongAddressesAreCut = meta.story({
   args: { device: "browser", url: `https://example.com/${"very-long-path/".repeat(20)}` },
   render: (args) => (
     <div style={{ inlineSize: 260 }}>
@@ -223,9 +221,9 @@ export const LongAddressesAreCut: Story = {
     await expect(getComputedStyle(url).textOverflow).toBe("ellipsis");
     await expect(bar.scrollWidth).toBeLessThanOrEqual(bar.clientWidth);
   },
-};
+});
 
-export const DecorativeByDefault: Story = {
+export const DecorativeByDefault = meta.story({
   args: { device: "browser", url: "example.com" },
   render: (args) => (
     <DeviceFrame {...args}>
@@ -248,9 +246,9 @@ export const DecorativeByDefault: Story = {
     button.focus();
     await expect(button).toHaveFocus();
   },
-};
+});
 
-export const LabelledIsANamedFigure: Story = {
+export const LabelledIsANamedFigure = meta.story({
   args: { label: "The checkout on a phone" },
   render: (args) => (
     <DeviceFrame {...args}>
@@ -264,9 +262,9 @@ export const LabelledIsANamedFigure: Story = {
     await expect(getComputedStyle(figure).marginLeft).toBe("0px");
     await expect(getComputedStyle(figure).marginTop).toBe("0px");
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   args: { device: "browser", url: "example.com/صفحة" },
   render: (args) => (
     <div dir="rtl" style={{ inlineSize: 360 }}>
@@ -290,9 +288,9 @@ export const RightToLeft: Story = {
     await expect(Number.parseFloat(after.left)).toBeCloseTo(frame.width / 2, 0);
     await expect(centre).toBeGreaterThan(frame.width / 2);
   },
-};
+});
 
-export const LightAndDark: Story = {
+export const LightAndDark = meta.story({
   render: () => (
     <div style={{ display: "flex", gap: 12 }}>
       {(["light", "dark"] as const).map((mode) => (
@@ -328,9 +326,9 @@ export const LightAndDark: Story = {
     for (const mode of ["light", "dark"])
       await expect(contrast(screen(mode), bezel(mode))).toBeGreaterThan(1.2);
   },
-};
+});
 
-export const ContentClearsTheCamera: Story = {
+export const ContentClearsTheCamera = meta.story({
   render: () => (
     <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
       <div className="upright" style={{ inlineSize: 180 }}>
@@ -384,9 +382,9 @@ export const ContentClearsTheCamera: Story = {
     // safeArea={false} lets any content run under the camera.
     await expect(first("forced").top).toBeCloseTo(box(screenOf(q(canvasElement, ".forced"))).top, 0);
   },
-};
+});
 
-export const TokensRestyleIt: Story = {
+export const TokensRestyleIt = meta.story({
   render: () => (
     <div
       style={
@@ -409,9 +407,9 @@ export const TokensRestyleIt: Story = {
     // The phone width token caps it, even in a wider container.
     await expect(box(q(canvasElement, ".cy-device-frame")).width).toBeCloseTo(200, 0);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { device: "browser", url: "example.com" },
   render: (args) => (
     <div style={{ inlineSize: 400 }}>
@@ -440,4 +438,4 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(url.hostile).toEqual(url.clean);
   },
-};
+});

@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type CSSProperties, useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { archive } from "../../icons/archive.js";
 import { bell } from "../../icons/bell.js";
 import { database } from "../../icons/database.js";
@@ -46,7 +46,7 @@ const ITEMS: NavEntry[] = [
   { label: "Account", items: [{ id: "settings", label: "Settings", icon: settings }] },
 ];
 
-const meta = {
+const meta = preview.meta({
   tags: ["serial"],
   title: "Components/Structure/SideNav",
   component: SideNav,
@@ -58,11 +58,9 @@ const meta = {
     footer: { control: false },
     size: { control: "inline-radio", options: ["sm", "md", "lg"] },
   },
-} satisfies Meta<typeof SideNav>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const MarksTheCurrentPage: Story = {
+export const MarksTheCurrentPage = meta.story({
   tags: ["visual"],
   play: async ({ canvas }) => {
     const nav = canvas.getByRole("navigation", { name: "Main" });
@@ -75,9 +73,9 @@ export const MarksTheCurrentPage: Story = {
     await expect(canvas.getByRole("list", { name: "Workspace" })).toBeVisible();
     await expect(canvas.getByRole("list", { name: "Account" })).toBeVisible();
   },
-};
+});
 
-export const GroupsExpandAndCollapse: Story = {
+export const GroupsExpandAndCollapse = meta.story({
   play: async ({ canvas, userEvent }) => {
     const team = canvas.getByRole("button", { name: "Team" });
     await expect(team).toHaveAttribute("aria-expanded", "false");
@@ -98,9 +96,9 @@ export const GroupsExpandAndCollapse: Story = {
     // Children are indented under their group.
     await expect(members.getBoundingClientRect().left).toBeGreaterThan(team.getBoundingClientRect().left);
   },
-};
+});
 
-export const GroupsOpenOnTheWayToTheCurrentPage: Story = {
+export const GroupsOpenOnTheWayToTheCurrentPage = meta.story({
   render: (args) => {
     function Shell() {
       const [current, setCurrent] = useState("home");
@@ -119,9 +117,9 @@ export const GroupsOpenOnTheWayToTheCurrentPage: Story = {
     await expect(canvas.getByRole("button", { name: "Team" })).toHaveAttribute("aria-expanded", "true");
     await expect(canvas.getByRole("link", { name: "Billing" })).toHaveAttribute("aria-current", "page");
   },
-};
+});
 
-export const ChoosingAnItem: Story = {
+export const ChoosingAnItem = meta.story({
   args: {
     onNavigate: fn((_id: string, event: { preventDefault: () => void }) => event.preventDefault()),
   },
@@ -142,9 +140,9 @@ export const ChoosingAnItem: Story = {
     await userEvent.click(archive);
     await expect(args.onNavigate).toHaveBeenCalledTimes(2);
   },
-};
+});
 
-export const WorksWithYourRouter: Story = {
+export const WorksWithYourRouter = meta.story({
   args: {
     renderLink: ({ href, children, ...props }) => (
       <a {...props} href={`/app${href.slice(1)}`} data-router="yes">
@@ -159,9 +157,9 @@ export const WorksWithYourRouter: Story = {
     await expect(link).toHaveAttribute("aria-current", "page");
     await expect(link).toHaveClass("cy-side-nav-link");
   },
-};
+});
 
-export const CollapsedToARail: Story = {
+export const CollapsedToARail = meta.story({
   args: { collapsed: true, defaultExpanded: ["team"], onCollapsedChange: fn() },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const nav = canvas.getByRole("navigation", { name: "Main" });
@@ -191,9 +189,9 @@ export const CollapsedToARail: Story = {
     await userEvent.click(team);
     await expect(args.onCollapsedChange).toHaveBeenCalledWith(false);
   },
-};
+});
 
-export const RailExpandsToTheGroup: Story = {
+export const RailExpandsToTheGroup = meta.story({
   args: { collapsed: true },
   render: (args) => {
     function Shell() {
@@ -208,17 +206,17 @@ export const RailExpandsToTheGroup: Story = {
     await expect(canvas.getByRole("button", { name: "Team" })).toHaveAttribute("aria-expanded", "true");
     await expect(canvas.getByRole("link", { name: "Members" })).toBeVisible();
   },
-};
+});
 
-export const HitAreas: Story = {
+export const HitAreas = meta.story({
   play: async ({ canvasElement }) => {
     for (const row of canvasElement.querySelectorAll(".cy-side-nav-link:not([hidden] *)")) {
       await expect(row.getBoundingClientRect().height).toBeGreaterThanOrEqual(24);
     }
   },
-};
+});
 
-export const TouchRows: Story = {
+export const TouchRows = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     for (const row of canvasElement.querySelectorAll(".cy-side-nav-link:not([hidden] *)")) {
@@ -227,9 +225,9 @@ export const TouchRows: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: canvas.getByRole("button", { name: "Settings" }) });
     await expect(args.onNavigate).toHaveBeenLastCalledWith("settings", expect.anything());
   },
-};
+});
 
-export const FollowsTheTextDirection: Story = {
+export const FollowsTheTextDirection = meta.story({
   render: (args) => (
     <div dir="rtl">
       <SideNav {...args} />
@@ -244,9 +242,9 @@ export const FollowsTheTextDirection: Story = {
     const icon = link.querySelector(".cy-side-nav-icon") as Element;
     await expect(icon.getBoundingClientRect().right).toBeGreaterThan(box.right - 40);
   },
-};
+});
 
-export const ReadableInLightAndDark: Story = {
+export const ReadableInLightAndDark = meta.story({
   render: (args) => (
     <Stack gap="4">
       {(["light", "dark"] as const).map((mode) => (
@@ -271,9 +269,9 @@ export const ReadableInLightAndDark: Story = {
       }
     }
   },
-};
+});
 
-export const DefaultsWithoutACurrentPage: Story = {
+export const DefaultsWithoutACurrentPage = meta.story({
   args: { size: "sm", className: "host-nav", style: { marginInline: 8 } },
   render: ({ current: _current, onNavigate: _onNavigate, ...args }) => <SideNav {...args} />,
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -286,15 +284,15 @@ export const DefaultsWithoutACurrentPage: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Settings" }));
     await expect(canvas.getByRole("button", { name: "Settings" })).toBeVisible();
   },
-};
+});
 
-export const UnknownCurrentMarksNothing: Story = {
+export const UnknownCurrentMarksNothing = meta.story({
   args: { current: "missing" },
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector("[aria-current]")).toBeNull();
     await expect(canvasElement.querySelector('[aria-expanded="true"]')).toBeNull();
   },
-};
+});
 
 const add = fn();
 const clearAdd = () => {
@@ -322,7 +320,7 @@ const phone = (args: Parameters<typeof SideNav>[0], dir?: "rtl") => (
   </div>
 );
 
-export const BarWithAPrimaryAction: Story = {
+export const BarWithAPrimaryAction = meta.story({
   tags: ["visual"],
   args: { label: "Sections", layout: "bar", items: BAR_ITEMS, current: "home" },
   render: (args) => phone(args),
@@ -367,9 +365,9 @@ export const BarWithAPrimaryAction: Story = {
     await expect(args.onNavigate).toHaveBeenLastCalledWith("starred", expect.anything());
     await expect(add).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const BarActionWithTheKeyboard: Story = {
+export const BarActionWithTheKeyboard = meta.story({
   args: { label: "Sections", layout: "bar", items: BAR_ITEMS, current: "home" },
   render: (args) => phone(args),
   beforeEach: clearAdd,
@@ -393,9 +391,9 @@ export const BarActionWithTheKeyboard: Story = {
     await expect(add).toHaveBeenCalledTimes(2);
     await expect(args.onNavigate).not.toHaveBeenCalled();
   },
-};
+});
 
-export const ActionIsNeverTheCurrentPage: Story = {
+export const ActionIsNeverTheCurrentPage = meta.story({
   args: { label: "Sections", layout: "bar", items: BAR_ITEMS, current: "add" },
   render: (args) => phone(args),
   play: async ({ canvas }) => {
@@ -403,9 +401,9 @@ export const ActionIsNeverTheCurrentPage: Story = {
     await expect(canvas.getByRole("button", { name: "Add" })).not.toHaveAttribute("aria-current");
     await expect(nav.querySelector("[aria-current]")).toBeNull();
   },
-};
+});
 
-export const BarActionFollowsItsTokens: Story = {
+export const BarActionFollowsItsTokens = meta.story({
   args: { label: "Sections", layout: "bar", items: BAR_ITEMS },
   render: (args) => (
     <Stack gap="8">
@@ -444,9 +442,9 @@ export const BarActionFollowsItsTokens: Story = {
     const [plainNav, themedNav] = canvas.getAllByRole("navigation") as [HTMLElement, HTMLElement];
     await expect(rect(themedNav).height).toBe(rect(plainNav).height);
   },
-};
+});
 
-export const TouchBarAction: Story = {
+export const TouchBarAction = meta.story({
   tags: ["touch", "!dev"],
   args: { label: "Sections", layout: "bar", items: BAR_ITEMS },
   render: (args) => phone(args),
@@ -465,9 +463,9 @@ export const TouchBarAction: Story = {
     await expect(add).toHaveBeenCalledTimes(1);
     await expect(args.onNavigate).not.toHaveBeenCalled();
   },
-};
+});
 
-export const BarActionFollowsTheTextDirection: Story = {
+export const BarActionFollowsTheTextDirection = meta.story({
   args: { label: "Sections", layout: "bar", items: BAR_ITEMS.slice(1) },
   render: (args) => phone(args, "rtl"),
   play: async ({ canvas }) => {
@@ -483,9 +481,9 @@ export const BarActionFollowsTheTextDirection: Story = {
     await expect(centre(action)).toBeGreaterThan(centre(canvas.getByRole("navigation")));
     await expect(rect(action).top).toBeLessThan(rect(canvas.getByRole("button", { name: "Inbox" })).top);
   },
-};
+});
 
-export const ActionInTheColumnAndTheRail: Story = {
+export const ActionInTheColumnAndTheRail = meta.story({
   args: {
     label: "Column",
     items: [BAR_ITEMS[0], BAR_ITEMS[2], BAR_ITEMS[1]] as NavEntry[],
@@ -526,9 +524,9 @@ export const ActionInTheColumnAndTheRail: Story = {
     await expect(add).toHaveBeenCalledTimes(2);
     await expect(args.onNavigate).not.toHaveBeenCalled();
   },
-};
+});
 
-export const DisabledActionDoesNothing: Story = {
+export const DisabledActionDoesNothing = meta.story({
   args: {
     label: "Sections",
     layout: "bar",
@@ -542,9 +540,9 @@ export const DisabledActionDoesNothing: Story = {
     await userEvent.click(action);
     await expect(add).not.toHaveBeenCalled();
   },
-};
+});
 
-export const BarWithoutAnActionIsUnchanged: Story = {
+export const BarWithoutAnActionIsUnchanged = meta.story({
   args: { label: "Sections", layout: "bar", items: ITEMS, current: "inbox" },
   render: (args) => phone(args),
   play: async ({ args, canvas, canvasElement, userEvent }) => {
@@ -568,9 +566,9 @@ export const BarWithoutAnActionIsUnchanged: Story = {
     await userEvent.tab();
     await expect(rows[1]).toHaveFocus();
   },
-};
+});
 
-export const BarActionStableUnderHostileHost: Story = {
+export const BarActionStableUnderHostileHost = meta.story({
   args: { label: "Sections", layout: "bar", items: BAR_ITEMS, current: "home" },
   render: (args) => phone(args),
   play: async ({ canvasElement }) => {
@@ -591,9 +589,9 @@ export const BarActionStableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     await waitFor(() => expect(canvasElement.querySelector(".cy-side-nav-link")).not.toBeNull());
     const props = [
@@ -618,7 +616,7 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});
 
 /** An editor's activity bar: views at the top; settings, notifications and an action pinned to the bottom. */
 const ACTIVITY: NavEntry[] = [
@@ -647,7 +645,7 @@ const tall = (args: Parameters<typeof SideNav>[0], dir?: "rtl") => (
 const tipOf = (el: Element) =>
   el.ownerDocument.getElementById(el.getAttribute("aria-describedby") as string) as HTMLElement;
 
-export const AnActivityBar: Story = {
+export const AnActivityBar = meta.story({
   tags: ["visual"],
   args: {
     label: "Views",
@@ -696,9 +694,9 @@ export const AnActivityBar: Story = {
     await shownFully(tipOf(settingsRow));
     await expect(rect(tipOf(settingsRow)).left).toBeGreaterThanOrEqual(rect(settingsRow).right);
   },
-};
+});
 
-export const FooterItemIsCurrent: Story = {
+export const FooterItemIsCurrent = meta.story({
   args: { label: "Views", items: ACTIVITY, footer: ACTIVITY_FOOTER, current: "settings" },
   // In a plain block of fixed height (not a flex row), the navigation still fills it.
   render: (args) => (
@@ -716,9 +714,9 @@ export const FooterItemIsCurrent: Story = {
     await expect(rect(nav).bottom - rect(settingsRow).bottom).toBeLessThan(24);
     await expect(canvas.getByRole("button", { name: "Explorer" })).not.toHaveAttribute("aria-current");
   },
-};
+});
 
-export const ARailOnTheEnd: Story = {
+export const ARailOnTheEnd = meta.story({
   args: {
     label: "Panels",
     items: ACTIVITY,
@@ -745,9 +743,9 @@ export const ARailOnTheEnd: Story = {
     await shownFully(tipOf(bellButton));
     await expect(rect(tipOf(bellButton)).right).toBeLessThanOrEqual(rect(bellButton).left);
   },
-};
+});
 
-export const ARailOnTheEndRightToLeft: Story = {
+export const ARailOnTheEndRightToLeft = meta.story({
   args: { label: "Panels", items: ACTIVITY, current: "search", placement: "end" },
   render: (args) => tall(args, "rtl"),
   play: async ({ canvas }) => {
@@ -755,9 +753,9 @@ export const ARailOnTheEndRightToLeft: Story = {
     const searchRow = canvas.getByRole("button", { name: "Search 12" });
     await expect(getComputedStyle(searchRow, "::before").left).toBe("0px");
   },
-};
+});
 
-export const BadgeOverTheIconInTheRail: Story = {
+export const BadgeOverTheIconInTheRail = meta.story({
   args: { label: "Views", items: ACTIVITY, current: "explorer", collapsed: true },
   // A wide rail (as a theme may set), so the row's corner is far from the icon.
   render: (args) => (
@@ -791,9 +789,9 @@ export const BadgeOverTheIconInTheRail: Story = {
       await expect(badge.left).toBeGreaterThanOrEqual(rect(row).left);
     }
   },
-};
+});
 
-export const FooterInTheBar: Story = {
+export const FooterInTheBar = meta.story({
   args: { label: "Sections", layout: "bar", items: ACTIVITY, footer: ACTIVITY_FOOTER, current: "settings" },
   render: (args) => phone(args),
   play: async ({ canvas, canvasElement }) => {
@@ -804,9 +802,9 @@ export const FooterInTheBar: Story = {
     await expect(rows.at(-1)).toBe(canvas.getByRole("button", { name: "Settings" }));
     await expect(rows.at(-1)).toHaveAttribute("aria-current", "page");
   },
-};
+});
 
-export const TouchFooter: Story = {
+export const TouchFooter = meta.story({
   tags: ["touch", "!dev"],
   args: { label: "Views", items: ACTIVITY, footer: ACTIVITY_FOOTER, collapsed: true },
   render: (args) => tall(args),
@@ -817,9 +815,9 @@ export const TouchFooter: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: canvas.getByRole("button", { name: "Settings" }) });
     await expect(args.onNavigate).toHaveBeenLastCalledWith("settings", expect.anything());
   },
-};
+});
 
-export const FooterStableUnderHostileHost: Story = {
+export const FooterStableUnderHostileHost = meta.story({
   args: { label: "Views", items: ACTIVITY, footer: ACTIVITY_FOOTER, collapsed: true, placement: "end" },
   render: (args) => tall(args),
   play: async ({ canvasElement }) => {
@@ -829,7 +827,7 @@ export const FooterStableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});
 
 /** A footer of the product's own controls: a Help menu and the colour mode. */
 const helpPicked = fn();
@@ -852,7 +850,7 @@ const ControlsFooter = (
   </>
 );
 
-export const AFooterOfAnyContent: Story = {
+export const AFooterOfAnyContent = meta.story({
   args: { label: "Main", items: ITEMS, footer: ControlsFooter, current: "home" },
   render: (args) => tall(args),
   play: async ({ canvas, userEvent }) => {
@@ -875,9 +873,9 @@ export const AFooterOfAnyContent: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(helpPicked).toHaveBeenLastCalledWith("docs");
   },
-};
+});
 
-export const AFooterOfContentInTheRail: Story = {
+export const AFooterOfContentInTheRail = meta.story({
   args: { label: "Main", items: ITEMS, footer: ControlsFooter, current: "home", collapsed: true },
   render: (args) => tall(args),
   play: async ({ canvas }) => {
@@ -887,9 +885,9 @@ export const AFooterOfContentInTheRail: Story = {
     await expect(nav).toContainElement(canvas.getByRole("button", { name: "Help" }));
     await expect(rect(nav).height).toBeCloseTo((nav.parentElement as HTMLElement).clientHeight, 0);
   },
-};
+});
 
-export const AFooterOfContentUnderHostileHost: Story = {
+export const AFooterOfContentUnderHostileHost = meta.story({
   args: { label: "Main", items: ITEMS, footer: ControlsFooter },
   render: (args) => tall(args),
   play: async ({ canvasElement }) => {
@@ -900,4 +898,4 @@ export const AFooterOfContentUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});

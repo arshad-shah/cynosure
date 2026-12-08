@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, fn, waitFor, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { isApple } from "../../foundations/hotkey.js";
 import { copy, download, edit, eye, file } from "../../icons/index.js";
 import { createStyleSheet } from "../../styles/inline.js";
@@ -30,7 +30,7 @@ const commands: Command[] = [
   { id: "preview", label: "Toggle preview", group: "View", icon: eye },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Overlays/CommandPalette",
   component: CommandPalette,
   args: { commands, onRun: fn(), onOpenChange: fn() },
@@ -41,9 +41,7 @@ const meta = {
       <CommandPalette {...args} />
     </>
   ),
-} satisfies Meta<typeof CommandPalette>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const palette = (root: ParentNode = document) =>
   root.querySelector("dialog.cy-command-palette") as HTMLDialogElement;
@@ -55,7 +53,7 @@ const settledClosed = (el: HTMLDialogElement) =>
 const activeLabel = (input: HTMLElement) =>
   document.getElementById(input.getAttribute("aria-activedescendant") ?? "")?.textContent;
 
-export const ShortcutOpensSearchRunsAndReturnsFocus: Story = {
+export const ShortcutOpensSearchRunsAndReturnsFocus = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     const before = canvas.getByRole("button", { name: "Somewhere on the page" });
     before.focus();
@@ -74,9 +72,9 @@ export const ShortcutOpensSearchRunsAndReturnsFocus: Story = {
     await settledClosed(el);
     await expect(before).toHaveFocus();
   },
-};
+});
 
-export const KeywordsGroupsAndWrappingArrows: Story = {
+export const KeywordsGroupsAndWrappingArrows = meta.story({
   args: { defaultOpen: true },
   play: async ({ canvas, userEvent }) => {
     const input = await canvas.findByRole("combobox", { name: "Command palette" });
@@ -100,9 +98,9 @@ export const KeywordsGroupsAndWrappingArrows: Story = {
     await userEvent.keyboard("file new");
     await expect(canvas.getAllByRole("option")).toHaveLength(1);
   },
-};
+});
 
-export const TypedWordsAreMarkedInTheLabels: Story = {
+export const TypedWordsAreMarkedInTheLabels = meta.story({
   args: { defaultOpen: true },
   play: async ({ canvas, userEvent }) => {
     const input = await canvas.findByRole("combobox", { name: "Command palette" });
@@ -122,7 +120,7 @@ export const TypedWordsAreMarkedInTheLabels: Story = {
     await userEvent.keyboard("pre");
     await expect(canvas.getByRole("option", { name: /^Toggle preview/ })).toBeInTheDocument();
   },
-};
+});
 
 /** A small subsequence matcher like an app's own: letters in order, consecutive and early ones score lower. */
 function fuzzy(command: Command, query: string) {
@@ -140,7 +138,7 @@ function fuzzy(command: Command, query: string) {
 }
 const fuzzySpy = fn(fuzzy);
 
-export const CustomFilterRanksAndMarksItsPositions: Story = {
+export const CustomFilterRanksAndMarksItsPositions = meta.story({
   args: { defaultOpen: true, filter: fuzzySpy },
   play: async ({ canvas, userEvent }) => {
     const input = await canvas.findByRole("combobox", { name: "Command palette" });
@@ -165,11 +163,11 @@ export const CustomFilterRanksAndMarksItsPositions: Story = {
     await expect(labels()).toEqual(["Rename", "New file", "Save file", "Toggle preview"]);
     await expect(activeLabel(input)).toMatch(/^Rename/);
   },
-};
+});
 
 const acceptAll = fn(() => true);
 
-export const SearchResultsAreFlatWithCategoryTags: Story = {
+export const SearchResultsAreFlatWithCategoryTags = meta.story({
   args: { defaultOpen: true },
   play: async ({ args, canvas, userEvent }) => {
     const input = await canvas.findByRole("combobox", { name: "Command palette" });
@@ -201,9 +199,9 @@ export const SearchResultsAreFlatWithCategoryTags: Story = {
     const recent = canvas.getByRole("group", { name: "Recent" });
     await expect(recent.querySelector(".cy-badge")).not.toBeNull();
   },
-};
+});
 
-export const FilterMayAnswerTrueOrNothing: Story = {
+export const FilterMayAnswerTrueOrNothing = meta.story({
   args: {
     defaultOpen: true,
     commands: [...commands, { id: "about", label: "About" }],
@@ -221,9 +219,9 @@ export const FilterMayAnswerTrueOrNothing: Story = {
     await expect(rows[1]?.querySelector(".cy-badge")).toBeNull();
     await expect(rows.map((r) => r.querySelector("mark"))).toEqual([null, null]);
   },
-};
+});
 
-export const RecentCommandsComeFirst: Story = {
+export const RecentCommandsComeFirst = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.keyboard(MOD_K);
     await userEvent.keyboard("rename{Enter}");
@@ -237,9 +235,9 @@ export const RecentCommandsComeFirst: Story = {
     // The search field starts empty each time.
     await expect(input).toHaveValue("");
   },
-};
+});
 
-export const NothingFound: Story = {
+export const NothingFound = meta.story({
   args: { defaultOpen: true, labels: { empty: "No matching commands" } },
   play: async ({ args, canvas, userEvent }) => {
     const input = await canvas.findByRole("combobox");
@@ -250,9 +248,9 @@ export const NothingFound: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(args.onRun).not.toHaveBeenCalled();
   },
-};
+});
 
-export const EscapeBackdropAndShortcutClose: Story = {
+export const EscapeBackdropAndShortcutClose = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.keyboard(MOD_K);
     const el = palette();
@@ -279,9 +277,9 @@ export const EscapeBackdropAndShortcutClose: Story = {
     await userEvent.click(await canvas.findByRole("option", { name: /Export as PDF/ }));
     await expect(args.onRun).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const ShortcutCanBeChangedOrOff: Story = {
+export const ShortcutCanBeChangedOrOff = meta.story({
   args: { shortcut: false },
   render: (args) => (
     <>
@@ -296,7 +294,7 @@ export const ShortcutCanBeChangedOrOff: Story = {
     await userEvent.keyboard("{Shift>}?{/Shift}");
     await waitFor(() => expect(canvas.getByRole("dialog", { name: "Help" })).toBeVisible());
   },
-};
+});
 
 function ShadowPalette({ onRun, nested = false }: { onRun: (id: string) => void; nested?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
@@ -327,7 +325,7 @@ function ShadowPalette({ onRun, nested = false }: { onRun: (id: string) => void;
   return <div data-testid="host" ref={host} />;
 }
 
-export const WorksInsideAShadowRoot: Story = {
+export const WorksInsideAShadowRoot = meta.story({
   render: (args) => <ShadowPalette onRun={args.onRun} />,
   play: async ({ args, canvas, userEvent }) => {
     const host = await canvas.findByTestId("host");
@@ -346,9 +344,9 @@ export const WorksInsideAShadowRoot: Story = {
     input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     await expect(args.onRun).toHaveBeenCalledWith("preview");
   },
-};
+});
 
-export const ReturnsFocusInsideNestedShadowRoots: Story = {
+export const ReturnsFocusInsideNestedShadowRoots = meta.story({
   render: (args) => <ShadowPalette onRun={args.onRun} nested />,
   play: async ({ canvas, userEvent }) => {
     const host = await canvas.findByTestId("host");
@@ -365,9 +363,9 @@ export const ReturnsFocusInsideNestedShadowRoots: Story = {
     await waitFor(() => expect(palette(root).open).toBe(false));
     await waitFor(() => expect(root.activeElement).toBe(button));
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { defaultOpen: true },
   play: async () => {
     await waitFor(() => expect(palette().open).toBe(true));
@@ -389,9 +387,9 @@ export const StableUnderHostileHost: Story = {
       await expect(hostile).toEqual(clean);
     }
   },
-};
+});
 
-export const TouchRows: Story = {
+export const TouchRows = meta.story({
   tags: ["touch", "!dev"],
   args: { defaultOpen: true },
   play: async ({ args, canvas, userEvent }) => {
@@ -400,7 +398,7 @@ export const TouchRows: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: row });
     await expect(args.onRun).toHaveBeenCalledWith("rename");
   },
-};
+});
 
 /* Commands built from the query: a number offers "Go to line N". */
 function GoToLine({
@@ -427,7 +425,7 @@ function GoToLine({
   );
 }
 
-export const CommandsBuiltFromTheQuery: Story = {
+export const CommandsBuiltFromTheQuery = meta.story({
   render: (args) => <GoToLine onRun={args.onRun} onQueryChange={args.onQueryChange as (q: string) => void} />,
   args: { onQueryChange: fn() },
   play: async ({ args, canvas, userEvent }) => {
@@ -443,7 +441,7 @@ export const CommandsBuiltFromTheQuery: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(args.onRun).toHaveBeenCalledWith("line:4");
   },
-};
+});
 
 const RECENT_KEY = "cy-story-recent-commands";
 const recentStored = () => JSON.parse(localStorage.getItem(RECENT_KEY) ?? "null");
@@ -460,7 +458,7 @@ function Remountable(
   );
 }
 
-export const RecentCommandsPersistUnderAKey: Story = {
+export const RecentCommandsPersistUnderAKey = meta.story({
   beforeEach: () => {
     localStorage.setItem(RECENT_KEY, JSON.stringify(["preview", "gone"]));
     return () => localStorage.removeItem(RECENT_KEY);
@@ -489,7 +487,7 @@ export const RecentCommandsPersistUnderAKey: Story = {
       ).toEqual([expect.stringContaining("Rename"), expect.stringContaining("Toggle preview")]),
     );
   },
-};
+});
 
 const asyncStore = new Map<string, string>([["recent", JSON.stringify(["copy-path"])]]);
 const asyncStorage = {
@@ -507,7 +505,7 @@ const brokenStorage = {
   },
 };
 
-export const RecentCommandsInAsyncOrBrokenStorage: Story = {
+export const RecentCommandsInAsyncOrBrokenStorage = meta.story({
   render: (args) => (
     <>
       <Remountable onRun={args.onRun} recentKey="recent" recentStorage={asyncStorage} shortcut="mod+k" />
@@ -526,9 +524,9 @@ export const RecentCommandsInAsyncOrBrokenStorage: Story = {
     await userEvent.keyboard("rename{Enter}");
     await expect(args.onRun).toHaveBeenLastCalledWith("rename");
   },
-};
+});
 
-export const ControlledRecentCommands: Story = {
+export const ControlledRecentCommands = meta.story({
   args: { defaultOpen: true, recent: ["copy-path"], onRecentChange: fn() },
   play: async ({ args, canvas, userEvent }) => {
     await expect(canvas.getByRole("group", { name: "Recent" })).toHaveTextContent("Copy path");
@@ -537,7 +535,7 @@ export const ControlledRecentCommands: Story = {
     await userEvent.keyboard("rename{Enter}");
     await expect(args.onRecentChange).toHaveBeenCalledWith(["rename", "copy-path"]);
   },
-};
+});
 
 const withReason: Command[] = [
   { id: "open", label: "Open file", group: "File" },
@@ -552,7 +550,7 @@ const withReason: Command[] = [
   { id: "close", label: "Close file", group: "File" },
 ];
 
-export const ADisabledCommandSaysWhy: Story = {
+export const ADisabledCommandSaysWhy = meta.story({
   args: { defaultOpen: true, commands: withReason },
   play: async ({ args, canvas, userEvent }) => {
     const input = await canvas.findByRole("combobox");
@@ -579,9 +577,9 @@ export const ADisabledCommandSaysWhy: Story = {
     await userEvent.keyboard("{ArrowDown}");
     await expect(activeLabel(input)).toContain("Close file");
   },
-};
+});
 
-export const DisabledReasonLabelsOverride: Story = {
+export const DisabledReasonLabelsOverride = meta.story({
   args: {
     defaultOpen: true,
     commands: withReason,
@@ -597,7 +595,7 @@ export const DisabledReasonLabelsOverride: Story = {
       ),
     );
   },
-};
+});
 
 function MenuOpensPalette() {
   const [open, setOpen] = useState(false);
@@ -615,7 +613,7 @@ function MenuOpensPalette() {
   );
 }
 
-export const FocusReturnsToTheMenuButtonAfterAMenuItemOpenedIt: Story = {
+export const FocusReturnsToTheMenuButtonAfterAMenuItemOpenedIt = meta.story({
   render: () => <MenuOpensPalette />,
   play: async ({ canvas, userEvent }) => {
     const go = canvas.getByRole("button", { name: "Go" });
@@ -629,4 +627,4 @@ export const FocusReturnsToTheMenuButtonAfterAMenuItemOpenedIt: Story = {
     // The menu item it came from is hidden now; focus lands on the button that opened the menu.
     await waitFor(() => expect(go).toHaveFocus());
   },
-};
+});

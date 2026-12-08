@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { expect } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { blockingStory } from "../../test/blocking.js";
 import { Badge } from "../Badge/Badge.js";
 import { Inline } from "./Inline.js";
@@ -13,7 +13,7 @@ const paddingOf = (el: Element) => {
   return [style.paddingBlockStart, style.paddingInlineEnd, style.paddingBlockEnd, style.paddingInlineStart];
 };
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/Inline",
   component: Inline,
   args: { gap: "3", wrap: true },
@@ -31,11 +31,9 @@ const meta = {
     justify: { control: "inline-radio", options: ["start", "center", "end", "between"] },
     wrap: { control: "boolean" },
   },
-} satisfies Meta<typeof Inline>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const RowWithTokenGap: Story = {
+export const RowWithTokenGap = meta.story({
   tags: ["visual"],
   render: (args) => (
     <Inline {...args} data-testid="inline">
@@ -48,9 +46,9 @@ export const RowWithTokenGap: Story = {
     const style = getComputedStyle(canvas.getByTestId("inline"));
     await expect([style.flexDirection, style.columnGap]).toEqual(["row", "6px"]);
   },
-};
+});
 
-export const DefaultsAndLayoutProps: Story = {
+export const DefaultsAndLayoutProps = meta.story({
   render: () => (
     <Inline className="host-row" style={{ maxWidth: 200 }} data-testid="row">
       <span>A</span>
@@ -65,9 +63,9 @@ export const DefaultsAndLayoutProps: Story = {
     await expect(getComputedStyle(row).alignItems).toBe("center");
     await expect(getComputedStyle(row).maxWidth).toBe("200px");
   },
-};
+});
 
-export const PaddingUsesSpaceTokens: Story = {
+export const PaddingUsesSpaceTokens = meta.story({
   args: { padding: "5" },
   render: (args) => (
     <Inline {...args} data-testid="inline">
@@ -83,9 +81,9 @@ export const PaddingUsesSpaceTokens: Story = {
     await expect(first.left - outer.left).toBeCloseTo(12, 0);
     await expect(first.top - outer.top).toBeCloseTo(12, 0);
   },
-};
+});
 
-export const InlineAndBlockPaddingWinOverPadding: Story = {
+export const InlineAndBlockPaddingWinOverPadding = meta.story({
   render: () => (
     <>
       <Inline padding="4" paddingInline="8" data-testid="inline-wins">
@@ -104,9 +102,9 @@ export const InlineAndBlockPaddingWinOverPadding: Story = {
     await expect(paddingOf(canvas.getByTestId("block-wins"))).toEqual(["0px", "8px", "0px", "8px"]);
     await expect(paddingOf(canvas.getByTestId("inline-only"))).toEqual(["0px", "16px", "0px", "16px"]);
   },
-};
+});
 
-export const PaddedRowStaysInsideItsParentInRtl: Story = {
+export const PaddedRowStaysInsideItsParentInRtl = meta.story({
   render: () => (
     <div dir="rtl" style={{ inlineSize: 200 }} data-testid="frame">
       <Inline padding="6" wrap data-testid="outer">
@@ -128,10 +126,10 @@ export const PaddedRowStaysInsideItsParentInRtl: Story = {
     await expect(paddingOf(canvas.getByTestId("inner"))).toEqual(["0px", "0px", "0px", "0px"]);
     await expect(canvas.getByTestId("inner").getAttribute("style")).not.toContain("pad");
   },
-};
+});
 
 /** A status bar in right-to-left text: the grown item takes the free space and the one after it sits at the end. */
-export const GrowPushesTheRestToTheEndInRtl: Story = {
+export const GrowPushesTheRestToTheEndInRtl = meta.story({
   render: () => (
     <div dir="rtl" style={{ inlineSize: 300 }}>
       <Inline data-testid="bar" overflow="hidden">
@@ -149,9 +147,9 @@ export const GrowPushesTheRestToTheEndInRtl: Story = {
     await expect(getComputedStyle(canvas.getByTestId("grown")).flexGrow).toBe("1");
     await expect(getComputedStyle(canvas.getByTestId("bar")).overflowX).toBe("hidden");
   },
-};
+});
 
-export const PassesHandlersDataAndRef: Story = {
+export const PassesHandlersDataAndRef = meta.story({
   render: () => {
     function Zone() {
       const ref = useRef<HTMLElement>(null);
@@ -196,11 +194,11 @@ export const PassesHandlersDataAndRef: Story = {
     await expect(canvas.getByTestId("log")).toHaveTextContent("enter-pointer,click,enter");
     await expect(zone).toHaveAttribute("data-state", "used");
   },
-};
+});
 
 const before = (el: Element) => getComputedStyle(el, "::before");
 
-export const SeparatorMakesAMetaLine: Story = {
+export const SeparatorMakesAMetaLine = meta.story({
   args: { separator: "dot", gap: "2" },
   argTypes: { separator: { control: "inline-radio", options: [undefined, "dot", "line"] } },
   render: (args) => (
@@ -238,9 +236,9 @@ export const SeparatorMakesAMetaLine: Story = {
     await expect(mark).toBeCloseTo(gap, 0);
     await expect(dot).toBeLessThan(gap * 2);
   },
-};
+});
 
-export const SeparatorLineAndTokens: Story = {
+export const SeparatorLineAndTokens = meta.story({
   args: { separator: "line" },
   render: (args) => (
     <div style={{ "--cy-inline-separator-color": "rgb(200, 0, 0)" } as React.CSSProperties}>
@@ -258,9 +256,9 @@ export const SeparatorLineAndTokens: Story = {
     await expect(Number.parseFloat(line.height)).toBeGreaterThan(8);
     await expect(line.backgroundColor).toBe("rgb(200, 0, 0)");
   },
-};
+});
 
-export const SeparatorInAListAndRightToLeft: Story = {
+export const SeparatorInAListAndRightToLeft = meta.story({
   args: { separator: "dot", as: "ul", "aria-label": "File details" },
   render: (args) => (
     <div dir="rtl">
@@ -281,11 +279,13 @@ export const SeparatorInAListAndRightToLeft: Story = {
     await expect(b.right).toBeLessThan(a.left + 1);
     await expect(Number.parseFloat(before(items[1] as HTMLElement).marginInlineEnd)).toBeGreaterThan(0);
   },
-};
+});
 
 /** `inert` blocks the region (no focus, no clicks); `disabled` also dims it; clearing them gives it back. */
-export const InertOrDisabledBlocksTheRegion: Story = blockingStory((p, inside) => (
-  <Inline data-testid="region" {...p}>
-    {inside}
-  </Inline>
-));
+export const InertOrDisabledBlocksTheRegion = meta.story(
+  blockingStory((p, inside) => (
+    <Inline data-testid="region" {...p}>
+      {inside}
+    </Inline>
+  )),
+);

@@ -1,14 +1,14 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { createStyleSheet } from "../../styles/inline.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { shownFully } from "../../test/settle.js";
 import { Popover } from "../Popover/Popover.js";
 import { TextArea, type TextAreaMention } from "./TextArea.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/TextArea",
   component: TextArea,
   args: { label: "Notes", onChange: fn(), rows: 2, maxRows: 4, size: "md" },
@@ -26,11 +26,9 @@ const meta = {
     required: { control: "boolean" },
     trigger: { control: "text" },
   },
-} satisfies Meta<typeof TextArea>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const GrowsThenScrolls: Story = {
+export const GrowsThenScrolls = meta.story({
   tags: ["visual"],
   play: async ({ canvas, userEvent }) => {
     const area = canvas.getByRole("textbox", { name: "Notes" });
@@ -45,9 +43,9 @@ export const GrowsThenScrolls: Story = {
     await expect(area.getBoundingClientRect().height).toBe(capped);
     await expect(area.scrollHeight).toBeGreaterThan(area.clientHeight);
   },
-};
+});
 
-export const RefitsWhenTheWidthChanges: Story = {
+export const RefitsWhenTheWidthChanges = meta.story({
   args: {
     rows: 1,
     maxRows: 10,
@@ -72,9 +70,9 @@ export const RefitsWhenTheWidthChanges: Story = {
     frame.style.inlineSize = "600px";
     await waitFor(() => expect(area.getBoundingClientRect().height).toBe(wide));
   },
-};
+});
 
-export const CounterAndMaxLength: Story = {
+export const CounterAndMaxLength = meta.story({
   args: { maxLength: 20, showCount: true },
   play: async ({ canvas, args, userEvent }) => {
     const area = canvas.getByRole("textbox", { name: "Notes" });
@@ -87,12 +85,12 @@ export const CounterAndMaxLength: Story = {
     await expect((area as HTMLTextAreaElement).value).toHaveLength(20);
     await expect(args.onChange).toHaveBeenLastCalledWith((area as HTMLTextAreaElement).value);
   },
-};
+});
 
 const canvasElementCounter = (area: HTMLElement) =>
   area.closest(".cy-field")?.querySelector(".cy-text-area-count") as HTMLElement;
 
-export const CounterLabelsOverride: Story = {
+export const CounterLabelsOverride = meta.story({
   args: {
     maxLength: 10,
     showCount: true,
@@ -103,9 +101,9 @@ export const CounterLabelsOverride: Story = {
     await userEvent.type(area, "abc");
     await expect(canvasElementCounter(area)).toHaveTextContent("7 left");
   },
-};
+});
 
-export const FormResetRestoresValueCountAndHeight: Story = {
+export const FormResetRestoresValueCountAndHeight = meta.story({
   render: () => (
     <form data-testid="form">
       <TextArea label="Notes" name="notes" defaultValue="a" rows={2} maxRows={6} maxLength={50} showCount />
@@ -123,9 +121,9 @@ export const FormResetRestoresValueCountAndHeight: Story = {
     await waitFor(() => expect(canvasElementCounter(area)).toHaveTextContent("1 / 50"));
     await waitFor(() => expect(area.getBoundingClientRect().height).toBe(start));
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const { clean, hostile } = computeUnderHostileHost(canvasElement, "textarea", [
       "font-size",
@@ -137,7 +135,7 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});
 
 function ControlledArea() {
   const [value, setValue] = useState("abc");
@@ -153,7 +151,7 @@ function ControlledArea() {
   );
 }
 
-export const ControlledWithDefaultCounter: Story = {
+export const ControlledWithDefaultCounter = meta.story({
   render: () => <ControlledArea />,
   play: async ({ canvas, userEvent }) => {
     const area = canvas.getByRole("textbox", { name: "Notes" });
@@ -163,7 +161,7 @@ export const ControlledWithDefaultCounter: Story = {
     await expect(canvasElementCounter(area)).toHaveTextContent("5 characters");
     await expect(area).toBeRequired();
   },
-};
+});
 
 const drag = (grip: Element, dy: number, pointerType = "mouse", release = true) => {
   const r = grip.getBoundingClientRect();
@@ -185,7 +183,7 @@ const drag = (grip: Element, dy: number, pointerType = "mouse", release = true) 
 };
 const grip = (root: HTMLElement) => root.querySelector(".cy-text-area-grip") as HTMLElement;
 
-export const ResizesByDraggingTheGrip: Story = {
+export const ResizesByDraggingTheGrip = meta.story({
   args: { label: "Notes", rows: 3, defaultValue: "" },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const area = canvas.getByRole("textbox", { name: "Notes" });
@@ -209,9 +207,9 @@ export const ResizesByDraggingTheGrip: Story = {
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
     await expect(Math.round(area.getBoundingClientRect().height)).toBe(Math.round(start));
   },
-};
+});
 
-export const GrowsPastTheChosenHeightWithContent: Story = {
+export const GrowsPastTheChosenHeightWithContent = meta.story({
   args: { label: "Notes", rows: 2, maxRows: 20, defaultValue: "" },
   play: async ({ canvas, canvasElement }) => {
     const area = canvas.getByRole("textbox", { name: "Notes" }) as HTMLTextAreaElement;
@@ -222,9 +220,9 @@ export const GrowsPastTheChosenHeightWithContent: Story = {
     area.dispatchEvent(new Event("input", { bubbles: true }));
     await expect(area.getBoundingClientRect().height).toBeGreaterThan(chosen + 40);
   },
-};
+});
 
-export const NotResizableWhenAskedOrDisabled: Story = {
+export const NotResizableWhenAskedOrDisabled = meta.story({
   render: () => (
     <>
       <TextArea label="Fixed" resizable={false} />
@@ -234,9 +232,9 @@ export const NotResizableWhenAskedOrDisabled: Story = {
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector(".cy-text-area-grip")).toBeNull();
   },
-};
+});
 
-export const TouchDragResizes: Story = {
+export const TouchDragResizes = meta.story({
   tags: ["touch", "!dev"],
   args: { label: "Notes", rows: 3 },
   play: async ({ canvas, canvasElement }) => {
@@ -260,9 +258,9 @@ export const TouchDragResizes: Story = {
     drag(handle, 40, "touch");
     await expect(Math.round(area.getBoundingClientRect().height)).toBe(Math.round(start + 40));
   },
-};
+});
 
-export const GripSitsInTheBoxCornerClearOfTheCounter: Story = {
+export const GripSitsInTheBoxCornerClearOfTheCounter = meta.story({
   args: { label: "Notes", showCount: true, maxLength: 40, defaultValue: "hello" },
   play: async ({ canvas, canvasElement }) => {
     const area = canvas.getByRole("textbox", { name: "Notes" }).getBoundingClientRect();
@@ -278,9 +276,9 @@ export const GripSitsInTheBoxCornerClearOfTheCounter: Story = {
       area.bottom - Number.parseFloat(style.paddingBottom) - Number.parseFloat(style.borderBottomWidth),
     ).toBeLessThanOrEqual(g.top + 1);
   },
-};
+});
 
-export const GripIgnoresOtherButtonsAndCancelledDrags: Story = {
+export const GripIgnoresOtherButtonsAndCancelledDrags = meta.story({
   args: { label: "Notes", rows: 3 },
   play: async ({ canvas, canvasElement }) => {
     const area = canvas.getByRole("textbox", { name: "Notes" });
@@ -298,7 +296,7 @@ export const GripIgnoresOtherButtonsAndCancelledDrags: Story = {
     handle.dispatchEvent(new PointerEvent("pointermove", { ...at, clientY: at.clientY + 50, buttons: 1 }));
     await expect(Math.round(area.getBoundingClientRect().height)).toBe(Math.round(start));
   },
-};
+});
 
 // Mentions -------------------------------------------------------------------------------------------------------
 
@@ -332,7 +330,7 @@ const resync = (area: HTMLTextAreaElement) => {
   area.setSelectionRange(caret, caret);
 };
 
-export const MentionsInsertOnEnter: Story = {
+export const MentionsInsertOnEnter = meta.story({
   tags: ["visual"],
   args: { trigger: "@", suggestions: PEOPLE, onMention: fn(), onKeyDown: fn() },
   play: async ({ canvas, args, userEvent }) => {
@@ -372,9 +370,9 @@ export const MentionsInsertOnEnter: Story = {
     await expect(args.onKeyDown).toHaveBeenCalledWith(expect.objectContaining({ key: "Enter" }));
     await expect(area).toHaveValue("Thanks @alan \n");
   },
-};
+});
 
-export const MentionsTabInsertsInTheMiddle: Story = {
+export const MentionsTabInsertsInTheMiddle = meta.story({
   args: { trigger: "@", suggestions: PEOPLE, defaultValue: "Ask  about it", onMention: fn() },
   play: async ({ canvas, args, userEvent }) => {
     const area = canvas.getByRole("textbox", { name: "Notes" }) as HTMLTextAreaElement;
@@ -391,9 +389,9 @@ export const MentionsTabInsertsInTheMiddle: Story = {
     await userEvent.tab();
     await expect(area).not.toHaveFocus();
   },
-};
+});
 
-export const MentionsOnlyAtTheStartOfAWord: Story = {
+export const MentionsOnlyAtTheStartOfAWord = meta.story({
   args: { trigger: "#", suggestions: ["general", "random", "design"] },
   play: async ({ canvas, userEvent }) => {
     const area = canvas.getByRole("textbox", { name: "Notes" }) as HTMLTextAreaElement;
@@ -425,7 +423,7 @@ export const MentionsOnlyAtTheStartOfAWord: Story = {
     await userEvent.keyboard("{End}#des{Enter}");
     await expect(area).toHaveValue("see a#b #ran design ");
   },
-};
+});
 
 function InPopover(args: Parameters<typeof TextArea>[0]) {
   const [open, setOpen] = useState(true);
@@ -436,7 +434,7 @@ function InPopover(args: Parameters<typeof TextArea>[0]) {
   );
 }
 
-export const MentionsEscapeClosesOnlyTheList: Story = {
+export const MentionsEscapeClosesOnlyTheList = meta.story({
   args: { trigger: "@", suggestions: PEOPLE },
   render: (args) => <InPopover {...args} />,
   play: async ({ canvas, userEvent }) => {
@@ -466,9 +464,9 @@ export const MentionsEscapeClosesOnlyTheList: Story = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(dialog.matches(":popover-open")).toBe(false));
   },
-};
+});
 
-export const MentionsPointer: Story = {
+export const MentionsPointer = meta.story({
   args: { trigger: "@", suggestions: PEOPLE, onMention: fn() },
   render: (args) => (
     <>
@@ -504,9 +502,9 @@ export const MentionsPointer: Story = {
     await userEvent.click(canvas.getByTestId("outside"));
     await waitFor(() => expect(shownList(list)).toBe(false));
   },
-};
+});
 
-export const MentionsFromAFunction: Story = {
+export const MentionsFromAFunction = meta.story({
   args: {
     trigger: "@",
     suggestions: fn((query: string) =>
@@ -529,11 +527,11 @@ export const MentionsFromAFunction: Story = {
     await expect(area).toHaveValue("@ada @a\n");
     await expect(area).not.toHaveAttribute("aria-controls");
   },
-};
+});
 
 const later = <T,>(value: T, ms: number) => new Promise<T>((resolve) => setTimeout(() => resolve(value), ms));
 
-export const MentionsAsyncLoadingAndStaleResults: Story = {
+export const MentionsAsyncLoadingAndStaleResults = meta.story({
   args: {
     trigger: "@",
     labels: { loading: "Searching people" },
@@ -566,9 +564,9 @@ export const MentionsAsyncLoadingAndStaleResults: Story = {
     await waitFor(() => expect(area).not.toHaveAttribute("aria-controls"));
     await expect(area).toHaveValue("@alan @zz");
   },
-};
+});
 
-export const MentionsWaitForTheImeToFinish: Story = {
+export const MentionsWaitForTheImeToFinish = meta.story({
   args: { trigger: "@", suggestions: PEOPLE, onMention: fn() },
   play: async ({ canvas, args, userEvent }) => {
     const area = canvas.getByRole("textbox", { name: "Notes" }) as HTMLTextAreaElement;
@@ -602,9 +600,9 @@ export const MentionsWaitForTheImeToFinish: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(area).toHaveValue("@grace ");
   },
-};
+});
 
-export const MentionsWithoutEditingCommands: Story = {
+export const MentionsWithoutEditingCommands = meta.story({
   args: { trigger: "@", suggestions: PEOPLE, defaultValue: "to  now", onMention: fn() },
   play: async ({ canvas, args, userEvent }) => {
     const area = canvas.getByRole("textbox", { name: "Notes" }) as HTMLTextAreaElement;
@@ -624,7 +622,7 @@ export const MentionsWithoutEditingCommands: Story = {
       doc.execCommand = native;
     }
   },
-};
+});
 
 function ControlledMentions() {
   const [value, setValue] = useState("");
@@ -636,7 +634,7 @@ function ControlledMentions() {
   );
 }
 
-export const MentionsControlled: Story = {
+export const MentionsControlled = meta.story({
   render: () => <ControlledMentions />,
   play: async ({ canvas, userEvent }) => {
     const area = canvas.getByRole("textbox", { name: "Notes" }) as HTMLTextAreaElement;
@@ -650,9 +648,9 @@ export const MentionsControlled: Story = {
     await userEvent.type(area, "ok");
     await expect(area).toHaveValue("cc @grace ok");
   },
-};
+});
 
-export const MentionsInRtl: Story = {
+export const MentionsInRtl = meta.story({
   args: { trigger: "@", suggestions: PEOPLE },
   decorators: [
     (Story) => (
@@ -674,9 +672,9 @@ export const MentionsInRtl: Story = {
     await userEvent.keyboard("{ArrowDown}{Enter}");
     await expect(area).toHaveValue("شكرا @alan ");
   },
-};
+});
 
-export const MentionsTouch: Story = {
+export const MentionsTouch = meta.story({
   tags: ["touch", "!dev"],
   args: { trigger: "@", suggestions: PEOPLE, onMention: fn() },
   play: async ({ canvas, args, userEvent }) => {
@@ -692,9 +690,9 @@ export const MentionsTouch: Story = {
     await expect(area).toHaveValue("@ada ");
     await expect(args.onMention).toHaveBeenCalledWith(PEOPLE[0]);
   },
-};
+});
 
-export const MentionsUnderHostileHost: Story = {
+export const MentionsUnderHostileHost = meta.story({
   args: { trigger: "@", suggestions: PEOPLE },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const area = canvas.getByRole("textbox", { name: "Notes" }) as HTMLTextAreaElement;
@@ -712,7 +710,7 @@ export const MentionsUnderHostileHost: Story = {
       await expect(hostile).toEqual(clean);
     }
   },
-};
+});
 
 function ShadowMentions() {
   const host = useRef<HTMLDivElement>(null);
@@ -728,7 +726,7 @@ function ShadowMentions() {
   return <div data-testid="host" ref={host} style={{ paddingBlockEnd: 200 }} />;
 }
 
-export const MentionsInsideAShadowRoot: Story = {
+export const MentionsInsideAShadowRoot = meta.story({
   render: () => <ShadowMentions />,
   play: async ({ canvas }) => {
     const host = await canvas.findByTestId("host");
@@ -755,9 +753,9 @@ export const MentionsInsideAShadowRoot: Story = {
     await waitFor(() => expect(area).toHaveValue("hi @grace "));
     await waitFor(() => expect(shownList(list)).toBe(false));
   },
-};
+});
 
-export const DescribedFromOutside: Story = {
+export const DescribedFromOutside = meta.story({
   args: { description: "Markdown works.", showCount: true, maxLength: 20 },
   render: (args) => (
     <div>
@@ -770,14 +768,14 @@ export const DescribedFromOutside: Story = {
     await expect(area.getAttribute("aria-describedby")?.split(" ")[0]).toBe("ta-hint");
     await expect(area).toHaveAccessibleDescription(/^Shown on your profile Markdown works\./);
   },
-};
+});
 
 // Browsers serialise font lists differently (WebKit drops the quotes), so compare names only.
 const fontList = (value: string) => value.replace(/["'\s]/g, "");
 const monoFont = () =>
   fontList(getComputedStyle(document.documentElement).getPropertyValue("--cy-font-mono"));
 
-export const MonospaceForCodeAndTokens: Story = {
+export const MonospaceForCodeAndTokens = meta.story({
   args: { label: "Token", monospace: true, defaultValue: "eyJhbGciOiJIUzI1NiJ9.e30.sig", rows: 2 },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const area = canvas.getByRole("textbox", { name: "Token" });
@@ -790,15 +788,15 @@ export const MonospaceForCodeAndTokens: Story = {
     const shell = computeUnderHostileHost(canvasElement, ".cy-text-area-input", ["font-family", "font-size"]);
     await expect(shell.hostile).toEqual(shell.clean);
   },
-};
+});
 
-export const ProportionalByDefault: Story = {
+export const ProportionalByDefault = meta.story({
   args: { label: "Notes" },
   play: async ({ canvas }) => {
     const area = canvas.getByRole("textbox", { name: "Notes" });
     await expect(fontList(getComputedStyle(area).fontFamily)).not.toBe(monoFont());
   },
-};
+});
 
 /** Drags `items` (files, or text) over `target`: enter and over, then the returned function drops. */
 function dragOver(target: Element, items: { files?: File[]; text?: string }) {
@@ -816,7 +814,7 @@ function dragOver(target: Element, items: { files?: File[]; text?: string }) {
 }
 
 /** `onFiles`: files dropped on the field are handed over (those `accept` allows); a text file's contents can be read. */
-export const DroppedFilesGoToTheCaller: Story = {
+export const DroppedFilesGoToTheCaller = meta.story({
   args: { label: "Input", accept: ".txt,text/plain", onFiles: fn(), onChange: fn() },
   play: async ({ args, canvas }) => {
     const area = canvas.getByRole("textbox", { name: "Input" });
@@ -844,10 +842,10 @@ export const DroppedFilesGoToTheCaller: Story = {
     away.leave();
     await waitFor(() => expect(area.closest(".cy-text-area")).not.toHaveAttribute("data-over"));
   },
-};
+});
 
 /** Dragged text is the browser's to drop, and without `onFiles` files are not taken either. */
-export const TextDropsStayNative: Story = {
+export const TextDropsStayNative = meta.story({
   args: { label: "Input", onFiles: fn() },
   render: (args) => (
     <>
@@ -864,4 +862,4 @@ export const TextDropsStayNative: Story = {
     });
     await expect(plain.over.defaultPrevented).toBe(false);
   },
-};
+});

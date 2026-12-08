@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { Button } from "../../components/Button/Button.js";
 import { Inline } from "../../components/Inline/Inline.js";
 import { Kbd } from "../../components/Kbd/Kbd.js";
@@ -42,15 +42,13 @@ function Follower() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Foundations/LiveRegion",
   component: LiveRegion,
   render: () => <Speaker />,
-} satisfies Meta<typeof LiveRegion>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const AnnouncesPolitely: Story = {
+export const AnnouncesPolitely = meta.story({
   play: async ({ canvas, userEvent }) => {
     const status = canvas.getByRole("status");
     await expect(status).toHaveAttribute("aria-live", "polite");
@@ -61,9 +59,9 @@ export const AnnouncesPolitely: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(status).toHaveTextContent("Draft saved");
   },
-};
+});
 
-export const AssertiveForErrors: Story = {
+export const AssertiveForErrors = meta.story({
   render: () => <Speaker politeness="assertive" />,
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.queryByRole("status")).toBeNull();
@@ -72,9 +70,9 @@ export const AssertiveForErrors: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(alert).toHaveTextContent("Draft saved");
   },
-};
+});
 
-export const RepeatsAreAnnouncedAgain: Story = {
+export const RepeatsAreAnnouncedAgain = meta.story({
   play: async ({ canvas, userEvent }) => {
     const save = canvas.getByRole("button", { name: "Save" });
     const status = canvas.getByRole("status");
@@ -86,18 +84,18 @@ export const RepeatsAreAnnouncedAgain: Story = {
     await expect(status.firstElementChild).not.toBe(first);
     await expect(status.children).toHaveLength(1);
   },
-};
+});
 
-export const SpeaksElements: Story = {
+export const SpeaksElements = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Record" }));
     const status = canvas.getByRole("status");
     await expect(status).toHaveTextContent(/Shortcut set to .*(Ctrl|Control) plus K/);
     await expect(status.querySelector("kbd")).not.toBeNull();
   },
-};
+});
 
-export const ClearsSilently: Story = {
+export const ClearsSilently = meta.story({
   play: async ({ canvas, userEvent }) => {
     const status = canvas.getByRole("status");
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
@@ -105,9 +103,9 @@ export const ClearsSilently: Story = {
     await expect(status).toHaveTextContent("");
     await expect(status.children).toHaveLength(0);
   },
-};
+});
 
-export const FollowsAValue: Story = {
+export const FollowsAValue = meta.story({
   render: () => <Follower />,
   play: async ({ canvas, userEvent }) => {
     const status = canvas.getByRole("status");
@@ -119,9 +117,9 @@ export const FollowsAValue: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "More" }));
     await expect(status).toHaveTextContent("4 results");
   },
-};
+});
 
-export const HiddenButNotFromScreenReaders: Story = {
+export const HiddenButNotFromScreenReaders = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     const status = canvas.getByRole("status");
@@ -132,9 +130,9 @@ export const HiddenButNotFromScreenReaders: Story = {
     await expect(getComputedStyle(status).display).not.toBe("none");
     await expect(status.closest("[aria-hidden]")).toBeNull();
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const { clean, hostile } = computeUnderHostileHost(canvasElement, "[role=status]", [
       "position",
@@ -145,4 +143,4 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});

@@ -19,7 +19,8 @@ The rules in `AGENTS.md` are enforced by `pnpm check`:
 | `live-region`       | `role="status"`, `"alert"`, `"log"` or `aria-live` on `.cy-visually-hidden` text outside foundations; render `LiveRegion`                                                         |
 | `docs`              | a component or foundation without a hand-written `<Name>.mdx` using `<Meta of={Stories} />`                                                                                       |
 | `touch-hidden`      | a story tagged `touch` without `!dev` (it would fail on the published Storybook)                                                                                                  |
-| `serial-stories`    | a story file calling `emulateMedia`, `realHover` or `pressKey` whose meta is not tagged `serial`                                                                                  |
+| `serial-stories`    | a story file calling `emulateMedia`, `realHover` or `pressKey` whose meta (`preview.meta({ tags })`) is not tagged `serial`                                                       |
+| `csf-next`          | a story file not in CSF Next: no `const meta = preview.meta({...})` from `.storybook/preview`, an exported story that is not `meta.story(...)`, or a default export               |
 | `scaffold-todo`     | an unfinished `TODO(cy)` from a generator                                                                                                                                         |
 | `agents`            | a documented folder without `AGENTS.md`                                                                                                                                           |
 

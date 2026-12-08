@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { createRef, type MouseEvent } from "react";
 import { expect, fn, waitFor, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import * as icons from "../../icons/index.js";
 import { arrowRight, file, folder, home } from "../../icons/index.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
@@ -32,7 +32,7 @@ const deep: BreadcrumbItem[] = [
   { label: "Notes", href: "/2026/notes" },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/Breadcrumbs",
   component: Breadcrumbs,
   args: { items: trail, size: "md" },
@@ -43,9 +43,7 @@ const meta = {
     size: { control: "inline-radio", options: ["sm", "md"] },
     labels: { control: "object" },
   },
-} satisfies Meta<typeof Breadcrumbs>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const separators = (root: Element) => [...root.querySelectorAll(".cy-breadcrumbs-separator")];
 const names = (els: Element[]) => els.map((el) => el.textContent);
@@ -70,7 +68,7 @@ function navigations(root: HTMLElement) {
 }
 const closed = (menu: Element) => waitFor(() => expect(menu.matches(":popover-open")).toBe(false));
 
-export const Default: Story = {
+export const Default = meta.story({
   tags: ["visual"],
   play: async ({ canvas }) => {
     const nav = canvas.getByRole("navigation", { name: "Breadcrumb" });
@@ -92,9 +90,9 @@ export const Default: Story = {
     for (const sep of seps) await expect(sep).toHaveAttribute("aria-hidden", "true");
     await expect(getComputedStyle(seps[0] as Element).scale).toBe("none");
   },
-};
+});
 
-export const LabelsOverride: Story = {
+export const LabelsOverride = meta.story({
   args: { items: deep, maxItems: 3, labels: { nav: "Fil d'Ariane", more: "Afficher tout le chemin" } },
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("navigation", { name: "Fil d'Ariane" })).toBeVisible();
@@ -104,9 +102,9 @@ export const LabelsOverride: Story = {
     await shownFully(menu);
     await expect(menu).toBeVisible();
   },
-};
+});
 
-export const OnClickItems: Story = {
+export const OnClickItems = meta.story({
   args: {
     items: [
       { label: "Home", href: "/", onClick: route },
@@ -136,9 +134,9 @@ export const OnClickItems: Story = {
     await expect(route).toHaveBeenCalledTimes(3);
     await expect(canvas.queryByRole("link", { name: "Report" })).toBeNull();
   },
-};
+});
 
-export const LinkNavigates: Story = {
+export const LinkNavigates = meta.story({
   args: {
     items: [{ label: "Home", href: "/home" }, { label: "Page" }],
   },
@@ -150,9 +148,9 @@ export const LinkNavigates: Story = {
     await expect(nav.hrefs).toEqual(["/home", "/home"]);
     nav.stop();
   },
-};
+});
 
-export const IconsAndSeparator: Story = {
+export const IconsAndSeparator = meta.story({
   tags: ["visual"],
   args: {
     separator: arrowRight,
@@ -177,9 +175,9 @@ export const IconsAndSeparator: Story = {
     await expect(seps).toHaveLength(3);
     for (const sep of seps) await expect(sep.innerHTML).toContain("M4.5 12H19");
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   render: (args) => (
     <div dir="rtl">
       <Breadcrumbs {...args} />
@@ -194,9 +192,9 @@ export const RightToLeft: Story = {
     const current = canvas.getByText("Settings").getBoundingClientRect();
     await expect(first.left).toBeGreaterThan(current.right);
   },
-};
+});
 
-export const CollapsesTheMiddle: Story = {
+export const CollapsesTheMiddle = meta.story({
   tags: ["visual"],
   args: { items: deep, maxItems: 3 },
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -257,9 +255,9 @@ export const CollapsesTheMiddle: Story = {
     await userEvent.click(within(menu).getByRole("menuitem", { name: "Releases" }));
     await expect(route).toHaveBeenCalledTimes(2);
   },
-};
+});
 
-export const CollapsedMenuByKeyboard: Story = {
+export const CollapsedMenuByKeyboard = meta.story({
   args: { items: deep, maxItems: 3 },
   play: async ({ canvas, userEvent }) => {
     route.mockClear();
@@ -290,9 +288,9 @@ export const CollapsedMenuByKeyboard: Story = {
     await expect(route).toHaveBeenCalledTimes(1);
     await expect(more).toHaveFocus();
   },
-};
+});
 
-export const MaxItemsLimits: Story = {
+export const MaxItemsLimits = meta.story({
   render: (args) => (
     <div style={{ display: "grid", gap: 16 }}>
       <Breadcrumbs {...args} items={deep} maxItems={1} labels={{ nav: "At least two" }} />
@@ -336,9 +334,9 @@ export const MaxItemsLimits: Story = {
       within(canvas.getByRole("navigation", { name: "Empty" })).queryAllByRole("listitem"),
     ).toHaveLength(0);
   },
-};
+});
 
-export const TabOrderFollowsTheTrail: Story = {
+export const TabOrderFollowsTheTrail = meta.story({
   play: async ({ canvas, userEvent }) => {
     for (const name of ["Home", "Projects", "Cynosure"]) {
       await userEvent.tab();
@@ -350,9 +348,9 @@ export const TabOrderFollowsTheTrail: Story = {
     await userEvent.tab();
     await expect(canvas.getByRole("navigation")).not.toContainElement(document.activeElement as HTMLElement);
   },
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: (args) => (
     <div style={{ display: "grid", gap: 16 }}>
       <Breadcrumbs {...args} size="sm" labels={{ nav: "Small" }} />
@@ -374,9 +372,9 @@ export const Sizes: Story = {
       await expect(getComputedStyle(nav.getByText("Settings")).fontSize).toBe(token(id));
     }
   },
-};
+});
 
-export const SizeAppliesToButtons: Story = {
+export const SizeAppliesToButtons = meta.story({
   args: { items: [{ label: "Library", onClick: route }, { label: "Page" }] },
   render: (args) => (
     <div style={{ display: "grid", gap: 16 }}>
@@ -397,7 +395,7 @@ export const SizeAppliesToButtons: Story = {
     await expect(size("Medium")[0]).toBe(size("Medium")[1]);
     await expect(size("Small")[0]).not.toBe(size("Medium")[0]);
   },
-};
+});
 
 const long: BreadcrumbItem[] = [
   { label: "Home", href: "/" },
@@ -407,7 +405,7 @@ const long: BreadcrumbItem[] = [
   { label: "The final report with every appendix attached and a long title" },
 ];
 
-export const LongLabelsTruncateAndWrap: Story = {
+export const LongLabelsTruncateAndWrap = meta.story({
   tags: ["visual"],
   args: { items: long },
   render: (args) => (
@@ -437,9 +435,9 @@ export const LongLabelsTruncateAndWrap: Story = {
     const top = (el: Element) => el.getBoundingClientRect().top;
     await expect(top(current)).toBeGreaterThan(top(canvas.getByRole("link", { name: "Home" })) + 10);
   },
-};
+});
 
-export const ThemedByTokens: Story = {
+export const ThemedByTokens = meta.story({
   args: { items: long.slice(0, 3) },
   render: (args) => (
     <div style={{ display: "grid", gap: 16 }}>
@@ -469,10 +467,10 @@ export const ThemedByTokens: Story = {
     await expect(width(themed)).toBeLessThanOrEqual(80);
     await expect(width(plain)).toBeGreaterThan(80);
   },
-};
+});
 
 const navRef = createRef<HTMLElement>();
-export const RefClassNameAndStyle: Story = {
+export const RefClassNameAndStyle = meta.story({
   render: (args) => <Breadcrumbs {...args} ref={navRef} className="mine" style={{ marginBlockStart: 12 }} />,
   play: async ({ canvas }) => {
     const nav = canvas.getByRole("navigation");
@@ -480,9 +478,9 @@ export const RefClassNameAndStyle: Story = {
     await expect(nav).toHaveClass("cy-breadcrumbs", "mine");
     await expect(getComputedStyle(nav).marginTop).toBe("12px");
   },
-};
+});
 
-export const TouchHitArea: Story = {
+export const TouchHitArea = meta.story({
   tags: ["touch", "!dev"],
   args: { items: deep, maxItems: 3 },
   play: async ({ canvas, userEvent }) => {
@@ -505,9 +503,9 @@ export const TouchHitArea: Story = {
     });
     await expect(route).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { items: [...deep.slice(0, 2), { label: "Shared", icon: folder }, ...deep.slice(3)], maxItems: 5 },
   play: async ({ canvasElement }) => {
     const check = (selector: string, props: string[]) => {
@@ -536,10 +534,10 @@ export const StableUnderHostileHost: Story = {
     const { hostile } = computeUnderHostileHost(canvasElement, ".cy-breadcrumbs", ["height"]);
     await expect(Number.parseFloat(hostile.height as string)).toBeCloseTo(before, 0);
   },
-};
+});
 
 const routed = fn();
-export const RendersYourRoutersLinks: Story = {
+export const RendersYourRoutersLinks = meta.story({
   args: {
     items: deep,
     maxItems: 3,
@@ -576,4 +574,4 @@ export const RendersYourRoutersLinks: Story = {
     // The current page stays plain text.
     await expect(canvas.getByText("Notes").closest("a")).toBeNull();
   },
-};
+});

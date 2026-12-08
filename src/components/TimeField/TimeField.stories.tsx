@@ -1,19 +1,17 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, waitFor, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { Button } from "../Button/Button.js";
 import { TimeField } from "./TimeField.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/TimeField",
   component: TimeField,
   // Stories pin the 24-hour form; `FollowsThePersonsLocale` covers the default.
   args: { label: "Start time", hourCycle: 24, onChange: fn() },
   argTypes: { size: { control: "inline-radio", options: ["sm", "md", "lg"] } },
   decorators: [(Story) => <div style={{ maxInlineSize: 240 }}>{Story()}</div>],
-} satisfies Meta<typeof TimeField>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** The picker, opened from the field's clock button. */
 const openPicker = async (
@@ -61,7 +59,7 @@ const offLens = (list: HTMLElement) => {
 };
 const chosen = (list: HTMLElement) => list.querySelector('[aria-selected="true"]')?.textContent;
 
-export const TypeATime: Story = {
+export const TypeATime = meta.story({
   tags: ["visual"],
   play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByRole("textbox", { name: "Start time" });
@@ -87,9 +85,9 @@ export const TypeATime: Story = {
     await userEvent.type(field, "{Enter}");
     await expect(args.onChange).toHaveBeenLastCalledWith(null);
   },
-};
+});
 
-export const ExplainsWhatItCannotTake: Story = {
+export const ExplainsWhatItCannotTake = meta.story({
   args: { min: "09:00", max: "17:30" },
   play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByRole("textbox", { name: "Start time" });
@@ -108,9 +106,9 @@ export const ExplainsWhatItCannotTake: Story = {
     await expect(args.onChange).toHaveBeenLastCalledWith("17:30");
     await expect(field).not.toHaveAttribute("aria-invalid", "true");
   },
-};
+});
 
-export const ArrowsStepThePartUnderTheCaret: Story = {
+export const ArrowsStepThePartUnderTheCaret = meta.story({
   args: { defaultValue: "09:30", step: 15 },
   play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByRole("textbox", { name: "Start time" }) as HTMLInputElement;
@@ -133,10 +131,10 @@ export const ArrowsStepThePartUnderTheCaret: Story = {
     await userEvent.type(field, "later{ArrowUp}");
     await expect(field).toHaveValue("later");
   },
-};
+});
 
 /** Keys that belong to an input method's composition are not the field's: no step, no commit. */
-export const KeysWhileComposingAreTheInputMethods: Story = {
+export const KeysWhileComposingAreTheInputMethods = meta.story({
   args: { defaultValue: "09:30" },
   play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByRole("textbox", { name: "Start time" });
@@ -151,9 +149,9 @@ export const KeysWhileComposingAreTheInputMethods: Story = {
     field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, keyCode: 229 }));
     await expect(args.onChange).not.toHaveBeenCalled();
   },
-};
+});
 
-export const ArrowsSnapTheMinutesToTheStep: Story = {
+export const ArrowsSnapTheMinutesToTheStep = meta.story({
   args: { defaultValue: "09:32", step: 15 },
   play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByRole("textbox", { name: "Start time" }) as HTMLInputElement;
@@ -173,9 +171,9 @@ export const ArrowsSnapTheMinutesToTheStep: Story = {
     await userEvent.keyboard("{ArrowUp}");
     await expect(args.onChange).toHaveBeenLastCalledWith("12:15");
   },
-};
+});
 
-export const LimitsStopTheArrows: Story = {
+export const LimitsStopTheArrows = meta.story({
   args: { defaultValue: "17:00", min: "09:00", max: "17:30" },
   play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByRole("textbox", { name: "Start time" }) as HTMLInputElement;
@@ -186,9 +184,9 @@ export const LimitsStopTheArrows: Story = {
     await userEvent.keyboard("{Shift>}{ArrowDown}{/Shift}");
     await expect(args.onChange).toHaveBeenLastCalledWith("09:00");
   },
-};
+});
 
-export const WithSeconds: Story = {
+export const WithSeconds = meta.story({
   args: { seconds: true, defaultValue: "08:00:00" },
   play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByRole("textbox", { name: "Start time" }) as HTMLInputElement;
@@ -204,9 +202,9 @@ export const WithSeconds: Story = {
     await userEvent.type(field, "x{Enter}");
     await expect(field).toHaveAccessibleDescription("Enter a time as HH:MM:SS");
   },
-};
+});
 
-export const FormsReadOnlyAndLabels: Story = {
+export const FormsReadOnlyAndLabels = meta.story({
   render: (args) => (
     <form data-testid="form">
       <TimeField {...args} name="start" defaultValue="09:15" />
@@ -234,9 +232,9 @@ export const FormsReadOnlyAndLabels: Story = {
     await userEvent.type(heure, "midi{Enter}");
     await expect(heure).toHaveAccessibleDescription("Heure au format HH:MM");
   },
-};
+});
 
-export const FormsSubmitTheTimeNotTheDraft: Story = {
+export const FormsSubmitTheTimeNotTheDraft = meta.story({
   args: { min: "08:00" },
   render: (args) => (
     <form data-testid="form" onSubmit={(event) => event.preventDefault()}>
@@ -278,9 +276,9 @@ export const FormsSubmitTheTimeNotTheDraft: Story = {
     await expect(new FormData(form).getAll("start")).toEqual(["09:15"]);
     await expect(args.onChange).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const PickFromTheColumns: Story = {
+export const PickFromTheColumns = meta.story({
   args: { picker: true, defaultValue: "09:30", step: 15 },
   play: async ({ args, canvas, userEvent }) => {
     const picker = await openPicker(canvas, userEvent);
@@ -324,9 +322,9 @@ export const PickFromTheColumns: Story = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
   },
-};
+});
 
-export const ThePickerFollowsWhatIsTyped: Story = {
+export const ThePickerFollowsWhatIsTyped = meta.story({
   args: { picker: true, step: 5 },
   play: async ({ args, canvas, userEvent }) => {
     // Empty: nothing is chosen yet.
@@ -343,9 +341,9 @@ export const ThePickerFollowsWhatIsTyped: Story = {
     );
     await expect(args.onChange).toHaveBeenLastCalledWith("16:10");
   },
-};
+});
 
-export const LimitsInThePicker: Story = {
+export const LimitsInThePicker = meta.story({
   args: { picker: true, defaultValue: "16:45", min: "09:00", max: "17:30", step: 15 },
   play: async ({ args, canvas, userEvent }) => {
     const picker = await openPicker(canvas, userEvent);
@@ -367,9 +365,9 @@ export const LimitsInThePicker: Story = {
     await userEvent.keyboard("{ArrowUp}");
     await expect(args.onChange).toHaveBeenCalledTimes(2);
   },
-};
+});
 
-export const PressingARowAfterTheColumnMovedChoosesOnlyThatRow: Story = {
+export const PressingARowAfterTheColumnMovedChoosesOnlyThatRow = meta.story({
   args: { picker: true, defaultValue: "16:45", min: "09:00", max: "17:30", step: 15 },
   play: async ({ args, canvas, userEvent }) => {
     const picker = await openPicker(canvas, userEvent);
@@ -388,9 +386,9 @@ export const PressingARowAfterTheColumnMovedChoosesOnlyThatRow: Story = {
     await waitFor(() => expect(chosen(hours)).toBe("16"));
     await waitFor(() => expect(offLens(hours)).toBeLessThan(2));
   },
-};
+});
 
-export const ScrollingAColumnChooses: Story = {
+export const ScrollingAColumnChooses = meta.story({
   args: { picker: true, defaultValue: "09:30", min: "06:00" },
   play: async ({ args, canvas, userEvent }) => {
     const picker = await openPicker(canvas, userEvent);
@@ -413,9 +411,9 @@ export const ScrollingAColumnChooses: Story = {
     await waitFor(() => expect(chosen(hours)).toBe("06"));
     await waitFor(() => expect(offLens(hours)).toBeLessThan(2));
   },
-};
+});
 
-export const TwelveHour: Story = {
+export const TwelveHour = meta.story({
   args: { picker: true, hourCycle: 12, defaultValue: "21:30", name: "start", step: 5 },
   render: (args) => (
     <form data-testid="form">
@@ -460,9 +458,9 @@ export const TwelveHour: Story = {
     await userEvent.type(field, "nope{Enter}");
     await expect(field).toHaveAccessibleDescription("Enter a time as H:MM AM");
   },
-};
+});
 
-export const AHalfOutsideTheLimits: Story = {
+export const AHalfOutsideTheLimits = meta.story({
   args: { picker: true, hourCycle: 12, defaultValue: "09:00", min: "08:00", max: "11:30" },
   play: async ({ args, canvas, userEvent }) => {
     const picker = await openPicker(canvas, userEvent);
@@ -471,9 +469,9 @@ export const AHalfOutsideTheLimits: Story = {
     await userEvent.keyboard("p");
     await expect(args.onChange).toHaveBeenLastCalledWith("11:30");
   },
-};
+});
 
-export const TheDayTrack: Story = {
+export const TheDayTrack = meta.story({
   tags: ["visual"],
   args: { picker: true, defaultValue: "09:30", step: 15, min: "09:00", max: "17:30" },
   // The picker shows "Now" only while the time of day is inside the limits, so the screenshot would depend on when
@@ -520,9 +518,9 @@ export const TheDayTrack: Story = {
     // With the clock outside the limits there is no "Now" button, whenever the test runs.
     await expect(picker.queryByRole("button", { name: "Now" })).toBeNull();
   },
-};
+});
 
-export const WithoutTheDayTrackAndWithSeconds: Story = {
+export const WithoutTheDayTrackAndWithSeconds = meta.story({
   args: { picker: true, dayTrack: false, seconds: true, defaultValue: "08:00:05" },
   play: async ({ args, canvas, userEvent }) => {
     const picker = await openPicker(canvas, userEvent);
@@ -532,9 +530,9 @@ export const WithoutTheDayTrackAndWithSeconds: Story = {
     await userEvent.click(within(secs).getByRole("option", { name: "07" }));
     await expect(args.onChange).toHaveBeenLastCalledWith("08:00:07");
   },
-};
+});
 
-export const NowAndLabels: Story = {
+export const NowAndLabels = meta.story({
   args: {
     picker: true,
     step: 5,
@@ -559,9 +557,9 @@ export const NowAndLabels: Story = {
     await expect(Math.min(gap, 1440 - gap)).toBeLessThanOrEqual(4);
     await expect((m as number) % 5).toBe(0);
   },
-};
+});
 
-export const NowIsNotOfferedOutsideTheLimits: Story = {
+export const NowIsNotOfferedOutsideTheLimits = meta.story({
   args: (() => {
     // A window of one minute, twelve hours from now.
     const far = new Date(Date.now() + 12 * 3600 * 1000);
@@ -572,9 +570,9 @@ export const NowIsNotOfferedOutsideTheLimits: Story = {
     const picker = await openPicker(canvas, userEvent);
     await expect(picker.queryByRole("button", { name: "Now" })).toBeNull();
   },
-};
+});
 
-export const FollowsThePersonsLocale: Story = {
+export const FollowsThePersonsLocale = meta.story({
   render: (args) => (
     <>
       <TimeField {...args} label="Their own" hourCycle="auto" defaultValue="21:30" />
@@ -597,9 +595,9 @@ export const FollowsThePersonsLocale: Story = {
     await expect(args.onChange).toHaveBeenLastCalledWith("19:05");
     await expect(us).toHaveValue("7:05 PM");
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   args: { picker: true, defaultValue: "09:30" },
   decorators: [(Story) => <div dir="rtl">{Story()}</div>],
   play: async ({ canvas, userEvent }) => {
@@ -611,9 +609,9 @@ export const RightToLeft: Story = {
     await userEvent.keyboard("{ArrowRight}");
     await expect(picker.getByRole("listbox", { name: "Minutes" })).toHaveFocus();
   },
-};
+});
 
-export const TouchRows: Story = {
+export const TouchRows = meta.story({
   tags: ["touch", "!dev"],
   args: { picker: true, defaultValue: "09:30", hourCycle: 12 },
   play: async ({ args, canvas, userEvent }) => {
@@ -631,9 +629,9 @@ export const TouchRows: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: row });
     await expect(args.onChange).toHaveBeenLastCalledWith("10:30");
   },
-};
+});
 
-export const HiddenLabelDescriptionAndOwnError: Story = {
+export const HiddenLabelDescriptionAndOwnError = meta.story({
   args: {
     labelHidden: true,
     description: "Shown under the field",
@@ -653,9 +651,9 @@ export const HiddenLabelDescriptionAndOwnError: Story = {
     await expect(field).not.toHaveAccessibleDescription(/Enter a/);
     await expect(canvasElement.querySelector(".mine")).not.toBeNull();
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { picker: true },
   play: async ({ canvasElement }) => {
     const { clean, hostile } = computeUnderHostileHost(canvasElement, ".cy-text-field-input", [
@@ -676,4 +674,4 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(picker.hostile).toEqual(picker.clean);
   },
-};
+});

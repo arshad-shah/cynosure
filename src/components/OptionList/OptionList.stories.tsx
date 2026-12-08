@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type CSSProperties, useId, useRef, useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { Icon } from "../../foundations/Icon/Icon.js";
 import { heart } from "../../icons/index.js";
 import { useListboxLayer } from "../../overlay/listbox-layer.js";
@@ -100,7 +100,7 @@ function Demo({ fruits = FRUITS, grouped = false, onChoose, onManage, style }: D
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/OptionList",
   component: OptionList,
   args: { id: "fruit", label: "Fruit" },
@@ -109,9 +109,7 @@ const meta = {
     busy: { control: "boolean" },
   },
   render: () => <Demo grouped />,
-} satisfies Meta<typeof OptionList>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const listbox = (root: HTMLElement) => root.querySelector('[role="listbox"]') as HTMLElement;
 const option = (root: HTMLElement, name: string) =>
@@ -122,7 +120,7 @@ const option = (root: HTMLElement, name: string) =>
 const choose = fn();
 const chooseDisabled = fn();
 
-export const PressChoosesAndKeepsFocus: Story = {
+export const PressChoosesAndKeepsFocus = meta.story({
   tags: ["visual"],
   render: () => <Demo onChoose={choose} />,
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -159,9 +157,9 @@ export const PressChoosesAndKeepsFocus: Story = {
     await expect(button).toHaveFocus();
     await waitFor(() => expect(list.matches(":popover-open")).toBe(false));
   },
-};
+});
 
-export const DisabledOptionsDescriptionsAndNotes: Story = {
+export const DisabledOptionsDescriptionsAndNotes = meta.story({
   render: () => (
     <div style={{ display: "flex", gap: 16 }}>
       <Demo onChoose={chooseDisabled} />
@@ -196,7 +194,7 @@ export const DisabledOptionsDescriptionsAndNotes: Story = {
     await expect(note).toHaveAttribute("aria-disabled", "true");
     await expect(note).toHaveAttribute("aria-selected", "false");
   },
-};
+});
 
 const MORE_FRUITS: Fruit[] = [
   { value: "apple", label: "Apple", trailing: "12" },
@@ -211,7 +209,7 @@ const MORE_FRUITS: Fruit[] = [
 const manage = fn();
 const chooseDimmed = fn();
 
-export const TrailingDimmedAndFooter: Story = {
+export const TrailingDimmedAndFooter = meta.story({
   tags: ["visual"],
   render: () => (
     <Demo
@@ -270,9 +268,9 @@ export const TrailingDimmedAndFooter: Story = {
     await expect(manage).toHaveBeenCalledTimes(1);
     await expect(button).toHaveFocus();
   },
-};
+});
 
-export const GroupsAreNamedByTheirHeadings: Story = {
+export const GroupsAreNamedByTheirHeadings = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Fruit" }));
     const list = listbox(canvasElement);
@@ -288,9 +286,9 @@ export const GroupsAreNamedByTheirHeadings: Story = {
       Number.parseFloat(getComputedStyle(option(canvasElement, "Apple")).fontSize),
     );
   },
-};
+});
 
-export const TokensRestyleTheList: Story = {
+export const TokensRestyleTheList = meta.story({
   render: () => (
     <Demo
       style={
@@ -313,9 +311,9 @@ export const TokensRestyleTheList: Story = {
     await userEvent.hover(pear);
     await waitFor(() => expect(getComputedStyle(pear).backgroundColor).toBe("rgb(220, 235, 255)"));
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   render: () => (
     <div dir="rtl">
       <Demo fruits={MORE_FRUITS} onManage={() => {}} />
@@ -336,9 +334,9 @@ export const RightToLeft: Story = {
       canvas.getByText("Apple").getBoundingClientRect().left,
     );
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   render: () => (
     <>
       <Demo grouped />
@@ -371,9 +369,9 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});
 
-export const TouchSizedOptions: Story = {
+export const TouchSizedOptions = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.pointer({ keys: "[TouchA]", target: canvas.getByRole("button", { name: "Fruit" }) });
@@ -384,4 +382,4 @@ export const TouchSizedOptions: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: option(canvasElement, "Banana") });
     await waitFor(() => expect(option(canvasElement, "Banana")).toHaveAttribute("aria-selected", "true"));
   },
-};
+});

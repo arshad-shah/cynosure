@@ -1,11 +1,17 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { asIfPrinting } from "../../test/print.js";
 import { Button } from "../Button/Button.js";
-import { Accordion, AccordionItem } from "./Accordion.js";
+import { Accordion, AccordionItem, type AccordionMultipleProps } from "./Accordion.js";
 
-const meta = {
+/**
+ * Story args for the `type: "multiple"` form. CSF Next types a story's args as one object across the props' union
+ * (single | multiple), which rejects a list of values; the args are checked here against the multiple form instead.
+ */
+const multiple = (args: AccordionMultipleProps) => args as never;
+
+const meta = preview.meta({
   title: "Components/Structure/Accordion",
   component: Accordion,
   args: { type: "single", defaultValue: "format", collapsible: true, variant: "line", onValueChange: fn() },
@@ -30,14 +36,12 @@ const meta = {
       </Accordion>
     </div>
   ),
-} satisfies Meta<typeof Accordion>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const trigger = (canvas: { getByRole: (r: "button", o: { name: string }) => HTMLElement }, name: string) =>
   canvas.getByRole("button", { name });
 
-export const SingleClosesTheOthers: Story = {
+export const SingleClosesTheOthers = meta.story({
   tags: ["visual"],
   play: async ({ args, canvas, userEvent }) => {
     await expect(trigger(canvas, "Formatting")).toHaveAttribute("aria-expanded", "true");
@@ -50,9 +54,9 @@ export const SingleClosesTheOthers: Story = {
     await expect(trigger(canvas, "Validation")).toHaveAttribute("aria-expanded", "false");
     await expect(args.onValueChange).toHaveBeenLastCalledWith(undefined);
   },
-};
+});
 
-export const NotCollapsibleKeepsOneOpen: Story = {
+export const NotCollapsibleKeepsOneOpen = meta.story({
   args: { collapsible: false },
   play: async ({ canvas, userEvent }) => {
     const open = trigger(canvas, "Formatting");
@@ -63,10 +67,10 @@ export const NotCollapsibleKeepsOneOpen: Story = {
     await expect(trigger(canvas, "Export")).toHaveAttribute("aria-disabled", "true");
     await expect(open).not.toHaveAttribute("aria-disabled");
   },
-};
+});
 
-export const MultipleOpensSeveral: Story = {
-  args: { type: "multiple", defaultValue: ["format"] },
+export const MultipleOpensSeveral = meta.story({
+  args: multiple({ type: "multiple", defaultValue: ["format"] }),
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(trigger(canvas, "Export"));
     await expect(trigger(canvas, "Formatting")).toHaveAttribute("aria-expanded", "true");
@@ -75,9 +79,9 @@ export const MultipleOpensSeveral: Story = {
     await userEvent.click(trigger(canvas, "Formatting"));
     await expect(args.onValueChange).toHaveBeenLastCalledWith(["export"]);
   },
-};
+});
 
-export const ArrowKeysMoveBetweenHeaders: Story = {
+export const ArrowKeysMoveBetweenHeaders = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
     await expect(trigger(canvas, "Formatting")).toHaveFocus();
@@ -95,9 +99,9 @@ export const ArrowKeysMoveBetweenHeaders: Story = {
     await userEvent.tab();
     await expect(canvas.getByRole("button", { name: "Validation" })).toHaveFocus();
   },
-};
+});
 
-export const HeadingsAndRegions: Story = {
+export const HeadingsAndRegions = meta.story({
   args: { headingLevel: 4 },
   play: async ({ canvas }) => {
     const headings = canvas.getAllByRole("heading", { level: 4 });
@@ -106,9 +110,9 @@ export const HeadingsAndRegions: Story = {
     await expect(region).toHaveTextContent("Indentation and key order.");
     await waitFor(() => expect(canvas.getByText("Schema checks on load.")).not.toBeVisible());
   },
-};
+});
 
-export const CardVariant: Story = {
+export const CardVariant = meta.story({
   tags: ["visual"],
   args: { variant: "card" },
   play: async ({ canvas }) => {
@@ -116,7 +120,7 @@ export const CardVariant: Story = {
     await expect(items).toHaveLength(3);
     await expect(getComputedStyle(items[0] as HTMLElement).borderTopStyle).toBe("solid");
   },
-};
+});
 
 function ControlledPair() {
   const [one, setOne] = useState<string | undefined>("a");
@@ -145,7 +149,7 @@ function ControlledPair() {
   );
 }
 
-export const Controlled: Story = {
+export const Controlled = meta.story({
   render: () => <ControlledPair />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Open B" }));
@@ -167,10 +171,10 @@ export const Controlled: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Open B" }));
     await expect(trigger(canvas, "Single B")).toHaveAttribute("aria-expanded", "true");
   },
-};
+});
 
-export const RegionsOffForLongListsAndOtherKeysIgnored: Story = {
-  args: { regions: false, className: "host-accordion", type: "multiple", defaultValue: [] },
+export const RegionsOffForLongListsAndOtherKeysIgnored = meta.story({
+  args: multiple({ regions: false, className: "host-accordion", type: "multiple", defaultValue: [] }),
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(trigger(canvas, "Formatting"));
     await expect(canvas.queryAllByRole("region")).toHaveLength(0);
@@ -178,9 +182,9 @@ export const RegionsOffForLongListsAndOtherKeysIgnored: Story = {
     await userEvent.keyboard("a{ArrowRight}");
     await expect(trigger(canvas, "Formatting")).toHaveFocus();
   },
-};
+});
 
-export const PrintsEverySection: Story = {
+export const PrintsEverySection = meta.story({
   play: async ({ canvas }) => {
     const closed = canvas.getByText("Download as JSON, XML or YAML.");
     // On screen a closed section's content is collapsed and out of the accessibility tree.
@@ -204,4 +208,4 @@ export const PrintsEverySection: Story = {
     await expect(trigger(canvas, "Export")).toHaveAttribute("aria-expanded", "false");
     await waitFor(() => expect(closed.checkVisibility({ visibilityProperty: true })).toBe(false));
   },
-};
+});

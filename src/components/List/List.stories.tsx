@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type CSSProperties, useRef, useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { check, cloud, lock, zap } from "../../icons/index.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { Button } from "../Button/Button.js";
@@ -24,7 +24,7 @@ const FEATURES: ListItem[] = [
   { label: "Synced", icon: cloud },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Feedback and display/List",
   component: List,
   args: { items: FRUIT, marker: "disc", gap: "md", size: "md", divided: false },
@@ -48,9 +48,7 @@ const meta = {
       <List {...args} />
     </div>
   ),
-} satisfies Meta<typeof List>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const box = (el: Element) => el.getBoundingClientRect();
 const css = (el: Element) => getComputedStyle(el);
@@ -58,7 +56,7 @@ const markers = (root: Element) => [...root.querySelectorAll(".cy-list-marker")]
 const labels = (root: Element) => [...root.querySelectorAll(".cy-list-label")] as HTMLElement[];
 const middle = (r: DOMRect) => r.top + r.height / 2;
 
-export const Default: Story = {
+export const Default = meta.story({
   tags: ["visual"],
   args: { className: "mine", style: { marginInlineStart: 8 } },
   play: async ({ canvas, canvasElement }) => {
@@ -82,9 +80,9 @@ export const Default: Story = {
     await expect(list).toHaveClass("cy-list", "mine");
     await expect(css(list).marginInlineStart).toBe("8px");
   },
-};
+});
 
-export const NumberedHowTo: Story = {
+export const NumberedHowTo = meta.story({
   tags: ["visual"],
   args: { items: INSTALL, marker: "number", label: "Install" },
   play: async ({ canvas, canvasElement }) => {
@@ -114,9 +112,9 @@ export const NumberedHowTo: Story = {
     await expect(box(circle).height).toBeCloseTo(box(title).height, 0);
     await expect(css(circle).fontVariantNumeric).toBe("tabular-nums");
   },
-};
+});
 
-export const NumbersStartWhereYouSay: Story = {
+export const NumbersStartWhereYouSay = meta.story({
   args: { items: FRUIT, marker: "number", start: 4 },
   play: async ({ canvas, canvasElement }) => {
     const list = canvas.getByRole("list");
@@ -124,9 +122,9 @@ export const NumbersStartWhereYouSay: Story = {
     await expect(markers(canvasElement).map((m) => m.textContent)).toEqual(["4", "5", "6"]);
     await expect(list).toHaveAttribute("start", "4");
   },
-};
+});
 
-export const NumbersRightToLeft: Story = {
+export const NumbersRightToLeft = meta.story({
   render: () => (
     <div dir="rtl" style={{ inlineSize: 360 }}>
       <List
@@ -152,9 +150,9 @@ export const NumbersRightToLeft: Story = {
     // The markers line up in one column at the right edge.
     await expect(new Set(numbers.map((m) => Math.round(box(m).right))).size).toBe(1);
   },
-};
+});
 
-export const ChecksForAFeatureList: Story = {
+export const ChecksForAFeatureList = meta.story({
   tags: ["visual"],
   render: () => (
     <div style={{ display: "grid", gap: 16, inlineSize: 360 }}>
@@ -183,9 +181,9 @@ export const ChecksForAFeatureList: Story = {
     await expect(ordered.tagName).toBe("OL");
     await expect(css(markers(ordered)[0] as Element).color).not.toBe(css(ticks[0] as Element).color);
   },
-};
+});
 
-export const IconsAndTiles: Story = {
+export const IconsAndTiles = meta.story({
   tags: ["visual"],
   render: () => (
     <div style={{ display: "grid", gap: 24, inlineSize: 360 }}>
@@ -216,9 +214,9 @@ export const IconsAndTiles: Story = {
     const fastLabel = labels(tiles)[0] as HTMLElement;
     await expect(box(fastLabel).top).toBeCloseTo(box(fast).top, 0);
   },
-};
+});
 
-export const NoMarker: Story = {
+export const NoMarker = meta.story({
   args: { marker: "none", items: INSTALL },
   play: async ({ canvas, canvasElement }) => {
     await expect(markers(canvasElement)).toHaveLength(0);
@@ -227,9 +225,9 @@ export const NoMarker: Story = {
     await expect(within(list).getAllByRole("listitem")).toHaveLength(3);
     await expect(box(labels(canvasElement)[0] as Element).left).toBe(box(list).left);
   },
-};
+});
 
-export const GapAndDividers: Story = {
+export const GapAndDividers = meta.story({
   render: () => (
     <div style={{ display: "grid", gap: 24, inlineSize: 360 }}>
       {(["none", "sm", "md", "lg"] as const).map((gap) => (
@@ -268,9 +266,9 @@ export const GapAndDividers: Story = {
     await expect(css(themed[0]).borderBottomColor).toBe("rgb(200, 0, 100)");
     await expect(css(themed[0]).paddingBottom).toBe("15px");
   },
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => (
     <div style={{ display: "grid", gap: 24, inlineSize: 360 }}>
       {(["sm", "md", "lg"] as const).map((size) => (
@@ -288,7 +286,7 @@ export const Sizes: Story = {
       await expect(new Set(list).size).toBe(3);
     }
   },
-};
+});
 
 function Growing() {
   const ref = useRef<HTMLUListElement | HTMLOListElement>(null);
@@ -304,7 +302,7 @@ function Growing() {
   );
 }
 
-export const NumbersFollowTheItems: Story = {
+export const NumbersFollowTheItems = meta.story({
   render: () => <Growing />,
   play: async ({ canvas, canvasElement }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Add figs" }));
@@ -320,9 +318,9 @@ export const NumbersFollowTheItems: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Measure" }));
     await expect(canvas.getByRole("status")).toHaveTextContent("OL");
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { items: FEATURES, marker: "number", divided: true },
   play: async ({ canvasElement }) => {
     const parts: [selector: string, props: string[]][] = [
@@ -355,9 +353,9 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});
 
-export const StableUnderHostileHostWithTiles: Story = {
+export const StableUnderHostileHostWithTiles = meta.story({
   args: { items: FEATURES, marker: "tile" },
   play: async ({ canvasElement }) => {
     const parts: [selector: string, props: string[]][] = [
@@ -370,9 +368,9 @@ export const StableUnderHostileHostWithTiles: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});
 
-export const NamedByAHeading: Story = {
+export const NamedByAHeading = meta.story({
   render: (args) => (
     <section>
       <h3 id="fruit-heading">Fruit to buy</h3>
@@ -387,9 +385,9 @@ export const NamedByAHeading: Story = {
     await expect(list).toHaveAttribute("id", "fruit");
     await expect(list).toHaveAttribute("data-state", "ready");
   },
-};
+});
 
-export const NamedByAriaLabel: Story = {
+export const NamedByAriaLabel = meta.story({
   args: { "aria-label": "Fruit to buy" },
   play: async ({ canvas }) => {
     // Without `label`, an `aria-label` passed straight to the list still names it.
@@ -398,4 +396,4 @@ export const NamedByAriaLabel: Story = {
       "Fruit to buy",
     );
   },
-};
+});

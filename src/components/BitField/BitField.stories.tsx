@@ -1,13 +1,13 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { textContrast } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { TONES } from "../../tokens/schema.js";
 import { Button } from "../Button/Button.js";
 import { BitField } from "./BitField.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/BitField",
   component: BitField,
   args: { label: "Bits", bits: 16, defaultValue: 0x8005n, onChange: fn(), size: "md", tone: "accent" },
@@ -18,9 +18,7 @@ const meta = {
     tone: { control: "select", options: TONES },
     disabled: { control: "boolean" },
   },
-} satisfies Meta<typeof BitField>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const pressed = (canvasElement: HTMLElement) =>
   [...canvasElement.querySelectorAll("button")]
@@ -28,7 +26,7 @@ const pressed = (canvasElement: HTMLElement) =>
     .join("");
 
 /** One toggle per bit, the highest first, grouped by byte; a press flips a bit and reports the new value. */
-export const PressFlipsABit: Story = {
+export const PressFlipsABit = meta.story({
   tags: ["visual"],
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     await expect(canvas.getByRole("toolbar", { name: "Bits" })).toBeInTheDocument();
@@ -48,19 +46,19 @@ export const PressFlipsABit: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Bit 15" }));
     await expect(args.onChange).toHaveBeenLastCalledWith(0x0007n);
   },
-};
+});
 
 /** A set bit's 1 reads clearly on its fill, as an unset bit's 0 does on the surface. */
-export const SetBitsAreReadable: Story = {
+export const SetBitsAreReadable = meta.story({
   play: async ({ canvas }) => {
     for (const name of ["Bit 15", "Bit 0", "Bit 1"]) {
       await expect(textContrast(canvas.getByRole("button", { name })), name).toBeGreaterThanOrEqual(4.5);
     }
   },
-};
+});
 
 /** One tab stop: the arrows move between the bits (across the groups), Home and End jump, Space flips. */
-export const KeyboardMovesAndFlips: Story = {
+export const KeyboardMovesAndFlips = meta.story({
   args: { bits: 8, defaultValue: 0n },
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.tab();
@@ -80,10 +78,10 @@ export const KeyboardMovesAndFlips: Story = {
     await userEvent.tab();
     await expect(document.activeElement?.closest(".cy-bit-field")).toBeNull();
   },
-};
+});
 
 /** Controlled: the value from outside sets the bits, and wider words (64 bits) work through bigint. */
-export const ControlledAndSixtyFourBits: Story = {
+export const ControlledAndSixtyFourBits = meta.story({
   args: { bits: 64, defaultValue: undefined },
   render: (args) => {
     function Word() {
@@ -108,10 +106,10 @@ export const ControlledAndSixtyFourBits: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Bit 32" }));
     await expect(canvas.getByTestId("out")).toHaveTextContent("8000000100000001");
   },
-};
+});
 
 /** `groupSize` groups by nibble; a value wider than `bits` shows only its low bits; labels name the bits. */
-export const GroupsAndLabels: Story = {
+export const GroupsAndLabels = meta.story({
   args: {
     bits: 8,
     groupSize: 4,
@@ -126,9 +124,9 @@ export const GroupsAndLabels: Story = {
     await expect(pressed(canvasElement)).toBe("11111111");
     await expect(canvas.getByRole("button", { name: "Bit 0 setzen" })).toBeInTheDocument();
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true },
   play: async ({ args, canvas, userEvent }) => {
     const bit = canvas.getByRole("button", { name: "Bit 3" });
@@ -136,10 +134,10 @@ export const Disabled: Story = {
     await userEvent.click(bit);
     await expect(args.onChange).not.toHaveBeenCalled();
   },
-};
+});
 
 /** The highest bit stays on the left in right-to-left pages, as numbers are written. */
-export const SameOrderInRightToLeft: Story = {
+export const SameOrderInRightToLeft = meta.story({
   args: { bits: 8 },
   render: (args) => (
     <div dir="rtl">
@@ -154,9 +152,9 @@ export const SameOrderInRightToLeft: Story = {
     await userEvent.keyboard("{ArrowRight}");
     await expect(canvas.getByRole("button", { name: "Bit 6" })).toHaveFocus();
   },
-};
+});
 
-export const TouchBits: Story = {
+export const TouchBits = meta.story({
   tags: ["touch", "!dev"],
   args: { bits: 8, defaultValue: 0n },
   play: async ({ args, canvas, userEvent }) => {
@@ -166,9 +164,9 @@ export const TouchBits: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: bit });
     await expect(args.onChange).toHaveBeenLastCalledWith(4n);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     for (const selector of [".cy-bit-field", ".cy-bit-field-group"]) {
       const { clean, hostile } = computeUnderHostileHost(canvasElement, selector, [
@@ -181,4 +179,4 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});

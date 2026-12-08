@@ -1,12 +1,12 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { CynosureTheme } from "../../theme/index.js";
 import { createTheme } from "../../tokens/index.js";
 import { Checkbox } from "../Checkbox/Checkbox.js";
 import { Switch, type SwitchProps } from "./Switch.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/Switch",
   component: Switch,
   args: { label: "Auto-expand", onChange: fn(), size: "md", tone: "accent" },
@@ -18,11 +18,9 @@ const meta = {
     label: { control: "text" },
     description: { control: "text" },
   },
-} satisfies Meta<typeof Switch>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const TogglesAsASwitch: Story = {
+export const TogglesAsASwitch = meta.story({
   tags: ["visual"],
   play: async ({ canvas, args, userEvent }) => {
     const sw = canvas.getByRole("switch", { name: "Auto-expand" });
@@ -33,9 +31,9 @@ export const TogglesAsASwitch: Story = {
     await expect(sw).not.toBeChecked();
     await expect(args.onChange).toHaveBeenCalledTimes(2);
   },
-};
+});
 
-export const ThumbMovesWhenOn: Story = {
+export const ThumbMovesWhenOn = meta.story({
   render: () => (
     <CynosureTheme theme={createTheme({ motion: "reduced" })}>
       <Switch label="Off" />
@@ -48,16 +46,16 @@ export const ThumbMovesWhenOn: Story = {
     );
     await expect(on).toBeGreaterThan(off as number);
   },
-};
+});
 
-export const DoubleClickYieldsTwoChanges: Story = {
+export const DoubleClickYieldsTwoChanges = meta.story({
   play: async ({ canvas, args, userEvent }) => {
     await userEvent.dblClick(canvas.getByRole("switch"));
     await expect(args.onChange).toHaveBeenCalledTimes(2);
   },
-};
+});
 
-export const FormAndReset: Story = {
+export const FormAndReset = meta.story({
   render: () => (
     <form data-testid="form">
       <Switch label="Sync" name="sync" value="on" defaultChecked />
@@ -71,18 +69,18 @@ export const FormAndReset: Story = {
     form.reset();
     await expect(canvas.getByRole("switch", { name: "Sync" })).toBeChecked();
   },
-};
+});
 
-export const CoarsePointerRow: Story = {
+export const CoarsePointerRow = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvasElement }) => {
     await expect(
       (canvasElement.querySelector(".cy-choice") as HTMLElement).getBoundingClientRect().height,
     ).toBeGreaterThanOrEqual(44);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const { clean, hostile } = computeUnderHostileHost(canvasElement, ".cy-switch", [
       "width",
@@ -92,12 +90,12 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});
 
 // The checklist strike is Checkbox's alone: this line stops compiling if Switch ever accepts the prop.
 const SWITCH_HAS_NO_STRIKE: "strikeWhenChecked" extends keyof SwitchProps ? never : true = true;
 
-export const OnLabelIsNeverStruckThrough: Story = {
+export const OnLabelIsNeverStruckThrough = meta.story({
   render: () => (
     <div style={{ display: "grid" }}>
       <Switch label="Sync on" description="Every hour" defaultChecked />
@@ -117,4 +115,4 @@ export const OnLabelIsNeverStruckThrough: Story = {
     await expect(text("switch").textDecorationLine).toBe("none");
     await expect(text("switch").color).not.toBe(text("checkbox").color);
   },
-};
+});

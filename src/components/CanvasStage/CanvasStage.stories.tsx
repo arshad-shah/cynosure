@@ -1,12 +1,12 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { ROOT_ATTRIBUTES, rootAttributesStory } from "../../test/root-attributes.js";
 import { Button } from "../Button/Button.js";
 import { CanvasStage } from "./CanvasStage.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/CanvasStage",
   component: CanvasStage,
   args: { label: "Animation", ratio: 16 / 9, onFiles: fn(), onReject: fn(), accept: ".riv" },
@@ -22,9 +22,7 @@ const meta = {
       <canvas data-testid="surface" />
     </CanvasStage>
   ),
-} satisfies Meta<typeof CanvasStage>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const stageOf = (el: Element) => el.querySelector(".cy-canvas-stage") as HTMLElement;
 const box = (el: Element) => el.getBoundingClientRect();
@@ -40,7 +38,7 @@ function drag(target: Element, files: File[], type = "drop") {
 const riv = new File(["x"], "hero.riv", { type: "" });
 const png = new File(["x"], "photo.png", { type: "image/png" });
 
-export const ASizedStageForACanvas: Story = {
+export const ASizedStageForACanvas = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const stage = canvas.getByRole("group", { name: "Animation" });
     await expect(stage).toBe(stageOf(canvasElement));
@@ -52,9 +50,9 @@ export const ASizedStageForACanvas: Story = {
     await waitFor(() => expect(box(surface).width).toBeCloseTo(box(stage).width - 2 * stage.clientLeft, 0));
     await expect(box(surface).height).toBeCloseTo(box(stage).height - 2 * stage.clientTop, 0);
   },
-};
+});
 
-export const OverlayIsCentred: Story = {
+export const OverlayIsCentred = meta.story({
   render: (args) => {
     function Player() {
       const [opened, setOpened] = useState(false);
@@ -83,9 +81,9 @@ export const OverlayIsCentred: Story = {
     await userEvent.click(button);
     await expect(canvas.queryByRole("button", { name: "Open a file" })).toBeNull();
   },
-};
+});
 
-export const DropAFileOnTheStage: Story = {
+export const DropAFileOnTheStage = meta.story({
   play: async ({ args, canvas, canvasElement }) => {
     const stage = stageOf(canvasElement);
     const drop = drag(canvas.getByTestId("surface"), [riv]);
@@ -97,18 +95,18 @@ export const DropAFileOnTheStage: Story = {
     await waitFor(() => expect(stage).not.toHaveAttribute("data-over"));
     await expect(canvas.queryByText("Drop to open")).toBeNull();
   },
-};
+});
 
-export const FilesItDoesNotTakeAreTurnedAway: Story = {
+export const FilesItDoesNotTakeAreTurnedAway = meta.story({
   play: async ({ args, canvas }) => {
     drag(canvas.getByTestId("surface"), [png, riv])();
     // One file at a time unless `multiple`; the wrong type is turned away.
     await expect(args.onFiles).toHaveBeenCalledWith([riv]);
     await expect(args.onReject).toHaveBeenCalledWith([png]);
   },
-};
+});
 
-export const MultipleTakesEveryFileOfAnyType: Story = {
+export const MultipleTakesEveryFileOfAnyType = meta.story({
   args: { multiple: true, accept: undefined, ratio: undefined, className: "product-stage" },
   play: async ({ args, canvas, canvasElement }) => {
     const stage = stageOf(canvasElement);
@@ -120,17 +118,17 @@ export const MultipleTakesEveryFileOfAnyType: Story = {
     await expect(args.onFiles).toHaveBeenCalledWith([png, riv]);
     await expect(args.onReject).not.toHaveBeenCalled();
   },
-};
+});
 
-export const OnlyWrongFilesCallsOnlyOnReject: Story = {
+export const OnlyWrongFilesCallsOnlyOnReject = meta.story({
   play: async ({ args, canvas }) => {
     drag(canvas.getByTestId("surface"), [png])();
     await expect(args.onReject).toHaveBeenCalledWith([png]);
     await expect(args.onFiles).not.toHaveBeenCalled();
   },
-};
+});
 
-export const CrossingAChildKeepsTheDropHint: Story = {
+export const CrossingAChildKeepsTheDropHint = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const stage = stageOf(canvasElement);
     const surface = canvas.getByTestId("surface");
@@ -147,9 +145,9 @@ export const CrossingAChildKeepsTheDropHint: Story = {
     fire(surface, "dragleave");
     await waitFor(() => expect(stage).not.toHaveAttribute("data-over"));
   },
-};
+});
 
-export const DragOverTheOverlayEndsWhenItLeaves: Story = {
+export const DragOverTheOverlayEndsWhenItLeaves = meta.story({
   render: (args) => (
     <CanvasStage {...args} overlay={<Button>Open a file</Button>}>
       <canvas data-testid="surface" />
@@ -176,9 +174,9 @@ export const DragOverTheOverlayEndsWhenItLeaves: Story = {
     await expect(canvas.queryByText("Drop to open")).toBeNull();
     await expect(canvas.getByRole("button", { name: "Open a file" })).toBeVisible();
   },
-};
+});
 
-export const TextDragsAndLeavingAreIgnored: Story = {
+export const TextDragsAndLeavingAreIgnored = meta.story({
   play: async ({ args, canvas, canvasElement }) => {
     const stage = stageOf(canvasElement);
     const data = new DataTransfer();
@@ -198,9 +196,9 @@ export const TextDragsAndLeavingAreIgnored: Story = {
     await expect(stage).not.toHaveAttribute("data-over");
     await expect(args.onFiles).not.toHaveBeenCalled();
   },
-};
+});
 
-export const NoDropWithoutOnFilesOrWhenDisabled: Story = {
+export const NoDropWithoutOnFilesOrWhenDisabled = meta.story({
   render: () => (
     <>
       <CanvasStage label="Plain" ratio={2}>
@@ -221,17 +219,17 @@ export const NoDropWithoutOnFilesOrWhenDisabled: Story = {
       await expect(canvas.getByTestId(id).closest(".cy-canvas-stage")).not.toHaveAttribute("data-over");
     }
   },
-};
+});
 
-export const Labels: Story = {
+export const Labels = meta.story({
   args: { labels: { drop: "Zum Öffnen ablegen" } },
   play: async ({ canvas }) => {
     drag(canvas.getByTestId("surface"), [riv]);
     await expect(await canvas.findByText("Zum Öffnen ablegen")).toBeVisible();
   },
-};
+});
 
-export const ThemedThroughTokens: Story = {
+export const ThemedThroughTokens = meta.story({
   render: (args) => (
     <div
       style={{
@@ -249,9 +247,9 @@ export const ThemedThroughTokens: Story = {
     await expect(s.backgroundColor).toBe("rgb(10, 20, 30)");
     await expect(s.borderTopLeftRadius).toBe("0px");
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { overlay: <Button>Open</Button> },
   play: async ({ canvasElement }) => {
     for (const selector of [".cy-canvas-stage", ".cy-canvas-stage-overlay"]) {
@@ -266,9 +264,11 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});
 
-export const PassesIdDataAndRef: Story = rootAttributesStory<HTMLDivElement>(
-  (ref) => <CanvasStage ref={ref} label="Stage" {...ROOT_ATTRIBUTES} />,
-  "cy-canvas-stage",
+export const PassesIdDataAndRef = meta.story(
+  rootAttributesStory<HTMLDivElement>(
+    (ref) => <CanvasStage ref={ref} label="Stage" {...ROOT_ATTRIBUTES} />,
+    "cy-canvas-stage",
+  ),
 );

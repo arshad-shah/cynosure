@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { expect, fn, waitFor, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { contrast } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { CynosureTheme } from "../../theme/CynosureTheme.js";
@@ -42,7 +42,7 @@ const COLUMNS: TableColumn<Member>[] = [
   { key: "seats", header: "Seats", sortable: true, align: "end", cell: (m) => m.seats ?? "–" },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Feedback and display/Table",
   component: Table<Member>,
   args: {
@@ -59,14 +59,12 @@ const meta = {
     stickyHeader: { control: "boolean" },
   },
   decorators: [(Story) => <div style={{ maxWidth: 560 }}>{Story()}</div>],
-} satisfies Meta<typeof Table<Member>>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const names = (canvasElement: HTMLElement) =>
   [...canvasElement.querySelectorAll("tbody tr")].map((tr) => tr.querySelector("th")?.textContent);
 
-export const ASemanticTable: Story = {
+export const ASemanticTable = meta.story({
   tags: ["visual"],
   play: async ({ canvas }) => {
     const table = canvas.getByRole("table", { name: "Team members" });
@@ -91,9 +89,9 @@ export const ASemanticTable: Story = {
     await expect(within(table).getAllByRole("columnheader")[0]).toHaveAttribute("aria-sort", "none");
     await expect(within(table).getAllByRole("columnheader")[1]).not.toHaveAttribute("aria-sort");
   },
-};
+});
 
-export const SortingCyclesAndCompares: Story = {
+export const SortingCyclesAndCompares = meta.story({
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const nameHeader = canvas.getAllByRole("columnheader")[0] as HTMLElement;
     await userEvent.click(canvas.getByRole("button", { name: "Name" }));
@@ -117,9 +115,9 @@ export const SortingCyclesAndCompares: Story = {
     await userEvent.keyboard(" ");
     await expect(names(canvasElement)).toEqual(["Barbara", "Grace", "ada", "Linus"]);
   },
-};
+});
 
-export const ManualSort: Story = {
+export const ManualSort = meta.story({
   args: { manualSort: true, defaultSort: { key: "seats", direction: "descending" } },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     // The rows are left in the order given (a server sorts them); the header still shows the sort.
@@ -129,9 +127,9 @@ export const ManualSort: Story = {
     await expect(args.onSortChange).toHaveBeenLastCalledWith({ key: "name", direction: "ascending" });
     await expect(names(canvasElement)).toEqual(["Grace", "ada", "Linus", "Barbara"]);
   },
-};
+});
 
-export const SelectingRows: Story = {
+export const SelectingRows = meta.story({
   args: { selectable: true },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const all = canvas.getByRole("checkbox", { name: "Select all rows" });
@@ -150,9 +148,9 @@ export const SelectingRows: Story = {
     await userEvent.keyboard(" ");
     await expect(args.onSelectionChange).toHaveBeenLastCalledWith(["3"]);
   },
-};
+});
 
-export const ControlledSelectionSurvivesSorting: Story = {
+export const ControlledSelectionSurvivesSorting = meta.story({
   args: { selectable: true },
   render: (args) => {
     function Picker() {
@@ -173,9 +171,9 @@ export const ControlledSelectionSurvivesSorting: Story = {
     // Selection is reported in the rows' own order, whatever the sort.
     await expect(canvas.getByTestId("out")).toHaveTextContent("1,4");
   },
-};
+});
 
-export const SelectionSurvivesPaging: Story = {
+export const SelectionSurvivesPaging = meta.story({
   args: { selectable: true },
   render: (args) => {
     function Paged() {
@@ -205,9 +203,9 @@ export const SelectionSurvivesPaging: Story = {
     await expect(canvas.getByRole("checkbox", { name: "Select Grace" })).toBeChecked();
     await expect(canvas.getByRole("checkbox", { name: "Select all rows" })).toBePartiallyChecked();
   },
-};
+});
 
-export const StickyHeaderScrolls: Story = {
+export const StickyHeaderScrolls = meta.story({
   args: {
     stickyHeader: true,
     rows: Array.from({ length: 40 }, (_, i) => ({
@@ -230,9 +228,9 @@ export const StickyHeaderScrolls: Story = {
       ),
     );
   },
-};
+});
 
-export const EmptyAndHiddenCaption: Story = {
+export const EmptyAndHiddenCaption = meta.story({
   args: { rows: [], captionHidden: true, selectable: true, labels: { empty: "No members yet" } },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("table", { name: "Team members" })).toBeVisible();
@@ -242,9 +240,9 @@ export const EmptyAndHiddenCaption: Story = {
     await expect(cell).toHaveAttribute("colspan", "4");
     await expect(canvas.getByRole("checkbox", { name: "Select all rows" })).toBeDisabled();
   },
-};
+});
 
-export const NumbersLineUpAtTheEnd: Story = {
+export const NumbersLineUpAtTheEnd = meta.story({
   render: (args) => (
     <div dir="rtl">
       <Table {...args} />
@@ -258,9 +256,9 @@ export const NumbersLineUpAtTheEnd: Story = {
       cell.getBoundingClientRect().left,
     );
   },
-};
+});
 
-export const ControlledSortAndCustomColumns: Story = {
+export const ControlledSortAndCustomColumns = meta.story({
   render: (args) => {
     function Sorted() {
       const [sort, setSort] = useState<{ key: string; direction: "ascending" | "descending" } | null>({
@@ -320,16 +318,16 @@ export const ControlledSortAndCustomColumns: Story = {
     await userEvent.click(first);
     await expect(first).not.toBeChecked();
   },
-};
+});
 
-export const EmptyWithoutSelection: Story = {
+export const EmptyWithoutSelection = meta.story({
   args: { rows: [] },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("cell", { name: "Nothing to show" })).toHaveAttribute("colspan", "3");
   },
-};
+});
 
-export const TouchSort: Story = {
+export const TouchSort = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas, canvasElement, userEvent }) => {
     const button = canvas.getByRole("button", { name: "Name" });
@@ -337,9 +335,9 @@ export const TouchSort: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: button });
     await expect(names(canvasElement)).toEqual(["ada", "Barbara", "Grace", "Linus"]);
   },
-};
+});
 
-export const ReadableInLightAndDark: Story = {
+export const ReadableInLightAndDark = meta.story({
   args: { selectable: true, defaultSelected: ["1"] },
   render: (args) => (
     <Stack gap="4">
@@ -364,9 +362,9 @@ export const ReadableInLightAndDark: Story = {
       await expect(check(plain, surface.querySelector(".cy-table") as Element)).toBeGreaterThanOrEqual(4.5);
     }
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const props = [
       "display",
@@ -383,7 +381,7 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});
 
 /** The same members written as markup: the compound form. */
 function StaticMembers({ selected = "", sticky = false }: { selected?: string; sticky?: boolean }) {
@@ -431,7 +429,7 @@ function StaticMembers({ selected = "", sticky = false }: { selected?: string; s
   );
 }
 
-export const CompoundFormIsTheSameTable: Story = {
+export const CompoundFormIsTheSameTable = meta.story({
   render: (args) => (
     <Stack gap="6">
       <Table {...args} />
@@ -494,9 +492,9 @@ export const CompoundFormIsTheSameTable: Story = {
       "6rem",
     );
   },
-};
+});
 
-export const CompoundFormSortsWithSortButtons: Story = {
+export const CompoundFormSortsWithSortButtons = meta.story({
   render: () => <StaticMembers />,
   play: async ({ canvas, userEvent }) => {
     const table = canvas.getByRole("table", { name: "Members, by hand" });
@@ -514,9 +512,9 @@ export const CompoundFormSortsWithSortButtons: Story = {
     await expect(name).toHaveAttribute("aria-sort", "descending");
     await expect(within(table).getAllByRole("rowheader")[0]).toHaveTextContent("Linus");
   },
-};
+});
 
-export const CompoundFormStickyHeaderAndSize: Story = {
+export const CompoundFormStickyHeaderAndSize = meta.story({
   render: () => (
     <Stack gap="6">
       <div style={{ "--cy-table-max-height": "8rem" } as CSSProperties}>
@@ -549,9 +547,9 @@ export const CompoundFormStickyHeaderAndSize: Story = {
       Number.parseFloat(getComputedStyle(within(region).getAllByRole("cell")[0] as Element).fontSize),
     );
   },
-};
+});
 
-export const CompoundFormHeadersAndCorners: Story = {
+export const CompoundFormHeadersAndCorners = meta.story({
   render: () => (
     <Table caption="Seats by quarter" className="layout-mine">
       <TableHead>
@@ -594,9 +592,9 @@ export const CompoundFormHeadersAndCorners: Story = {
     const corner = table.querySelector("thead td") as HTMLElement;
     await expect(getComputedStyle(corner).backgroundColor).toBe(getComputedStyle(q1).backgroundColor);
   },
-};
+});
 
-export const SelectionCheckboxesTakeOnlyTheirBox: Story = {
+export const SelectionCheckboxesTakeOnlyTheirBox = meta.story({
   args: { selectable: true },
   play: async ({ canvas }) => {
     for (const name of ["Select all rows", "Select ada"]) {
@@ -607,9 +605,9 @@ export const SelectionCheckboxesTakeOnlyTheirBox: Story = {
       await expect(row.getBoundingClientRect().width - box.getBoundingClientRect().width).toBeLessThan(1);
     }
   },
-};
+});
 
-export const RefIsTheRootInBothForms: Story = {
+export const RefIsTheRootInBothForms = meta.story({
   render: (args) => {
     function Both() {
       const data = useRef<HTMLDivElement>(null);
@@ -636,12 +634,12 @@ export const RefIsTheRootInBothForms: Story = {
     // Each ref is the table's root element: its wrapper, which carries the border and scrolls.
     await expect(canvas.getByTestId("refs")).toHaveTextContent("cy-table|cy-table");
   },
-};
+});
 
 const bg = (el: Element | null) => getComputedStyle(el as Element).backgroundColor;
 
 /** `tone` on a column tints all its cells (and its header); a function of the row tints cell by cell (a heat grid). */
-export const TintedColumnsAndCells: Story = {
+export const TintedColumnsAndCells = meta.story({
   tags: ["visual"],
   args: {
     columns: [
@@ -670,10 +668,10 @@ export const TintedColumnsAndCells: Story = {
     // The text keeps its contrast on the tint.
     await expect(contrast(getComputedStyle(owner).color, bg(owner))).toBeGreaterThanOrEqual(4.5);
   },
-};
+});
 
 /** The compound form: `tone` on TableCell and TableHeaderCell. */
-export const CompoundCellsTakeATone: Story = {
+export const CompoundCellsTakeATone = meta.story({
   render: () => (
     <Table caption="Working hours">
       <TableHead>
@@ -702,4 +700,4 @@ export const CompoundCellsTakeATone: Story = {
     await expect(bg(working)).not.toBe(bg(canvas.getByRole("rowheader", { name: "London" })));
     await expect(canvas.getByRole("columnheader", { name: "09:00" })).toHaveAttribute("data-tone", "success");
   },
-};
+});

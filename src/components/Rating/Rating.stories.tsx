@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { Rating } from "./Rating.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/Rating",
   component: Rating,
   args: { label: "Your rating", defaultValue: 3, onChange: fn(), max: 5, step: 1, size: "md" },
@@ -16,9 +16,7 @@ const meta = {
     disabled: { control: "boolean" },
     color: { control: "color" },
   },
-} satisfies Meta<typeof Rating>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const starsOf = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>(".cy-rating-star")];
 const fills = (root: HTMLElement) => starsOf(root).map((s) => Number(s.style.getPropertyValue("--_fill")));
@@ -29,7 +27,7 @@ const point = (root: HTMLElement, i: number, across: number) => {
 };
 
 /** Read-only: the exact value, read as one image ("Rated 4.3 out of 5"); 4.3 fills 30% of the fifth star. */
-export const ReadOnlyDrawsTheExactValue: Story = {
+export const ReadOnlyDrawsTheExactValue = meta.story({
   args: { value: 4.3, readOnly: true, showValue: true },
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("img", { name: "Rated 4.3 out of 5" })).toBeInTheDocument();
@@ -37,10 +35,10 @@ export const ReadOnlyDrawsTheExactValue: Story = {
     await expect(fills(canvasElement)).toEqual([1, 1, 1, 1, 0.3]);
     await expect(canvas.getByText("4.3")).toBeVisible();
   },
-};
+});
 
 /** Interactive: an APG slider. Arrows move by `step`, Page Up/Down by a whole star, Home and End to the ends. */
-export const KeysStepAndReachTheEnds: Story = {
+export const KeysStepAndReachTheEnds = meta.story({
   args: { step: 0.5, defaultValue: 3 },
   play: async ({ args, canvas, userEvent }) => {
     const slider = canvas.getByRole("slider", { name: "Your rating" });
@@ -59,10 +57,10 @@ export const KeysStepAndReachTheEnds: Story = {
     // The least a person can give is one step.
     await expect(slider).toHaveAttribute("aria-valuenow", "0.5");
   },
-};
+});
 
 /** Hover previews exactly where the pointer is over a star (the gaps and the value text do not count); a click sets it. */
-export const HoverPreviewsPreciselyAndClickSets: Story = {
+export const HoverPreviewsPreciselyAndClickSets = meta.story({
   args: { step: 0.5, defaultValue: 1, showValue: true },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const slider = canvas.getByRole("slider");
@@ -94,10 +92,10 @@ export const HoverPreviewsPreciselyAndClickSets: Story = {
     await userEvent.unhover(slider);
     await waitFor(() => expect(fills(canvasElement)).toEqual([1, 1, 1, 0.5, 0]));
   },
-};
+});
 
 /** A tap sets the rating where the finger lands. */
-export const TapSets: Story = {
+export const TapSets = meta.story({
   args: { defaultValue: 1 },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const { x, y } = point(canvasElement, 3, 0.75);
@@ -109,10 +107,10 @@ export const TapSets: Story = {
     await expect(args.onChange).toHaveBeenLastCalledWith(4);
     await expect(fills(canvasElement)).toEqual([1, 1, 1, 1, 0]);
   },
-};
+});
 
 /** Disabled: no focus stop, no change on keys, hover or click. */
-export const DisabledIgnoresInput: Story = {
+export const DisabledIgnoresInput = meta.story({
   args: { disabled: true, defaultValue: 2 },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const slider = canvas.getByRole("slider");
@@ -127,10 +125,10 @@ export const DisabledIgnoresInput: Story = {
     await expect(args.onChange).not.toHaveBeenCalled();
     await expect(fills(canvasElement)).toEqual([1, 1, 0, 0, 0]);
   },
-};
+});
 
 /** Right to left: the stars fill from the right, the pointer reads from the right, Right arrow takes away. */
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   args: { defaultValue: 2 },
   render: (args) => (
     <div dir="rtl">
@@ -154,10 +152,10 @@ export const RightToLeft: Story = {
     await userEvent.keyboard("{ArrowLeft}");
     await expect(args.onChange).toHaveBeenLastCalledWith(2);
   },
-};
+});
 
 /** With `name`, the value submits with a form (and resets with it). */
-export const SubmitsWithAForm: Story = {
+export const SubmitsWithAForm = meta.story({
   args: { name: "stars", defaultValue: 4 },
   render: (args) => (
     <form aria-label="Review">
@@ -168,10 +166,10 @@ export const SubmitsWithAForm: Story = {
     const form = canvas.getByRole("form", { name: "Review" }) as HTMLFormElement;
     await expect(new FormData(form).get("stars")).toBe("4");
   },
-};
+});
 
 /** A form reset puts back `defaultValue` (without reporting a change); a disabled rating is not submitted. */
-export const FormResetAndDisabled: Story = {
+export const FormResetAndDisabled = meta.story({
   args: { name: "stars", defaultValue: 2 },
   render: (args) => (
     <form aria-label="Review">
@@ -190,10 +188,10 @@ export const FormResetAndDisabled: Story = {
     await expect(canvas.getByRole("slider", { name: "Your rating" })).toHaveAttribute("aria-valuenow", "2");
     await expect(args.onChange).toHaveBeenCalledTimes(1);
   },
-};
+});
 
 /** Controlled: the stars follow `value`. */
-export const Controlled: Story = {
+export const Controlled = meta.story({
   render: function Render(args) {
     const [v, setV] = useState(2);
     return <Rating {...args} value={v} onChange={setV} showValue />;
@@ -204,17 +202,17 @@ export const Controlled: Story = {
     await expect(canvas.getByRole("slider")).toHaveAttribute("aria-valuenow", "3");
     await expect(canvas.getByText("3")).toBeVisible();
   },
-};
+});
 
 /** On a touch screen the row of stars is at least 44px tall, so a finger lands on it. */
-export const CoarsePointerHitArea: Story = {
+export const CoarsePointerHitArea = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("slider").getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { value: 3.5, readOnly: true },
   play: async ({ canvasElement }) => {
     // A host page that sizes every svg and recolours every element changes neither the stars' size nor their colour.
@@ -223,4 +221,4 @@ export const StableUnderHostileHost: Story = {
     const fill = computeUnderHostileHost(canvasElement, ".cy-rating-filled", ["color"]);
     await expect(fill.hostile).toEqual(fill.clean);
   },
-};
+});

@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { copy as copyIcon } from "../../icons/copy.js";
 import { createStyleSheet } from "../../styles/inline.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
@@ -44,7 +44,7 @@ const form = (
   </Stack>
 );
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Overlays/Dialog",
   component: Dialog,
   args: {
@@ -78,9 +78,7 @@ const meta = {
       }
     />
   ),
-} satisfies Meta<typeof Dialog>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const dialogEl = (root: ParentNode = document) => root.querySelector("dialog.cy-dialog") as HTMLDialogElement;
 const settledClosed = (el: HTMLDialogElement) =>
@@ -98,7 +96,7 @@ const openWith = async (
   return el;
 };
 
-export const OpensModalMovesFocusInAndReturnsIt: Story = {
+export const OpensModalMovesFocusInAndReturnsIt = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "Edit profile" });
     const el = await openWith(canvas, (e) => userEvent.click(e));
@@ -117,7 +115,7 @@ export const OpensModalMovesFocusInAndReturnsIt: Story = {
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
     await expect(trigger).toHaveFocus();
   },
-};
+});
 
 const panelOf = (el: HTMLDialogElement) => el.querySelector<HTMLElement>(".cy-dialog-panel");
 const unmounted = (el: HTMLDialogElement) =>
@@ -141,7 +139,7 @@ function record(el: HTMLDialogElement) {
   return { log, stop: () => watch.disconnect() };
 }
 
-export const ContentIsMountedOnlyWhileOpen: Story = {
+export const ContentIsMountedOnlyWhileOpen = meta.story({
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "Edit profile" });
     const el = dialogEl();
@@ -189,9 +187,9 @@ export const ContentIsMountedOnlyWhileOpen: Story = {
     );
     stop();
   },
-};
+});
 
-export const EveryOpeningStartsFresh: Story = {
+export const EveryOpeningStartsFresh = meta.story({
   play: async ({ canvas, userEvent }) => {
     const el = await openWith(canvas, (e) => userEvent.click(e));
     const name = canvas.getByRole("textbox", { name: "Name" });
@@ -208,9 +206,9 @@ export const EveryOpeningStartsFresh: Story = {
     await expect(again).toHaveValue("Ada");
     await waitFor(() => expect(again).toHaveFocus());
   },
-};
+});
 
-export const KeepMountedKeepsContentAndState: Story = {
+export const KeepMountedKeepsContentAndState = meta.story({
   args: { keepMounted: true },
   play: async ({ canvas, userEvent }) => {
     const el = dialogEl();
@@ -233,9 +231,9 @@ export const KeepMountedKeepsContentAndState: Story = {
     await expect(canvas.getByRole("textbox", { name: "Name" })).toBe(name);
     await expect(name).toHaveValue("Grace");
   },
-};
+});
 
-export const ReopenedWhileClosingKeepsItsContent: Story = {
+export const ReopenedWhileClosingKeepsItsContent = meta.story({
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "Edit profile" });
     const el = await openWith(canvas, (e) => userEvent.click(e));
@@ -253,9 +251,9 @@ export const ReopenedWhileClosingKeepsItsContent: Story = {
     await expect(name).toHaveValue("Ada L");
     await expect(el.open).toBe(true);
   },
-};
+});
 
-export const UnmountsAtOnceWithoutMotion: Story = {
+export const UnmountsAtOnceWithoutMotion = meta.story({
   render: (args) => (
     <CynosureTheme theme={createTheme({ motion: "reduced" })}>
       <Page {...args} />
@@ -273,9 +271,9 @@ export const UnmountsAtOnceWithoutMotion: Story = {
     await openWith(canvas, (e) => userEvent.click(e));
     await waitFor(() => expect(canvas.getByRole("textbox", { name: "Name" })).toHaveFocus());
   },
-};
+});
 
-export const ServerRendersNoContentWhileClosed: Story = {
+export const ServerRendersNoContentWhileClosed = meta.story({
   render: () => <div className="frame" />,
   play: async ({ canvasElement }) => {
     const html = (props: Partial<DialogProps>) =>
@@ -302,9 +300,9 @@ export const ServerRendersNoContentWhileClosed: Story = {
     }
     frame.innerHTML = "";
   },
-};
+});
 
-export const TabStaysInside: Story = {
+export const TabStaysInside = meta.story({
   play: async ({ canvas, userEvent }) => {
     await openWith(canvas, (e) => userEvent.click(e));
     await waitFor(() => expect(canvas.getByRole("textbox", { name: "Name" })).toHaveFocus());
@@ -323,9 +321,9 @@ export const TabStaysInside: Story = {
     outside.focus();
     await expect(outside).not.toHaveFocus();
   },
-};
+});
 
-export const CloseButtonAndLabels: Story = {
+export const CloseButtonAndLabels = meta.story({
   args: { labels: { close: "Fermer" } },
   play: async ({ args, canvas, userEvent }) => {
     const el = await openWith(canvas, (e) => userEvent.click(e));
@@ -334,9 +332,9 @@ export const CloseButtonAndLabels: Story = {
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
     await expect(canvas.getByRole("button", { name: "Edit profile" })).toHaveFocus();
   },
-};
+});
 
-export const BackdropClickCloses: Story = {
+export const BackdropClickCloses = meta.story({
   play: async ({ canvas, userEvent }) => {
     const el = await openWith(canvas, (e) => userEvent.click(e));
     // Inside the panel (text, a field) keeps it open.
@@ -347,9 +345,9 @@ export const BackdropClickCloses: Story = {
     await userEvent.click(el);
     await settledClosed(el);
   },
-};
+});
 
-export const NotDismissible: Story = {
+export const NotDismissible = meta.story({
   args: { dismissible: false, description: "Choose one to continue." },
   render: (args) => {
     function Confirm() {
@@ -392,9 +390,9 @@ export const NotDismissible: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Discard" }));
     await settledClosed(el);
   },
-};
+});
 
-export const WithoutACloseButtonStillDismisses: Story = {
+export const WithoutACloseButtonStillDismisses = meta.story({
   args: { closeButton: false, description: "Pick a label for the page." },
   play: async ({ args, canvas, userEvent }) => {
     const el = await openWith(canvas, (e) => userEvent.click(e));
@@ -410,10 +408,10 @@ export const WithoutACloseButtonStillDismisses: Story = {
     await userEvent.click(el);
     await settledClosed(el);
   },
-};
+});
 
 /** Opening focuses the first control Tab would reach: in a radio group, its checked radio, not the first one. */
-export const OpeningFocusesTheFirstTabStop: Story = {
+export const OpeningFocusesTheFirstTabStop = meta.story({
   args: {
     children: (
       <RadioGroup
@@ -431,9 +429,9 @@ export const OpeningFocusesTheFirstTabStop: Story = {
     await openWith(canvas, (e) => userEvent.click(e));
     await waitFor(() => expect(canvas.getByRole("radio", { name: "Team" })).toHaveFocus());
   },
-};
+});
 
-export const ProgressOverlayWithAHiddenTitle: Story = {
+export const ProgressOverlayWithAHiddenTitle = meta.story({
   args: { closeButton: false, titleHidden: true, title: "Exporting", description: undefined, size: "sm" },
   render: (args) => (
     <Page {...args}>
@@ -451,9 +449,9 @@ export const ProgressOverlayWithAHiddenTitle: Story = {
     await userEvent.keyboard("{Escape}");
     await settledClosed(el);
   },
-};
+});
 
-export const ContentScrollsInside: Story = {
+export const ContentScrollsInside = meta.story({
   args: {
     size: "sm",
     children: (
@@ -506,9 +504,9 @@ export const ContentScrollsInside: Story = {
       { timeout: 2000 },
     );
   },
-};
+});
 
-export const NarrowContainerBecomesBottomSheet: Story = {
+export const NarrowContainerBecomesBottomSheet = meta.story({
   args: { defaultOpen: true },
   render: (args) => <Page {...args} />,
   play: async () => {
@@ -532,10 +530,10 @@ export const NarrowContainerBecomesBottomSheet: Story = {
       expect(Math.round(box.width)).toBe(360);
     });
   },
-};
+});
 
 /** `size="full"` fills its container edge to edge, and stays that way in a narrow one instead of becoming a sheet. */
-export const FullSizeFillsTheViewport: Story = {
+export const FullSizeFillsTheViewport = meta.story({
   args: { defaultOpen: true, size: "full" },
   render: (args) => <Page {...args} />,
   play: async () => {
@@ -564,10 +562,10 @@ export const FullSizeFillsTheViewport: Story = {
     await fills();
     await expect(Math.round(el.getBoundingClientRect().width)).toBe(document.documentElement.clientWidth);
   },
-};
+});
 
 /** `titleHidden`: the title is still the dialog's name and heading for screen readers, but only the close button shows. */
-export const TitleHiddenStaysTheName: Story = {
+export const TitleHiddenStaysTheName = meta.story({
   args: { defaultOpen: true, size: "full", titleHidden: true, description: undefined },
   render: (args) => <Page {...args} />,
   play: async ({ args, canvas, userEvent }) => {
@@ -583,9 +581,9 @@ export const TitleHiddenStaysTheName: Story = {
     await settledClosed(el);
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
   },
-};
+});
 
-export const NestedMenuClosesFirst: Story = {
+export const NestedMenuClosesFirst = meta.story({
   args: {
     children: (
       <Menu
@@ -620,7 +618,7 @@ export const NestedMenuClosesFirst: Story = {
     await userEvent.keyboard("{Escape}");
     await settledClosed(el);
   },
-};
+});
 
 function MenuOpensDialog() {
   const [open, setOpen] = useState(false);
@@ -640,7 +638,7 @@ function MenuOpensDialog() {
   );
 }
 
-export const FocusReturnsToTheMenuButtonAfterAMenuItemOpenedIt: Story = {
+export const FocusReturnsToTheMenuButtonAfterAMenuItemOpenedIt = meta.story({
   render: () => <MenuOpensDialog />,
   play: async ({ canvas, userEvent }) => {
     const file = canvas.getByRole("button", { name: "File" });
@@ -653,9 +651,9 @@ export const FocusReturnsToTheMenuButtonAfterAMenuItemOpenedIt: Story = {
     // The menu item it came from is hidden now; focus lands on the button that opened the menu.
     await waitFor(() => expect(file).toHaveFocus());
   },
-};
+});
 
-export const TooltipInsideDoesNotSwallowTheBackdropClick: Story = {
+export const TooltipInsideDoesNotSwallowTheBackdropClick = meta.story({
   args: { children: <IconButton icon={copyIcon} label="Copy link" /> },
   play: async ({ canvas, userEvent }) => {
     const el = await openWith(canvas, (e) => userEvent.click(e));
@@ -667,9 +665,9 @@ export const TooltipInsideDoesNotSwallowTheBackdropClick: Story = {
     await userEvent.click(el);
     await settledClosed(el);
   },
-};
+});
 
-export const NotDismissibleStaysOpenWhenTheBrowserClosesIt: Story = {
+export const NotDismissibleStaysOpenWhenTheBrowserClosesIt = meta.story({
   args: { dismissible: false, title: "Exporting", children: "Working…" },
   render: (args) => <Dialog {...args} open />,
   play: async ({ args }) => {
@@ -681,9 +679,9 @@ export const NotDismissibleStaysOpenWhenTheBrowserClosesIt: Story = {
     await expect(el.matches(":modal")).toBe(true);
     await expect(args.onOpenChange).not.toHaveBeenCalled();
   },
-};
+});
 
-export const NeverWritesToBody: Story = {
+export const NeverWritesToBody = meta.story({
   play: async ({ canvas, userEvent }) => {
     const changes: MutationRecord[] = [];
     const watch = new MutationObserver((records) => changes.push(...records));
@@ -697,9 +695,9 @@ export const NeverWritesToBody: Story = {
     await expect(changes).toEqual([]);
     await expect(document.body.getAttribute("style")).toBe(before);
   },
-};
+});
 
-export const Controlled: Story = {
+export const Controlled = meta.story({
   args: { open: true, children: "Saved 2 minutes ago." },
   render: (args) => <Dialog {...args} />,
   play: async ({ args, userEvent }) => {
@@ -713,9 +711,9 @@ export const Controlled: Story = {
     await expect(args.onOpenChange).toHaveBeenCalledWith(false);
     await expect(el.open).toBe(true);
   },
-};
+});
 
-export const BrowserCloseUpdatesState: Story = {
+export const BrowserCloseUpdatesState = meta.story({
   args: { className: "my-panel" },
   play: async ({ args, canvas, userEvent }) => {
     const el = await openWith(canvas, (e) => userEvent.click(e));
@@ -728,7 +726,7 @@ export const BrowserCloseUpdatesState: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Edit profile" }));
     await waitFor(() => expect(el.open).toBe(true));
   },
-};
+});
 
 function ShadowDialog() {
   const host = useRef<HTMLDivElement>(null);
@@ -744,7 +742,7 @@ function ShadowDialog() {
   return <div data-testid="host" ref={host} />;
 }
 
-export const WorksInsideAShadowRoot: Story = {
+export const WorksInsideAShadowRoot = meta.story({
   render: () => <ShadowDialog />,
   play: async ({ canvas, userEvent }) => {
     const host = await canvas.findByTestId("host");
@@ -764,9 +762,9 @@ export const WorksInsideAShadowRoot: Story = {
     await userEvent.click(el);
     await settledClosed(el);
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   args: { defaultOpen: true },
   render: (args) => (
     <div dir="rtl">
@@ -783,9 +781,9 @@ export const RightToLeft: Story = {
       expect(close.getBoundingClientRect().right).toBeLessThanOrEqual(title.getBoundingClientRect().left),
     );
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { defaultOpen: true },
   render: (args) => <Page {...args} />,
   play: async () => {
@@ -804,9 +802,9 @@ export const StableUnderHostileHost: Story = {
       await expect(hostile).toEqual(clean);
     }
   },
-};
+});
 
-export const TouchCloseTarget: Story = {
+export const TouchCloseTarget = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas, userEvent }) => {
     await userEvent.pointer({
@@ -821,7 +819,7 @@ export const TouchCloseTarget: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: close });
     await settledClosed(el);
   },
-};
+});
 
 /** A focus view open from the start (as tools' Pomodoro): the tooltips that could show on the way in. */
 function FocusView() {
@@ -844,7 +842,7 @@ const shownTips = () =>
  * moves to the content, and that passing focus must not open a tip that then takes the first Escape. One Escape
  * closes the dialog, opened with the keyboard or open from the start.
  */
-export const OneEscapeClosesRightAfterOpening: Story = {
+export const OneEscapeClosesRightAfterOpening = meta.story({
   render: () => <FocusView />,
   play: async ({ canvas, userEvent }) => {
     const el = dialogEl();
@@ -868,7 +866,7 @@ export const OneEscapeClosesRightAfterOpening: Story = {
     await settledClosed(el);
     await expect(trigger).toHaveFocus();
   },
-};
+});
 
 function MountsOpen() {
   const [shown, setShown] = useState(false);
@@ -881,7 +879,7 @@ function MountsOpen() {
 }
 
 /** Mounted already open, from a key press, under StrictMode (effects run twice): still no tip, one Escape. */
-export const MountedOpenFromTheKeyboard: Story = {
+export const MountedOpenFromTheKeyboard = meta.story({
   render: () => <MountsOpen />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
@@ -895,10 +893,10 @@ export const MountedOpenFromTheKeyboard: Story = {
     await userEvent.keyboard("{Escape}");
     await settledClosed(el);
   },
-};
+});
 
 /** Tab to the close button shows its tooltip (keyboard focus); focus moved away by script hides it again. */
-export const CloseTooltipFollowsFocus: Story = {
+export const CloseTooltipFollowsFocus = meta.story({
   render: () => <FocusView />,
   play: async ({ canvas, userEvent }) => {
     const el = dialogEl();
@@ -912,4 +910,4 @@ export const CloseTooltipFollowsFocus: Story = {
     await userEvent.keyboard("{Escape}");
     await settledClosed(el);
   },
-};
+});

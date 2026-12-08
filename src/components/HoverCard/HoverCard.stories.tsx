@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useRef, useState } from "react";
 import { expect, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { shownFully } from "../../test/settle.js";
 import { Button } from "../Button/Button.js";
@@ -57,18 +57,16 @@ function Rail({
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Overlays/HoverCard",
   component: HoverCard,
   args: { open: false, anchor: null },
   render: () => <Rail />,
-} satisfies Meta<typeof HoverCard>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const card = (el: Element) => el.querySelector(".cy-hover-card") as HTMLElement;
 
-export const PreviewsTheHoveredItem: Story = {
+export const PreviewsTheHoveredItem = meta.story({
   tags: ["visual"],
   play: async ({ canvas, canvasElement, userEvent }) => {
     await expect(card(canvasElement)).not.toBeVisible();
@@ -84,9 +82,9 @@ export const PreviewsTheHoveredItem: Story = {
     await userEvent.unhover(two);
     await waitFor(() => expect(card(canvasElement)).not.toBeVisible());
   },
-};
+});
 
-export const PassiveToPointerAndAssistiveTech: Story = {
+export const PassiveToPointerAndAssistiveTech = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     canvas.getByRole("button", { name: "Page 1" }).focus();
     await waitFor(() => expect(card(canvasElement)).toBeVisible());
@@ -98,9 +96,9 @@ export const PassiveToPointerAndAssistiveTech: Story = {
     await expect(canvas.getByRole("button", { name: "Page 2" })).toHaveFocus();
     await expect(card(canvasElement)).toHaveTextContent("Page 2");
   },
-};
+});
 
-export const FlipsWhenThereIsNoRoom: Story = {
+export const FlipsWhenThereIsNoRoom = meta.story({
   render: () => <Rail align="end" />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const one = canvas.getByRole("button", { name: "Page 1" });
@@ -111,9 +109,9 @@ export const FlipsWhenThereIsNoRoom: Story = {
     await expect(box.right).toBeLessThanOrEqual(one.getBoundingClientRect().left);
     await expect(box.left).toBeGreaterThanOrEqual(0);
   },
-};
+});
 
-export const ChosenSide: Story = {
+export const ChosenSide = meta.story({
   render: () => <Rail placement="bottom" />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const one = canvas.getByRole("button", { name: "Page 1" });
@@ -123,9 +121,9 @@ export const ChosenSide: Story = {
       one.getBoundingClientRect().bottom,
     );
   },
-};
+});
 
-export const NothingToShowWithoutAnAnchor: Story = {
+export const NothingToShowWithoutAnAnchor = meta.story({
   render: () => (
     <HoverCard open anchor={null}>
       Preview
@@ -134,9 +132,9 @@ export const NothingToShowWithoutAnAnchor: Story = {
   play: async ({ canvasElement }) => {
     await expect(card(canvasElement)).not.toBeVisible();
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   render: () => (
     <HoverCard
       open
@@ -160,4 +158,4 @@ export const StableUnderHostileHost: Story = {
     const { clean, hostile } = computeUnderHostileHost(canvasElement, ".cy-hover-card", props);
     await expect(hostile).toEqual(clean);
   },
-};
+});

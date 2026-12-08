@@ -1,5 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { ComponentProps } from "react";
 import { expect } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { ROOT_ATTRIBUTES, rootAttributesStory } from "../../test/root-attributes.js";
 import { Heading, type HeadingLevel, type HeadingSize } from "./Heading.js";
@@ -39,7 +40,7 @@ function textBox(el: Element) {
   return range.getBoundingClientRect();
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Feedback and display/Heading",
   component: Heading,
   args: { children: "Export settings", level: 2, tone: "neutral", weight: "bold", truncate: false },
@@ -52,11 +53,9 @@ const meta = {
     truncate: { control: "boolean" },
     children: { control: "text" },
   },
-} satisfies Meta<typeof Heading>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvas }) => {
     const heading = canvas.getByRole("heading", { level: 2, name: "Export settings" });
     await expect(heading.tagName).toBe("H2");
@@ -77,9 +76,9 @@ export const Default: Story = {
     await expect(heading).not.toHaveAttribute("data-align");
     await expect(heading).not.toHaveAttribute("data-truncate");
   },
-};
+});
 
-export const OneLineUsage: Story = {
+export const OneLineUsage = meta.story({
   render: () => <Heading>Recent exports</Heading>,
   play: async ({ canvas }) => {
     // With no props at all: a level 2 heading that looks "xl", bold, in the ink colour, not truncated.
@@ -93,9 +92,9 @@ export const OneLineUsage: Story = {
     await expect(css(heading, "white-space")).not.toBe("nowrap");
     await expect(heading.className).toBe("cy-heading");
   },
-};
+});
 
-export const Levels: Story = {
+export const Levels = meta.story({
   tags: ["visual"],
   render: (args) => (
     <div style={{ display: "grid", gap: "var(--cy-space-4)", padding: "var(--cy-space-6)" }}>
@@ -122,9 +121,9 @@ export const Levels: Story = {
     await expect([...sizes].sort((a, b) => b - a)).toEqual(sizes);
     await expect(new Set(sizes).size).toBe(6);
   },
-};
+});
 
-export const SizeIsSeparateFromLevel: Story = {
+export const SizeIsSeparateFromLevel = meta.story({
   tags: ["visual"],
   render: (args) => (
     <div style={{ display: "grid", gap: "var(--cy-space-4)", padding: "var(--cy-space-6)" }}>
@@ -155,9 +154,9 @@ export const SizeIsSeparateFromLevel: Story = {
     const between = px(canvas.getByRole("heading", { name: "Size 3xl" }), "font-size");
     await expect(between).toBeCloseTo(largest * 1.4, 0);
   },
-};
+});
 
-export const Tones: Story = {
+export const Tones = meta.story({
   render: (args) => (
     <div
       style={{
@@ -191,9 +190,9 @@ export const Tones: Story = {
     await expect(colour("Inherit")).toBe(token("var(--cy-color-success-text)"));
     await expect(new Set(["Neutral", "Muted", "Accent", "Inherit"].map(colour)).size).toBe(4);
   },
-};
+});
 
-export const Weights: Story = {
+export const Weights = meta.story({
   render: (args) => (
     <div style={{ display: "grid", gap: "var(--cy-space-4)", padding: "var(--cy-space-6)" }}>
       <Heading {...args} weight="bold">
@@ -215,9 +214,9 @@ export const Weights: Story = {
     // Weight does not change the size.
     await expect(css(medium, "font-size")).toBe(css(bold, "font-size"));
   },
-};
+});
 
-const aligned = (dir: "ltr" | "rtl") => (args: Story["args"]) => (
+const aligned = (dir: "ltr" | "rtl") => (args: Partial<ComponentProps<typeof Heading>>) => (
   <div dir={dir} style={{ display: "grid", gap: "var(--cy-space-4)", inlineSize: "24rem" }}>
     <Heading {...args} align="start">
       Start
@@ -237,7 +236,7 @@ function gaps(heading: Element) {
   return { left: text.left - box.left, right: box.right - text.right };
 }
 
-export const Alignment: Story = {
+export const Alignment = meta.story({
   render: aligned("ltr"),
   play: async ({ canvas }) => {
     const start = gaps(canvas.getByRole("heading", { name: "Start" }));
@@ -250,9 +249,9 @@ export const Alignment: Story = {
     await expect(end.right).toBeLessThan(1);
     await expect(end.left).toBeGreaterThan(100);
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   render: (args) => (
     <>
       {aligned("rtl")(args)}
@@ -279,9 +278,9 @@ export const RightToLeft: Story = {
     await expect(cut.clientHeight).toBeLessThan(px(cut, "line-height") * 1.5);
     await expect(css(cut, "direction")).toBe("rtl");
   },
-};
+});
 
-export const Truncation: Story = {
+export const Truncation = meta.story({
   tags: ["visual"],
   render: (args) => (
     <div
@@ -330,9 +329,9 @@ export const Truncation: Story = {
     await expect(get("one-line")).toHaveAccessibleName(LONG);
     await expect(get("two-lines")).toHaveAccessibleName(LONG);
   },
-};
+});
 
-export const TokensRetuneTheScale: Story = {
+export const TokensRetuneTheScale = meta.story({
   render: (args) => (
     <div
       style={
@@ -368,10 +367,10 @@ export const TokensRetuneTheScale: Story = {
       resolved(untouched, "font-size", "var(--cy-font-size-lg)"),
     );
   },
-};
+});
 
 let forwarded: HTMLHeadingElement | null = null;
-export const RefIdClassNameAndStyle: Story = {
+export const RefIdClassNameAndStyle = meta.story({
   render: (args) => (
     <section aria-labelledby="billing-title">
       <Heading
@@ -399,9 +398,9 @@ export const RefIdClassNameAndStyle: Story = {
     await expect(css(heading, "margin-block-end")).toBe(resolved(heading, "font-size", "var(--cy-space-6)"));
     await expect(css(heading, "-webkit-line-clamp")).toBe("2");
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { children: "Export Settings", tone: "accent", align: "center" },
   play: async ({ canvasElement }) => {
     const { clean, hostile } = computeUnderHostileHost(canvasElement, ".cy-heading", [
@@ -426,19 +425,21 @@ export const StableUnderHostileHost: Story = {
     await expect(clean["letter-spacing"]).toBe("normal");
     await expect(clean["box-sizing"]).toBe("border-box");
   },
-};
+});
 
-export const PassesIdDataAndRef: Story = rootAttributesStory<HTMLHeadingElement>(
-  (ref) => (
-    <Heading ref={ref} {...ROOT_ATTRIBUTES}>
-      Settings
-    </Heading>
+export const PassesIdDataAndRef = meta.story(
+  rootAttributesStory<HTMLHeadingElement>(
+    (ref) => (
+      <Heading ref={ref} {...ROOT_ATTRIBUTES}>
+        Settings
+      </Heading>
+    ),
+    "cy-heading",
   ),
-  "cy-heading",
 );
 
 /** `role` and every `aria-*` attribute reach the heading element. */
-export const PassesRoleAndAria: Story = {
+export const PassesRoleAndAria = meta.story({
   render: () => (
     <>
       <Heading level={2} aria-live="polite" aria-atomic aria-describedby="x" id="live">
@@ -457,4 +458,4 @@ export const PassesRoleAndAria: Story = {
     await expect(live).toHaveAttribute("aria-atomic", "true");
     await expect(live).toHaveAttribute("aria-describedby", "x");
   },
-};
+});

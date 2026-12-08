@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { expect, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { globe } from "../../icons/globe.js";
 import { mail } from "../../icons/mail.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
@@ -45,7 +45,7 @@ const social = (
   </>
 );
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/SiteFooter",
   component: SiteFooter,
   args: {
@@ -72,9 +72,7 @@ const meta = {
       <SiteFooter {...args} legal={legal} social={social} />
     </Width>
   ),
-} satisfies Meta<typeof SiteFooter>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 function Width({ px, children }: { px: number; children: ReactNode }) {
   return <div style={{ inlineSize: px }}>{children}</div>;
@@ -86,7 +84,7 @@ const pseudo = (el: Element) => {
   return { w: Number.parseFloat(s.width), h: Number.parseFloat(s.height) };
 };
 
-export const LandmarksHeadingsAndLinks: Story = {
+export const LandmarksHeadingsAndLinks = meta.story({
   tags: ["visual"],
   play: async ({ canvas }) => {
     // A top-level footer is the contentinfo landmark; the columns are one named navigation.
@@ -113,9 +111,9 @@ export const LandmarksHeadingsAndLinks: Story = {
       "mailto:hello@example.com",
     );
   },
-};
+});
 
-export const KeyboardReachesEveryLink: Story = {
+export const KeyboardReachesEveryLink = meta.story({
   play: async ({ userEvent }) => {
     const expected = [
       "Features",
@@ -137,9 +135,9 @@ export const KeyboardReachesEveryLink: Story = {
     }
     await expect(reached).toEqual(expected);
   },
-};
+});
 
-export const WideColumnsSideBySide: Story = {
+export const WideColumnsSideBySide = meta.story({
   play: async ({ canvas }) => {
     const nav = canvas.getByRole("navigation", { name: "Footer" });
     const tops = within(nav)
@@ -158,9 +156,9 @@ export const WideColumnsSideBySide: Story = {
       .closest(".cy-site-footer-bottom") as HTMLElement;
     await expect(Number.parseFloat(getComputedStyle(bottom).borderTopWidth)).toBeGreaterThan(0);
   },
-};
+});
 
-export const NarrowStacks: Story = {
+export const NarrowStacks = meta.story({
   render: (args) => (
     <Width px={340}>
       <SiteFooter {...args} legal={legal} social={social} />
@@ -177,9 +175,9 @@ export const NarrowStacks: Story = {
     for (let i = 1; i < headings.length; i++)
       await expect(box(headings[i] as Element).top).toBeGreaterThan(box(headings[i - 1] as Element).bottom);
   },
-};
+});
 
-export const HeadingLevelLabelsAndAttributes: Story = {
+export const HeadingLevelLabelsAndAttributes = meta.story({
   args: { headingLevel: 3, labels: { nav: "Fußzeile" }, id: "site-footer", "aria-label": "Site" },
   render: (args) => (
     <main>
@@ -199,9 +197,9 @@ export const HeadingLevelLabelsAndAttributes: Story = {
       "Company",
     ]);
   },
-};
+});
 
-export const OnlyTheBottomRow: Story = {
+export const OnlyTheBottomRow = meta.story({
   args: { brand: undefined, tagline: undefined, columns: [] },
   render: (args) => <SiteFooter {...args} legal={legal} />,
   play: async ({ canvas, canvasElement }) => {
@@ -212,9 +210,9 @@ export const OnlyTheBottomRow: Story = {
     await expect(getComputedStyle(bottom).borderTopWidth).toBe("0px");
     await expect(canvas.getByRole("link", { name: "Privacy" })).toBeVisible();
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const check = (selector: string, props: string[]) => {
       const { clean, hostile } = computeUnderHostileHost(canvasElement, selector, props);
@@ -227,9 +225,9 @@ export const StableUnderHostileHost: Story = {
     await check(".cy-site-footer-logo", text);
     await check(".cy-site-footer-legal", text);
   },
-};
+});
 
-export const TouchHitAreas: Story = {
+export const TouchHitAreas = meta.story({
   tags: ["touch", "!dev"],
   render: (args) => (
     <Width px={360}>
@@ -257,4 +255,4 @@ export const TouchHitAreas: Story = {
       await expect(Math.min(hit.w, hit.h)).toBeGreaterThanOrEqual(44);
     }
   },
-};
+});

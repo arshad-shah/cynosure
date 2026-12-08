@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type CSSProperties, useState } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { textContrast } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { Button } from "../Button/Button.js";
@@ -35,7 +35,7 @@ const failed = (el: ParentNode, selector?: string) =>
 
 const HILL = picture(640, 360);
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Feedback and display/Image",
   component: Image,
   args: {
@@ -59,11 +59,9 @@ const meta = {
     overlayLabel: { control: "text" },
   },
   decorators: [(Story) => <div style={{ maxWidth: 420 }}>{Story()}</div>],
-} satisfies Meta<typeof Image>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const Default: Story = {
+export const Default = meta.story({
   tags: ["visual"],
   args: { ratio: 16 / 9, radius: "card" },
   play: async ({ canvas, canvasElement, args }) => {
@@ -81,11 +79,11 @@ export const Default: Story = {
     await expect(box(img).width).toBeCloseTo(frame.width, 0);
     await expect(box(img).height).toBeCloseTo(frame.height, 0);
   },
-};
+});
 
 const SET = `${picture(320, 180)} 320w, ${picture(640, 360)} 640w`;
 
-export const PassesAttributesToTheImg: Story = {
+export const PassesAttributesToTheImg = meta.story({
   args: { srcSet: SET, sizes: "(min-width: 600px) 640px, 100vw", width: 640, height: 360, loading: "eager" },
   play: async ({ canvas, canvasElement }) => {
     const img = canvas.getByRole("img", { name: "A gold sun over a teal hill" });
@@ -99,9 +97,9 @@ export const PassesAttributesToTheImg: Story = {
     await expect(img).not.toHaveAttribute("draggable");
     await expect(getComputedStyle(img).pointerEvents).toBe("auto");
   },
-};
+});
 
-export const DecorativeIsHiddenFromAssistiveTechnology: Story = {
+export const DecorativeIsHiddenFromAssistiveTechnology = meta.story({
   args: { alt: "", ratio: 2 },
   play: async ({ canvas, canvasElement }) => {
     await loaded(canvasElement);
@@ -110,9 +108,9 @@ export const DecorativeIsHiddenFromAssistiveTechnology: Story = {
     await expect(canvasElement.querySelector("img")).toHaveAttribute("alt", "");
     await expect(canvas.getByRole("presentation")).toBe(canvasElement.querySelector("img"));
   },
-};
+});
 
-export const PlaceholderUntilLoaded: Story = {
+export const PlaceholderUntilLoaded = meta.story({
   args: { ratio: 2, src: picture(400, 200) },
   render: (args) => (
     <FarBelow>
@@ -142,9 +140,9 @@ export const PlaceholderUntilLoaded: Story = {
     // Nothing moved when the picture arrived.
     await expect(box(frame).height).toBe(before);
   },
-};
+});
 
-export const CustomPlaceholder: Story = {
+export const CustomPlaceholder = meta.story({
   args: { ratio: 2, src: picture(400, 200), placeholder: <span className="blur">Loading the hill</span> },
   render: (args) => (
     <FarBelow>
@@ -159,9 +157,9 @@ export const CustomPlaceholder: Story = {
     await loaded(canvasElement);
     await expect(canvas.queryByText("Loading the hill")).toBeNull();
   },
-};
+});
 
-export const NaturalSizeReservesItsSpace: Story = {
+export const NaturalSizeReservesItsSpace = meta.story({
   args: { src: picture(400, 200), width: 400, height: 200 },
   render: (args) => (
     <FarBelow>
@@ -184,9 +182,9 @@ export const NaturalSizeReservesItsSpace: Story = {
     await expect(box(frame).height).toBe(before.height);
     await expect(box(frame).width).toBe(before.width);
   },
-};
+});
 
-export const NaturalSizeWithoutARatio: Story = {
+export const NaturalSizeWithoutARatio = meta.story({
   args: { src: picture(120, 60), loading: "eager" },
   render: (args) => (
     <div className="wide" style={{ inlineSize: 400 }}>
@@ -201,9 +199,9 @@ export const NaturalSizeWithoutARatio: Story = {
     await expect(frame.height).toBeCloseTo(60, 0);
     await expect(frameOf(canvasElement).tagName).toBe("SPAN");
   },
-};
+});
 
-export const FallbackOnError: Story = {
+export const FallbackOnError = meta.story({
   tags: ["visual"],
   args: { src: broken(1), ratio: 2, loading: "eager" },
   play: async ({ canvas, canvasElement, args }) => {
@@ -224,9 +222,9 @@ export const FallbackOnError: Story = {
     // Quiet, but readable.
     await expect(textContrast(text)).toBeGreaterThanOrEqual(4.5);
   },
-};
+});
 
-export const DecorativeFallbackStaysSilent: Story = {
+export const DecorativeFallbackStaysSilent = meta.story({
   args: { src: broken(2), alt: "", ratio: 2, loading: "eager" },
   play: async ({ canvasElement }) => {
     await failed(canvasElement);
@@ -236,9 +234,9 @@ export const DecorativeFallbackStaysSilent: Story = {
     await expect(fallback.textContent).toBe("");
     await expect(fallback.querySelector("svg.cy-icon")).not.toBeNull();
   },
-};
+});
 
-export const CustomFallback: Story = {
+export const CustomFallback = meta.story({
   args: { src: broken(3), ratio: 2, loading: "eager", fallback: <strong>No preview</strong> },
   play: async ({ canvas, canvasElement, args }) => {
     await failed(canvasElement);
@@ -252,9 +250,9 @@ export const CustomFallback: Story = {
     await expect(getComputedStyle(fallback).paddingTop).toBe("0px");
     await expect(args.onError).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const FallbackKeepsTheReservedSize: Story = {
+export const FallbackKeepsTheReservedSize = meta.story({
   args: { src: broken(4), width: 400, height: 200, loading: "eager" },
   render: (args) => (
     <div style={{ display: "grid", gap: 8 }}>
@@ -276,13 +274,13 @@ export const FallbackKeepsTheReservedSize: Story = {
     await expect(unsized.height).toBeGreaterThan(24);
     await expect(unsized.width).toBeLessThanOrEqual(420);
   },
-};
+});
 
 const GOOD = picture(300, 150, "navy");
 const OTHER = picture(300, 150, "maroon");
 const BAD = broken(5);
 
-export const ChangingSrcTriesAgain: Story = {
+export const ChangingSrcTriesAgain = meta.story({
   args: { ratio: 2, loading: "eager" },
   render: (args) => {
     function Gallery() {
@@ -327,12 +325,12 @@ export const ChangingSrcTriesAgain: Story = {
     await expect(args.onError).toHaveBeenCalledTimes(2);
     await expect(canvas.getByText("A gold sun over a teal hill")).toBeVisible();
   },
-};
+});
 
 const SERVED = picture(300, 150, "indigo");
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export const AlreadyLoadedBeforeReactAttaches: Story = {
+export const AlreadyLoadedBeforeReactAttaches = meta.story({
   render: () => <div className="server" />,
   play: async ({ canvasElement }) => {
     const host = canvasElement.querySelector(".server") as HTMLElement;
@@ -354,9 +352,9 @@ export const AlreadyLoadedBeforeReactAttaches: Story = {
       app.unmount();
     }
   },
-};
+});
 
-export const ShowsWithoutScript: Story = {
+export const ShowsWithoutScript = meta.story({
   render: () => <div className="server" />,
   play: async ({ canvasElement }) => {
     const host = canvasElement.querySelector(".server") as HTMLElement;
@@ -377,9 +375,9 @@ export const ShowsWithoutScript: Story = {
     await expect(host.querySelector(".cy-image-placeholder")).toBeNull();
     await expect(box(imgs[0] as HTMLElement).width).toBeGreaterThan(0);
   },
-};
+});
 
-export const AlreadyFailedBeforeReactAttaches: Story = {
+export const AlreadyFailedBeforeReactAttaches = meta.story({
   render: () => <div className="server" />,
   play: async ({ canvasElement }) => {
     const host = canvasElement.querySelector(".server") as HTMLElement;
@@ -397,11 +395,11 @@ export const AlreadyFailedBeforeReactAttaches: Story = {
       app.unmount();
     }
   },
-};
+});
 
 const TALL = picture(200, 400);
 
-export const FitAndPosition: Story = {
+export const FitAndPosition = meta.story({
   args: { src: TALL, ratio: 2, loading: "eager" },
   render: (args) => (
     <div style={{ display: "grid", gap: 8 }}>
@@ -422,11 +420,11 @@ export const FitAndPosition: Story = {
     await expect(img(".top").objectPosition).toBe("50% 0%");
     await expect(img(".point").objectPosition).toBe("20% 80%");
   },
-};
+});
 
 const RADII = ["none", "sm", "md", "lg", "card", "full"] as const;
 
-export const RadiusFollowsTheTokens: Story = {
+export const RadiusFollowsTheTokens = meta.story({
   args: { ratio: 1, loading: "eager" },
   render: (args) => (
     <div style={{ display: "grid", gap: 8, gridTemplateColumns: "repeat(3, 1fr)" }}>
@@ -462,9 +460,9 @@ export const RadiusFollowsTheTokens: Story = {
       probe.remove();
     }
   },
-};
+});
 
-export const CaptionMakesAFigure: Story = {
+export const CaptionMakesAFigure = meta.story({
   tags: ["visual"],
   args: {
     ratio: 2,
@@ -493,9 +491,9 @@ export const CaptionMakesAFigure: Story = {
     // No browser margin around the figure.
     await expect(getComputedStyle(figure).marginLeft).toBe("0px");
   },
-};
+});
 
-export const RefClassNameAndStyle: Story = {
+export const RefClassNameAndStyle = meta.story({
   args: { loading: "eager", src: picture(100, 50), className: "mine", style: { marginBlockStart: 12 } },
   render: (args) => (
     <Image
@@ -513,9 +511,9 @@ export const RefClassNameAndStyle: Story = {
     await expect(frame).toHaveClass("cy-image", "mine");
     await expect(getComputedStyle(frame).marginTop).toBe("12px");
   },
-};
+});
 
-export const SameInRightToLeft: Story = {
+export const SameInRightToLeft = meta.story({
   args: { ratio: 2, loading: "eager", position: "left top" },
   render: (args) => (
     <div dir="rtl">
@@ -535,9 +533,9 @@ export const SameInRightToLeft: Story = {
     await expect(getComputedStyle(caption).direction).toBe("rtl");
     await expect(box(caption).right).toBeCloseTo(box(frameOf(canvasElement)).right, 0);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { loading: "eager" },
   render: (args) => (
     <div style={{ display: "grid", gap: 8 }}>
@@ -582,7 +580,7 @@ export const StableUnderHostileHost: Story = {
     }
     await expect(box(frameOf(canvasElement, ".natural")).height).toBeCloseTo(60, 0);
   },
-};
+});
 
 /** A safe-zone ring: a dashed circle at 80% of whatever box it is drawn in. */
 const ring = (
@@ -599,7 +597,7 @@ const near = async (a: DOMRect, b: { left: number; top: number; width: number; h
 };
 
 /** `overlay` is drawn over the picture's own box: here a square icon shown whole in a wide frame. */
-export const OverlayFollowsThePicture: Story = {
+export const OverlayFollowsThePicture = meta.story({
   tags: ["visual"],
   args: { src: picture(64, 64, "navy"), alt: "Favicon", ratio: 2, fit: "contain", overlay: ring },
   play: async ({ canvasElement }) => {
@@ -635,10 +633,10 @@ export const OverlayFollowsThePicture: Story = {
       });
     });
   },
-};
+});
 
 /** With `cover` the picture is larger than the frame and cropped; the overlay is the whole picture, cropped with it. */
-export const OverlayCoversACroppedPicture: Story = {
+export const OverlayCoversACroppedPicture = meta.story({
   args: { src: picture(400, 100), alt: "", ratio: 1, fit: "cover", position: "left", overlay: ring },
   play: async ({ canvasElement }) => {
     await loaded(canvasElement);
@@ -653,19 +651,19 @@ export const OverlayCoversACroppedPicture: Story = {
       }),
     );
   },
-};
+});
 
 /** Without a ratio the picture is its own box: the overlay covers it exactly. */
-export const OverlayOnANaturalSizePicture: Story = {
+export const OverlayOnANaturalSizePicture = meta.story({
   args: { src: picture(120, 80), alt: "", width: 120, height: 80, overlay: ring },
   play: async ({ canvas, canvasElement }) => {
     await loaded(canvasElement);
     await near(box(overlayOf(canvasElement)), box(canvas.getByRole("presentation", { hidden: true })));
   },
-};
+});
 
 /** An overlay with a label is part of the picture's meaning: an image of its own, named by the label. */
-export const LabelledOverlayIsAnnounced: Story = {
+export const LabelledOverlayIsAnnounced = meta.story({
   args: {
     src: picture(64, 64),
     alt: "Favicon",
@@ -680,10 +678,10 @@ export const LabelledOverlayIsAnnounced: Story = {
     );
     await expect(overlayOf(canvasElement)).not.toHaveAttribute("aria-hidden");
   },
-};
+});
 
 /** Until the picture has loaded there is no box to draw on, and a failed picture has none at all. */
-export const OverlayWaitsForThePicture: Story = {
+export const OverlayWaitsForThePicture = meta.story({
   render: (args) => (
     <>
       {/* The broken picture comes first: placed below the far one, a lazy picture never starts loading in WebKit. */}
@@ -699,7 +697,7 @@ export const OverlayWaitsForThePicture: Story = {
     await expect(stateOf(canvasElement, ".waiting")).toBe("loading");
     await expect(frameOf(canvasElement, ".waiting").querySelector(".cy-image-overlay")).toBeNull();
   },
-};
+});
 
 /** Two codes found on a 400 by 200 scan, in the scan's own pixels. */
 const CODES = [
@@ -708,7 +706,7 @@ const CODES = [
 ];
 
 /** `regions` outline areas of the picture, given in its own pixels: they land on the picture at any size and fit. */
-export const RegionsOutlineThePicture: Story = {
+export const RegionsOutlineThePicture = meta.story({
   args: { src: picture(400, 200), alt: "Scanned label", ratio: 1, fit: "contain", regions: CODES },
   play: async ({ canvas, canvasElement }) => {
     await loaded(canvasElement);
@@ -752,10 +750,10 @@ export const RegionsOutlineThePicture: Story = {
       });
     });
   },
-};
+});
 
 /** The regions are part of the picture's meaning: with `overlayLabel` they are named, and each label is read. */
-export const RegionsWithALabel: Story = {
+export const RegionsWithALabel = meta.story({
   args: {
     src: picture(400, 200),
     alt: "Scanned label",
@@ -770,9 +768,9 @@ export const RegionsWithALabel: Story = {
     // Without a label of its own, a region is still drawn, unlabelled.
     await expect(canvasElement.querySelectorAll(".cy-image-region-label")).toHaveLength(2);
   },
-};
+});
 
-export const RegionsThemedThroughTokens: Story = {
+export const RegionsThemedThroughTokens = meta.story({
   args: {
     src: picture(100, 100),
     alt: "",
@@ -791,4 +789,4 @@ export const RegionsThemedThroughTokens: Story = {
     await expect(getComputedStyle(region).outlineColor).toBe("rgb(255, 0, 0)");
     await expect(region.querySelector(".cy-image-region-label")).toBeNull();
   },
-};
+});

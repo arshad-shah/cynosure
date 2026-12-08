@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, fn, waitFor, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { archive, copy, download, edit, flag, folder, share, tag, trash } from "../../icons/index.js";
 import { createStyleSheet } from "../../styles/inline.js";
 import { backdrop, contrast, rgb } from "../../test/color.js";
@@ -22,7 +22,7 @@ const items: MenuEntry[] = [
   },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Overlays/Menu",
   component: Menu,
   args: {
@@ -37,9 +37,7 @@ const meta = {
     align: { control: "inline-radio", options: ["start", "center", "end"] },
     offset: { control: "number" },
   },
-} satisfies Meta<typeof Menu>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const isOpen = (el: Element | null) => !!el?.matches(":popover-open");
 const settledClosed = (el: Element) =>
@@ -48,7 +46,7 @@ const settledClosed = (el: Element) =>
     expect(getComputedStyle(el).display).toBe("none");
   });
 
-export const KeyboardOpensNavigatesAndSelects: Story = {
+export const KeyboardOpensNavigatesAndSelects = meta.story({
   tags: ["visual"],
   play: async ({ args, canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "Actions" });
@@ -74,9 +72,9 @@ export const KeyboardOpensNavigatesAndSelects: Story = {
     await settledClosed(menu);
     await expect(trigger).toHaveFocus();
   },
-};
+});
 
-export const GapFromTheTriggerIsAToken: Story = {
+export const GapFromTheTriggerIsAToken = meta.story({
   render: (args) => (
     <div style={{ display: "flex", gap: 16 }}>
       <Menu {...args} />
@@ -100,9 +98,9 @@ export const GapFromTheTriggerIsAToken: Story = {
     await expect(await gapOf("Actions", "File actions")).toBeCloseTo(4, 0);
     await expect(await gapOf("Spaced", "Wide gap")).toBeCloseTo(20, 0);
   },
-};
+});
 
-export const AlignAndOffsetPlaceTheMenu: Story = {
+export const AlignAndOffsetPlaceTheMenu = meta.story({
   args: { align: "end", offset: 12 },
   argTypes: { align: { control: "inline-radio", options: ["start", "center", "end"] } },
   render: (args) => (
@@ -124,9 +122,9 @@ export const AlignAndOffsetPlaceTheMenu: Story = {
     await userEvent.keyboard("{Escape}");
     await settledClosed(menu);
   },
-};
+});
 
-export const AlignCenterInRtl: Story = {
+export const AlignCenterInRtl = meta.story({
   args: { align: "center" },
   render: (args) => (
     <div dir="rtl" style={{ paddingInlineStart: 240 }}>
@@ -144,17 +142,17 @@ export const AlignCenterInRtl: Story = {
     // Without `offset`, the gap is still the token.
     await expect(m.top - t.bottom).toBeCloseTo(4, 0);
   },
-};
+});
 
-export const ArrowUpOpensAtTheLastItem: Story = {
+export const ArrowUpOpensAtTheLastItem = meta.story({
   play: async ({ canvas, userEvent }) => {
     canvas.getByRole("button", { name: "Actions" }).focus();
     await userEvent.keyboard("{ArrowUp}");
     await waitFor(() => expect(canvas.getByRole("menuitem", { name: "Delete" })).toHaveFocus());
   },
-};
+});
 
-export const TypeaheadJumpsToMatchingItems: Story = {
+export const TypeaheadJumpsToMatchingItems = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
     await waitFor(() => expect(canvas.getByRole("menuitem", { name: /Edit/ })).toHaveFocus());
@@ -164,9 +162,9 @@ export const TypeaheadJumpsToMatchingItems: Story = {
     // "Download" is disabled, so "d" lands on Delete.
     await expect(canvas.getByRole("menuitem", { name: "Delete" })).toHaveFocus();
   },
-};
+});
 
-export const PointerSelectsAndShowsStructure: Story = {
+export const PointerSelectsAndShowsStructure = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
     const menu = await canvas.findByRole("menu");
@@ -192,9 +190,9 @@ export const PointerSelectsAndShowsStructure: Story = {
     await expect(args.onSelect).toHaveBeenCalledWith("delete");
     await settledClosed(menu);
   },
-};
+});
 
-export const EscapeAndTabClose: Story = {
+export const EscapeAndTabClose = meta.story({
   render: (args) => (
     <>
       <Menu {...args} />
@@ -215,7 +213,7 @@ export const EscapeAndTabClose: Story = {
     await settledClosed(menu);
     await expect(canvas.getByRole("button", { name: "Next" })).toHaveFocus();
   },
-};
+});
 
 function Checkable() {
   const [wrap, setWrap] = useState(true);
@@ -244,7 +242,7 @@ function Checkable() {
   );
 }
 
-export const CheckableItemsStayOpen: Story = {
+export const CheckableItemsStayOpen = meta.story({
   render: () => <Checkable />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "View" }));
@@ -265,9 +263,9 @@ export const CheckableItemsStayOpen: Story = {
       "false",
     );
   },
-};
+});
 
-export const InsideAPopoverClosesOnlyItself: Story = {
+export const InsideAPopoverClosesOnlyItself = meta.story({
   render: (args) => (
     <Popover label="Panel" trigger={(p) => <Button {...p}>Panel</Button>}>
       <Menu {...args} />
@@ -284,9 +282,9 @@ export const InsideAPopoverClosesOnlyItself: Story = {
     await expect(isOpen(panel)).toBe(true);
     await expect(canvas.getByRole("button", { name: "Actions" })).toHaveFocus();
   },
-};
+});
 
-export const TouchRows: Story = {
+export const TouchRows = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.pointer({ keys: "[TouchA]", target: canvas.getByRole("button", { name: "Actions" }) });
@@ -296,7 +294,7 @@ export const TouchRows: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: row });
     await expect(args.onSelect).toHaveBeenCalledWith("archive");
   },
-};
+});
 
 /** A colour token as painted sRGB, resolved next to `near` (so it follows that element's theme). */
 function token(near: Element, name: string) {
@@ -320,7 +318,7 @@ const coloured: MenuEntry[] = [
 const iconOf = (item: HTMLElement) => item.querySelector(".cy-menu-icon") as SVGElement;
 const colourOf = (el: Element) => rgb(getComputedStyle(el).color);
 
-export const ItemIconsKeepTheirColour: Story = {
+export const ItemIconsKeepTheirColour = meta.story({
   args: { label: "Priority", items: coloured, className: "priority-menu" },
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "Actions" });
@@ -355,9 +353,9 @@ export const ItemIconsKeepTheirColour: Story = {
     await shownFully(menu);
     await expect(colourOf(iconOf(item("Garden")))).toEqual(rgb(VIOLET));
   },
-};
+});
 
-export const ItemIconColourIsStableUnderHostileHost: Story = {
+export const ItemIconColourIsStableUnderHostileHost = meta.story({
   args: { label: "Priority", items: coloured },
   play: async ({ canvasElement }) => {
     for (const selector of [
@@ -374,7 +372,7 @@ export const ItemIconColourIsStableUnderHostileHost: Story = {
       token(canvasElement.querySelector(".cy-menu") as Element, "--cy-color-danger"),
     );
   },
-};
+});
 
 /** Items with submenus, nested two deep. */
 const nested: MenuEntry[] = [
@@ -416,7 +414,7 @@ const panelOf = (item: HTMLElement) =>
   ) as HTMLElement;
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export const SubmenusOpenAndCloseFromTheKeyboard: Story = {
+export const SubmenusOpenAndCloseFromTheKeyboard = meta.story({
   args: { items: nested },
   play: async ({ args, canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "Actions" });
@@ -479,9 +477,9 @@ export const SubmenusOpenAndCloseFromTheKeyboard: Story = {
     await expect(trigger).toHaveFocus();
     await expect(move).toHaveAttribute("aria-expanded", "false");
   },
-};
+});
 
-export const EscapeClosesOneLevelAtATime: Story = {
+export const EscapeClosesOneLevelAtATime = meta.story({
   args: { items: nested },
   render: (args) => (
     <>
@@ -521,7 +519,7 @@ export const EscapeClosesOneLevelAtATime: Story = {
     await settledClosed(root);
     await expect(isOpen(sub)).toBe(false);
   },
-};
+});
 
 /**
  * Moves a mouse pointer onto `to` as a browser reports it: out of the last element and over the next, each naming the
@@ -538,7 +536,7 @@ function pointer(start: Element) {
   };
 }
 
-export const SubmenusOpenOnHoverAfterADelay: Story = {
+export const SubmenusOpenOnHoverAfterADelay = meta.story({
   args: { items: nested },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "Actions" });
@@ -608,9 +606,9 @@ export const SubmenusOpenOnHoverAfterADelay: Story = {
     await settledClosed(root);
     await expect(isOpen(sub)).toBe(false);
   },
-};
+});
 
-export const ClickingAParentOpensItsSubmenu: Story = {
+export const ClickingAParentOpensItsSubmenu = meta.story({
   args: { items: nested },
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
@@ -637,9 +635,9 @@ export const ClickingAParentOpensItsSubmenu: Story = {
     await settledClosed(root);
     await settledClosed(sub);
   },
-};
+});
 
-export const SubmenusSitBesideTheirParent: Story = {
+export const SubmenusSitBesideTheirParent = meta.story({
   args: { items: nested },
   render: (args) => (
     <div style={{ display: "flex", justifyContent: "space-between" }}>
@@ -671,9 +669,9 @@ export const SubmenusSitBesideTheirParent: Story = {
     // Without room at the end of the viewport, the submenu flips to the other side.
     await check("At the edge", "Edge actions", "start");
   },
-};
+});
 
-export const SubmenusInRightToLeft: Story = {
+export const SubmenusInRightToLeft = meta.story({
   args: { items: nested },
   render: (args) => (
     <div dir="rtl">
@@ -702,7 +700,7 @@ export const SubmenusInRightToLeft: Story = {
     await settledClosed(sub);
     await expect(move).toHaveFocus();
   },
-};
+});
 
 const sectioned: MenuEntry[] = [
   {
@@ -721,7 +719,7 @@ const sectioned: MenuEntry[] = [
   { label: "Danger zone", items: [{ value: "delete", label: "Delete", tone: "danger" }] },
 ];
 
-export const SectionsWithoutALabelAreSeparated: Story = {
+export const SectionsWithoutALabelAreSeparated = meta.story({
   args: { items: sectioned, label: "Edit" },
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
@@ -741,7 +739,7 @@ export const SectionsWithoutALabelAreSeparated: Story = {
     await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
     await expect(args.onSelect).toHaveBeenCalledWith("cut");
   },
-};
+});
 
 function Controlled({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
   const [open, setOpen] = useState(false);
@@ -763,7 +761,7 @@ function Controlled({ onOpenChange }: { onOpenChange: (open: boolean) => void })
   );
 }
 
-export const ControlledOpen: Story = {
+export const ControlledOpen = meta.story({
   args: { onOpenChange: fn() },
   render: (args) => <Controlled onOpenChange={args.onOpenChange as (open: boolean) => void} />,
   play: async ({ args, canvas, userEvent }) => {
@@ -782,9 +780,9 @@ export const ControlledOpen: Story = {
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(true);
     await waitFor(() => expect(isOpen(menu)).toBe(true));
   },
-};
+});
 
-export const ControlledOpenStaysWithTheApp: Story = {
+export const ControlledOpenStaysWithTheApp = meta.story({
   args: { open: true, onOpenChange: fn() },
   play: async ({ args, canvas, userEvent }) => {
     const menu = await canvas.findByRole("menu", { name: "File actions" });
@@ -795,9 +793,9 @@ export const ControlledOpenStaysWithTheApp: Story = {
     await pause(100);
     await expect(isOpen(menu)).toBe(true);
   },
-};
+});
 
-export const DefaultOpen: Story = {
+export const DefaultOpen = meta.story({
   args: { defaultOpen: true, onOpenChange: fn() },
   play: async ({ args, canvas, userEvent }) => {
     const menu = await canvas.findByRole("menu", { name: "File actions" });
@@ -807,9 +805,9 @@ export const DefaultOpen: Story = {
     await settledClosed(menu);
     await expect(args.onOpenChange).toHaveBeenCalledWith(false);
   },
-};
+});
 
-export const TouchOpensSubmenus: Story = {
+export const TouchOpensSubmenus = meta.story({
   tags: ["touch", "!dev"],
   args: { items: nested },
   play: async ({ args, canvas, userEvent }) => {
@@ -828,9 +826,9 @@ export const TouchOpensSubmenus: Story = {
     await expect(args.onSelect).toHaveBeenCalledWith("inbox");
     await settledClosed(root);
   },
-};
+});
 
-export const SubmenuPartsStableUnderHostileHost: Story = {
+export const SubmenuPartsStableUnderHostileHost = meta.story({
   args: { items: [...nested, { items: [{ value: "last", label: "Last" }] }] },
   play: async ({ canvasElement }) => {
     const chevron = computeUnderHostileHost(canvasElement, ".cy-menu-chevron", [
@@ -849,7 +847,7 @@ export const SubmenuPartsStableUnderHostileHost: Story = {
     ]);
     await expect(line.hostile).toEqual(line.clean);
   },
-};
+});
 
 function ShadowMenu({ onSelect }: { onSelect: (value: string) => void }) {
   const host = useRef<HTMLDivElement>(null);
@@ -872,7 +870,7 @@ function ShadowMenu({ onSelect }: { onSelect: (value: string) => void }) {
   return <div data-testid="host" ref={host} />;
 }
 
-export const SubmenusInsideAShadowRoot: Story = {
+export const SubmenusInsideAShadowRoot = meta.story({
   render: (args) => <ShadowMenu onSelect={args.onSelect} />,
   play: async ({ args, canvas, userEvent }) => {
     const host = await canvas.findByTestId("host");
@@ -900,4 +898,4 @@ export const SubmenusInsideAShadowRoot: Story = {
     await settledClosed(root.querySelector('[role="menu"]') as HTMLElement);
     await expect(isOpen(sub)).toBe(false);
   },
-};
+});

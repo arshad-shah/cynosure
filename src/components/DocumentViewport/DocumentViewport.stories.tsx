@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { Button } from "../Button/Button.js";
 import {
@@ -50,14 +50,12 @@ function Reader({ start = { kind: "fit-width" } as ZoomSetting }) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/DocumentViewport",
   component: DocumentViewport,
   args: { label: "Contract", pages: PAGES, renderPage: () => null, onZoomChange: fn() },
   render: () => <Reader />,
-} satisfies Meta<typeof DocumentViewport>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 type State = { zoom: ZoomSetting; current: string | null; visible: string[]; scale: number };
 const state = (el: HTMLElement) =>
@@ -65,7 +63,7 @@ const state = (el: HTMLElement) =>
 const viewport = (el: HTMLElement) => el.querySelector(".cy-document-viewport") as HTMLElement;
 const percent = (el: HTMLElement) => Math.round(state(el).scale * 100);
 
-export const PagesOneUnderAnother: Story = {
+export const PagesOneUnderAnother = meta.story({
   tags: ["visual"],
   play: async ({ canvas, canvasElement }) => {
     const region = canvas.getByRole("region", { name: "Contract" });
@@ -82,9 +80,9 @@ export const PagesOneUnderAnother: Story = {
     await waitFor(() => expect(state(canvasElement).current).toBe("p1"));
     await expect(state(canvasElement).visible).toEqual(["p1"]);
   },
-};
+});
 
-export const ScrollingReportsThePages: Story = {
+export const ScrollingReportsThePages = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const region = viewport(canvasElement);
     await waitFor(() => expect(state(canvasElement).current).toBe("p1"));
@@ -94,9 +92,9 @@ export const ScrollingReportsThePages: Story = {
     await expect(visible).toContain(current);
     await expect(canvas.getByTestId(current as string)).toHaveAttribute("data-in-view");
   },
-};
+});
 
-export const KeysZoomInStepsAndAnnounce: Story = {
+export const KeysZoomInStepsAndAnnounce = meta.story({
   play: async ({ canvasElement, userEvent }) => {
     const region = viewport(canvasElement);
     region.focus();
@@ -109,9 +107,9 @@ export const KeysZoomInStepsAndAnnounce: Story = {
     await userEvent.keyboard("{Control>}-{/Control}{Control>}-{/Control}");
     await waitFor(() => expect(percent(canvasElement)).toBe(90));
   },
-};
+});
 
-export const CtrlWheelZoomsAroundThePointer: Story = {
+export const CtrlWheelZoomsAroundThePointer = meta.story({
   render: () => <Reader start={{ kind: "percent", value: 100 }} />,
   play: async ({ canvas, canvasElement }) => {
     const region = viewport(canvasElement);
@@ -135,9 +133,9 @@ export const CtrlWheelZoomsAroundThePointer: Story = {
     region.dispatchEvent(new WheelEvent("wheel", { ...at, deltaY: 100, bubbles: true, cancelable: true }));
     await expect(percent(canvasElement)).toBeGreaterThan(120);
   },
-};
+});
 
-export const SpaceDragPans: Story = {
+export const SpaceDragPans = meta.story({
   render: () => <Reader start={{ kind: "percent", value: 250 }} />,
   play: async ({ canvasElement, userEvent }) => {
     const region = viewport(canvasElement);
@@ -174,17 +172,17 @@ export const SpaceDragPans: Story = {
     );
     await expect(region.scrollLeft).toBe(left);
   },
-};
+});
 
-export const GoToAPage: Story = {
+export const GoToAPage = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Go to page 30" }));
     await waitFor(() => expect(canvas.getByRole("group", { name: "Page 30 of 40" })).toHaveFocus());
     await waitFor(() => expect(state(canvasElement).current).toBe("p30"));
   },
-};
+});
 
-export const LabelsAndFitPage: Story = {
+export const LabelsAndFitPage = meta.story({
   render: () => (
     <div style={{ inlineSize: 500, blockSize: 300 }}>
       <DocumentViewport
@@ -203,9 +201,9 @@ export const LabelsAndFitPage: Story = {
     // Fit page: the whole page fits the height.
     await waitFor(() => expect(page.getBoundingClientRect().height).toBeLessThan(300));
   },
-};
+});
 
-export const SpaceInAFieldTypesAndBlurLetsGo: Story = {
+export const SpaceInAFieldTypesAndBlurLetsGo = meta.story({
   render: () => (
     <div style={{ inlineSize: 500, blockSize: 300 }}>
       <DocumentViewport
@@ -232,9 +230,9 @@ export const SpaceInAFieldTypesAndBlurLetsGo: Story = {
     await waitFor(() => expect(region).not.toHaveAttribute("data-panning"));
     region.dispatchEvent(new FocusEvent("blur"));
   },
-};
+});
 
-export const CentresASpotAndKeepsFocus: Story = {
+export const CentresASpotAndKeepsFocus = meta.story({
   render: () => {
     function Jump() {
       const [request, setRequest] = useState<ScrollRequest>();
@@ -279,9 +277,9 @@ export const CentresASpotAndKeepsFocus: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Unknown page" }));
     await expect(region.scrollTop).toBe(top);
   },
-};
+});
 
-export const NoPages: Story = {
+export const NoPages = meta.story({
   render: () => (
     <div style={{ inlineSize: 400, blockSize: 200 }}>
       <DocumentViewport label="Empty" pages={[]} renderPage={() => null} />
@@ -291,9 +289,9 @@ export const NoPages: Story = {
     await expect(canvas.getByRole("region", { name: "Empty" })).toBeVisible();
     await expect(canvas.queryAllByRole("group")).toHaveLength(0);
   },
-};
+});
 
-export const PinchZooms: Story = {
+export const PinchZooms = meta.story({
   tags: ["touch", "!dev"],
   render: () => <Reader start={{ kind: "percent", value: 100 }} />,
   play: async ({ canvasElement }) => {
@@ -322,9 +320,9 @@ export const PinchZooms: Story = {
     touch("pointerup", 1, 260);
     touch("pointerup", 2, 380);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const props = ["display", "overflow-y", "box-sizing", "position", "font-size"];
     for (const selector of [".cy-document-viewport", ".cy-document-viewport-page"]) {
@@ -332,7 +330,7 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});
 
 /** A viewport at 100% with the gap token given, its first two pages placed. */
 function Gapped({ gap, dir }: { gap: string; dir?: "rtl" }) {
@@ -349,7 +347,7 @@ function Gapped({ gap, dir }: { gap: string; dir?: "rtl" }) {
   );
 }
 
-export const GapInAnyLength: Story = {
+export const GapInAnyLength = meta.story({
   render: () => <Gapped gap="1.25rem" />,
   play: async ({ canvas, canvasElement }) => {
     const region = viewport(canvasElement);
@@ -360,9 +358,9 @@ export const GapInAnyLength: Story = {
     await expect(first.top - region.getBoundingClientRect().top).toBeCloseTo(1.25 * rem, 0);
     await expect(second.top - first.bottom).toBeCloseTo(1.25 * rem, 0);
   },
-};
+});
 
-export const GapAsACalculation: Story = {
+export const GapAsACalculation = meta.story({
   render: () => <Gapped gap="calc(1rem + 4px)" />,
   play: async ({ canvas }) => {
     const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -372,4 +370,4 @@ export const GapAsACalculation: Story = {
     await expect(first.width).toBeCloseTo(600, 0);
     await expect(second.top - first.bottom).toBeCloseTo(rem + 4, 0);
   },
-};
+});

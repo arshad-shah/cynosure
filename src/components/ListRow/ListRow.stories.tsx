@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { Icon } from "../../foundations/Icon/Icon.js";
 import { alert, database, history, moreHorizontal, play, trash } from "../../icons/index.js";
 import { createStyleSheet } from "../../styles/inline.js";
@@ -27,7 +27,7 @@ const actions = (name: string) => (
   </>
 );
 
-const meta = {
+const meta = preview.meta({
   tags: ["serial"],
   title: "Components/Structure/ListRow",
   component: ListRow,
@@ -87,9 +87,7 @@ const meta = {
       />
     </ListRows>
   ),
-} satisfies Meta<typeof ListRow>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const box = (el: Element) => el.getBoundingClientRect();
 const rowOf = (el: Element) => el.closest(".cy-list-row") as HTMLElement;
@@ -106,7 +104,7 @@ const probe = (canvasElement: HTMLElement, cssColor: string) => {
   return painted(out);
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   tags: ["visual"],
   play: async ({ canvas, args }) => {
     const list = canvas.getByRole("list", { name: "Notifications" });
@@ -145,7 +143,7 @@ export const Default: Story = {
     await expect(Number.parseFloat(getComputedStyle(rowOf(row)).borderTopWidth)).toBe(0);
     await expect(args.onClick).not.toHaveBeenCalled();
   },
-};
+});
 
 function Inbox({ onOpen, onDelete }: { onOpen: (name: string) => void; onDelete: (name: string) => void }) {
   const [rows, setRows] = useState(["Alpha", "Beta", "Gamma"]);
@@ -192,7 +190,7 @@ function Inbox({ onOpen, onDelete }: { onOpen: (name: string) => void; onDelete:
   );
 }
 
-export const KeyboardMovesBetweenRowsAndActions: Story = {
+export const KeyboardMovesBetweenRowsAndActions = meta.story({
   args: { onClick: fn() },
   render: (args) => <Inbox onOpen={args.onClick as never} onDelete={args.onClick as never} />,
   play: async ({ canvas, userEvent, args }) => {
@@ -264,9 +262,9 @@ export const KeyboardMovesBetweenRowsAndActions: Story = {
     await userEvent.keyboard("{ArrowDown}");
     await expect(row("Delta")).toHaveFocus();
   },
-};
+});
 
-export const PointerPressesTheRowOrAnAction: Story = {
+export const PointerPressesTheRowOrAnAction = meta.story({
   tags: ["!dev"],
   args: { onClick: fn() },
   render: (args) => <Inbox onOpen={args.onClick as never} onDelete={args.onClick as never} />,
@@ -307,9 +305,9 @@ export const PointerPressesTheRowOrAnAction: Story = {
     await realHover(null);
     await waitFor(() => expect(actionsShown(readOnly)).toBe(false));
   },
-};
+});
 
-export const ActionMenuKeepsItsRowOpen: Story = {
+export const ActionMenuKeepsItsRowOpen = meta.story({
   tags: ["!dev"],
   args: { onClick: fn() },
   render: (args) => (
@@ -367,9 +365,9 @@ export const ActionMenuKeepsItsRowOpen: Story = {
     await expect(args.onClick).toHaveBeenLastCalledWith("delete main-db");
     await waitFor(() => expect(more).toHaveFocus());
   },
-};
+});
 
-export const RowsAsLinks: Story = {
+export const RowsAsLinks = meta.story({
   render: () => (
     <ListRows label="Charts">
       <ListRow
@@ -396,9 +394,9 @@ export const RowsAsLinks: Story = {
     // An unsafe scheme is not linked.
     await expect(canvas.getByText("Unsafe").closest(".cy-list-row-main")).not.toHaveAttribute("href");
   },
-};
+});
 
-export const ActiveUnreadDimmedAndTones: Story = {
+export const ActiveUnreadDimmedAndTones = meta.story({
   tags: ["visual"],
   render: () => (
     <ListRows label="Activity" style={{ maxInlineSize: 420 }} labels={{ warning: "Slow" }}>
@@ -463,11 +461,11 @@ export const ActiveUnreadDimmedAndTones: Story = {
     await expect(canvas.getByRole("button", { name: "Tone accent" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Tone neutral" })).toBeVisible();
   },
-};
+});
 
 const LONG = "A very long notification title that cannot fit on one line of this narrow list";
 
-export const MetaLinesAndWrapping: Story = {
+export const MetaLinesAndWrapping = meta.story({
   render: () => (
     <ListRows label="History" size="sm" style={{ inlineSize: 260 }}>
       <ListRow
@@ -505,9 +503,9 @@ export const MetaLinesAndWrapping: Story = {
     const size = (el: Element) => Number.parseFloat(getComputedStyle(el).fontSize);
     await expect(size(canvas.getByText("analytics"))).toBeLessThan(size(cut));
   },
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => (
     <>
       {(["sm", "md", "lg"] as const).map((size) => (
@@ -540,9 +538,9 @@ export const Sizes: Story = {
       "row-sm",
     );
   },
-};
+});
 
-export const TouchShowsActions: Story = {
+export const TouchShowsActions = meta.story({
   tags: ["touch", "!dev"],
   args: { onClick: fn() },
   render: (args) => <Inbox onOpen={args.onClick as never} onDelete={args.onClick as never} />,
@@ -567,9 +565,9 @@ export const TouchShowsActions: Story = {
     await expect(args.onClick).toHaveBeenLastCalledWith("Gamma");
     await expect(args.onClick).toHaveBeenCalledTimes(2);
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   render: () => (
     <div dir="rtl" style={{ maxInlineSize: 360 }}>
       <ListRows label="RTL">
@@ -592,9 +590,9 @@ export const RightToLeft: Story = {
     await userEvent.keyboard("{ArrowRight}");
     await expect(first).toHaveFocus();
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const base = [
       "display",
@@ -623,7 +621,7 @@ export const StableUnderHostileHost: Story = {
       await expect(hostile, selector).toEqual(clean);
     }
   },
-};
+});
 
 function ShadowList() {
   const host = useRef<HTMLDivElement>(null);
@@ -644,7 +642,7 @@ function ShadowList() {
   return <div data-testid="host" ref={host} />;
 }
 
-export const WorksInsideAShadowRoot: Story = {
+export const WorksInsideAShadowRoot = meta.story({
   render: () => <ShadowList />,
   play: async ({ canvas, userEvent }) => {
     const host = await canvas.findByTestId("host");
@@ -661,9 +659,9 @@ export const WorksInsideAShadowRoot: Story = {
     await expect(root.activeElement).toBe(open("Two"));
     await expect(getComputedStyle(two as Element).fontFamily).not.toBe("");
   },
-};
+});
 
-export const RendersYourRoutersLink: Story = {
+export const RendersYourRoutersLink = meta.story({
   render: () => {
     const router = fakeRouter();
     (window as unknown as { rowRouter: typeof router }).rowRouter = router;
@@ -689,4 +687,4 @@ export const RendersYourRoutersLink: Story = {
     await userEvent.click(row);
     await expect(visits).toEqual(["/reports/revenue"]);
   },
-};
+});

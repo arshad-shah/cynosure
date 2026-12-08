@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { contrast } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { ROOT_ATTRIBUTES, rootAttributesStory } from "../../test/root-attributes.js";
@@ -15,7 +15,7 @@ const ITEMS: DescriptionItem[] = [
   { term: "Teams", detail: ["Engines", "Notes"] },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Feedback and display/DescriptionList",
   component: DescriptionList,
   args: { items: ITEMS, layout: "auto", divided: false, size: "md" },
@@ -29,9 +29,7 @@ const meta = {
       <DescriptionList {...args} />
     </div>
   ),
-} satisfies Meta<typeof DescriptionList>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const box = (el: Element) => el.getBoundingClientRect();
 const terms = (el: Element) => [...el.querySelectorAll("dt")] as HTMLElement[];
@@ -43,7 +41,7 @@ const isInline = (el: Element) => {
   return detail.left >= term.right && Math.abs(detail.top - term.top) < 4;
 };
 
-export const TermsAndDetails: Story = {
+export const TermsAndDetails = meta.story({
   tags: ["visual"],
   play: async ({ canvas }) => {
     const names = canvas.getAllByRole("term").map((t) => t.textContent);
@@ -51,9 +49,9 @@ export const TermsAndDetails: Story = {
     const values = canvas.getAllByRole("definition").map((d) => d.textContent);
     await expect(values).toEqual(["Ada Lovelace", "ada@example.com", "Owner", "Engines", "Notes"]);
   },
-};
+});
 
-export const TermsLineUpInOneColumn: Story = {
+export const TermsLineUpInOneColumn = meta.story({
   args: { layout: "inline" },
   play: async ({ canvasElement }) => {
     await expect(isInline(canvasElement)).toBe(true);
@@ -63,9 +61,9 @@ export const TermsLineUpInOneColumn: Story = {
     const widest = Math.max(...terms(canvasElement).map((t) => box(t).right));
     await expect(lefts[0]).toBeGreaterThan(widest);
   },
-};
+});
 
-export const LongTermsWrapWithinTheirColumn: Story = {
+export const LongTermsWrapWithinTheirColumn = meta.story({
   args: {
     layout: "inline",
     items: [
@@ -82,9 +80,9 @@ export const LongTermsWrapWithinTheirColumn: Story = {
       box(details(canvasElement)[0] as Element).height,
     );
   },
-};
+});
 
-export const StacksWhenNarrow: Story = {
+export const StacksWhenNarrow = meta.story({
   play: async ({ canvasElement }) => {
     await expect(isInline(canvasElement)).toBe(true);
     // Follows the list's own width, so it works in side panels and popups.
@@ -97,9 +95,9 @@ export const StacksWhenNarrow: Story = {
     frame(canvasElement).style.inlineSize = "600px";
     await waitFor(() => expect(isInline(canvasElement)).toBe(true));
   },
-};
+});
 
-export const LayoutCanBeFixed: Story = {
+export const LayoutCanBeFixed = meta.story({
   render: (args) => (
     <Stack gap="8">
       <div className="wide-stacked" style={{ inlineSize: 600 }}>
@@ -114,9 +112,9 @@ export const LayoutCanBeFixed: Story = {
     await expect(isInline(canvasElement.querySelector(".wide-stacked") as Element)).toBe(false);
     await expect(isInline(canvasElement.querySelector(".narrow-inline") as Element)).toBe(true);
   },
-};
+});
 
-export const SeveralDetailsForATerm: Story = {
+export const SeveralDetailsForATerm = meta.story({
   args: { layout: "inline" },
   play: async ({ canvasElement }) => {
     const [engines, notes] = details(canvasElement).slice(-2).map(box);
@@ -126,9 +124,9 @@ export const SeveralDetailsForATerm: Story = {
     const teams = box(terms(canvasElement)[3] as Element);
     await expect(Math.abs(teams.top - (engines?.top as number))).toBeLessThan(4);
   },
-};
+});
 
-export const Divided: Story = {
+export const Divided = meta.story({
   args: { divided: true },
   play: async ({ canvasElement }) => {
     const rows = [...canvasElement.querySelectorAll(".cy-description-list-row")];
@@ -137,9 +135,9 @@ export const Divided: Story = {
     await expect(border(rows[0] as Element)).toBe(0);
     for (const row of rows.slice(1)) await expect(border(row)).toBeGreaterThan(0);
   },
-};
+});
 
-export const FollowsTheTextDirection: Story = {
+export const FollowsTheTextDirection = meta.story({
   args: { layout: "inline" },
   render: (args) => (
     <div dir="rtl" style={{ inlineSize: 600 }}>
@@ -151,9 +149,9 @@ export const FollowsTheTextDirection: Story = {
     const detail = box(details(canvasElement)[0] as Element);
     await expect(term.left).toBeGreaterThan(detail.right);
   },
-};
+});
 
-export const ReadableInLightAndDark: Story = {
+export const ReadableInLightAndDark = meta.story({
   render: (args) => (
     <Stack gap="4">
       {(["light", "dark"] as const).map((mode) => (
@@ -173,9 +171,9 @@ export const ReadableInLightAndDark: Story = {
       }
     }
   },
-};
+});
 
-export const DefaultsAndEmpty: Story = {
+export const DefaultsAndEmpty = meta.story({
   render: () => (
     <Stack gap="4">
       <DescriptionList items={ITEMS.slice(0, 1)} className="plain" />
@@ -200,9 +198,9 @@ export const DefaultsAndEmpty: Story = {
       ["One", "Two"],
     );
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const props = [
       "display",
@@ -222,9 +220,11 @@ export const StableUnderHostileHost: Story = {
       await expect(hostile).toEqual(clean);
     }
   },
-};
+});
 
-export const PassesIdDataAndRef: Story = rootAttributesStory<HTMLDivElement>(
-  (ref) => <DescriptionList ref={ref} {...ROOT_ATTRIBUTES} items={[{ term: "Size", detail: "1.2 MB" }]} />,
-  "cy-description-list",
+export const PassesIdDataAndRef = meta.story(
+  rootAttributesStory<HTMLDivElement>(
+    (ref) => <DescriptionList ref={ref} {...ROOT_ATTRIBUTES} items={[{ term: "Size", detail: "1.2 MB" }]} />,
+    "cy-description-list",
+  ),
 );

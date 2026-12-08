@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useRef, useState } from "react";
 import { expect, fn } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { folderOpen, search } from "../../icons/index.js";
 import { textContrast } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
@@ -9,7 +9,7 @@ import { Button } from "../Button/Button.js";
 import { EmptyState } from "./EmptyState.js";
 
 const create = fn();
-const meta = {
+const meta = preview.meta({
   title: "Components/Feedback and display/EmptyState",
   component: EmptyState,
   args: {
@@ -30,11 +30,9 @@ const meta = {
     title: { control: "text" },
     description: { control: "text" },
   },
-} satisfies Meta<typeof EmptyState>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const HeadingAndNextStep: Story = {
+export const HeadingAndNextStep = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     // The title is a real heading at the chosen level, so it shows up in the page outline.
     await expect(canvas.getByRole("heading", { level: 3, name: "No projects yet" })).toBeVisible();
@@ -43,9 +41,9 @@ export const HeadingAndNextStep: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Create a project" }));
     await expect(create).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const NoResults: Story = {
+export const NoResults = meta.story({
   args: {
     icon: search,
     title: "No matches for “invoice 2024”",
@@ -63,17 +61,17 @@ export const NoResults: Story = {
     await expect(canvas.getByRole("heading", { level: 2 })).toHaveTextContent("No matches");
     await expect(canvas.getAllByRole("button")).toHaveLength(2);
   },
-};
+});
 
-export const TitleOnly: Story = {
+export const TitleOnly = meta.story({
   args: { icon: undefined, description: undefined, actions: undefined, title: "Nothing selected" },
   play: async ({ canvasElement, canvas }) => {
     await expect(canvas.getByRole("heading", { name: "Nothing selected" })).toBeVisible();
     await expect(canvasElement.querySelector(".cy-empty-state-icon, .cy-empty-state-actions, p")).toBeNull();
   },
-};
+});
 
-export const WrapsInANarrowPanel: Story = {
+export const WrapsInANarrowPanel = meta.story({
   args: {
     title: "A deliberately long title that has to wrap inside a small extension popup",
     actions: (
@@ -100,9 +98,9 @@ export const WrapsInANarrowPanel: Story = {
       (a as HTMLElement).getBoundingClientRect().bottom,
     );
   },
-};
+});
 
-export const ReadableInBothModes: Story = {
+export const ReadableInBothModes = meta.story({
   render: (args) => (
     <>
       {(["light", "dark"] as const).map((mode) => (
@@ -120,9 +118,9 @@ export const ReadableInBothModes: Story = {
       await expect(textContrast(part)).toBeGreaterThanOrEqual(4.5);
     }
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     for (const selector of [".cy-empty-state", ".cy-empty-state-title", ".cy-empty-state-description"]) {
       const { clean, hostile } = computeUnderHostileHost(canvasElement, selector, [
@@ -138,9 +136,9 @@ export const StableUnderHostileHost: Story = {
       await expect(hostile).toEqual(clean);
     }
   },
-};
+});
 
-export const Defaults: Story = {
+export const Defaults = meta.story({
   render: () => <EmptyState title="Nothing here" className="host-empty" />,
   play: async ({ canvas, canvasElement }) => {
     // Level 3 heading and the md size unless told otherwise; className is for layout.
@@ -148,9 +146,9 @@ export const Defaults: Story = {
     await expect(canvasElement.querySelector(".cy-empty-state")).toHaveAttribute("data-size", "md");
     await expect(canvasElement.querySelector(".cy-empty-state")).toHaveClass("host-empty");
   },
-};
+});
 
-export const AsThePageItself: Story = {
+export const AsThePageItself = meta.story({
   args: { headingLevel: 1, title: "Page not found", description: "The address may be mistyped." },
   render: (args) => (
     <>
@@ -166,9 +164,9 @@ export const AsThePageItself: Story = {
     await expect(getComputedStyle(h1).fontSize).toBe(getComputedStyle(h3).fontSize);
     await expect(getComputedStyle(h1).fontWeight).toBe(getComputedStyle(h3).fontWeight);
   },
-};
+});
 
-export const PassesIdDataAndRef: Story = {
+export const PassesIdDataAndRef = meta.story({
   render: (args) => {
     function WithRef() {
       const ref = useRef<HTMLDivElement>(null);
@@ -191,4 +189,4 @@ export const PassesIdDataAndRef: Story = {
     await expect(root).toHaveAttribute("data-row", "3");
     await expect(canvas.getByTestId("ref")).toHaveTextContent("ready");
   },
-};
+});

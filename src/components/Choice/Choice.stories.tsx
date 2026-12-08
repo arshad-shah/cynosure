@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type CSSProperties, useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { ChoiceBase } from "../../foundations/ChoiceBase/ChoiceBase.js";
 import { rgb } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
@@ -24,7 +24,7 @@ const square = (input: ChoiceInput) => (
   </span>
 );
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/Choice",
   component: Choice,
   args: { label: "Show hidden files", control: square, onChange: fn(), size: "md" },
@@ -38,11 +38,9 @@ const meta = {
     description: { control: "text" },
     control: { control: false },
   },
-} satisfies Meta<typeof Choice>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const LabelNamesAndTogglesTheControl: Story = {
+export const LabelNamesAndTogglesTheControl = meta.story({
   tags: ["visual"],
   args: { description: "Dotfiles and system folders." },
   play: async ({ canvas, args, userEvent }) => {
@@ -60,7 +58,7 @@ export const LabelNamesAndTogglesTheControl: Story = {
     await expect(args.onChange).toHaveBeenNthCalledWith(2, false, expect.anything());
     await expect(args.onChange).toHaveBeenNthCalledWith(3, true, expect.anything());
   },
-};
+});
 
 function Controlled({ onChange }: { onChange?: ((checked: boolean) => void) | undefined }) {
   const [on, setOn] = useState(true);
@@ -80,10 +78,10 @@ function Controlled({ onChange }: { onChange?: ((checked: boolean) => void) | un
   );
 }
 
-export const ControlledAndUncontrolled: Story = {
+export const ControlledAndUncontrolled = meta.story({
   render: (args) => (
     <div style={{ display: "grid" }}>
-      <Controlled onChange={args.onChange} />
+      <Controlled onChange={args.onChange as ((checked: boolean) => void) | undefined} />
       <Choice label="Starts on" defaultChecked control={square} />
     </div>
   ),
@@ -99,9 +97,9 @@ export const ControlledAndUncontrolled: Story = {
     await userEvent.click(uncontrolled);
     await expect(uncontrolled).not.toBeChecked();
   },
-};
+});
 
-export const FormValueAndReset: Story = {
+export const FormValueAndReset = meta.story({
   render: () => (
     <form data-testid="form">
       <Choice label="Subscribe" name="sub" value="yes" required control={square} />
@@ -115,9 +113,9 @@ export const FormValueAndReset: Story = {
     form.reset();
     await expect(canvas.getByRole("checkbox", { name: "Subscribe" })).not.toBeChecked();
   },
-};
+});
 
-export const DisabledDoesNotToggle: Story = {
+export const DisabledDoesNotToggle = meta.story({
   args: { disabled: true },
   play: async ({ canvas, canvasElement, args, userEvent }) => {
     const box = canvas.getByRole("checkbox", { name: "Show hidden files" });
@@ -129,9 +127,9 @@ export const DisabledDoesNotToggle: Story = {
     await expect(getComputedStyle(row).cursor).toBe("not-allowed");
     await expect(Number(getComputedStyle(row).opacity)).toBeLessThan(1);
   },
-};
+});
 
-export const SizeSetsTheText: Story = {
+export const SizeSetsTheText = meta.story({
   render: () => (
     <div style={{ display: "grid" }}>
       {(["sm", "md", "lg"] as const).map((size) => (
@@ -144,9 +142,9 @@ export const SizeSetsTheText: Story = {
     await expect(px("sm")).toBeLessThan(px("md"));
     await expect(px("md")).toBeLessThan(px("lg"));
   },
-};
+});
 
-export const GapToken: Story = {
+export const GapToken = meta.story({
   render: (args) => (
     <div style={{ "--cy-choice-gap": "30px" } as CSSProperties}>
       <Choice {...args} />
@@ -157,7 +155,7 @@ export const GapToken: Story = {
     const text = canvas.getByText("Show hidden files").getBoundingClientRect();
     await expect(text.left - control.right).toBeCloseTo(30, 0);
   },
-};
+});
 
 const labelLook = (el: HTMLElement) => {
   const style = getComputedStyle(el);
@@ -168,7 +166,7 @@ const labelLook = (el: HTMLElement) => {
   };
 };
 
-export const StrikeWhenCheckedAndItsTokens: Story = {
+export const StrikeWhenCheckedAndItsTokens = meta.story({
   args: { strikeWhenChecked: true, description: "Two of them" },
   render: (args) => (
     <div
@@ -194,9 +192,9 @@ export const StrikeWhenCheckedAndItsTokens: Story = {
     await userEvent.keyboard(" ");
     await waitFor(async () => expect(labelLook(label).line).toBe("none"), { timeout: 5000 });
   },
-};
+});
 
-export const AnInputInTheLabelDoesNotStrike: Story = {
+export const AnInputInTheLabelDoesNotStrike = meta.story({
   args: { strikeWhenChecked: true },
   render: (args) => (
     <Choice
@@ -213,9 +211,9 @@ export const AnInputInTheLabelDoesNotStrike: Story = {
     const label = canvasElement.querySelector(".cy-choice-label") as HTMLElement;
     await expect(getComputedStyle(label).textDecorationLine).toBe("none");
   },
-};
+});
 
-export const CoarsePointerRow: Story = {
+export const CoarsePointerRow = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvasElement, canvas, args, userEvent }) => {
     const row = canvasElement.querySelector(".cy-choice") as HTMLElement;
@@ -223,9 +221,9 @@ export const CoarsePointerRow: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: canvas.getByText("Show hidden files") });
     await expect(args.onChange).toHaveBeenCalledWith(true, expect.anything());
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { description: "Dotfiles and system folders." },
   play: async ({ canvasElement }) => {
     const row = computeUnderHostileHost(canvasElement, ".cy-choice", [
@@ -249,9 +247,9 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(description.hostile).toEqual(description.clean);
   },
-};
+});
 
-export const NamedAndDescribedFromOutsideWithAHiddenLabel: Story = {
+export const NamedAndDescribedFromOutsideWithAHiddenLabel = meta.story({
   render: (args) => (
     <div>
       <span id="ch-heading">Hidden files</span>
@@ -275,4 +273,4 @@ export const NamedAndDescribedFromOutsideWithAHiddenLabel: Story = {
     await expect(text.getBoundingClientRect().width).toBeLessThanOrEqual(1);
     await expect(getComputedStyle(text).position).toBe("absolute");
   },
-};
+});

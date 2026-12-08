@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useRef, useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { Button } from "../Button/Button.js";
 import { moveItems, VirtualList, type VirtualListHandle, type VirtualListProps } from "./VirtualList.js";
@@ -31,7 +31,7 @@ function Files(props: Partial<VirtualListProps<Entry>>) {
   return <VirtualList {...base} {...props} />;
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/VirtualList",
   component: VirtualList,
   args: {
@@ -41,15 +41,13 @@ const meta = {
     onAtBottomChange: fn(),
   } as VirtualListProps<unknown>,
   render: (args) => <Files {...(args as Partial<VirtualListProps<Entry>>)} />,
-} satisfies Meta<typeof VirtualList>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const list = (el: Element) => el.querySelector(".cy-virtual-list") as HTMLElement;
 const rendered = (el: Element) => el.querySelectorAll('[role="option"]').length;
 const nextFrame = () => new Promise((res) => requestAnimationFrame(() => res(null)));
 
-export const TenThousandRowsRenderOnlyWhatIsInView: Story = {
+export const TenThousandRowsRenderOnlyWhatIsInView = meta.story({
   tags: ["visual"],
   play: async ({ canvas, canvasElement }) => {
     const box = canvas.getByRole("listbox", { name: "Files" });
@@ -64,9 +62,9 @@ export const TenThousandRowsRenderOnlyWhatIsInView: Story = {
     );
     await expect(rendered(canvasElement)).toBeLessThan(60);
   },
-};
+});
 
-export const KeyboardMovesFocusAndChooses: Story = {
+export const KeyboardMovesFocusAndChooses = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.tab();
     await expect(canvas.getByRole("option", { name: "File 1" })).toHaveFocus();
@@ -92,9 +90,9 @@ export const KeyboardMovesFocusAndChooses: Story = {
     await userEvent.tab();
     await expect(canvas.getByRole("listbox").contains(document.activeElement)).toBe(false);
   },
-};
+});
 
-export const FocusSurvivesScrollingAway: Story = {
+export const FocusSurvivesScrollingAway = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     const box = list(canvasElement);
     await userEvent.click(canvas.getByRole("option", { name: "File 2" }));
@@ -107,9 +105,9 @@ export const FocusSurvivesScrollingAway: Story = {
     await expect(canvas.getByRole("option", { name: "File 3" })).toHaveFocus();
     await expect(box.scrollTop).toBeLessThan(200);
   },
-};
+});
 
-export const ClickChoosesAndDoubleClickActs: Story = {
+export const ClickChoosesAndDoubleClickActs = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("option", { name: "File 4" }));
     await expect(canvas.getByRole("option", { name: "File 4" })).toHaveAttribute("aria-selected", "true");
@@ -119,9 +117,9 @@ export const ClickChoosesAndDoubleClickActs: Story = {
     await userEvent.dblClick(canvas.getByRole("option", { name: "File 6" }));
     await expect(args.onAction).toHaveBeenLastCalledWith(MANY[5], 5);
   },
-};
+});
 
-export const MultipleSelection: Story = {
+export const MultipleSelection = meta.story({
   args: { selectionMode: "multiple", items: FEW } as Partial<VirtualListProps<unknown>>,
   render: (args) => <Files {...(args as Partial<VirtualListProps<Entry>>)} items={FEW} />,
   play: async ({ args, canvas, userEvent }) => {
@@ -139,9 +137,9 @@ export const MultipleSelection: Story = {
     await userEvent.keyboard("{Control>}a{/Control}");
     await expect(args.onSelectionChange).toHaveBeenLastCalledWith(["a", "c", "d", "e"]);
   },
-};
+});
 
-export const DisabledRowsAreSkipped: Story = {
+export const DisabledRowsAreSkipped = meta.story({
   render: (args) => <Files {...(args as Partial<VirtualListProps<Entry>>)} items={FEW} />,
   play: async ({ args, canvas, userEvent }) => {
     const bravo = canvas.getByRole("option", { name: "Bravo" });
@@ -157,9 +155,9 @@ export const DisabledRowsAreSkipped: Story = {
     await userEvent.keyboard("{ArrowUp}{ArrowUp}");
     await expect(canvas.getByRole("option", { name: "Alpha" })).toHaveFocus();
   },
-};
+});
 
-export const LockedEnds: Story = {
+export const LockedEnds = meta.story({
   render: () => (
     <Files
       items={[
@@ -182,9 +180,9 @@ export const LockedEnds: Story = {
     await userEvent.keyboard("{PageUp}");
     await expect(canvas.getByRole("option", { name: "Charlie" })).toHaveFocus();
   },
-};
+});
 
-export const NothingToChooseActsOnClick: Story = {
+export const NothingToChooseActsOnClick = meta.story({
   render: (args) => (
     <Files {...(args as Partial<VirtualListProps<Entry>>)} items={FEW} selectionMode="none" />
   ),
@@ -196,9 +194,9 @@ export const NothingToChooseActsOnClick: Story = {
     await userEvent.keyboard(" ");
     await expect(args.onSelectionChange).not.toHaveBeenCalled();
   },
-};
+});
 
-export const Controlled: Story = {
+export const Controlled = meta.story({
   render: () => {
     function Pair() {
       const [keys, setKeys] = useState(["d"]);
@@ -219,9 +217,9 @@ export const Controlled: Story = {
     await userEvent.keyboard("{ArrowUp} ");
     await expect(canvas.getByTestId("keys")).toHaveTextContent("c");
   },
-};
+});
 
-export const Empty: Story = {
+export const Empty = meta.story({
   render: () => <Files items={[]} empty="No files yet" />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     await expect(list(canvasElement)).toHaveTextContent("No files yet");
@@ -229,9 +227,9 @@ export const Empty: Story = {
     await userEvent.keyboard("{ArrowDown}");
     await expect(canvas.queryAllByRole("option")).toHaveLength(0);
   },
-};
+});
 
-export const SmallRows: Story = {
+export const SmallRows = meta.story({
   render: () => <Files size="sm" />,
   play: async ({ canvas }) => {
     const one = canvas.getByRole("option", { name: "File 1" }).getBoundingClientRect();
@@ -240,9 +238,9 @@ export const SmallRows: Story = {
     await expect(two.top - one.top).toBeCloseTo(one.height, 0);
     await expect(one.height).toBeGreaterThanOrEqual(24);
   },
-};
+});
 
-export const TouchRows: Story = {
+export const TouchRows = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas, userEvent }) => {
     const one = canvas.getByRole("option", { name: "File 1" });
@@ -256,7 +254,7 @@ export const TouchRows: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: two });
     await expect(two).toHaveAttribute("aria-selected", "true");
   },
-};
+});
 
 const PAGES: Entry[] = Array.from({ length: 200 }, (_, i) => ({ id: `p${i + 1}`, name: `Page ${i + 1}` }));
 /** A page rail as the tools app has it: choose pages, then move them together. */
@@ -283,7 +281,7 @@ const order = (canvas: { getByTestId: (id: string) => HTMLElement }) =>
   canvas.getByTestId("order").textContent;
 const said = (el: HTMLElement) => el.querySelector('[role="status"]')?.textContent;
 
-export const AltArrowsMoveTheSelection: Story = {
+export const AltArrowsMoveTheSelection = meta.story({
   render: () => <Rail />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("option", { name: "Page 3" }));
@@ -302,7 +300,7 @@ export const AltArrowsMoveTheSelection: Story = {
     await userEvent.keyboard("{ArrowDown}{Alt>}{ArrowUp}{/Alt}");
     await expect(order(canvas)).toBe("p1,p3,p5,p2,p6,p4");
   },
-};
+});
 
 /** Presses on `from`, moves to the gap above `toRow` (or past the end), and releases unless told not to. */
 function dragRows(
@@ -339,7 +337,7 @@ function dragRows(
     );
 }
 
-export const DragTheSelection: Story = {
+export const DragTheSelection = meta.story({
   render: () => <Rail />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     // A row dragged on its own lands in the gap the pointer is over.
@@ -355,9 +353,9 @@ export const DragTheSelection: Story = {
     await waitFor(() => expect(order(canvas)).toBe("p4,p1,p5,p2,p3,p6"));
     await expect(canvasElement.querySelector(".cy-virtual-list-drop")).toBeNull();
   },
-};
+});
 
-export const EscapeCancelsADragAndTouchScrolls: Story = {
+export const EscapeCancelsADragAndTouchScrolls = meta.story({
   render: () => <Rail />,
   play: async ({ canvas, canvasElement }) => {
     dragRows(canvasElement, "Page 1", "Page 4", "mouse", false);
@@ -370,9 +368,9 @@ export const EscapeCancelsADragAndTouchScrolls: Story = {
     await new Promise((r) => setTimeout(r, 50));
     await expect(order(canvas)).toBe("p1,p2,p3,p4,p5,p6");
   },
-};
+});
 
-export const DraggingNearAnEdgeScrolls: Story = {
+export const DraggingNearAnEdgeScrolls = meta.story({
   render: () => <Rail />,
   play: async ({ canvasElement }) => {
     const box = list(canvasElement);
@@ -396,7 +394,7 @@ export const DraggingNearAnEdgeScrolls: Story = {
     await waitFor(() => expect(box.scrollTop).toBeGreaterThan(0));
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
   },
-};
+});
 
 const HUGE: Entry[] = Array.from({ length: 100_000 }, (_, i) => ({ id: `h${i}`, name: `Row ${i + 1}` }));
 /** A hundred thousand rows, every one chosen: moves work on the whole list at once. */
@@ -418,7 +416,7 @@ function HugeRail() {
   );
 }
 
-export const MovesStayRightInAHundredThousandRows: Story = {
+export const MovesStayRightInAHundredThousandRows = meta.story({
   render: () => <HugeRail />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     // Unchoose the first row, then move the other 99,999 up past it with Alt+Up. Each step is linear in the row
@@ -433,7 +431,7 @@ export const MovesStayRightInAHundredThousandRows: Story = {
     await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
     await expect(order(canvas)).toBe("h0,h1,h2,h99998,h99999");
   },
-};
+});
 
 let keyCalls = 0;
 const countedKey = (e: Entry) => {
@@ -441,7 +439,7 @@ const countedKey = (e: Entry) => {
   return e.id;
 };
 
-export const ScrollingDoesNotWalkEveryRow: Story = {
+export const ScrollingDoesNotWalkEveryRow = meta.story({
   render: () => <Files getKey={countedKey} />,
   play: async ({ canvas, canvasElement }) => {
     const box = list(canvasElement);
@@ -462,7 +460,7 @@ export const ScrollingDoesNotWalkEveryRow: Story = {
     }
     await expect(keyCalls).toBe(0);
   },
-};
+});
 
 /** A parent that shows the range in view (so it renders again on each scroll) and keys rows with an inline arrow. */
 function RangeShown() {
@@ -482,7 +480,7 @@ function RangeShown() {
 }
 
 /** An inline `getKey` (a new function each render of the parent) does not key every row again either. */
-export const AnInlineGetKeyDoesNotWalkEveryRow: Story = {
+export const AnInlineGetKeyDoesNotWalkEveryRow = meta.story({
   render: () => <RangeShown />,
   play: async ({ canvas, canvasElement }) => {
     const box = list(canvasElement);
@@ -502,7 +500,7 @@ export const AnInlineGetKeyDoesNotWalkEveryRow: Story = {
     await expect(canvas.getByText(/^Showing/).textContent).not.toMatch(/^Showing (1 to)?$/);
     await expect(keyCalls).toBe(0);
   },
-};
+});
 
 /** A request log, as the tools app shows one: wrapped lines, new entries arriving, a button to jump back. */
 function Log({ follow = true }: { follow?: boolean }) {
@@ -575,7 +573,7 @@ function Jumps() {
   );
 }
 
-export const ScrollToIndexPlacesTheRow: Story = {
+export const ScrollToIndexPlacesTheRow = meta.story({
   render: () => <Jumps />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const el = list(canvasElement);
@@ -595,9 +593,9 @@ export const ScrollToIndexPlacesTheRow: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Show 200" }));
     await waitFor(() => expect(el.scrollTop + el.clientHeight).toBe(el.scrollHeight));
   },
-};
+});
 
-export const WrappedRowsTakeTheirHeight: Story = {
+export const WrappedRowsTakeTheirHeight = meta.story({
   // Without following, so it starts at the top whatever the timing of the first measure.
   render: () => <Log follow={false} />,
   play: async ({ canvasElement }) => {
@@ -613,7 +611,7 @@ export const WrappedRowsTakeTheirHeight: Story = {
     );
     await expect(el.scrollHeight).toBeGreaterThan(60 * h(2));
   },
-};
+});
 
 function Expanding() {
   const [open, setOpen] = useState<Set<string>>(new Set());
@@ -642,7 +640,7 @@ function Expanding() {
 }
 
 /** With `wrap`, a row that grows (details shown in it) is measured again and the rows after it move down. */
-export const ExpandingRowsAreMeasuredAgain: Story = {
+export const ExpandingRowsAreMeasuredAgain = meta.story({
   render: () => <Expanding />,
   play: async ({ canvasElement, userEvent }) => {
     await waitFor(() => expect(rowAt(canvasElement, 3)).not.toBeNull());
@@ -657,7 +655,7 @@ export const ExpandingRowsAreMeasuredAgain: Story = {
     await waitFor(() => expect(h(2)).toBe(one));
     await waitFor(() => expect(top(3)).toBe(top(2) + one));
   },
-};
+});
 
 function Ranges({ onRangeChange }: { onRangeChange: (start: number, end: number) => void }) {
   return <VirtualList {...base} onRangeChange={onRangeChange} />;
@@ -667,7 +665,7 @@ function Ranges({ onRangeChange }: { onRangeChange: (start: number, end: number)
  * `onRangeChange(start, end)` reports the rows in view (end exclusive) as they change, for rows fetched by position:
  * once at first, again on scrolling, never when the range stays the same.
  */
-export const RangeChangeReportsTheRowsInView: Story = {
+export const RangeChangeReportsTheRowsInView = meta.story({
   render: () => <Ranges onRangeChange={ranges} />,
   play: async ({ canvas }) => {
     const box = canvas.getByRole("listbox", { name: "Files" });
@@ -692,10 +690,10 @@ export const RangeChangeReportsTheRowsInView: Story = {
     await waitFor(() => expect(ranges.mock.lastCall?.[1]).toBe(10_000));
     await expect(ranges.mock.lastCall).toEqual(inView());
   },
-};
+});
 const ranges = fn();
 
-export const FollowsNewRowsAtTheEnd: Story = {
+export const FollowsNewRowsAtTheEnd = meta.story({
   render: () => <Log />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const el = list(canvasElement);
@@ -717,7 +715,7 @@ export const FollowsNewRowsAtTheEnd: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Latest" }));
     await waitFor(() => expect(atEnd()).toBe(true));
   },
-};
+});
 
 /** An activity stream: a pill over the list counts what arrived while someone reads further up, and jumps back. */
 function Stream({ onAtBottomChange }: { onAtBottomChange?: ((atBottom: boolean) => void) | undefined }) {
@@ -763,7 +761,7 @@ function Stream({ onAtBottomChange }: { onAtBottomChange?: ((atBottom: boolean) 
   );
 }
 
-export const AtBottomChangeAndOverlay: Story = {
+export const AtBottomChangeAndOverlay = meta.story({
   render: (args) => <Stream onAtBottomChange={args.onAtBottomChange} />,
   play: async ({ canvas, canvasElement, args, userEvent }) => {
     const el = list(canvasElement);
@@ -797,9 +795,9 @@ export const AtBottomChangeAndOverlay: Story = {
     await waitFor(() => expect(rowAt(canvasElement, 61)).not.toBeNull());
     await waitFor(() => expect(atEnd()).toBe(true));
   },
-};
+});
 
-export const DragWrappedRows: Story = {
+export const DragWrappedRows = meta.story({
   render: () => {
     const [items, setItems] = useState(
       FEW.map((e, i) => (i === 1 ? { ...e, name: `${e.name} ${"wraps ".repeat(30)}`.trim() } : e)),
@@ -836,14 +834,14 @@ export const DragWrappedRows: Story = {
     dragRows(canvasElement, "Alpha", "Delta");
     await waitFor(() => expect(order()).toBe("b,c,a,d,e"));
   },
-};
+});
 
 const DAYS: Entry[] = ["Today", "Yesterday", "Last week"].flatMap((day, d) => [
   { id: `h${d}`, name: day },
   ...Array.from({ length: 20 }, (_, i) => ({ id: `${d}-${i}`, name: `${day}: file ${i + 1}` })),
 ]);
 
-export const SectionHeadingsStayPinned: Story = {
+export const SectionHeadingsStayPinned = meta.story({
   render: () => (
     <Files
       items={DAYS}
@@ -878,9 +876,9 @@ export const SectionHeadingsStayPinned: Story = {
     el.dispatchEvent(new Event("scroll"));
     await waitFor(() => expect(pinned()).toBeNull());
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { overlay: <Button size="sm">Latest</Button> },
   play: async ({ canvasElement }) => {
     const props = ["display", "height", "overflow-y", "box-sizing", "padding-left", "font-size", "position"];
@@ -890,4 +888,4 @@ export const StableUnderHostileHost: Story = {
     }
     // The frame and its overlay are OverlayFrame's (its own hostile-host story).
   },
-};
+});

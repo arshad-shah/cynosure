@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { flag, heart, plus, tag } from "../../icons/index.js";
 import { backdrop, contrast, rgb } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
@@ -18,7 +18,7 @@ const fruits: ComboboxOption[] = [
   { value: "grape", label: "Grape", description: "Seedless" },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/Combobox",
   component: Combobox,
   args: { label: "Fruit", options: fruits, placeholder: "Search fruit", onChange: fn(), onInputChange: fn() },
@@ -31,9 +31,7 @@ const meta = {
     required: { control: "boolean" },
   },
   decorators: [(Story) => <div style={{ maxWidth: 320 }}>{Story()}</div>],
-} satisfies Meta<typeof Combobox>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const listbox = () => document.querySelector('.cy-combobox [role="listbox"]') as HTMLElement;
 const isOpen = () => listbox().matches(":popover-open");
@@ -43,7 +41,7 @@ const activeOption = (input: HTMLElement) => {
   return id ? document.getElementById(id) : null;
 };
 
-export const TheListDropsFromTheWholeField: Story = {
+export const TheListDropsFromTheWholeField = meta.story({
   args: { iconStart: tag },
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole("combobox", { name: "Fruit" });
@@ -57,9 +55,9 @@ export const TheListDropsFromTheWholeField: Story = {
     await expect(list.width).toBeGreaterThanOrEqual(box.width - 1);
     await expect(Math.abs(list.left - box.left)).toBeLessThan(2);
   },
-};
+});
 
-export const TypeToFilterThenChooseWithEnter: Story = {
+export const TypeToFilterThenChooseWithEnter = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole("combobox", { name: "Fruit" });
     await expect(input).toHaveAttribute("aria-autocomplete", "list");
@@ -81,11 +79,11 @@ export const TypeToFilterThenChooseWithEnter: Story = {
     await expect(input).not.toHaveAttribute("aria-activedescendant");
     await expect(input).toHaveFocus();
   },
-};
+});
 
 const newConnection = fn();
 
-export const TrailingDimmedAndAFooterAction: Story = {
+export const TrailingDimmedAndAFooterAction = meta.story({
   tags: ["visual"],
   args: {
     label: "Connection",
@@ -131,9 +129,9 @@ export const TrailingDimmedAndAFooterAction: Story = {
     await userEvent.click(canvas.getByRole("option", { name: /Staging/ }));
     await expect(args.onChange).toHaveBeenLastCalledWith("staging");
   },
-};
+});
 
-export const TypedTextIsMarkedInTheOptions: Story = {
+export const TypedTextIsMarkedInTheOptions = meta.story({
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole("combobox", { name: "Fruit" });
     const marks = () =>
@@ -156,9 +154,9 @@ export const TypedTextIsMarkedInTheOptions: Story = {
     await waitFor(() => expect(isOpen()).toBe(true));
     await expect(marks().flat()).toEqual([]);
   },
-};
+});
 
-export const ArrowsOpenAndEscapeClosesThenClears: Story = {
+export const ArrowsOpenAndEscapeClosesThenClears = meta.story({
   args: { defaultValue: "banana" },
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole("combobox", { name: "Fruit" });
@@ -183,9 +181,9 @@ export const ArrowsOpenAndEscapeClosesThenClears: Story = {
     await expect(input).toHaveValue("");
     await expect(args.onChange).toHaveBeenLastCalledWith("");
   },
-};
+});
 
-export const PointerChoosesAndKeepsFocusInTheInput: Story = {
+export const PointerChoosesAndKeepsFocusInTheInput = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole("combobox", { name: "Fruit" });
     await userEvent.click(input);
@@ -200,9 +198,9 @@ export const PointerChoosesAndKeepsFocusInTheInput: Story = {
     await userEvent.click(document.body);
     await waitFor(() => expect(isOpen()).toBe(false));
   },
-};
+});
 
-export const LeavingWithUnknownTextKeepsTheLastChoice: Story = {
+export const LeavingWithUnknownTextKeepsTheLastChoice = meta.story({
   args: { defaultValue: "apple" },
   render: (args) => (
     <>
@@ -224,9 +222,9 @@ export const LeavingWithUnknownTextKeepsTheLastChoice: Story = {
     await userEvent.tab();
     await expect(args.onChange).toHaveBeenLastCalledWith("");
   },
-};
+});
 
-export const AllowCustomAcceptsNewText: Story = {
+export const AllowCustomAcceptsNewText = meta.story({
   args: { allowCustom: true, label: "Tag", options: [{ value: "design", label: "design" }] },
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole("combobox", { name: "Tag" });
@@ -235,9 +233,9 @@ export const AllowCustomAcceptsNewText: Story = {
     await expect(args.onChange).toHaveBeenLastCalledWith("research");
     await expect(input).toHaveValue("research");
   },
-};
+});
 
-export const AllowCustomKeepsTheChosenOptionsValue: Story = {
+export const AllowCustomKeepsTheChosenOptionsValue = meta.story({
   args: {
     allowCustom: true,
     label: "Owner",
@@ -274,7 +272,7 @@ export const AllowCustomKeepsTheChosenOptionsValue: Story = {
     await userEvent.tab();
     await expect(new FormData(form).get("owner")).toBe("Alan Turing");
   },
-};
+});
 
 /** Options that load after the field mounts, with a value already chosen. */
 function LateOptions({ onChange }: { onChange: (v: string) => void }) {
@@ -291,7 +289,7 @@ function LateOptions({ onChange }: { onChange: (v: string) => void }) {
   );
 }
 
-export const OptionsArrivingLateShowTheChosenLabel: Story = {
+export const OptionsArrivingLateShowTheChosenLabel = meta.story({
   render: (args) => <LateOptions onChange={args.onChange as (v: string) => void} />,
   play: async ({ args, canvas, userEvent }) => {
     const form = canvas.getByTestId("form") as HTMLFormElement;
@@ -306,7 +304,7 @@ export const OptionsArrivingLateShowTheChosenLabel: Story = {
     await expect(new FormData(form).get("fruit")).toBe("banana");
     await expect(args.onChange).not.toHaveBeenCalled();
   },
-};
+});
 
 /** Fetches matching fruit 300ms after each keystroke, like a server would. */
 function AsyncFruit({ onChange }: { onChange: (v: string) => void }) {
@@ -338,7 +336,7 @@ function AsyncFruit({ onChange }: { onChange: (v: string) => void }) {
   );
 }
 
-export const AsyncResultsArriveLateWithoutLosingKeys: Story = {
+export const AsyncResultsArriveLateWithoutLosingKeys = meta.story({
   render: (args) => <AsyncFruit onChange={args.onChange as (v: string) => void} />,
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole("combobox", { name: "Fruit" });
@@ -358,9 +356,9 @@ export const AsyncResultsArriveLateWithoutLosingKeys: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(args.onChange).toHaveBeenLastCalledWith("blueberry");
   },
-};
+});
 
-export const FormValueRequiredAndReset: Story = {
+export const FormValueRequiredAndReset = meta.story({
   args: { name: "fruit", required: true, defaultValue: "", labels: { required: "Pick a fruit." } },
   render: (args) => (
     <form data-testid="form" onSubmit={(e) => e.preventDefault()}>
@@ -381,9 +379,9 @@ export const FormValueRequiredAndReset: Story = {
     await waitFor(() => expect(input).toHaveValue(""));
     await expect(new FormData(form).get("fruit")).toBe("");
   },
-};
+});
 
-export const InsideADialogEscapeClosesOneThingAtATime: Story = {
+export const InsideADialogEscapeClosesOneThingAtATime = meta.story({
   render: (args) => (
     <Dialog title="Order" defaultOpen>
       <Combobox {...args} />
@@ -408,9 +406,9 @@ export const InsideADialogEscapeClosesOneThingAtATime: Story = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(dialog.open).toBe(false));
   },
-};
+});
 
-export const DisabledField: Story = {
+export const DisabledField = meta.story({
   args: { disabled: true, defaultValue: "apple", name: "fruit" },
   render: (args) => (
     <form data-testid="form">
@@ -424,9 +422,9 @@ export const DisabledField: Story = {
     await expect(isOpen()).toBe(false);
     await expect(new FormData(canvas.getByTestId("form") as HTMLFormElement).get("fruit")).toBeNull();
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("combobox", { name: "Fruit" }));
     await waitFor(() => expect(isOpen()).toBe(true));
@@ -443,9 +441,9 @@ export const StableUnderHostileHost: Story = {
       await expect(hostile).toEqual(clean);
     }
   },
-};
+});
 
-export const TouchRows: Story = {
+export const TouchRows = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole("combobox", { name: "Fruit" });
@@ -456,9 +454,9 @@ export const TouchRows: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: row });
     await expect(args.onChange).toHaveBeenLastCalledWith("banana");
   },
-};
+});
 
-export const EdgeCasesAndKeys: Story = {
+export const EdgeCasesAndKeys = meta.story({
   render: (args) => (
     <>
       <Combobox
@@ -499,9 +497,9 @@ export const EdgeCasesAndKeys: Story = {
     await userEvent.keyboard("zz{ArrowDown}{ArrowUp}");
     await expect(input).not.toHaveAttribute("aria-activedescendant");
   },
-};
+});
 
-export const FullyControlled: Story = {
+export const FullyControlled = meta.story({
   render: (args) => {
     function Controlled() {
       const [value, setValue] = useState("apple");
@@ -533,7 +531,7 @@ export const FullyControlled: Story = {
     (canvas.getByTestId("form") as HTMLFormElement).reset();
     await expect(canvas.getByTestId("out")).toHaveTextContent("grape");
   },
-};
+});
 
 /** A colour token as painted sRGB, resolved next to `near` (so it follows that element's theme). */
 function token(near: Element, name: string) {
@@ -557,7 +555,7 @@ const categories: ComboboxOption[] = [
 const iconOf = (option: HTMLElement) => option.querySelector(".cy-icon") as SVGElement;
 const colourOf = (el: Element) => rgb(getComputedStyle(el).color);
 
-export const OptionIconsKeepTheirColour: Story = {
+export const OptionIconsKeepTheirColour = meta.story({
   args: { label: "Category", options: categories, placeholder: "Search categories" },
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole("combobox", { name: "Category" });
@@ -588,9 +586,9 @@ export const OptionIconsKeepTheirColour: Story = {
     await expect(option("Urgent")).toHaveAttribute("aria-selected", "true");
     await expect(colourOf(iconOf(option("Urgent")))).toEqual(danger);
   },
-};
+});
 
-export const OptionIconColourIsStableUnderHostileHost: Story = {
+export const OptionIconColourIsStableUnderHostileHost = meta.story({
   args: { label: "Category", options: categories },
   play: async ({ canvasElement }) => {
     for (const selector of [
@@ -606,10 +604,10 @@ export const OptionIconColourIsStableUnderHostileHost: Story = {
       token(canvasElement.querySelector(".cy-combobox") as Element, "--cy-color-danger"),
     );
   },
-};
+});
 
 /** A `value` set by the app (no `inputValue`): the input shows its label at once, and follows a change from outside. */
-export const ControlledValueShowsItsLabel: Story = {
+export const ControlledValueShowsItsLabel = meta.story({
   render: (args) => {
     function Zone() {
       const [value, setValue] = useState("banana");
@@ -637,4 +635,4 @@ export const ControlledValueShowsItsLabel: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Pick grape" }));
     await waitFor(() => expect(input).toHaveValue("Grape"));
   },
-};
+});

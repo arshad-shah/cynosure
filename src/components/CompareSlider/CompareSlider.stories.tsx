@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { Button } from "../Button/Button.js";
 import { Image } from "../Image/Image.js";
@@ -22,7 +22,7 @@ const side = (name: string, background: string) => (
   </div>
 );
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/CompareSlider",
   component: CompareSlider,
   args: {
@@ -45,9 +45,7 @@ const meta = {
     after: { control: false },
   },
   decorators: [(Story) => <div style={{ inlineSize: 400 }}>{Story()}</div>],
-} satisfies Meta<typeof CompareSlider>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const root = (el: Element) => el.querySelector(".cy-compare-slider") as HTMLElement;
 /** What is shown at a fraction of the width, half-way down. */
@@ -59,7 +57,7 @@ const shownAt = (el: Element, fraction: number) => {
     ?.getAttribute("data-testid");
 };
 
-export const BeforeAndAfterSplitByADivider: Story = {
+export const BeforeAndAfterSplitByADivider = meta.story({
   tags: ["visual"],
   play: async ({ canvas, canvasElement }) => {
     const divider = canvas.getByRole("slider", { name: "Comparison" });
@@ -69,9 +67,9 @@ export const BeforeAndAfterSplitByADivider: Story = {
     await expect(shownAt(canvasElement, 0.25)).toBe("original");
     await expect(shownAt(canvasElement, 0.75)).toBe("edited");
   },
-};
+});
 
-export const KeyboardMovesTheDivider: Story = {
+export const KeyboardMovesTheDivider = meta.story({
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const divider = canvas.getByRole("slider");
     await userEvent.tab();
@@ -88,9 +86,9 @@ export const KeyboardMovesTheDivider: Story = {
     await expect(divider).toHaveAttribute("aria-valuenow", "0");
     await expect(shownAt(canvasElement, 0.1)).toBe("edited");
   },
-};
+});
 
-export const NoChangeNoCallback: Story = {
+export const NoChangeNoCallback = meta.story({
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const divider = canvas.getByRole("slider");
     divider.focus();
@@ -121,9 +119,9 @@ export const NoChangeNoCallback: Story = {
     at("pointerup");
     await expect(args.onChange).toHaveBeenCalledTimes(3);
   },
-};
+});
 
-export const ClickOrDragWithThePointer: Story = {
+export const ClickOrDragWithThePointer = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     const divider = canvas.getByRole("slider");
     const box = root(canvasElement).getBoundingClientRect();
@@ -168,9 +166,9 @@ export const ClickOrDragWithThePointer: Story = {
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
     await waitFor(() => expect(divider).toHaveAttribute("aria-valuenow", "30"));
   },
-};
+});
 
-export const Controlled: Story = {
+export const Controlled = meta.story({
   render: (args) => {
     function Pair() {
       const [value, setValue] = useState(20);
@@ -193,9 +191,9 @@ export const Controlled: Story = {
     await userEvent.keyboard("{ArrowLeft}");
     await expect(divider).toHaveAttribute("aria-valuenow", "69");
   },
-};
+});
 
-export const LabelsAndTags: Story = {
+export const LabelsAndTags = meta.story({
   args: {
     labels: { divider: "Vergleich", position: (p) => `${p} % vorher`, before: "Vorher", after: "Nachher" },
     className: "product-compare",
@@ -209,16 +207,16 @@ export const LabelsAndTags: Story = {
     await expect(root(canvasElement)).toHaveTextContent("Nachher");
     await expect(root(canvasElement)).toHaveClass("product-compare");
   },
-};
+});
 
-export const WithoutTags: Story = {
+export const WithoutTags = meta.story({
   args: { showTags: false },
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector(".cy-compare-slider-tag")).toBeNull();
   },
-};
+});
 
-export const TouchDivider: Story = {
+export const TouchDivider = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas, canvasElement, userEvent }) => {
     const divider = canvas.getByRole("slider");
@@ -234,9 +232,9 @@ export const TouchDivider: Story = {
     });
     await expect(divider).toHaveAttribute("aria-valuenow", "25");
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const props = ["display", "overflow", "font-size", "box-sizing", "width", "background-color"];
     for (const selector of [".cy-compare-slider", ".cy-compare-slider-divider", ".cy-compare-slider-tag"]) {
@@ -244,7 +242,7 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});
 
 /** Pictures without a network: an SVG as a data URL, a new address each call. */
 let serial = 0;
@@ -269,7 +267,7 @@ const ready = (el: Element) =>
   );
 
 /** `beforeSrc` / `afterSrc`: two pictures of different sizes share one box, the before picture's shape, and fit it. */
-export const SourcesShareOneBox: Story = {
+export const SourcesShareOneBox = meta.story({
   tags: ["visual"],
   args: {
     before: undefined,
@@ -294,10 +292,10 @@ export const SourcesShareOneBox: Story = {
     await userEvent.keyboard("{End}");
     await expect(divider).toHaveAttribute("aria-valuenow", "100");
   },
-};
+});
 
 /** A side of another shape is shown whole inside the shared box (contained), centred. */
-export const DifferentShapesFitTheBox: Story = {
+export const DifferentShapesFitTheBox = meta.story({
   args: {
     before: undefined,
     after: undefined,
@@ -315,10 +313,10 @@ export const DifferentShapesFitTheBox: Story = {
     // The square is drawn whole in that box.
     await expect(getComputedStyle(square).objectFit).toBe("contain");
   },
-};
+});
 
 /** Any child is laid out in the shared box: Images on both sides line up with each other and with the frame. */
-export const AnyChildSharesTheBox: Story = {
+export const AnyChildSharesTheBox = meta.story({
   render: (args) => (
     <CompareSlider
       {...args}
@@ -333,9 +331,9 @@ export const AnyChildSharesTheBox: Story = {
     await same(rect(canvas.getByRole("img", { name: "Before" })), frame);
     await same(rect(canvas.getByRole("img", { name: "After" })), frame);
   },
-};
+});
 
-export const BoxedStableUnderHostileHost: Story = {
+export const BoxedStableUnderHostileHost = meta.story({
   args: {
     before: undefined,
     after: undefined,
@@ -352,7 +350,7 @@ export const BoxedStableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});
 
 /** An 800 by 400 picture in a 400px frame: fit is 50%, actual size is twice the frame. */
 const wide = () => ({
@@ -384,7 +382,7 @@ const at = async (el: Element, left: number, top: number, width: number) => {
 };
 
 /** Fit (the default) or any percent of the picture's own size, chosen with ZoomControls; the frame keeps its size. */
-export const ZoomFitOrActualSize: Story = {
+export const ZoomFitOrActualSize = meta.story({
   args: { ...wide(), onScaleChange: fn() },
   render: (args) => {
     function Zoomed() {
@@ -432,10 +430,10 @@ export const ZoomFitOrActualSize: Story = {
     await waitFor(() => expect(args.onScaleChange).toHaveBeenLastCalledWith(0.5));
     await at(canvasElement, frame.left, frame.top, frame.width);
   },
-};
+});
 
 /** Larger than the frame, the picture pans: drag it, the wheel or the arrows. The divider still moves by its line. */
-export const PanWhenLargerThanTheFrame: Story = {
+export const PanWhenLargerThanTheFrame = meta.story({
   args: { ...wide(), defaultZoom: { kind: "percent", value: 100 } },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     await ready(canvasElement);
@@ -494,10 +492,10 @@ export const PanWhenLargerThanTheFrame: Story = {
     await expect(divider).toHaveAttribute("aria-valuenow", "71");
     await at(canvasElement, frame.left - 70, frame.top - frame.height, frame.width * 2);
   },
-};
+});
 
 /** At fit nothing pans: a press moves the divider, the wheel scrolls the page and the view is no tab stop. */
-export const AtFitNothingPans: Story = {
+export const AtFitNothingPans = meta.story({
   args: wide(),
   play: async ({ canvas, canvasElement }) => {
     await ready(canvasElement);
@@ -511,10 +509,10 @@ export const AtFitNothingPans: Story = {
     await expect(root(canvasElement)).not.toHaveAttribute("tabindex");
     await expect(canvas.queryByRole("group")).toBeNull();
   },
-};
+});
 
 /** `zoomable`: Ctrl/Cmd+wheel (and a trackpad pinch) zooms around the pointer, Ctrl/Cmd and = - 0 from the keyboard. */
-export const ZoomableByWheelAndKeys: Story = {
+export const ZoomableByWheelAndKeys = meta.story({
   args: { ...wide(), zoomable: true, onZoomChange: fn(), onScaleChange: fn() },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     await ready(canvasElement);
@@ -540,9 +538,9 @@ export const ZoomableByWheelAndKeys: Story = {
     await userEvent.keyboard("{Control>}-{/Control}");
     await waitFor(() => expect(args.onScaleChange).toHaveBeenLastCalledWith(0.9));
   },
-};
+});
 
-export const TouchPansWhenZoomed: Story = {
+export const TouchPansWhenZoomed = meta.story({
   tags: ["touch", "!dev"],
   args: { ...wide(), defaultZoom: { kind: "percent", value: 100 } },
   play: async ({ canvas, canvasElement }) => {
@@ -561,4 +559,4 @@ export const TouchPansWhenZoomed: Story = {
     );
     await expect(canvas.getByRole("slider")).toHaveAttribute("aria-valuenow", "50");
   },
-};
+});

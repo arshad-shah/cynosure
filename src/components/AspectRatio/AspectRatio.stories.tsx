@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { CSSProperties } from "react";
 import { expect } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { AspectRatio } from "./AspectRatio.js";
 
@@ -12,7 +12,7 @@ const picture = (width: number, height: number) =>
 
 const fill = { background: "var(--cy-color-soft)" };
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/AspectRatio",
   component: AspectRatio,
   args: { ratio: 16 / 9, radius: "none" },
@@ -22,14 +22,12 @@ const meta = {
     children: { control: false },
   },
   decorators: [(Story) => <div style={{ maxWidth: 420 }}>{Story()}</div>],
-} satisfies Meta<typeof AspectRatio>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const box = (el: Element) => el.getBoundingClientRect();
 const root = (el: ParentNode, selector = ".cy-aspect-ratio") => el.querySelector(selector) as HTMLElement;
 
-export const Default: Story = {
+export const Default = meta.story({
   tags: ["visual"],
   args: { ratio: undefined, radius: "card" },
   render: (args) => (
@@ -48,7 +46,7 @@ export const Default: Story = {
     await expect(box(img).height).toBeCloseTo(frame.height, 0);
     await expect(getComputedStyle(img).objectFit).toBe("cover");
   },
-};
+});
 
 const RATIOS: [name: string, ratio: number | string, value: number][] = [
   ["wide", 16 / 9, 16 / 9],
@@ -60,7 +58,7 @@ const RATIOS: [name: string, ratio: number | string, value: number][] = [
 ];
 const WIDTHS = [120, 300, 517];
 
-export const KeepsTheRatioAtAnyWidth: Story = {
+export const KeepsTheRatioAtAnyWidth = meta.story({
   decorators: [],
   render: () => (
     <div style={{ display: "grid", gap: 8 }}>
@@ -83,9 +81,9 @@ export const KeepsTheRatioAtAnyWidth: Story = {
         await expect(Math.abs(frame.height - width / value)).toBeLessThan(0.6);
       }
   },
-};
+});
 
-export const FollowsItsContainerWhenItResizes: Story = {
+export const FollowsItsContainerWhenItResizes = meta.story({
   render: (args) => (
     <div className="holder" style={{ inlineSize: 400 }}>
       <AspectRatio {...args} ratio={2}>
@@ -100,9 +98,9 @@ export const FollowsItsContainerWhenItResizes: Story = {
     // CSS keeps the ratio: nothing has to measure or re-render.
     await expect(box(root(canvasElement)).height).toBeCloseTo(125, 0);
   },
-};
+});
 
-export const ChildrenFillTheBox: Story = {
+export const ChildrenFillTheBox = meta.story({
   render: (args) => (
     <AspectRatio {...args} ratio="4/3">
       <div className="map" style={{ ...fill, padding: 16 }}>
@@ -126,9 +124,9 @@ export const ChildrenFillTheBox: Story = {
     await expect(getComputedStyle(inner).position).toBe("static");
     await expect(box(inner).width).toBeLessThan(frame.width / 2);
   },
-};
+});
 
-export const TallContentIsClipped: Story = {
+export const TallContentIsClipped = meta.story({
   render: (args) => (
     <AspectRatio {...args} ratio={2} style={{ inlineSize: 200 }}>
       <div style={fill}>
@@ -144,11 +142,11 @@ export const TallContentIsClipped: Story = {
     await expect(box(frame).height).toBeCloseTo(100, 0);
     await expect(getComputedStyle(frame).overflow).toBe("hidden");
   },
-};
+});
 
 const RADII = ["none", "sm", "md", "lg", "card", "full"] as const;
 
-export const RadiusFollowsTheTokens: Story = {
+export const RadiusFollowsTheTokens = meta.story({
   tags: ["visual"],
   render: (args) => (
     <div style={{ display: "grid", gap: 8, gridTemplateColumns: "repeat(3, 1fr)" }}>
@@ -184,9 +182,9 @@ export const RadiusFollowsTheTokens: Story = {
       probe.remove();
     }
   },
-};
+});
 
-export const RadiusTokenOverridesTheProp: Story = {
+export const RadiusTokenOverridesTheProp = meta.story({
   render: (args) => (
     <div style={{ "--cy-aspect-ratio-radius": "7px" } as CSSProperties}>
       <AspectRatio {...args} radius="none" className="none" />
@@ -197,9 +195,9 @@ export const RadiusTokenOverridesTheProp: Story = {
     for (const name of [".none", ".card"])
       await expect(getComputedStyle(root(canvasElement, name)).borderTopLeftRadius).toBe("7px");
   },
-};
+});
 
-export const NeverWiderThanItsContainer: Story = {
+export const NeverWiderThanItsContainer = meta.story({
   render: (args) => (
     <div className="narrow" style={{ inlineSize: 200 }}>
       <AspectRatio {...args} ratio={2} style={{ inlineSize: 800 }}>
@@ -215,9 +213,9 @@ export const NeverWiderThanItsContainer: Story = {
     const holder = canvasElement.querySelector(".narrow") as HTMLElement;
     await expect(holder.scrollWidth).toBeLessThanOrEqual(holder.clientWidth);
   },
-};
+});
 
-export const KeepsItsWidthInAFlexRow: Story = {
+export const KeepsItsWidthInAFlexRow = meta.story({
   render: (args) => (
     <div style={{ display: "flex", inlineSize: 300 }}>
       <AspectRatio {...args} ratio={3}>
@@ -231,9 +229,9 @@ export const KeepsItsWidthInAFlexRow: Story = {
     await expect(frame.width).toBeCloseTo(300, 0);
     await expect(frame.height).toBeCloseTo(100, 0);
   },
-};
+});
 
-export const BadNumbersUseTheDefault: Story = {
+export const BadNumbersUseTheDefault = meta.story({
   render: (args) => (
     <div style={{ display: "grid", gap: 8, inlineSize: 160 }}>
       {[0, -2, Number.NaN, Number.POSITIVE_INFINITY].map((ratio, i) => (
@@ -249,9 +247,9 @@ export const BadNumbersUseTheDefault: Story = {
       await expect(box(root(canvasElement, `.bad-${i}`)).height).toBeCloseTo(90, 0);
     }
   },
-};
+});
 
-export const RefClassNameAndStyle: Story = {
+export const RefClassNameAndStyle = meta.story({
   render: (args) => (
     <AspectRatio
       {...args}
@@ -272,9 +270,9 @@ export const RefClassNameAndStyle: Story = {
     // An empty box still takes its space.
     await expect(box(frame).height).toBeCloseTo((100 * 9) / 16, 0);
   },
-};
+});
 
-export const SameInRightToLeft: Story = {
+export const SameInRightToLeft = meta.story({
   render: (args) => (
     <div dir="rtl" style={{ inlineSize: 240 }}>
       <AspectRatio {...args} ratio={2}>
@@ -289,9 +287,9 @@ export const SameInRightToLeft: Story = {
     await expect(child.left).toBeCloseTo(frame.left, 0);
     await expect(child.right).toBeCloseTo(frame.right, 0);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { radius: "card" },
   render: (args) => (
     <AspectRatio {...args}>
@@ -327,4 +325,4 @@ export const StableUnderHostileHost: Story = {
     await expect(child.hostile).toEqual(child.clean);
     await expect(child.clean.height).toBe("236.25px");
   },
-};
+});

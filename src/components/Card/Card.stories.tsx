@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { expect, fn, waitFor, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { fakeRouter } from "../../test/router.js";
 import { Badge } from "../Badge/Badge.js";
@@ -17,7 +17,7 @@ function rgba(value: string): number[] {
 
 const TONES = ["neutral", "accent", "danger", "success", "warning", "info"] as const;
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/Card",
   component: Card,
   args: { variant: "surface", padding: "md", tone: "neutral", children: "Workspace settings" },
@@ -32,13 +32,11 @@ const meta = {
     headingLevel: { control: "inline-radio", options: [1, 2, 3, 4, 5, 6] },
     children: { control: "text" },
   },
-} satisfies Meta<typeof Card>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const style = (el: Element) => getComputedStyle(el);
 
-export const VariantsAndTones: Story = {
+export const VariantsAndTones = meta.story({
   tags: ["visual"],
   render: () => (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 160px)", gap: 12 }}>
@@ -60,9 +58,9 @@ export const VariantsAndTones: Story = {
     await expect(soft.backgroundColor).not.toBe(surface.backgroundColor);
     await expect(style(canvas.getByTestId("danger-outline")).borderTopColor).not.toBe(outline.borderTopColor);
   },
-};
+});
 
-export const PaddingUsesSpaceTokens: Story = {
+export const PaddingUsesSpaceTokens = meta.story({
   render: () => (
     <>
       <Card padding="none" data-testid="none">
@@ -81,19 +79,19 @@ export const PaddingUsesSpaceTokens: Story = {
     await expect(style(canvas.getByTestId("sm")).paddingTop).toBe("8px");
     await expect(style(canvas.getByTestId("lg")).paddingTop).toBe("24px");
   },
-};
+});
 
-export const RendersTheRequestedElement: Story = {
+export const RendersTheRequestedElement = meta.story({
   args: { as: "article" },
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector("article.cy-card")).toBeTruthy();
   },
-};
+});
 
 const followed = fn();
 const clicked = fn();
 
-export const WholeCardLinkActivatesByClickAndEnter: Story = {
+export const WholeCardLinkActivatesByClickAndEnter = meta.story({
   args: {
     href: "#settings",
     children: "Open settings",
@@ -115,16 +113,16 @@ export const WholeCardLinkActivatesByClickAndEnter: Story = {
     await expect(followed).toHaveBeenCalledTimes(2);
     await expect(followed).toHaveBeenCalledWith("#settings");
   },
-};
+});
 
-export const UnsafeLinkIsNotLinked: Story = {
+export const UnsafeLinkIsNotLinked = meta.story({
   args: { href: "javascript:alert(1)", children: "Bad" },
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector(".cy-card")?.hasAttribute("href")).toBe(false);
   },
-};
+});
 
-export const WholeCardButtonActivatesByClickEnterAndSpace: Story = {
+export const WholeCardButtonActivatesByClickEnterAndSpace = meta.story({
   args: { onClick: fn(), children: "Choose plan" },
   play: async ({ args, canvas, userEvent }) => {
     const button = canvas.getByRole("button", { name: "Choose plan" });
@@ -137,18 +135,18 @@ export const WholeCardButtonActivatesByClickEnterAndSpace: Story = {
     await expect(style(button).textAlign).toBe("start");
     await expect(style(button).inlineSize ?? style(button).width).not.toBe("auto");
   },
-};
+});
 
-export const DisabledButtonCardDoesNothing: Story = {
+export const DisabledButtonCardDoesNothing = meta.story({
   args: { onClick: fn(), disabled: true, children: "Unavailable" },
   play: async ({ args, canvas, userEvent }) => {
     canvas.getByRole("button").click();
     await userEvent.keyboard("{Enter}");
     await expect(args.onClick).not.toHaveBeenCalled();
   },
-};
+});
 
-export const ActionsBesideTheTarget: Story = {
+export const ActionsBesideTheTarget = meta.story({
   render: () => (
     <Card onClick={fn()} actions={<Button size="sm">2 players</Button>} style={{ inlineSize: 280 }}>
       <strong>Snake</strong>
@@ -171,9 +169,9 @@ export const ActionsBesideTheTarget: Story = {
     await expect(t.right).toBeLessThanOrEqual(c.right);
     await expect(t.right).toBeGreaterThan(c.right - 80);
   },
-};
+});
 
-export const TitleAndDescriptionHeadTheCard: Story = {
+export const TitleAndDescriptionHeadTheCard = meta.story({
   tags: ["visual"],
   render: () => (
     <div style={{ display: "grid", gap: 12, inlineSize: 320 }}>
@@ -243,9 +241,9 @@ export const TitleAndDescriptionHeadTheCard: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});
 
-export const HeaderSharesItsRowWithTheActions: Story = {
+export const HeaderSharesItsRowWithTheActions = meta.story({
   render: () => (
     <div style={{ display: "grid", gap: 12, inlineSize: 300 }}>
       <Card
@@ -311,13 +309,13 @@ export const HeaderSharesItsRowWithTheActions: Story = {
     await userEvent.tab();
     await expect(snooze).toHaveFocus();
   },
-};
+});
 
 /**
  * On a narrow card the header's actions move under the title instead of squeezing it: the title keeps at least
  * `--cy-card-title-min` (12rem) and nothing spills out of the card.
  */
-export const HeaderActionsWrapWhenNarrow: Story = {
+export const HeaderActionsWrapWhenNarrow = meta.story({
   render: () => (
     <Card
       data-testid="narrow"
@@ -350,9 +348,9 @@ export const HeaderActionsWrapWhenNarrow: Story = {
       await expect(box.top).toBeGreaterThanOrEqual(title.getBoundingClientRect().bottom - 0.5);
     }
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { href: "#x", children: "Hostile" },
   play: async ({ canvasElement }) => {
     const props = [
@@ -368,9 +366,9 @@ export const StableUnderHostileHost: Story = {
     const card = computeUnderHostileHost(canvasElement, ".cy-card", props);
     await expect(card.hostile).toEqual(card.clean);
   },
-};
+});
 
-export const KeyboardFocusShowsAnAccentBorder: Story = {
+export const KeyboardFocusShowsAnAccentBorder = meta.story({
   args: { onClick: fn(), children: "Focusable" },
   play: async ({ canvas, userEvent }) => {
     const card = canvas.getByRole("button");
@@ -386,9 +384,9 @@ export const KeyboardFocusShowsAnAccentBorder: Story = {
     });
     accent.remove();
   },
-};
+});
 
-export const StaticCardKeepsLayoutClassAndStyle: Story = {
+export const StaticCardKeepsLayoutClassAndStyle = meta.story({
   args: { className: "host-tile", style: { maxWidth: 240 }, "data-testid": "tile" },
   play: async ({ canvas }) => {
     const tile = canvas.getByTestId("tile");
@@ -396,7 +394,7 @@ export const StaticCardKeepsLayoutClassAndStyle: Story = {
     await expect(getComputedStyle(tile).maxWidth).toBe("240px");
     await expect(tile.tagName).toBe("DIV");
   },
-};
+});
 
 /** A CSS value (`var(--cy-color-danger)`, a length token) as the browser resolves it next to `near`. */
 function resolved(near: Element, property: "color" | "width", value: string) {
@@ -411,7 +409,7 @@ function resolved(near: Element, property: "color" | "width", value: string) {
 const EDGE_WIDTH = "var(--cy-card-edge-width, var(--cy-space-2))";
 const VIOLET = "rgb(124, 58, 237)";
 
-export const EdgeShowsAToneOrAnyColour: Story = {
+export const EdgeShowsAToneOrAnyColour = meta.story({
   tags: ["visual"],
   render: () => (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 200px)", gap: 12 }}>
@@ -456,9 +454,9 @@ export const EdgeShowsAToneOrAnyColour: Story = {
     await expect(none).not.toHaveAttribute("data-edge");
     await expect(plain.borderLeftWidth).toBe(plain.borderTopWidth);
   },
-};
+});
 
-export const EdgeFollowsReadingDirectionAndItsWidthToken: Story = {
+export const EdgeFollowsReadingDirectionAndItsWidthToken = meta.story({
   render: () => (
     <div style={{ display: "grid", gap: 12, inlineSize: 240 }}>
       <Card edge="success" data-testid="ltr">
@@ -490,9 +488,9 @@ export const EdgeFollowsReadingDirectionAndItsWidthToken: Story = {
     await expect(rtl.borderRadius).toBe(ltr.borderRadius);
     await expect(style(canvas.getByTestId("wide")).borderLeftWidth).toBe("7px");
   },
-};
+});
 
-export const EdgeWorksWithEveryVariantAndTone: Story = {
+export const EdgeWorksWithEveryVariantAndTone = meta.story({
   render: () => (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 160px)", gap: 12 }}>
       {(["surface", "outline", "soft"] as const).map((variant) => (
@@ -512,9 +510,9 @@ export const EdgeWorksWithEveryVariantAndTone: Story = {
       await expect(card.borderLeftWidth).toBe(resolved(canvas.getByTestId(variant), "width", EDGE_WIDTH));
     }
   },
-};
+});
 
-export const InteractiveCardKeepsItsEdgeAndStaysOneTarget: Story = {
+export const InteractiveCardKeepsItsEdgeAndStaysOneTarget = meta.story({
   render: () => (
     <div style={{ display: "grid", gap: 12, inlineSize: 280 }}>
       <Card href="#task" edge="warning" onClick={(event) => event.preventDefault()}>
@@ -552,9 +550,9 @@ export const InteractiveCardKeepsItsEdgeAndStaysOneTarget: Story = {
     await userEvent.click(button);
     await expect(clicked).toHaveBeenCalledTimes(2);
   },
-};
+});
 
-export const EdgeIsStableUnderHostileHostAndKeptInForcedColours: Story = {
+export const EdgeIsStableUnderHostileHostAndKeptInForcedColours = meta.story({
   args: { edge: "danger", children: "Hostile edge", style: { maxWidth: 240 } },
   play: async ({ canvasElement }) => {
     const props = ["border-left-width", "border-left-color", "border-top-width", "border-top-left-radius"];
@@ -580,18 +578,18 @@ export const EdgeIsStableUnderHostileHostAndKeptInForcedColours: Story = {
     for (const sheet of document.styleSheets) walk(sheet.cssRules, false);
     await expect(forced.filter(Boolean)).toEqual(["canvastext"]);
   },
-};
+});
 
-export const CustomEdgeKeepsLayoutStyle: Story = {
+export const CustomEdgeKeepsLayoutStyle = meta.story({
   args: { edge: "teal", style: { maxWidth: 200 }, "data-testid": "tile" },
   play: async ({ canvas }) => {
     const tile = canvas.getByTestId("tile");
     await expect(style(tile).maxWidth).toBe("200px");
     await expect(rgba(style(tile).borderLeftColor)).toEqual(rgba("teal"));
   },
-};
+});
 
-export const CurrentCardOfASet: Story = {
+export const CurrentCardOfASet = meta.story({
   render: () => (
     <nav aria-label="Sections" style={{ display: "flex", gap: 8 }}>
       <Card href="#prayer" aria-current="page">
@@ -617,9 +615,9 @@ export const CurrentCardOfASet: Story = {
     await expect(getComputedStyle(current).borderTopColor).toBe(getComputedStyle(probe).color);
     probe.remove();
   },
-};
+});
 
-export const PassesIdDataAndRef: Story = {
+export const PassesIdDataAndRef = meta.story({
   render: (args) => {
     function WithRef() {
       const ref = useRef<HTMLElement>(null);
@@ -642,9 +640,9 @@ export const PassesIdDataAndRef: Story = {
     await expect(root).toHaveAttribute("data-row", "3");
     await expect(canvas.getByTestId("ref")).toHaveTextContent("ready");
   },
-};
+});
 
-export const RendersYourRoutersLink: Story = {
+export const RendersYourRoutersLink = meta.story({
   render: () => {
     const router = fakeRouter();
     (window as unknown as { cardRouter: typeof router }).cardRouter = router;
@@ -666,9 +664,9 @@ export const RendersYourRoutersLink: Story = {
     await userEvent.click(card);
     await expect(visits).toEqual(["/projects/1"]);
   },
-};
+});
 
-export const NamedByYourOwnHeading: Story = {
+export const NamedByYourOwnHeading = meta.story({
   render: () => (
     <div style={{ display: "grid", gap: 12, inlineSize: 320 }}>
       <h2 id="billing-heading">Billing</h2>
@@ -686,4 +684,4 @@ export const NamedByYourOwnHeading: Story = {
     await expect(canvas.getByRole("region", { name: "Billing" })).toBe(canvas.getByTestId("untitled"));
     await expect(canvas.getByRole("region", { name: "Usage" })).toBe(canvas.getByTestId("titled"));
   },
-};
+});

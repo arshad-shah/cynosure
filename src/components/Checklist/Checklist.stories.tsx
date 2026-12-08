@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useRef, useState } from "react";
 import { expect, fireEvent, fn, waitFor, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { Checklist, type ChecklistItem, type ChecklistProps } from "./Checklist.js";
 
@@ -24,7 +24,7 @@ function Subtasks(props: Partial<ChecklistProps> & { start?: ChecklistItem[] }) 
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/Checklist",
   component: Checklist,
   args: { label: "Subtasks", defaultItems: ITEMS, onChange: fn(), size: "md" },
@@ -36,9 +36,7 @@ const meta = {
     readOnly: { control: "boolean" },
     maxItems: { control: "number" },
   },
-} satisfies Meta<typeof Checklist>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** The value the parent holds: names in order, `+` in front of a done row. */
 const state = (el: HTMLElement) =>
@@ -50,7 +48,7 @@ const shown = (el: HTMLElement) =>
     return box.checked ? `+${name}` : name;
   });
 
-export const Default: Story = {
+export const Default = meta.story({
   tags: ["visual"],
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     // A named group holding a named list of rows; every control is named for its row.
@@ -85,9 +83,9 @@ export const Default: Story = {
     await expect(line("Call the vet")).toBe("line-through");
     await expect(line("Buy milk")).toBe("none");
   },
-};
+});
 
-export const AddWithEnterKeepsFocus: Story = {
+export const AddWithEnterKeepsFocus = meta.story({
   args: { createId: fn(() => "new-1") },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const field = canvas.getByRole("textbox", { name: "Add an item" });
@@ -107,9 +105,9 @@ export const AddWithEnterKeepsFocus: Story = {
     await expect(args.onChange).toHaveBeenCalledTimes(1);
     await expect(shown(canvasElement)).toHaveLength(4);
   },
-};
+});
 
-export const AddWithTheButton: Story = {
+export const AddWithTheButton = meta.story({
   render: () => <Subtasks />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const field = canvas.getByRole("textbox", { name: "Add an item" });
@@ -138,9 +136,9 @@ export const AddWithTheButton: Story = {
       "Feed the cat",
     ]);
   },
-};
+});
 
-export const NewIdsWithoutRandomUuid: Story = {
+export const NewIdsWithoutRandomUuid = meta.story({
   render: () => <Subtasks start={[]} />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     // Pages served without HTTPS have no crypto.randomUUID: rows still get ids of their own.
@@ -153,13 +151,13 @@ export const NewIdsWithoutRandomUuid: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Remove One" }));
     await expect(state(canvasElement)).toEqual(["Two"]);
   },
-};
+});
 
 /** What is around the list: a form that could be submitted, a dialog that closes on Escape. */
 const submitted = fn();
 const escaped = fn();
 
-export const EnterDoesNotSubmitAForm: Story = {
+export const EnterDoesNotSubmitAForm = meta.story({
   render: () => (
     <form
       onSubmit={(event) => {
@@ -179,9 +177,9 @@ export const EnterDoesNotSubmitAForm: Story = {
     await expect(canvas.getByRole("checkbox", { name: "Buy oat milk" })).toBeInTheDocument();
     await expect(submitted).not.toHaveBeenCalled();
   },
-};
+});
 
-export const ComposingEnterIsLeftToTheInputMethod: Story = {
+export const ComposingEnterIsLeftToTheInputMethod = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     // While an input method is composing, Enter picks a candidate: it neither adds nor saves.
     const field = canvas.getByRole("textbox", { name: "Add an item" });
@@ -196,9 +194,9 @@ export const ComposingEnterIsLeftToTheInputMethod: Story = {
     await userEvent.keyboard("Buy oat milk");
     await expect(rename).toHaveValue("Buy oat milk");
   },
-};
+});
 
-export const RenameInPlace: Story = {
+export const RenameInPlace = meta.story({
   render: () => <Subtasks />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Rename Buy milk" }));
@@ -222,9 +220,9 @@ export const RenameInPlace: Story = {
     await userEvent.keyboard("Buy soy milk{Enter}");
     await expect(state(canvasElement)[0]).toBe("Buy soy milk");
   },
-};
+});
 
-export const EscapeCancelsARename: Story = {
+export const EscapeCancelsARename = meta.story({
   render: (args) => (
     // biome-ignore lint/a11y/noStaticElementInteractions: stands in for a dialog that closes on Escape
     <div onKeyDown={(event) => event.key === "Escape" && escaped()}>
@@ -244,9 +242,9 @@ export const EscapeCancelsARename: Story = {
     await userEvent.keyboard("{Enter}Buy oat milk{Enter}");
     await expect(shown(canvasElement)[0]).toBe("Buy oat milk");
   },
-};
+});
 
-export const LeavingTheFieldSaves: Story = {
+export const LeavingTheFieldSaves = meta.story({
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Rename Buy milk" }));
     await userEvent.keyboard("Buy oat milk");
@@ -263,9 +261,9 @@ export const LeavingTheFieldSaves: Story = {
     await expect(shown(canvasElement)[2]).toBe("Bins");
     await waitFor(() => expect(canvas.getByRole("button", { name: "Remove Bins" })).toHaveFocus());
   },
-};
+});
 
-export const AnEmptyNameKeepsTheOldOne: Story = {
+export const AnEmptyNameKeepsTheOldOne = meta.story({
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Rename Buy milk" }));
     await userEvent.keyboard("{Backspace}{Enter}");
@@ -276,9 +274,9 @@ export const AnEmptyNameKeepsTheOldOne: Story = {
     await expect(shown(canvasElement)[0]).toBe("Buy milk");
     await expect(args.onChange).not.toHaveBeenCalled();
   },
-};
+});
 
-export const RemoveMovesFocus: Story = {
+export const RemoveMovesFocus = meta.story({
   render: () => <Subtasks />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     // The row that takes the removed row's place gets focus, on its checkbox.
@@ -295,9 +293,9 @@ export const RemoveMovesFocus: Story = {
     await expect(canvas.queryByRole("list")).toBeNull();
     await expect(state(canvasElement)).toEqual([]);
   },
-};
+});
 
-export const ControlledByTheParent: Story = {
+export const ControlledByTheParent = meta.story({
   render: (args) => <Checklist label="Subtasks" items={ITEMS} onChange={args.onChange} />,
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     // The parent is told, and nothing changes until it passes new items.
@@ -310,9 +308,9 @@ export const ControlledByTheParent: Story = {
     await expect(args.onChange).toHaveBeenLastCalledWith([ITEMS[0], ITEMS[2]]);
     await expect(shown(canvasElement)).toEqual(["Buy milk", "+Call the vet", "Put the bins out"]);
   },
-};
+});
 
-export const MaxItems: Story = {
+export const MaxItems = meta.story({
   render: () => <Subtasks maxItems={4} />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const field = canvas.getByRole("textbox", { name: "Add an item" });
@@ -329,9 +327,9 @@ export const MaxItems: Story = {
     await expect(add).toBeEnabled();
     await expect(state(canvasElement)).toHaveLength(3);
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     for (const box of canvas.getAllByRole("checkbox")) await expect(box).toBeDisabled();
@@ -341,9 +339,9 @@ export const Disabled: Story = {
     await expect(shown(canvasElement)[0]).toBe("Buy milk");
     await expect(args.onChange).not.toHaveBeenCalled();
   },
-};
+});
 
-export const ReadOnly: Story = {
+export const ReadOnly = meta.story({
   args: { readOnly: true, reorderable: true },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     // Only the rows: nothing to add, rename, remove or move with.
@@ -358,9 +356,9 @@ export const ReadOnly: Story = {
     await expect(shown(canvasElement)).toEqual(["Buy milk", "+Call the vet", "Put the bins out"]);
     await expect(args.onChange).not.toHaveBeenCalled();
   },
-};
+});
 
-export const LabelsOverride: Story = {
+export const LabelsOverride = meta.story({
   args: {
     label: "Sous-tâches",
     labels: {
@@ -381,7 +379,7 @@ export const LabelsOverride: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Renommer Buy milk" }));
     await expect(canvas.getByRole("textbox", { name: "Renommer Buy milk" })).toHaveFocus();
   },
-};
+});
 
 function Compact() {
   const ref = useRef<HTMLDivElement>(null);
@@ -399,7 +397,7 @@ function Compact() {
   );
 }
 
-export const SmallWithAHiddenLabel: Story = {
+export const SmallWithAHiddenLabel = meta.story({
   render: () => (
     <>
       <Compact />
@@ -428,9 +426,9 @@ export const SmallWithAHiddenLabel: Story = {
     await userEvent.click(small.querySelector('input[type="checkbox"]') as HTMLElement);
     await expect(small).toHaveAttribute("data-changed");
   },
-};
+});
 
-export const LongNamesWrap: Story = {
+export const LongNamesWrap = meta.story({
   render: () => (
     <div style={{ inlineSize: 280 }}>
       <Checklist
@@ -454,9 +452,9 @@ export const LongNamesWrap: Story = {
     );
     await expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth + 1);
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   render: (args) => (
     <div dir="rtl">
       <Checklist {...args} />
@@ -475,7 +473,7 @@ export const RightToLeft: Story = {
       left(canvas.getByRole("textbox", { name: "Add an item" })),
     );
   },
-};
+});
 
 /** Presses a grip, moves the pointer to the vertical middle of row `to` (index), and releases. */
 function dragRow(canvasElement: HTMLElement, handle: HTMLElement, to: number, pointerType = "mouse") {
@@ -497,7 +495,7 @@ function dragRow(canvasElement: HTMLElement, handle: HTMLElement, to: number, po
   handle.dispatchEvent(new PointerEvent("pointerup", { ...init, buttons: 0, clientX: x, clientY: y }));
 }
 
-export const Reorderable: Story = {
+export const Reorderable = meta.story({
   tags: ["visual"],
   render: () => <Subtasks reorderable />,
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -520,17 +518,17 @@ export const Reorderable: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Remove Buy oat milk" }));
     await waitFor(() => expect(canvas.getByRole("checkbox", { name: "Call the vet" })).toHaveFocus());
   },
-};
+});
 
-export const ReorderableDisabled: Story = {
+export const ReorderableDisabled = meta.story({
   args: { reorderable: true, disabled: true },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: "Move Buy milk" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "Remove Buy milk" })).toBeDisabled();
   },
-};
+});
 
-export const TouchRows: Story = {
+export const TouchRows = meta.story({
   tags: ["touch", "!dev"],
   render: () => <Subtasks reorderable />,
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -570,9 +568,9 @@ export const TouchRows: Story = {
       expect(state(canvasElement)).toEqual(["Put the bins out", "Water the plants", "Buy oat milk"]),
     );
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Rename Buy milk" }));
     const props = [
@@ -605,4 +603,4 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});

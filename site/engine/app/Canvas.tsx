@@ -50,11 +50,16 @@ type Mode = "light" | "dark";
 type Args = Record<string, unknown>;
 type Render = (args: Args, context: Args) => ReactNode;
 type Decorator = (story: ComponentType, context: Args) => ReactNode;
-interface StoryShape {
+interface Annotations {
   args?: Args;
   render?: Render;
   decorators?: Decorator[];
   component?: ComponentType<Args>;
+}
+/** A story as `meta.story({...})` makes it (CSF Next): what it was given, and its meta's. */
+interface StoryShape {
+  input?: Annotations;
+  meta?: { input?: Annotations };
 }
 type StoriesModule = Record<string, StoryShape | undefined>;
 
@@ -69,8 +74,8 @@ const WIDTHS = [
  * What it renders is also handed to `seen`, so the canvas can write the example's code.
  */
 function compose(module: StoriesModule, name: string, seen: (rendered: ReactNode) => void): ComponentType {
-  const meta = module.default ?? {};
-  const story = module[name] ?? {};
+  const story = module[name]?.input ?? {};
+  const meta = module[name]?.meta?.input ?? {};
   const args = { ...meta.args, ...story.args };
   const context = { args, globals: {}, parameters: {}, viewMode: "docs", name };
   const render = story.render ?? meta.render;

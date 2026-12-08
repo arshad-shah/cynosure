@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { CSSProperties } from "react";
 import { expect } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { Icon } from "../../foundations/Icon/Icon.js";
 import { qrMatrix } from "../../foundations/qr.js";
 import { qrToPng } from "../../foundations/qr-export.js";
@@ -12,7 +12,7 @@ import { QRCode } from "./QRCode.js";
 
 const URL = "https://cynosure.arshadshah.com";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Feedback and display/QRCode",
   component: QRCode,
   args: { value: URL, size: "md", level: "M", quietZone: 4 },
@@ -27,9 +27,7 @@ const meta = {
     color: { control: "color" },
     background: { control: "color" },
   },
-} satisfies Meta<typeof QRCode>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const code = (el: ParentNode, selector = ".cy-qr-code") => el.querySelector(selector) as HTMLElement;
 
@@ -52,7 +50,7 @@ const expected = (value: string, level: "L" | "M" | "Q" | "H", q = 4) => {
 };
 const sorted = (a: string[]) => [...a].sort();
 
-export const Default: Story = {
+export const Default = meta.story({
   tags: ["visual"],
   play: async ({ canvasElement, canvas }) => {
     const root = canvas.getByRole("img", { name: "QR code" });
@@ -66,7 +64,7 @@ export const Default: Story = {
     await expect(code(canvasElement, "svg")).toHaveAttribute("aria-hidden", "true");
     await expect(root).toHaveAttribute("data-level", "M");
   },
-};
+});
 
 const LENGTHS: [value: string, level: "L" | "M" | "Q" | "H", version: number][] = [
   ["HELLO WORLD", "Q", 1],
@@ -78,7 +76,7 @@ const LENGTHS: [value: string, level: "L" | "M" | "Q" | "H", version: number][] 
   ["x".repeat(600), "M", 19],
 ];
 
-export const GrowsWithTheValue: Story = {
+export const GrowsWithTheValue = meta.story({
   render: (args) => (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
       {LENGTHS.map(([value, level], i) => (
@@ -100,9 +98,9 @@ export const GrowsWithTheValue: Story = {
       );
     }
   },
-};
+});
 
-export const ErrorCorrectionLevels: Story = {
+export const ErrorCorrectionLevels = meta.story({
   args: { value: "Cynosure" },
   render: (args) => (
     <div style={{ display: "flex", gap: 8 }}>
@@ -118,9 +116,9 @@ export const ErrorCorrectionLevels: Story = {
       await expect(sorted(drawn(root).cells)).toEqual(sorted(expected("Cynosure", level).cells));
     }
   },
-};
+});
 
-export const KeepsTheQuietZone: Story = {
+export const KeepsTheQuietZone = meta.story({
   render: (args) => (
     <div style={{ display: "flex", gap: 8 }}>
       <QRCode {...args} size={200} className="q4" />
@@ -153,9 +151,9 @@ export const KeepsTheQuietZone: Story = {
       await expect(getComputedStyle(root).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
     }
   },
-};
+});
 
-export const NamedForScreenReaders: Story = {
+export const NamedForScreenReaders = meta.story({
   render: (args) => (
     <div style={{ display: "flex", gap: 8 }}>
       <QRCode {...args} size="sm" />
@@ -171,9 +169,9 @@ export const NamedForScreenReaders: Story = {
     await expect(canvas.getAllByRole("img")).toHaveLength(3);
     await expect(canvasElement.querySelector("[tabindex], svg:not([aria-hidden='true'])")).toBeNull();
   },
-};
+});
 
-export const WithACentredIcon: Story = {
+export const WithACentredIcon = meta.story({
   tags: ["visual"],
   args: { level: "L", icon: <Icon icon={globe} /> },
   play: async ({ canvasElement }) => {
@@ -192,9 +190,9 @@ export const WithACentredIcon: Story = {
     // The icon is decoration inside the image.
     await expect(icon.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
   },
-};
+});
 
-export const SizesAndPixels: Story = {
+export const SizesAndPixels = meta.story({
   render: (args) => (
     <div style={{ display: "flex", alignItems: "start", gap: 8 }}>
       <QRCode {...args} size="sm" className="s-sm" />
@@ -211,9 +209,9 @@ export const SizesAndPixels: Story = {
     // Always square.
     for (const name of ["sm", "md", "lg", "96"]) await expect(w(name).height).toBeCloseTo(w(name).width, 0);
   },
-};
+});
 
-export const NeverWiderThanItsContainer: Story = {
+export const NeverWiderThanItsContainer = meta.story({
   render: (args) => (
     <div className="narrow" style={{ inlineSize: 120 }}>
       <QRCode {...args} size={300} />
@@ -224,11 +222,11 @@ export const NeverWiderThanItsContainer: Story = {
     await expect(r.width).toBeCloseTo(120, 0);
     await expect(r.height).toBeCloseTo(120, 0);
   },
-};
+});
 
 const fill = (el: Element) => getComputedStyle(el).fill;
 
-export const DarkOnLightInEveryMode: Story = {
+export const DarkOnLightInEveryMode = meta.story({
   render: (args) => (
     <div style={{ display: "flex", gap: 8 }}>
       {(["light", "dark"] as const).map((mode) => (
@@ -264,9 +262,9 @@ export const DarkOnLightInEveryMode: Story = {
     const page = getComputedStyle(code(canvasElement, ".mode-dark")).backgroundColor;
     await expect(lum(page)).toBeLessThan(lum(dark.paper));
   },
-};
+});
 
-export const TokensRecolourIt: Story = {
+export const TokensRecolourIt = meta.story({
   render: (args) => (
     <div
       style={
@@ -284,9 +282,9 @@ export const TokensRecolourIt: Story = {
     await expect(fill(root.querySelector("path") as Element)).toBe("rgb(0, 0, 128)");
     await expect(getComputedStyle(root).backgroundColor).toBe("rgb(255, 255, 240)");
   },
-};
+});
 
-export const SameInRightToLeft: Story = {
+export const SameInRightToLeft = meta.story({
   render: (args) => (
     <div dir="rtl">
       <QRCode {...args} size="sm" />
@@ -301,9 +299,9 @@ export const SameInRightToLeft: Story = {
     await expect(getComputedStyle(code(canvasElement, "svg")).transform).toBe("none");
     await expect(path.left - svg.left).toBeCloseTo(svg.right - path.right, 0);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { icon: <Icon icon={globe} /> },
   play: async ({ canvasElement }) => {
     // The host sheet sizes every svg to 100px, sets `height: auto`, recolours everything and pads it all.
@@ -328,7 +326,7 @@ export const StableUnderHostileHost: Story = {
     const ink = computeUnderHostileHost(canvasElement, ".cy-qr-code-modules", ["fill"]);
     await expect(ink.hostile).toEqual(ink.clean);
   },
-};
+});
 
 /** A pixel's colour, within 2 per channel (browsers may colour-manage a canvas). */
 const pixel = async (ctx: OffscreenCanvasRenderingContext2D, x: number, y: number, want: number[]) => {
@@ -340,7 +338,7 @@ const pixel = async (ctx: OffscreenCanvasRenderingContext2D, x: number, y: numbe
 };
 
 /** `color` and `background` set the two colours (dark on light still); the SVG and PNG exports match what is shown. */
-export const ColoursAndExport: Story = {
+export const ColoursAndExport = meta.story({
   args: { color: "#1d3557", background: "#f1faee", label: "Our site" },
   play: async ({ canvasElement }) => {
     const modules = canvasElement.querySelector(".cy-qr-code-modules") as SVGPathElement;
@@ -362,10 +360,10 @@ export const ColoursAndExport: Story = {
     await pixel(ctx, 1, 1, [241, 250, 238]);
     await pixel(ctx, 4 * 4 + 1, 4 * 4 + 1, [29, 53, 87]);
   },
-};
+});
 
 /** A logo in the PNG: it is drawn in the middle, on the light colour, with the level raised to H. */
-export const PngWithALogo: Story = {
+export const PngWithALogo = meta.story({
   play: async () => {
     const logo = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="red"/></svg>')}`;
     const png = await qrToPng(URL, { logo: { href: logo }, scale: 4 });
@@ -379,4 +377,4 @@ export const PngWithALogo: Story = {
     const middle = Math.floor(bitmap.width / 2);
     await pixel(ctx, middle, middle, [255, 0, 0]);
   },
-};
+});

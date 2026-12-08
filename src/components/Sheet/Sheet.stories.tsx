@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { StrictMode, useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { Button } from "../Button/Button.js";
 import { Stack } from "../Stack/Stack.js";
@@ -24,7 +24,7 @@ function Page(props: SheetProps) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Overlays/Sheet",
   component: Sheet,
   args: {
@@ -49,9 +49,7 @@ const meta = {
     description: { control: "text" },
   },
   render: (args) => <Page {...args} actions={<Button variant="solid">Done</Button>} />,
-} satisfies Meta<typeof Sheet>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const dialogEl = () => document.querySelector("dialog.cy-dialog") as HTMLDialogElement;
 const panelEl = () => dialogEl().querySelector(".cy-dialog-panel") as HTMLElement;
@@ -61,7 +59,7 @@ const settledClosed = (el: HTMLDialogElement) =>
     expect(getComputedStyle(el).display).toBe("none");
   });
 
-export const BottomSheetDocksAndCloses: Story = {
+export const BottomSheetDocksAndCloses = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "Settings" });
     await userEvent.click(trigger);
@@ -84,9 +82,9 @@ export const BottomSheetDocksAndCloses: Story = {
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
     await expect(trigger).toHaveFocus();
   },
-};
+});
 
-export const ContentIsMountedOnlyWhileOpen: Story = {
+export const ContentIsMountedOnlyWhileOpen = meta.story({
   args: { side: "end" },
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "Settings" });
@@ -119,9 +117,9 @@ export const ContentIsMountedOnlyWhileOpen: Story = {
     await waitFor(() => expect(el.childElementCount).toBe(0), { timeout: 3000 });
     await expect(trigger).toHaveFocus();
   },
-};
+});
 
-export const KeepMountedKeepsContentAndState: Story = {
+export const KeepMountedKeepsContentAndState = meta.story({
   args: { side: "start", keepMounted: true },
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "Settings" });
@@ -141,9 +139,9 @@ export const KeepMountedKeepsContentAndState: Story = {
     await expect(canvas.getByRole("switch", { name: "Compact rows" })).toBe(first);
     await expect(first).toBeChecked();
   },
-};
+});
 
-export const EndSheetDocksToTheInlineEnd: Story = {
+export const EndSheetDocksToTheInlineEnd = meta.story({
   args: { side: "end", size: "sm" },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Settings" }));
@@ -159,9 +157,9 @@ export const EndSheetDocksToTheInlineEnd: Story = {
     await userEvent.click(el);
     await settledClosed(el);
   },
-};
+});
 
-export const EndSheetInRightToLeft: Story = {
+export const EndSheetInRightToLeft = meta.story({
   args: { side: "end", defaultOpen: true },
   render: (args) => (
     <div dir="rtl">
@@ -173,9 +171,9 @@ export const EndSheetInRightToLeft: Story = {
     await waitFor(() => expect(el.open).toBe(true));
     await waitFor(() => expect(Math.round(panelEl().getBoundingClientRect().left)).toBe(0));
   },
-};
+});
 
-export const StartSheetDocksToTheInlineStart: Story = {
+export const StartSheetDocksToTheInlineStart = meta.story({
   args: { side: "start", size: "sm" },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Settings" }));
@@ -191,9 +189,9 @@ export const StartSheetDocksToTheInlineStart: Story = {
     await userEvent.keyboard("{Escape}");
     await settledClosed(el);
   },
-};
+});
 
-export const StartSheetInRightToLeft: Story = {
+export const StartSheetInRightToLeft = meta.story({
   args: { side: "start", defaultOpen: true },
   render: (args) => (
     <div dir="rtl">
@@ -209,9 +207,9 @@ export const StartSheetInRightToLeft: Story = {
       ),
     );
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { defaultOpen: true },
   play: async () => {
     await waitFor(() => expect(dialogEl().open).toBe(true));
@@ -225,9 +223,9 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});
 
-export const TouchOpensAndCloses: Story = {
+export const TouchOpensAndCloses = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas, userEvent }) => {
     await userEvent.pointer({ keys: "[TouchA]", target: canvas.getByRole("button", { name: "Settings" }) });
@@ -239,7 +237,7 @@ export const TouchOpensAndCloses: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: el });
     await settledClosed(el);
   },
-};
+});
 
 function MountsOpen() {
   const [open, setOpen] = useState(false);
@@ -256,7 +254,7 @@ function MountsOpen() {
 }
 
 /** Opened from the keyboard, its close button's tooltip stays shut while focus moves in, and one Escape closes it. */
-export const OneEscapeClosesRightAfterOpening: Story = {
+export const OneEscapeClosesRightAfterOpening = meta.story({
   render: () => <MountsOpen />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
@@ -270,4 +268,4 @@ export const OneEscapeClosesRightAfterOpening: Story = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(el.isConnected && el.open).toBe(false));
   },
-};
+});

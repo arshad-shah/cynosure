@@ -1,13 +1,13 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ChangeEvent, type CSSProperties, useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { rgb, textContrast } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { settled } from "../../test/settle.js";
 import { CynosureTheme } from "../../theme/CynosureTheme.js";
 import { Checkbox } from "./Checkbox.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/Checkbox",
   component: Checkbox,
   args: { label: "Email me updates", onChange: fn(), size: "md", tone: "accent" },
@@ -23,11 +23,9 @@ const meta = {
     label: { control: "text" },
     description: { control: "text" },
   },
-} satisfies Meta<typeof Checkbox>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const ClickSpaceAndLabelToggle: Story = {
+export const ClickSpaceAndLabelToggle = meta.story({
   tags: ["visual"],
   args: { description: "Monthly, no spam." },
   play: async ({ canvas, args, userEvent }) => {
@@ -43,9 +41,9 @@ export const ClickSpaceAndLabelToggle: Story = {
     await expect(args.onChange).toHaveBeenNthCalledWith(2, false, expect.anything());
     await expect(args.onChange).toHaveBeenNthCalledWith(3, true, expect.anything());
   },
-};
+});
 
-export const DoubleClickAndHeldSpace: Story = {
+export const DoubleClickAndHeldSpace = meta.story({
   play: async ({ canvas, args, userEvent }) => {
     const box = canvas.getByRole("checkbox");
     await userEvent.dblClick(box);
@@ -56,9 +54,9 @@ export const DoubleClickAndHeldSpace: Story = {
     await expect(args.onChange).toHaveBeenCalledTimes(3);
     await expect(box).toBeChecked();
   },
-};
+});
 
-export const IndeterminateIsMixed: Story = {
+export const IndeterminateIsMixed = meta.story({
   tags: ["visual"],
   args: { indeterminate: true, label: "Select all" },
   play: async ({ canvas }) => {
@@ -66,9 +64,9 @@ export const IndeterminateIsMixed: Story = {
     await expect(box.indeterminate).toBe(true);
     await expect(box).toBePartiallyChecked();
   },
-};
+});
 
-export const FormValueResetAndRequired: Story = {
+export const FormValueResetAndRequired = meta.story({
   render: () => (
     <form data-testid="form">
       <Checkbox label="Accept terms" name="terms" value="yes" required />
@@ -88,18 +86,18 @@ export const FormValueResetAndRequired: Story = {
     await expect(canvas.getByRole("checkbox", { name: "Accept terms" })).not.toBeChecked();
     await expect(canvas.getByRole("checkbox", { name: "Newsletter" })).toBeChecked();
   },
-};
+});
 
-export const CheckedShowsMark: Story = {
+export const CheckedShowsMark = meta.story({
   tags: ["visual"],
   args: { defaultChecked: true },
   play: async ({ canvasElement }) => {
     const mark = canvasElement.querySelector(".cy-checkbox-mark") as Element;
     await expect(getComputedStyle(mark).opacity).toBe("1");
   },
-};
+});
 
-export const CoarsePointerRow: Story = {
+export const CoarsePointerRow = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvasElement, canvas, args, userEvent }) => {
     const row = canvasElement.querySelector(".cy-choice") as HTMLElement;
@@ -107,9 +105,9 @@ export const CoarsePointerRow: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: canvas.getByText("Email me updates") });
     await expect(args.onChange).toHaveBeenCalledWith(true, expect.anything());
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const box = computeUnderHostileHost(canvasElement, ".cy-checkbox", [
       "width",
@@ -125,7 +123,7 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(label.hostile).toEqual(label.clean);
   },
-};
+});
 
 /** A colour token as painted sRGB, resolved where `near` is (so it follows that element's theme). */
 function token(near: Element, name: string) {
@@ -149,7 +147,7 @@ async function look(root: Element) {
   };
 }
 
-export const StrikeWhenCheckedByPointerAndKeyboard: Story = {
+export const StrikeWhenCheckedByPointerAndKeyboard = meta.story({
   tags: ["visual"],
   args: { strikeWhenChecked: true, label: "Buy oat milk", description: "Two cartons" },
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -180,7 +178,7 @@ export const StrikeWhenCheckedByPointerAndKeyboard: Story = {
       { timeout: 5000 },
     );
   },
-};
+});
 
 function ControlledTask({ onChange }: { onChange?: ((checked: boolean) => void) | undefined }) {
   const [done, setDone] = useState(true);
@@ -198,8 +196,9 @@ function ControlledTask({ onChange }: { onChange?: ((checked: boolean) => void) 
   );
 }
 
-export const StrikeFollowsAControlledValue: Story = {
-  render: (args) => <ControlledTask onChange={args.onChange} />,
+export const StrikeFollowsAControlledValue = meta.story({
+  // The spy stands in for the one-argument callback the wrapper calls.
+  render: (args) => <ControlledTask onChange={args.onChange as ((checked: boolean) => void) | undefined} />,
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const box = canvas.getByRole("checkbox", { name: "Book flights" });
     const ink = token(box, "--cy-color-ink");
@@ -216,9 +215,9 @@ export const StrikeFollowsAControlledValue: Story = {
       expect(await look(canvasElement)).toMatchObject({ line: "line-through", label: muted }),
     );
   },
-};
+});
 
-export const OnlyAStrikeCheckboxThatIsFullyCheckedIsStruck: Story = {
+export const OnlyAStrikeCheckboxThatIsFullyCheckedIsStruck = meta.story({
   render: () => (
     <div style={{ display: "grid" }}>
       <Checkbox label="Plain" description="No prop" defaultChecked />
@@ -235,9 +234,9 @@ export const OnlyAStrikeCheckboxThatIsFullyCheckedIsStruck: Story = {
     const plain = canvas.getByRole("checkbox", { name: "Plain" }).closest(".cy-choice") as HTMLElement;
     await expect(plain).not.toHaveAttribute("data-strike");
   },
-};
+});
 
-export const DoneLabelIsReadableInLightAndDark: Story = {
+export const DoneLabelIsReadableInLightAndDark = meta.story({
   render: () => (
     <div style={{ display: "grid" }}>
       {(["light", "dark"] as const).map((mode) => (
@@ -265,7 +264,7 @@ export const DoneLabelIsReadableInLightAndDark: Story = {
       }
     }
   },
-};
+});
 
 /** The declarations a media query (`reduce`, `forced-colors`) applies to a matching element, read from the stylesheets. */
 function declaredUnder(media: string, el: Element, property: string): string[] {
@@ -283,7 +282,7 @@ function declaredUnder(media: string, el: Element, property: string): string[] {
   return found.filter(Boolean);
 }
 
-export const StrikeSurvivesForcedColoursAndStopsMovingForReducedMotion: Story = {
+export const StrikeSurvivesForcedColoursAndStopsMovingForReducedMotion = meta.story({
   args: { strikeWhenChecked: true, defaultChecked: true, label: "Send invoice" },
   play: async ({ canvasElement }) => {
     const label = part(canvasElement, "label");
@@ -296,9 +295,9 @@ export const StrikeSurvivesForcedColoursAndStopsMovingForReducedMotion: Story = 
     await expect(getComputedStyle(label).transitionProperty).toBe("color");
     await expect(declaredUnder("prefers-reduced-motion", label, "transition")).toContain("none");
   },
-};
+});
 
-export const StrikeIsStableUnderHostileHost: Story = {
+export const StrikeIsStableUnderHostileHost = meta.story({
   args: { strikeWhenChecked: true, defaultChecked: true, label: "Pay rent", description: "Due Friday" },
   play: async ({ canvasElement }) => {
     await settled(canvasElement);
@@ -313,9 +312,9 @@ export const StrikeIsStableUnderHostileHost: Story = {
     const description = computeUnderHostileHost(canvasElement, ".cy-choice-description", ["color"]);
     await expect(description.hostile).toEqual(description.clean);
   },
-};
+});
 
-export const DoneTokensRestyleTheStrike: Story = {
+export const DoneTokensRestyleTheStrike = meta.story({
   args: { strikeWhenChecked: true, defaultChecked: true, label: "File taxes", description: "By the 31st" },
   render: (args) => (
     <div
@@ -336,9 +335,9 @@ export const DoneTokensRestyleTheStrike: Story = {
     ]).toEqual(["line-through", [0, 110, 0], 3]);
     await expect(rgb(getComputedStyle(part(canvasElement, "description")).color)).toEqual([0, 110, 0]);
   },
-};
+});
 
-export const ShiftClickAndRovingTabIndex: Story = {
+export const ShiftClickAndRovingTabIndex = meta.story({
   render: (args) => (
     <div>
       <Checkbox {...args} label="Row 1" tabIndex={-1} />
@@ -365,7 +364,7 @@ export const ShiftClickAndRovingTabIndex: Story = {
     await userEvent.keyboard("{/Shift}");
     await expect(shift()).toEqual([false, true]);
   },
-};
+});
 
 const page = (n: number) => (
   <span data-testid={`page-${n}`} style={{ display: "grid", placeItems: "center", blockSize: 120 }}>
@@ -375,7 +374,7 @@ const page = (n: number) => (
 const cardOf = (box: HTMLElement) => box.closest(".cy-choice") as HTMLElement;
 
 /** `variant="card"`: a grid of pages to tick. The whole card, picture included, ticks; Shift still reads on the event. */
-export const CardsTickByPicture: Story = {
+export const CardsTickByPicture = meta.story({
   tags: ["visual"],
   render: (args) => (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 10rem)", gap: 12 }}>
@@ -432,10 +431,10 @@ export const CardsTickByPicture: Story = {
     await userEvent.keyboard(" ");
     await expect(second).toBeChecked();
   },
-};
+});
 
 /** A card without a picture keeps its box beside nothing: it sits above the label, in the flow. */
-export const CardWithoutPicture: Story = {
+export const CardWithoutPicture = meta.story({
   args: { variant: "card", label: "Include the cover" },
   render: (args) => (
     <div style={{ inlineSize: "10rem" }}>
@@ -450,9 +449,9 @@ export const CardWithoutPicture: Story = {
     await userEvent.click(canvas.getByText("Include the cover"));
     await expect(input).toBeChecked();
   },
-};
+});
 
-export const CardTapOnTouch: Story = {
+export const CardTapOnTouch = meta.story({
   tags: ["touch", "!dev"],
   render: (args) => (
     <div style={{ inlineSize: "10rem" }}>
@@ -465,4 +464,4 @@ export const CardTapOnTouch: Story = {
     await expect(input).toBeChecked();
     await expect(cardOf(input).getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
   },
-};
+});

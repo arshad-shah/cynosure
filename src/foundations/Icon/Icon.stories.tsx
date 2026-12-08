@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import * as brands from "../../brands/index.js";
 import * as icons from "../../icons/index.js";
 import type { IconData } from "../../icons/types.js";
@@ -13,7 +13,7 @@ const all = Object.values(icons).filter(
 );
 
 const mapping = Object.fromEntries(all.map((i) => [i.name, i]));
-const meta = {
+const meta = preview.meta({
   title: "Foundations/Icon",
   component: Icon,
   args: { icon: icons.search, size: "lg", tone: "inherit" },
@@ -28,11 +28,9 @@ const meta = {
     label: { control: "text" },
     flipRtl: { control: "boolean" },
   },
-} satisfies Meta<typeof Icon>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const Gallery: Story = {
+export const Gallery = meta.story({
   parameters: { layout: "fullscreen" },
   render: () => (
     <div style={{ display: "grid", gap: 28, maxWidth: 1080 }}>
@@ -111,26 +109,26 @@ export const Gallery: Story = {
       await expect((svg as SVGGraphicsElement).getBBox().width).toBeGreaterThan(0);
     }
   },
-};
+});
 
-export const Decorative: Story = {
+export const Decorative = meta.story({
   play: async ({ canvasElement }) => {
     const svg = canvasElement.querySelector("svg.cy-icon") as SVGElement;
     await expect(svg.getAttribute("aria-hidden")).toBe("true");
     await expect(svg.getAttribute("role")).toBeNull();
     await expect(svg.getAttribute("focusable")).toBe("false");
   },
-};
+});
 
-export const Labelled: Story = {
+export const Labelled = meta.story({
   args: { label: "Search" },
   play: async ({ canvas }) => {
     const img = canvas.getByRole("img", { name: "Search" });
     await expect(img.getAttribute("aria-hidden")).toBeNull();
   },
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => (
     <div style={{ display: "flex", gap: 16, alignItems: "end" }}>
       {(["sm", "md", "lg", 32] as const).map((s) => (
@@ -144,9 +142,9 @@ export const Sizes: Story = {
     );
     await expect(widths).toEqual([14, 16, 20, 32]);
   },
-};
+});
 
-export const MotionOnActive: Story = {
+export const MotionOnActive = meta.story({
   render: () => (
     <div className="cy-motion-trigger" data-active="" data-testid="trigger">
       <Icon icon={icons.trash} size="lg" />
@@ -156,9 +154,9 @@ export const MotionOnActive: Story = {
     const part = canvasElement.querySelector(".cy-icon-animate") as SVGElement;
     await expect(getComputedStyle(part).animationName).not.toBe("none");
   },
-};
+});
 
-export const ReducedMotion: Story = {
+export const ReducedMotion = meta.story({
   render: () => (
     <CynosureTheme theme={createTheme({ motion: "reduced" })}>
       <div className="cy-motion-trigger" data-active="">
@@ -170,9 +168,9 @@ export const ReducedMotion: Story = {
     const part = canvasElement.querySelector(".cy-icon-animate") as SVGElement;
     await expect(getComputedStyle(part).animationDuration).toBe("0s");
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const { computeUnderHostileHost } = await import("../../test/hostile.js");
     const { clean, hostile } = computeUnderHostileHost(canvasElement, "svg.cy-icon", [
@@ -183,18 +181,18 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});
 
-export const LayoutClassName: Story = {
+export const LayoutClassName = meta.story({
   args: { className: "nav-icon", style: { marginInlineEnd: 6 } },
   play: async ({ canvasElement }) => {
     const svg = canvasElement.querySelector("svg.cy-icon") as SVGElement;
     await expect(svg).toHaveClass("cy-icon", "nav-icon");
     await expect(getComputedStyle(svg).marginInlineEnd).toBe("6px");
   },
-};
+});
 
-export const TonesAndColour: Story = {
+export const TonesAndColour = meta.story({
   render: () => (
     <div style={{ display: "flex", gap: 12 }}>
       <Icon icon={icons.check} tone="success" size="lg" />
@@ -208,12 +206,12 @@ export const TonesAndColour: Story = {
     await expect(new Set(colours.slice(0, 3)).size).toBe(3);
     await expect(colours[3]).toBe("rgb(0, 128, 0)");
   },
-};
+});
 
 const marks = Object.values(brands) as IconData[];
 
 /** Brand marks from `@arshad-shah/cynosure/brands`: filled, unaltered, in currentColor or their owner's colour. */
-export const BrandMarks: Story = {
+export const BrandMarks = meta.story({
   render: () => (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(7.5rem, 1fr))", gap: 12 }}>
       {marks.map((m) => (
@@ -236,9 +234,9 @@ export const BrandMarks: Story = {
     );
     await expect(canvasElement.querySelectorAll("svg[data-fill]").length).toBe(marks.length);
   },
-};
+});
 
-export const BrandMarksInTextColour: Story = {
+export const BrandMarksInTextColour = meta.story({
   render: () => (
     <p style={{ color: "rgb(10, 20, 30)", display: "flex", gap: 8 }}>
       <Icon icon={brands.github} label="GitHub" />
@@ -249,9 +247,9 @@ export const BrandMarksInTextColour: Story = {
     // Without `color="brand"` a mark follows the text colour (the one-colour version brands allow).
     await expect(getComputedStyle(canvas.getByRole("img", { name: "GitHub" })).color).toBe("rgb(10, 20, 30)");
   },
-};
+});
 
-export const FlipsInRightToLeft: Story = {
+export const FlipsInRightToLeft = meta.story({
   args: { icon: icons.chevronRight, flipRtl: true },
   render: (args) => (
     <div>
@@ -271,4 +269,4 @@ export const FlipsInRightToLeft: Story = {
     await expect(scale("rtl")).toBe("-1 1");
     await expect(scale("plain")).toBe("none");
   },
-};
+});
