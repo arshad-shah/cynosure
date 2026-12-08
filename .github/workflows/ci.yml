@@ -39,19 +39,29 @@ jobs:
           browsers: chromium
       - run: pnpm coverage
 
+  # Each engine's stories in three shards. All ~130 story files run as frames inside one browser page per job, and
+  # with every file in one job the page ran out of memory and crashed ("The firefox page crashed … ran out of memory",
+  # VITEST_BROWSER_CONNECTION_CLOSED) on most runs of 2026-12-08, after every test had passed.
   stories:
-    name: Stories (${{ matrix.browser }})
+    name: Stories (${{ matrix.browser }} ${{ matrix.shard }}/3)
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         browser: [firefox, webkit]
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
         with:
           browsers: ${{ matrix.browser }}
-      - run: pnpm test:stories:${{ matrix.browser }}
+      - run: pnpm css
+      - run: pnpm exec vitest run --project stories --shard=${{ matrix.shard }}/3
+        env:
+          CY_BROWSERS: ${{ matrix.browser }}
+      - run: pnpm exec vitest run --project serial --shard=${{ matrix.shard }}/3
+        env:
+          CY_BROWSERS: ${{ matrix.browser }}
 
   # Screenshots of `visual` stories against the baselines in __screenshots__ (refreshed by visual-baselines.yml).
   visual:
