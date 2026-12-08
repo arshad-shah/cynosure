@@ -27,15 +27,18 @@ pnpm brand:generate
 **Clear space.** Keep 1 cardinal-token unit (≈10% of mark width) of empty space on every side of the mark.
 
 **Minimum sizes.**
+
 - Full mark: 24px
 - Favicon variant: 16px
 
 **Do.**
+
 - Use `cynosure-mark-mono.svg` on non-standard backgrounds — the browser inherits `currentColor`.
 - Use the lockup (`cynosure-lockup.svg`) whenever the mark appears alongside other logos.
 - Use the favicon variant in browser-tab and 16px contexts.
 
 **Don't.**
+
 - Recolor individual tokens.
 - Rotate, skew, outline, or apply drop shadows to the mark.
 - Place the full-color mark on busy photography — use the monochrome variant.

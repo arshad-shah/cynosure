@@ -45,6 +45,7 @@ toast({ id: "export", title: "Exported", tone: "success" });
 ```
 
 The update replaces the toast's options (its timer starts again with the new `duration`) in the same element, so only text that changed is announced. A toast that was closing comes back. `onDismiss` reports `user` for the close button and a swipe, `timeout` for the timer and `programmatic` for `dismiss()`.
+
 - **Keeping clear of fixed UI.** The toasts sit one `--cy-space-6` in from the edges, plus the device's safe area (`env(safe-area-inset-*)`). `offset` adds to that on the edge they sit on, so they stay above a bottom tab bar: `<Toaster offset="56px">`. One value is the distance from the top or bottom edge (whichever `position` names); `{ block, inline }` also sets the distance from the side (`start` or `end`, following the reading direction; both sides for `center`). The same two distances are tokens, for setting them from CSS, for example only on phones. The prop wins over the tokens.
 
   ```css

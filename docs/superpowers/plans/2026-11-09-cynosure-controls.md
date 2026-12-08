@@ -35,6 +35,7 @@
 **Files:** `src/foundations/{LinkBase,InputBase,TextAreaBase,ChoiceBase,HiddenValue}/` (tsx, stories, README) and `src/foundations/field.ts`.
 
 **Interfaces:**
+
 - **`LinkBase`:** `forwardRef<HTMLAnchorElement, AnchorHTMLAttributes>`. Adds `rel="noopener noreferrer"` when `target="_blank"`. Rejects `javascript:` hrefs (renders without `href`).
 - **`InputBase`:** `forwardRef<HTMLInputElement, InputHTMLAttributes & { invalid?: boolean }>`. Maps `invalid` to `aria-invalid`.
 - **`TextAreaBase`:** the same shape for `<textarea>`.
@@ -43,6 +44,7 @@
 - **`useField({ id?, description?, error?, required? })`** returns `{ id, labelId, descriptionId, errorId, describedBy, invalid }`.
 
 **Tests (stories):**
+
 - `LinkBase opens external links safely and drops javascript: hrefs`
 - `InputBase maps invalid to aria-invalid`
 - `ChoiceBase keeps the native input focusable and submits through FormData`
@@ -55,6 +57,7 @@
 **Files:** `src/components/Field/`
 
 **Interfaces:**
+
 - **Props:** `<Field label: ReactNode; description?: ReactNode; error?: ReactNode; required?: boolean; size?: Size; children: (field: FieldRender) => ReactNode | ReactElement>`.
 - **Rendering:** label (with a required marker drawn by CSS, not a glyph), the control, the description, and the error with `role="alert"` (`aria-live` polite).
 - **Shared shape:** `FieldRender` is what `useField` returns. TextField, TextArea, Select and RadioGroup render through `Field`.
@@ -67,6 +70,7 @@
 **Files:** `src/components/TextField/`, `src/components/SearchField/`
 
 **Interfaces:**
+
 - **`TextField`:**
   - Field props plus `value?`, `defaultValue?`, `onChange?(value: string, event)`.
   - Input attributes: `type` (`text | email | url | tel | password | number`), `name`, `placeholder`, `disabled`, `readOnly`, `required`, `maxLength`, `autoComplete`, `inputMode`.
@@ -76,6 +80,7 @@
 - **`SearchField`:** a TextField preset with type `search` semantics (role `searchbox`), the `search` icon at the start, clearable by default, and `onSubmit?(value)` on Enter. It ignores Enter while composing (`isComposing`). Escape clears the field, and a second Escape blurs it.
 
 **Tests:**
+
 - typing calls onChange; controlled and uncontrolled
 - clear button empties, refocuses the input, and is hidden when the field is empty
 - Escape clears in SearchField
@@ -107,10 +112,12 @@
 **Files:** `src/components/Checkbox/`, `src/components/Switch/`
 
 **Interfaces:**
+
 - **`Checkbox`:** `checked?`, `defaultChecked?`, `indeterminate?`, `onChange?(checked)`, `name`, `value`, `required`, `disabled`, `label`, `description?`, `size`, `tone` (default `accent`). Built on `ChoiceBase`. The check mark and dash are Facet `check` and `minus` icons.
 - **`Switch`:** the same props without `indeterminate`. `role="switch"` on the checkbox input. The thumb animates and follows reduced motion.
 
 **Tests:**
+
 - click, Space and label click toggle
 - double click gives exactly two changes
 - holding Space toggles once (`keydown` repeat is ignored)
@@ -142,10 +149,12 @@
 **Files:** `src/overlay/position.ts` (+ unit tests), `src/components/Tooltip/`. Modify `IconButton` to use `Tooltip` and delete its inline tip CSS.
 
 **Interfaces:**
+
 - **`computePosition(anchor: DOMRect, floating: { width; height }, viewport: { width; height }, placement: "top"|"bottom"|"start"|"end", offset: number, dir: "ltr"|"rtl") → { x, y, placement }`:** a pure function with flip and shift. It is unit-tested exhaustively.
 - **`<Tooltip content: ReactNode placement? delay? (300ms) children: ReactElement>`:** clones the trigger with `aria-describedby`, uses `popover="manual"`, opens on hover (after the delay) and on focus-visible, and closes on Escape, blur and pointer leave. It never opens on touch long-press (WCAG 1.4.13: hoverable, dismissible, persistent).
 
 **Tests:**
+
 - unit: flip at each edge, shift inside the viewport, RTL start/end
 - stories: hover shows after the delay; focus shows; Escape hides; the tooltip is hoverable (moving into it keeps it open); `aria-describedby` is wired; it repositions on scroll; it works inside a shadow root
 - IconButton: the existing tooltip stories still pass
@@ -155,6 +164,7 @@
 **Files:** `src/components/Select/`
 
 **Interfaces:**
+
 - **Props:** `<Select label options: { value: string; label: string; description?: string; icon?: IconData; disabled?: boolean }[] value? defaultValue? onChange?(value) placeholder? name? required? disabled? size? variant? labels?: { placeholder; empty }>`.
 - **Structure:** the trigger is `ButtonBase` with `role="combobox"`. The list is a `popover` with `role="listbox"` (`aria-activedescendant`). It submits through `HiddenValue`.
 - **Keyboard (APG select-only combobox):**
@@ -166,6 +176,7 @@
 - **Behaviour:** the active option scrolls into view. On coarse pointers the list grows to 44px rows.
 
 **Tests:**
+
 - open with click, Enter, Space and ArrowDown; select with click and Enter
 - Escape restores focus to the trigger
 - typeahead jumps; disabled options are skipped
@@ -183,6 +194,7 @@
 **Files:** `src/components/Badge/`, `src/components/Kbd/`
 
 **Interfaces:**
+
 - **`Badge`:** `<Badge tone variant? ("soft" | "solid" | "outline") size? icon? children>`. Uppercase mono eyebrow style.
 - **`Kbd`:** `<Kbd keys: string[]>`. Renders key caps joined by thin separators (CSS, not "+" glyphs). The accessible name is "Control plus K".
 
@@ -201,10 +213,12 @@
 **Files:** `src/adapters/vite/index.ts` (+ unit test), `src/fonts/hanken.css`, the Hanken Grotesk variable woff2 (OFL, latin subset) and its `LICENSE`, and the `./fonts/*` export.
 
 **Interfaces:** `cynosure({ theme?: ThemeInput; selector?: string })` returns a Vite plugin that:
+
 - resolves `virtual:cynosure/theme.css` to `themeToCss(createTheme(theme), selector)`
 - resolves `virtual:cynosure/inline` to the CSS string (for shadow roots)
 
 **Tests:**
+
 - unit: the plugin's `resolveId` and `load` return the expected CSS for a given theme
 - an invalid theme fails the build with `CynosureThemeError`
 - the package export map includes `./fonts/*`
@@ -212,6 +226,7 @@
 ### Task 14: Deferred review minors
 
 Fix with tests:
+
 - **M1:** garbage `rgb()` input names the input.
 - **M3:** scale must be finite and between 0.5 and 3.
 - **M4:** radius re-derives after height overrides.
