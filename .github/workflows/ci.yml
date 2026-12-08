@@ -59,7 +59,16 @@ jobs:
       - run: pnpm exec vitest run --project stories --shard=${{ matrix.shard }}/4
         env:
           CY_BROWSERS: ${{ matrix.browser }}
-      - run: pnpm exec vitest run --project serial --shard=${{ matrix.shard }}/4
+      # Serial files run one at a time, each in a fresh browser: a dozen in one Firefox page still ran it out of
+      # memory (2026-12-08), though every file passes on its own.
+      - name: Serial stories, one browser per file
+        run: |
+          files=$(pnpm exec vitest list --project serial --shard=${{ matrix.shard }}/4 --filesOnly | sed -n 's/^\[serial ([a-z]*)\] //p')
+          for f in $files; do
+            echo "::group::$f"
+            pnpm exec vitest run --project serial --passWithNoTests "$f"
+            echo "::endgroup::"
+          done
         env:
           CY_BROWSERS: ${{ matrix.browser }}
 
