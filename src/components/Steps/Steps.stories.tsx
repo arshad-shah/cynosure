@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { contrast } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { CynosureTheme } from "../../theme/CynosureTheme.js";
@@ -14,7 +14,7 @@ const STEPS: StepItem[] = [
   { id: "done", label: "Done" },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Feedback and display/Steps",
   component: Steps,
   args: { steps: STEPS, current: "invite", orientation: "horizontal", size: "md" },
@@ -24,15 +24,13 @@ const meta = {
     size: { control: "inline-radio", options: ["sm", "md", "lg"] },
   },
   decorators: [(Story) => <div style={{ maxWidth: 560 }}>{Story()}</div>],
-} satisfies Meta<typeof Steps>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const box = (el: Element) => el.getBoundingClientRect();
 const markers = (el: Element) => [...el.querySelectorAll(".cy-steps-marker")] as HTMLElement[];
 const lines = (el: Element) => [...el.querySelectorAll(".cy-steps-line")] as HTMLElement[];
 
-export const ShowsWhereThePersonIs: Story = {
+export const ShowsWhereThePersonIs = meta.story({
   tags: ["visual"],
   play: async ({ canvas, canvasElement }) => {
     const list = canvas.getByRole("list", { name: "Progress" });
@@ -55,9 +53,9 @@ export const ShowsWhereThePersonIs: Story = {
     await expect(three).toHaveTextContent("3");
     await expect(four).toHaveTextContent("4");
   },
-};
+});
 
-export const LinesJoinTheMarkers: Story = {
+export const LinesJoinTheMarkers = meta.story({
   play: async ({ canvasElement }) => {
     const ms = markers(canvasElement).map(box);
     const ls = lines(canvasElement);
@@ -77,9 +75,9 @@ export const LinesJoinTheMarkers: Story = {
     await expect(colour(ls[0] as Element)).toBe(colour(ls[1] as Element));
     await expect(colour(ls[1] as Element)).not.toBe(colour(ls[2] as Element));
   },
-};
+});
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: { orientation: "vertical" },
   play: async ({ canvasElement }) => {
     const ms = markers(canvasElement).map(box);
@@ -98,9 +96,9 @@ export const Vertical: Story = {
       await expect(line.width).toBeLessThan(line.height);
     }
   },
-};
+});
 
-export const ChoosingAStep: Story = {
+export const ChoosingAStep = meta.story({
   args: {
     onStepSelect: fn(),
     steps: [...STEPS.slice(0, 3), { id: "done", label: "Done", disabled: true }],
@@ -136,9 +134,9 @@ export const ChoosingAStep: Story = {
       await expect(box(button).width).toBeGreaterThanOrEqual(24);
     }
   },
-};
+});
 
-export const GoingBackUpdatesTheSteps: Story = {
+export const GoingBackUpdatesTheSteps = meta.story({
   render: (args) => {
     function Wizard() {
       const [current, setCurrent] = useState("invite");
@@ -153,9 +151,9 @@ export const GoingBackUpdatesTheSteps: Story = {
     await expect(workspace).toHaveTextContent(", current step");
     await expect(canvas.getByRole("button", { name: /^Invite team/ })).toHaveTextContent(", not started");
   },
-};
+});
 
-export const TouchTargets: Story = {
+export const TouchTargets = meta.story({
   tags: ["touch", "!dev"],
   args: { onStepSelect: fn() },
   play: async ({ args, canvas, userEvent }) => {
@@ -165,9 +163,9 @@ export const TouchTargets: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: done });
     await expect(args.onStepSelect).toHaveBeenCalledWith("done");
   },
-};
+});
 
-export const ErrorsAndOverrides: Story = {
+export const ErrorsAndOverrides = meta.story({
   args: {
     current: "workspace",
     steps: [
@@ -189,9 +187,9 @@ export const ErrorsAndOverrides: Story = {
       getComputedStyle(current as Element).borderTopColor,
     );
   },
-};
+});
 
-export const LabelsOverride: Story = {
+export const LabelsOverride = meta.story({
   args: {
     labels: {
       list: "Fortschritt",
@@ -208,9 +206,9 @@ export const LabelsOverride: Story = {
     await expect(items[2]).toHaveTextContent(", aktueller Schritt");
     await expect(items[3]).toHaveTextContent(", offen");
   },
-};
+});
 
-export const FollowsTheTextDirection: Story = {
+export const FollowsTheTextDirection = meta.story({
   render: (args) => (
     <div dir="rtl">
       <Steps {...args} />
@@ -223,9 +221,9 @@ export const FollowsTheTextDirection: Story = {
     await expect(line.right).toBeLessThan(first?.left as number);
     await expect(line.left).toBeGreaterThan(second?.right as number);
   },
-};
+});
 
-export const ReadableInLightAndDark: Story = {
+export const ReadableInLightAndDark = meta.story({
   render: (args) => (
     <Stack gap="4">
       {(["light", "dark"] as const).map((mode) => (
@@ -252,9 +250,9 @@ export const ReadableInLightAndDark: Story = {
       }
     }
   },
-};
+});
 
-export const DefaultsAndBadInput: Story = {
+export const DefaultsAndBadInput = meta.story({
   render: () => (
     <Stack gap="6">
       <Steps steps={STEPS} current="nowhere" className="unknown" />
@@ -270,9 +268,9 @@ export const DefaultsAndBadInput: Story = {
     await expect(unknown.querySelector("[aria-current]")).toBeNull();
     await expect((canvasElement.querySelector(".empty") as HTMLElement).children).toHaveLength(0);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { onStepSelect: fn() },
   play: async ({ canvasElement }) => {
     const props = [
@@ -290,9 +288,9 @@ export const StableUnderHostileHost: Story = {
       await expect(hostile).toEqual(clean);
     }
   },
-};
+});
 
-export const NumberedHowTo: Story = {
+export const NumberedHowTo = meta.story({
   args: {
     current: undefined,
     orientation: "vertical",
@@ -322,11 +320,11 @@ export const NumberedHowTo: Story = {
     // Still read-only, and the list's name can be replaced.
     await expect(canvas.queryAllByRole("button")).toHaveLength(0);
   },
-};
+});
 
-export const HowToWithAnOwnName: Story = {
+export const HowToWithAnOwnName = meta.story({
   args: { current: undefined, labels: { list: "How to install" } },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("list", { name: "How to install" })).toBeInTheDocument();
   },
-};
+});

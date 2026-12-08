@@ -1,16 +1,14 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { TextAreaBase } from "./TextAreaBase.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Foundations/TextAreaBase",
   component: TextAreaBase,
   args: { "aria-label": "Notes" },
-} satisfies Meta<typeof TextAreaBase>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const AcceptsTextAndInvalid: Story = {
+export const AcceptsTextAndInvalid = meta.story({
   args: { invalid: true },
   play: async ({ canvas, userEvent }) => {
     const area = canvas.getByRole("textbox", { name: "Notes" });
@@ -18,4 +16,4 @@ export const AcceptsTextAndInvalid: Story = {
     await expect(area).toHaveValue("line one\nline two");
     await expect(area).toHaveAttribute("aria-invalid", "true");
   },
-};
+});

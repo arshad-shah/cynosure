@@ -178,31 +178,71 @@ describe("cy check", () => {
     write(root, "src/components/Button/part.css", ".cy-probe-part { display: block; font-size: inherit; }\n");
     expect(rules(root)).not.toContain("inherit-chain");
   });
+  /** A story file in the CSF Next format: `meta` from the preview, each story from `meta.story`. */
+  const csfNext = (metaExtra: string, stories: string) =>
+    `import preview from "../../../.storybook/preview";\n\nconst meta = preview.meta({ title: "T"${metaExtra} });\n\n${stories}`;
   it("touch-hidden: a touch story must also be tagged !dev", () => {
     const root = sandbox();
     write(
       root,
       "src/components/Button/T.stories.tsx",
-      'export const T = { tags: ["touch"], play: async () => {} };\n',
+      csfNext("", 'export const T = meta.story({ tags: ["touch"], play: async () => {} });\n'),
     );
     expect(rules(root)).toContain("touch-hidden");
     write(
       root,
       "src/components/Button/T.stories.tsx",
-      'export const T = { tags: ["touch", "!dev"], play: async () => {} };\n',
+      csfNext("", 'export const T = meta.story({ tags: ["touch", "!dev"], play: async () => {} });\n'),
     );
     expect(rules(root)).not.toContain("touch-hidden");
   });
   it("serial-stories: a story file acting on the whole page is tagged serial in its meta", () => {
     const root = sandbox();
-    const story = (tags: string) =>
-      `const meta = { title: "T"${tags} } satisfies Meta;\nexport default meta;\nexport const T = { play: async () => { await emulateMedia({ reducedMotion: "reduce" }); } };\n`;
+    const play = 'play: async () => { await emulateMedia({ reducedMotion: "reduce" }); }';
+    const story = (tags: string, storyTags = "") =>
+      csfNext(tags, `export const T = meta.story({ ${storyTags}${play} });\n`);
     write(root, "src/components/Button/T.stories.tsx", story(""));
     expect(rules(root)).toContain("serial-stories");
     write(root, "src/components/Button/T.stories.tsx", story(', tags: ["!dev"]'));
     expect(rules(root)).toContain("serial-stories");
+    // A story's own tag is not enough: the whole file runs in the serial project.
+    write(root, "src/components/Button/T.stories.tsx", story(', tags: ["!dev"]', 'tags: ["serial"], '));
+    expect(rules(root)).toContain("serial-stories");
     write(root, "src/components/Button/T.stories.tsx", story(', tags: ["!dev", "serial"]'));
     expect(rules(root)).not.toContain("serial-stories");
+  });
+  it.each([
+    [
+      "a CSF 3 meta object with a default export",
+      'const meta = { title: "T" } satisfies Meta;\nexport default meta;\nexport const T = { play: async () => {} };\n',
+    ],
+    ["a story that is a plain object", csfNext("", "export const T = { play: async () => {} };\n")],
+    [
+      "a default export beside the factories",
+      csfNext("", "export const T = meta.story({ play: async () => {} });\nexport default meta;\n"),
+    ],
+    [
+      "a meta that does not come from the preview",
+      'import { definePreview } from "@storybook/react-vite";\nconst meta = definePreview({}).meta({ title: "T" });\nexport const T = meta.story({});\n',
+    ],
+  ])("csf-next: flags %s", (_, text) => {
+    const root = sandbox();
+    write(root, "src/components/Button/T.stories.tsx", text);
+    expect(check(root).find((v) => v.rule === "csf-next")).toMatchObject({
+      file: "src/components/Button/T.stories.tsx",
+    });
+  });
+  it("csf-next: passes stories built from the preview's meta, helper-built ones included", () => {
+    const root = sandbox();
+    write(
+      root,
+      "src/components/Button/T.stories.tsx",
+      csfNext(
+        "",
+        "const helper = () => ({ play: async () => {} });\nexport const A = meta.story({});\nexport const B = meta.story(helper());\n",
+      ),
+    );
+    expect(rules(root)).not.toContain("csf-next");
   });
   it("flags title= attributes", () => {
     const root = sandbox();
@@ -355,6 +395,10 @@ describe("cy new component", () => {
     expect(
       readFileSync(join(root, "src/components/ScaffoldProbe/ScaffoldProbe.stories.tsx"), "utf8"),
     ).toContain('title: "Components/Controls/ScaffoldProbe"');
+    // CSF Next: the meta comes from the preview and each story from the meta.
+    expect(
+      readFileSync(join(root, "src/components/ScaffoldProbe/ScaffoldProbe.stories.tsx"), "utf8"),
+    ).toMatch(/const meta = preview\.meta\(\{[\s\S]*export const Default = meta\.story\(\{/);
     expect(readFileSync(join(root, "README.md"), "utf8")).toMatch(
       /\*\*Controls:\*\* [^\n]*, ScaffoldProbe\.\n/,
     );

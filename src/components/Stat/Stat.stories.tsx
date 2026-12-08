@@ -1,13 +1,13 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { CSSProperties } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { arrowDown, arrowUp, minus, users } from "../../icons/index.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { ROOT_ATTRIBUTES, rootAttributesStory } from "../../test/root-attributes.js";
 import { Grid } from "../Grid/Grid.js";
 import { Stat } from "./Stat.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Feedback and display/Stat",
   component: Stat,
   args: {
@@ -40,9 +40,7 @@ const meta = {
       <Stat {...args} />
     </div>
   ),
-} satisfies Meta<typeof Stat>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const box = (el: Element) => el.getBoundingClientRect();
 const css = (el: Element) => getComputedStyle(el);
@@ -50,7 +48,7 @@ const stats = (root: Element) => [...root.querySelectorAll(".cy-stat")] as HTMLE
 /** What a screen reader says for the delta: the visible figure is hidden, the sentence is spoken. */
 const spoken = (delta: Element) => (delta.querySelector(".cy-visually-hidden") as Element).textContent;
 
-export const Default: Story = {
+export const Default = meta.story({
   tags: ["visual"],
   args: { className: "mine", style: { marginInlineStart: 8 } },
   play: async ({ canvas, canvasElement }) => {
@@ -82,9 +80,9 @@ export const Default: Story = {
     await expect(root).toHaveClass("cy-card", "cy-stat", "mine");
     await expect(css(root).marginInlineStart).toBe("8px");
   },
-};
+});
 
-export const UnitAfterTheValue: Story = {
+export const UnitAfterTheValue = meta.story({
   args: { label: "p95 latency", value: "184", unit: "ms", delta: undefined, description: undefined },
   play: async ({ canvas }) => {
     const value = canvas.getByRole("definition");
@@ -97,9 +95,9 @@ export const UnitAfterTheValue: Story = {
     // Only one definition: no delta or description was given.
     await expect(canvas.getAllByRole("definition")).toHaveLength(1);
   },
-};
+});
 
-export const DeltaDirectionToneAndArrow: Story = {
+export const DeltaDirectionToneAndArrow = meta.story({
   render: () => (
     <Grid columns={3}>
       <Stat label="Sign-ups" value="1,204" delta={{ value: "+12%" }} />
@@ -152,9 +150,9 @@ export const DeltaDirectionToneAndArrow: Story = {
     await expect(css(goodDown).color).toBe(css(up).color);
     await expect(css(badUp).color).toBe(css(down).color);
   },
-};
+});
 
-export const DeltaWordsCanBeTranslated: Story = {
+export const DeltaWordsCanBeTranslated = meta.story({
   args: {
     label: "Chiffre d'affaires",
     value: "12 400 €",
@@ -172,11 +170,11 @@ export const DeltaWordsCanBeTranslated: Story = {
     // The given word replaces the English one; a direction without a translation keeps English.
     await expect(deltas.map(spoken)).toEqual(["en hausse de 12 %", "down 3 %"]);
   },
-};
+});
 
 const followed = fn();
 
-export const WholeStatIsALink: Story = {
+export const WholeStatIsALink = meta.story({
   args: {
     icon: users,
     href: "#revenue",
@@ -204,17 +202,17 @@ export const WholeStatIsALink: Story = {
     await expect(followed).toHaveBeenCalledTimes(2);
     await expect(followed).toHaveBeenCalledWith("#revenue");
   },
-};
+});
 
-export const UnsafeLinkIsNotFollowed: Story = {
+export const UnsafeLinkIsNotFollowed = meta.story({
   args: { href: "javascript:alert(1)" },
   play: async ({ canvasElement }) => {
     // Through Card and LinkBase: an unsafe scheme is never put on the link.
     await expect(canvasElement.querySelector(".cy-stat")?.hasAttribute("href")).toBe(false);
   },
-};
+});
 
-export const ListOfStats: Story = {
+export const ListOfStats = meta.story({
   render: () => (
     <Grid as="ul" columns={3}>
       <Stat as="li" label="Visitors" value="18,204" />
@@ -236,16 +234,16 @@ export const ListOfStats: Story = {
     // The linked item lines up with the others.
     await expect(box(items[1] as Element).height).toBeCloseTo(box(items[0] as Element).height, 0);
   },
-};
+});
 
-export const ElementForAStaticStat: Story = {
+export const ElementForAStaticStat = meta.story({
   args: { as: "article" },
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector("article.cy-stat")).not.toBeNull();
   },
-};
+});
 
-export const IconAndAlignment: Story = {
+export const IconAndAlignment = meta.story({
   tags: ["visual"],
   render: () => (
     <div style={{ display: "grid", gap: 12, inlineSize: 280 }}>
@@ -273,9 +271,9 @@ export const IconAndAlignment: Story = {
     await expect(tile(center)).toHaveAttribute("data-tone", "success");
     await expect(tile(start)).toHaveAttribute("data-tone", "accent");
   },
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   tags: ["visual"],
   render: () => (
     <div style={{ display: "grid", gap: 12, inlineSize: 280 }}>
@@ -317,9 +315,9 @@ export const Sizes: Story = {
     await expect(themed.map((s) => s.fontSize)).toEqual(["10px", "20px", "30px"]);
     await expect(themed[0]?.fontWeight).toBe("300");
   },
-};
+});
 
-export const TapFollowsTheLink: Story = {
+export const TapFollowsTheLink = meta.story({
   tags: ["touch", "!dev"],
   args: { href: "#revenue", onClick: fn((event) => event.preventDefault()) },
   play: async ({ canvas, args }) => {
@@ -329,9 +327,9 @@ export const TapFollowsTheLink: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: link });
     await expect(args.onClick).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { icon: users, unit: "GBP", href: "#x", onClick: (event) => event.preventDefault() },
   play: async ({ canvasElement }) => {
     const parts: [selector: string, props: string[]][] = [
@@ -355,9 +353,11 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});
 
-export const PassesIdDataAndRef: Story = rootAttributesStory<HTMLElement>(
-  (ref) => <Stat ref={ref} {...ROOT_ATTRIBUTES} label="Users" value="1,204" />,
-  "cy-stat",
+export const PassesIdDataAndRef = meta.story(
+  rootAttributesStory<HTMLElement>(
+    (ref) => <Stat ref={ref} {...ROOT_ATTRIBUTES} label="Users" value="1,204" />,
+    "cy-stat",
+  ),
 );

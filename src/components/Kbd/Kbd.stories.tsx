@@ -1,19 +1,17 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { ROOT_ATTRIBUTES, rootAttributesStory } from "../../test/root-attributes.js";
 import { Kbd } from "./Kbd.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Feedback and display/Kbd",
   component: Kbd,
   args: { keys: ["Ctrl", "K"], size: "md" },
   argTypes: { size: { control: "inline-radio", options: ["sm", "md", "lg"] }, keys: { control: "object" } },
-} satisfies Meta<typeof Kbd>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const ReadsAsAKeyCombination: Story = {
+export const ReadsAsAKeyCombination = meta.story({
   tags: ["visual"],
   play: async ({ canvasElement }) => {
     const kbd = canvasElement.querySelector(".cy-kbd") as HTMLElement;
@@ -21,18 +19,18 @@ export const ReadsAsAKeyCombination: Story = {
     await expect(kbd.querySelector(".cy-visually-hidden")).toHaveTextContent("Control plus K");
     await expect(kbd.textContent).not.toContain("+");
   },
-};
+});
 
-export const SpeaksSymbolNames: Story = {
+export const SpeaksSymbolNames = meta.story({
   args: { keys: ["Cmd", "Shift", "Enter"] },
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector(".cy-visually-hidden")).toHaveTextContent(
       "Command plus Shift plus Enter",
     );
   },
-};
+});
 
-export const AShortcutForThisPlatform: Story = {
+export const AShortcutForThisPlatform = meta.story({
   args: { keys: "mod+shift+k" },
   play: async ({ canvasElement }) => {
     const kbd = canvasElement.querySelector(".cy-kbd") as HTMLElement;
@@ -44,25 +42,25 @@ export const AShortcutForThisPlatform: Story = {
     );
     await expect(kbd).toBeVisible();
   },
-};
+});
 
-export const ShortcutsHideOnTouchScreens: Story = {
+export const ShortcutsHideOnTouchScreens = meta.story({
   tags: ["touch", "!dev"],
   args: { keys: "mod+k" },
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector(".cy-kbd")).not.toBeVisible();
   },
-};
+});
 
-export const KeyListsStayOnTouchScreens: Story = {
+export const KeyListsStayOnTouchScreens = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvasElement }) => {
     // Keys given as a list are content (a help page), not a hint: they stay.
     await expect(canvasElement.querySelector(".cy-kbd")).toBeVisible();
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const { clean, hostile } = computeUnderHostileHost(canvasElement, ".cy-kbd-key", [
       "font-size",
@@ -73,9 +71,11 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});
 
-export const PassesIdDataAndRef: Story = rootAttributesStory<HTMLElement>(
-  (ref) => <Kbd ref={ref} {...ROOT_ATTRIBUTES} keys={["Ctrl", "K"]} />,
-  "cy-kbd",
+export const PassesIdDataAndRef = meta.story(
+  rootAttributesStory<HTMLElement>(
+    (ref) => <Kbd ref={ref} {...ROOT_ATTRIBUTES} keys={["Ctrl", "K"]} />,
+    "cy-kbd",
+  ),
 );

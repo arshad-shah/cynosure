@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { blockingStory } from "../../test/blocking.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { BREAKPOINT_NAMES, expectVisibilityFollowsTheWindow } from "../../test/visibility.js";
@@ -11,7 +11,7 @@ import { GRID_BREAKPOINTS, Grid, type GridBreakpoint, GridItem } from "./Grid.js
 
 const SPACES = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/Grid",
   component: Grid,
   args: { columns: 3, gap: "4", as: "div" },
@@ -36,9 +36,7 @@ const meta = {
       {cells(6)}
     </Grid>
   ),
-} satisfies Meta<typeof Grid>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 function cells(n: number, tag?: "li"): ReactNode[] {
   return Array.from({ length: n }, (_, i) =>
@@ -61,7 +59,7 @@ const columnsOf = (grid: Element) => {
 };
 const fitsWidth = (grid: HTMLElement) => grid.scrollWidth <= grid.clientWidth;
 
-export const FixedColumns: Story = {
+export const FixedColumns = meta.story({
   tags: ["visual"],
   play: async ({ canvas }) => {
     const grid = canvas.getByTestId("grid");
@@ -73,9 +71,9 @@ export const FixedColumns: Story = {
     await expect(d?.top).toBeGreaterThan(a?.bottom as number);
     await expect(d?.left).toBeCloseTo(a?.left as number, 0);
   },
-};
+});
 
-export const FitsAsManyAsTheWidthAllows: Story = {
+export const FitsAsManyAsTheWidthAllows = meta.story({
   args: { columns: undefined, minItemWidth: "150px" },
   render: (args) => (
     <div className="frame" style={{ inlineSize: 700 }}>
@@ -98,9 +96,9 @@ export const FitsAsManyAsTheWidthAllows: Story = {
     await expect(box(items(grid)[0] as Element).width).toBeCloseTo(100, 0);
     await expect(fitsWidth(grid)).toBe(true);
   },
-};
+});
 
-export const ColumnsCapTheFit: Story = {
+export const ColumnsCapTheFit = meta.story({
   args: { columns: 2, minItemWidth: "80px" },
   render: (args) => (
     <div className="frame" style={{ inlineSize: 700 }}>
@@ -116,9 +114,9 @@ export const ColumnsCapTheFit: Story = {
     (canvasElement.querySelector(".frame") as HTMLElement).style.inlineSize = "120px";
     await waitFor(() => expect(columnsOf(grid)).toBe(1));
   },
-};
+});
 
-export const ItemsSpanColumnsAndRows: Story = {
+export const ItemsSpanColumnsAndRows = meta.story({
   render: () => (
     <Grid columns={3} data-testid="grid">
       <GridItem span={2} data-testid="wide">
@@ -148,9 +146,9 @@ export const ItemsSpanColumnsAndRows: Story = {
     await expect(box(canvas.getByTestId("too-wide")).width).toBeCloseTo(box(grid).width, 0);
     await expect(fitsWidth(grid)).toBe(true);
   },
-};
+});
 
-export const NestedGridsKeepTheirOwnColumns: Story = {
+export const NestedGridsKeepTheirOwnColumns = meta.story({
   render: () => (
     <Grid columns={2} data-testid="outer">
       <GridItem span={2}>
@@ -168,9 +166,9 @@ export const NestedGridsKeepTheirOwnColumns: Story = {
     await expect(columnsOf(canvas.getByTestId("inner"))).toBe(1);
     await expect(getComputedStyle(canvas.getByTestId("inner")).columnGap).toBe("4px");
   },
-};
+});
 
-export const ListsKeepTheirSemantics: Story = {
+export const ListsKeepTheirSemantics = meta.story({
   args: { as: "ul", columns: 2 },
   render: (args) => (
     <Grid {...args} data-testid="grid">
@@ -185,9 +183,9 @@ export const ListsKeepTheirSemantics: Story = {
     await expect(getComputedStyle(list).paddingInlineStart).toBe("0px");
     await expect(columnsOf(list)).toBe(2);
   },
-};
+});
 
-export const SeparateRowGapAndAlignment: Story = {
+export const SeparateRowGapAndAlignment = meta.story({
   args: { gap: "2", rowGap: "8", align: "start" },
   render: (args) => (
     <Grid {...args} data-testid="grid">
@@ -209,9 +207,9 @@ export const SeparateRowGapAndAlignment: Story = {
     // align="start": items keep their own height instead of stretching to the row.
     await expect(first?.height).toBeLessThan(second?.height as number);
   },
-};
+});
 
-export const FollowsTheTextDirection: Story = {
+export const FollowsTheTextDirection = meta.story({
   render: (args) => (
     <div dir="rtl">
       <Grid {...args} data-testid="grid">
@@ -223,9 +221,9 @@ export const FollowsTheTextDirection: Story = {
     const [first, second] = items(canvas.getByTestId("grid")).map(box);
     await expect(first?.left).toBeGreaterThan(second?.left as number);
   },
-};
+});
 
-export const DefaultsAndBadInput: Story = {
+export const DefaultsAndBadInput = meta.story({
   render: () => (
     <>
       <Grid data-testid="plain" className="host-grid">
@@ -256,9 +254,9 @@ export const DefaultsAndBadInput: Story = {
     // Fractions round down; a zero span takes one column.
     await expect(columnsOf(canvas.getByTestId("fraction"))).toBe(2);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   render: () => (
     <Grid columns={2}>
       <GridItem span={2}>
@@ -281,7 +279,7 @@ export const StableUnderHostileHost: Story = {
       await expect(hostile).toEqual(clean);
     }
   },
-};
+});
 
 /** A breakpoint of the scale in px, at the page's root font size. */
 const px = (name: GridBreakpoint) =>
@@ -309,7 +307,7 @@ async function expectColumnsAt(frame: HTMLElement, grid: HTMLElement, width: num
   await expect(overflowOf(grid), `items poke out of a ${width}px grid`).toBeLessThan(0.5);
 }
 
-export const ColumnsPerBreakpoint: Story = {
+export const ColumnsPerBreakpoint = meta.story({
   args: { columns: { base: 1, sm: 2, lg: 4 } },
   render: (args) => (
     <div className="frame" style={{ inlineSize: 320 }}>
@@ -342,12 +340,12 @@ export const ColumnsPerBreakpoint: Story = {
     // And back down again.
     await expectColumnsAt(frame, grid, 320, 1);
   },
-};
+});
 
 /** Twelve items with almost no width of their own, so that only the grid decides how wide they are. */
 const numbers = Array.from({ length: 12 }, (_, i) => <div key={`n-${i + 1}`}>{i + 1}</div>);
 
-export const EveryBreakpointAndEveryCount: Story = {
+export const EveryBreakpointAndEveryCount = meta.story({
   render: () => (
     <div className="frame" style={{ inlineSize: 300 }}>
       <Grid columns={{ base: 2, sm: 3, md: 5, lg: 7, xl: 12 }} gap="5" data-testid="grid">
@@ -377,9 +375,9 @@ export const EveryBreakpointAndEveryCount: Story = {
         await expect(`${width}px: ${itemsInside(odd)}`).toBe(`${width}px: true`);
       }
   },
-};
+});
 
-export const SpansClampToTheColumnsAtEachWidth: Story = {
+export const SpansClampToTheColumnsAtEachWidth = meta.story({
   render: () => (
     <div className="frame" style={{ inlineSize: 300 }}>
       <Grid columns={{ base: 1, sm: 2, lg: 4 }} data-testid="grid">
@@ -419,9 +417,9 @@ export const SpansClampToTheColumnsAtEachWidth: Story = {
     await expect(widthOf("full")).toBeCloseTo(px("lg"), 0);
     await expect(fitsWidth(grid)).toBe(true);
   },
-};
+});
 
-export const BreakpointsWithMinItemWidth: Story = {
+export const BreakpointsWithMinItemWidth = meta.story({
   render: () => (
     <div className="frame" style={{ inlineSize: 300 }}>
       <Grid columns={{ base: 2, md: 6 }} minItemWidth="200px" data-testid="grid">
@@ -443,9 +441,9 @@ export const BreakpointsWithMinItemWidth: Story = {
     await expectColumnsAt(frame, grid, 1300, 6);
     await expectColumnsAt(frame, grid, 2000, 6);
   },
-};
+});
 
-export const BreakpointsMeasureInsideThePadding: Story = {
+export const BreakpointsMeasureInsideThePadding = meta.story({
   render: () => (
     <div className="frame" style={{ inlineSize: 300 }}>
       <Grid columns={{ base: 1, sm: 2 }} padding="6" data-testid="grid">
@@ -464,9 +462,9 @@ export const BreakpointsMeasureInsideThePadding: Story = {
     await expect((first?.left as number) - box(grid).left).toBeCloseTo(16, 0);
     await expect(first?.width).toBeCloseTo((px("sm") - 8) / 2, 0);
   },
-};
+});
 
-export const NestedBreakpointGridsKeepTheirOwnColumns: Story = {
+export const NestedBreakpointGridsKeepTheirOwnColumns = meta.story({
   render: () => (
     <div className="frame" style={{ inlineSize: 1000 }}>
       <Grid columns={{ base: 1, lg: 2 }} data-testid="outer">
@@ -519,9 +517,9 @@ export const NestedBreakpointGridsKeepTheirOwnColumns: Story = {
     for (const id of ["outer", "inner", "fixed", "plain"])
       await expect(fitsWidth(canvas.getByTestId(id))).toBe(true);
   },
-};
+});
 
-export const ServerMarkupNeedsNoScript: Story = {
+export const ServerMarkupNeedsNoScript = meta.story({
   render: () => <div className="frame" style={{ inlineSize: 1000 }} />,
   play: async ({ canvasElement }) => {
     const frame = canvasElement.querySelector(".frame") as HTMLElement;
@@ -542,9 +540,9 @@ export const ServerMarkupNeedsNoScript: Story = {
     await expect(columnsOf(grid)).toBe(1);
     await expect(box(items(grid)[0] as Element).width).toBeCloseTo(400 - 16, 0);
   },
-};
+});
 
-export const BreakpointDefaultsAndBadInput: Story = {
+export const BreakpointDefaultsAndBadInput = meta.story({
   render: () => (
     <div className="frame" style={{ inlineSize: 800 }}>
       <Grid columns={{}} data-testid="empty">
@@ -574,9 +572,9 @@ export const BreakpointDefaultsAndBadInput: Story = {
     await at(600, { empty: 1, "no-base": 1, nonsense: 1, gaps: 3 });
     await at(1000, { empty: 1, "no-base": 3, nonsense: 2, gaps: 3 });
   },
-};
+});
 
-export const PaddingUsesSpaceTokens: Story = {
+export const PaddingUsesSpaceTokens = meta.story({
   render: () => (
     <div className="frame" style={{ inlineSize: 400 }}>
       <Grid columns={2} padding="6" data-testid="all">
@@ -607,9 +605,9 @@ export const PaddingUsesSpaceTokens: Story = {
     await expect(paddingOf(canvas.getByTestId("nested"))).toEqual(["0px", "0px", "0px", "0px"]);
     await expect(canvas.getByTestId("nested").getAttribute("style")).not.toContain("pad");
   },
-};
+});
 
-export const BreakpointGridStableUnderHostileHost: Story = {
+export const BreakpointGridStableUnderHostileHost = meta.story({
   render: () => (
     <div style={{ inlineSize: 2000 }}>
       <Grid columns={{ base: 1, sm: 2, xl: 3 }} padding="5">
@@ -640,9 +638,9 @@ export const BreakpointGridStableUnderHostileHost: Story = {
       getComputedStyle(canvasElement.querySelector(".cy-grid") as Element).gridTemplateColumns.split(" "),
     ).toHaveLength(3);
   },
-};
+});
 
-export const UnequalColumns: Story = {
+export const UnequalColumns = meta.story({
   args: { columns: "2fr 1fr", gap: "4" },
   render: (args) => (
     <div className="frame" style={{ inlineSize: 608 }}>
@@ -660,9 +658,9 @@ export const UnequalColumns: Story = {
     await expect(b?.width).toBeCloseTo(200, 0);
     await expect(itemsInside(grid)).toBe(true);
   },
-};
+});
 
-export const SpanAndOrderPerBreakpoint: Story = {
+export const SpanAndOrderPerBreakpoint = meta.story({
   args: { columns: { base: 1, md: 3 } },
   render: (args) => (
     <div className="frame" style={{ inlineSize: 320 }}>
@@ -702,9 +700,9 @@ export const SpanAndOrderPerBreakpoint: Story = {
     // The reading order is still the source order: only the picture moved.
     await expect(items(grid)[0]).toBe(main);
   },
-};
+});
 
-export const StickyItem: Story = {
+export const StickyItem = meta.story({
   args: { columns: "1fr 2fr" },
   render: (args) => (
     <section
@@ -730,9 +728,9 @@ export const StickyItem: Story = {
     scroller.scrollTop = 500;
     await expect(box(side).top - scroller.getBoundingClientRect().top).toBeCloseTo(16, 0);
   },
-};
+});
 
-export const HidesByTheWindowWidth: Story = {
+export const HidesByTheWindowWidth = meta.story({
   render: () => (
     <div data-testid="root">
       {BREAKPOINT_NAMES.map((bp) => (
@@ -752,13 +750,13 @@ export const HidesByTheWindowWidth: Story = {
     const list = canvasElement.querySelector("#cards") as HTMLElement;
     if (list.checkVisibility()) await expect(canvas.getByRole("list", { name: "Cards" })).toBe(list);
   },
-};
+});
 
 /**
  * A grid as the body of an app shell column: it takes the space the header leaves (`grow`), may be shorter than its
  * cards (`minSize="0"`) and scrolls them (`overflow="auto"`). A wide item scrolls sideways inside its own column.
  */
-export const GrowsAndScrollsInAShell: Story = {
+export const GrowsAndScrollsInAShell = meta.story({
   render: () => (
     <div style={{ blockSize: 240, inlineSize: 480, display: "flex", flexDirection: "column" }}>
       <Card>Header</Card>
@@ -786,9 +784,9 @@ export const GrowsAndScrollsInAShell: Story = {
     await expect(wide.scrollWidth).toBeGreaterThan(wide.clientWidth);
     await expect(getComputedStyle(wide).overflowX).toBe("auto");
   },
-};
+});
 
-export const FillTakesItsParentsSize: Story = {
+export const FillTakesItsParentsSize = meta.story({
   render: () => (
     <div style={{ blockSize: 200, inlineSize: 300 }}>
       <Grid columns={2} fill data-testid="grid">
@@ -800,9 +798,9 @@ export const FillTakesItsParentsSize: Story = {
     const grid = box(canvas.getByTestId("grid"));
     await expect([grid.width, grid.height]).toEqual([300, 200]);
   },
-};
+});
 
-export const PassesHandlersDataAndRef: Story = {
+export const PassesHandlersDataAndRef = meta.story({
   render: () => {
     function Zone() {
       const ref = useRef<HTMLElement>(null);
@@ -848,11 +846,13 @@ export const PassesHandlersDataAndRef: Story = {
     await expect(canvas.getByTestId("log")).toHaveTextContent("enter-pointer,click,enter");
     await expect(zone).toHaveAttribute("data-state", "used");
   },
-};
+});
 
 /** `inert` blocks the region (no focus, no clicks); `disabled` also dims it; clearing them gives it back. */
-export const InertOrDisabledBlocksTheRegion: Story = blockingStory((p, inside) => (
-  <Grid data-testid="region" columns={2} {...p}>
-    {inside}
-  </Grid>
-));
+export const InertOrDisabledBlocksTheRegion = meta.story(
+  blockingStory((p, inside) => (
+    <Grid data-testid="region" columns={2} {...p}>
+      {inside}
+    </Grid>
+  )),
+);

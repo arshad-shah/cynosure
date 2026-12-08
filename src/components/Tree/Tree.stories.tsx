@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useRef, useState } from "react";
 import { expect, fn, waitFor, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import {
   columns,
   copy,
@@ -44,7 +44,7 @@ const project: TreeItem[] = [
   { id: "package", label: "package.json", icon: file },
 ];
 
-const meta = {
+const meta = preview.meta({
   tags: ["serial"],
   title: "Components/Structure/Tree",
   component: Tree,
@@ -62,15 +62,13 @@ const meta = {
     size: { control: "inline-radio", options: ["sm", "md"] },
   },
   decorators: [(Story) => <div style={{ maxWidth: 320 }}>{Story()}</div>],
-} satisfies Meta<typeof Tree>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const visible = (canvasElement: HTMLElement) =>
   [...canvasElement.querySelectorAll('[role="treeitem"]')].map((r) => r.textContent);
 const focused = () => document.activeElement?.textContent;
 
-export const KeyboardFollowsTheApgTree: Story = {
+export const KeyboardFollowsTheApgTree = meta.story({
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const tree = canvas.getByRole("tree", { name: "Files" });
     await expect(visible(canvasElement)).toEqual([
@@ -123,9 +121,9 @@ export const KeyboardFollowsTheApgTree: Story = {
     // Only one row is in the Tab order, the focused one.
     await expect(tree.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
   },
-};
+});
 
-export const TypeAheadAndStar: Story = {
+export const TypeAheadAndStar = meta.story({
   args: { defaultExpanded: [] },
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.tab();
@@ -142,9 +140,9 @@ export const TypeAheadAndStar: Story = {
     await expect(canvas.getByRole("treeitem", { name: "docs" })).toHaveAttribute("aria-expanded", "true");
     await expect(visible(canvasElement)).toContain("README.md");
   },
-};
+});
 
-export const PointerSelectsAndChevronToggles: Story = {
+export const PointerSelectsAndChevronToggles = meta.story({
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByText("index.ts"));
     await expect(canvas.getByRole("treeitem", { name: "index.ts" })).toHaveAttribute("aria-selected", "true");
@@ -160,9 +158,9 @@ export const PointerSelectsAndChevronToggles: Story = {
     await expect(args.onSelectionChange).toHaveBeenLastCalledWith(["index"]);
     await expect(canvas.getByRole("treeitem", { name: "locked.bin" })).not.toHaveFocus();
   },
-};
+});
 
-export const MultipleSelection: Story = {
+export const MultipleSelection = meta.story({
   args: { selectionMode: "multiple" },
   play: async ({ args, canvas, userEvent }) => {
     await expect(canvas.getByRole("tree")).toHaveAttribute("aria-multiselectable", "true");
@@ -180,7 +178,7 @@ export const MultipleSelection: Story = {
     await userEvent.keyboard("{/Control}");
     await expect(args.onSelectionChange).toHaveBeenLastCalledWith(["index", "package"]);
   },
-};
+});
 
 /** Children arrive after a delay; the folder named "broken" fails the first time. */
 function lazyTree(): Pick<TreeProps, "items" | "loadChildren"> {
@@ -200,7 +198,7 @@ function lazyTree(): Pick<TreeProps, "items" | "loadChildren"> {
   };
 }
 
-export const LazyChildrenLoadFailAndRetry: Story = {
+export const LazyChildrenLoadFailAndRetry = meta.story({
   args: { defaultExpanded: [], ...lazyTree() },
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
@@ -219,9 +217,9 @@ export const LazyChildrenLoadFailAndRetry: Story = {
     await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(canvas.getByRole("treeitem", { name: "broken child" })).toBeInTheDocument());
   },
-};
+});
 
-export const RightToLeftSwapsLeftAndRight: Story = {
+export const RightToLeftSwapsLeftAndRight = meta.story({
   args: { defaultExpanded: [] },
   render: (args: TreeProps) => (
     <div dir="rtl">
@@ -236,7 +234,7 @@ export const RightToLeftSwapsLeftAndRight: Story = {
     await userEvent.keyboard("{ArrowRight}");
     await expect(canvas.getByRole("treeitem", { name: "src" })).toHaveAttribute("aria-expanded", "false");
   },
-};
+});
 
 const guarded: TreeItem[] = [
   {
@@ -257,7 +255,7 @@ const guarded: TreeItem[] = [
   },
 ];
 
-export const DisabledRowsNeverTakeTheTabStop: Story = {
+export const DisabledRowsNeverTakeTheTabStop = meta.story({
   args: { items: guarded, defaultExpanded: ["vault", "shared"], defaultSelected: ["secret"] },
   play: async ({ canvas, userEvent }) => {
     const tree = canvas.getByRole("tree");
@@ -281,7 +279,7 @@ export const DisabledRowsNeverTakeTheTabStop: Story = {
     await userEvent.tab();
     await expect(focused()).toBe("notes.txt");
   },
-};
+});
 
 const big: TreeItem[] = Array.from({ length: 10 }, (_, f) => ({
   id: `folder-${f}`,
@@ -291,7 +289,7 @@ const big: TreeItem[] = Array.from({ length: 10 }, (_, f) => ({
 
 let rowRenders = 0;
 
-export const LargeTreesRerenderOnlyChangedRows: Story = {
+export const LargeTreesRerenderOnlyChangedRows = meta.story({
   args: {
     items: big,
     defaultExpanded: big.map((f) => f.id),
@@ -312,7 +310,7 @@ export const LargeTreesRerenderOnlyChangedRows: Story = {
     await expect(focused()).toBe("Item 0.19");
     await expect(rowRenders).toBeLessThanOrEqual(20 * 4);
   },
-};
+});
 
 const huge: TreeItem[] = Array.from({ length: 1000 }, (_, f) => ({
   id: `n-${f}`,
@@ -320,7 +318,7 @@ const huge: TreeItem[] = Array.from({ length: 1000 }, (_, f) => ({
   children: Array.from({ length: 99 }, (_, i) => ({ id: `n-${f}-${i}`, label: `leaf ${f}.${i}` })),
 }));
 
-export const VirtualHundredThousandRows: Story = {
+export const VirtualHundredThousandRows = meta.story({
   args: {
     items: huge,
     defaultExpanded: huge.map((n) => n.id),
@@ -356,9 +354,9 @@ export const VirtualHundredThousandRows: Story = {
     await waitFor(() => expect(focused()).toBe("node 0"));
     await expect(tree.scrollTop).toBe(0);
   },
-};
+});
 
-export const CustomRowContent: Story = {
+export const CustomRowContent = meta.story({
   args: {
     items: [
       { id: "name", label: "name" },
@@ -380,12 +378,12 @@ export const CustomRowContent: Story = {
     await userEvent.keyboard("v");
     await expect(document.activeElement).toContainElement(canvas.getByTestId("value-version"));
   },
-};
+});
 
 const onSelect = fn();
 const onExpand = fn();
 
-export const ControlledAndDefaults: Story = {
+export const ControlledAndDefaults = meta.story({
   render: () => {
     return (
       <>
@@ -425,9 +423,9 @@ export const ControlledAndDefaults: Story = {
     await userEvent.keyboard("{End}{ArrowDown}");
     await expect(focused()).toBe("package.json");
   },
-};
+});
 
-export const EnterActsAndDoubleClickActs: Story = {
+export const EnterActsAndDoubleClickActs = meta.story({
   args: { onAction: fn() },
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.tab();
@@ -441,9 +439,9 @@ export const EnterActsAndDoubleClickActs: Story = {
     await userEvent.dblClick(canvas.getByRole("treeitem", { name: "locked.bin" }));
     await expect(args.onAction).toHaveBeenCalledTimes(2);
   },
-};
+});
 
-export const SearchMovesTheSelection: Story = {
+export const SearchMovesTheSelection = meta.story({
   render: () => {
     function Search() {
       const hits = huge.flatMap((n) =>
@@ -481,7 +479,7 @@ export const SearchMovesTheSelection: Story = {
     await userEvent.tab();
     await expect(row).toHaveFocus();
   },
-};
+});
 
 function Revealing() {
   const tree = useRef<TreeHandle>(null);
@@ -518,7 +516,7 @@ function Revealing() {
  * `handle.reveal(id)` shows an item chosen elsewhere (a map, a search): it opens the item's closed ancestors (through
  * `onExpandedChange`), scrolls a virtual tree to it and makes it the tab stop, leaving focus where it is.
  */
-export const RevealOpensAncestorsAndScrolls: Story = {
+export const RevealOpensAncestorsAndScrolls = meta.story({
   render: () => <Revealing />,
   play: async ({ canvas, userEvent }) => {
     const show = canvas.getByRole("button", { name: "Show leaf" });
@@ -540,7 +538,7 @@ export const RevealOpensAncestorsAndScrolls: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Show missing" }));
     await expect(canvas.getByTestId("expanded")).toHaveTextContent(/^n-640$/);
   },
-};
+});
 
 function RevealSmall() {
   const tree = useRef<TreeHandle>(null);
@@ -554,7 +552,7 @@ function RevealSmall() {
 const revealedOpen = fn();
 
 /** Uncontrolled and not virtual, `reveal` opens the ancestors itself and the item becomes the tab stop. */
-export const RevealInAnUncontrolledTree: Story = {
+export const RevealInAnUncontrolledTree = meta.story({
   render: () => <RevealSmall />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     await expect(visible(canvasElement)).toEqual(["src", "docs", "locked.bin", "package.json"]);
@@ -563,10 +561,10 @@ export const RevealInAnUncontrolledTree: Story = {
     await expect(revealedOpen).toHaveBeenLastCalledWith(["src", "components"]);
     await expect(canvas.getByRole("treeitem", { name: "Dialog.tsx" })).toHaveAttribute("tabindex", "0");
   },
-};
+});
 
 /** `highlight` marks a query in every shown label without hiding or opening anything (search with match navigation). */
-export const HighlightMarksWithoutFiltering: Story = {
+export const HighlightMarksWithoutFiltering = meta.story({
   args: { highlight: "  TSX ", defaultExpanded: ["src", "components"] },
   play: async ({ canvasElement }) => {
     await expect(visible(canvasElement)).toEqual([
@@ -583,9 +581,9 @@ export const HighlightMarksWithoutFiltering: Story = {
     const marks = [...canvasElement.querySelectorAll("mark")].map((m) => m.textContent);
     await expect(marks).toEqual(["tsx", "tsx", "tsx"]);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { defaultSelected: ["index"] },
   play: async ({ canvasElement }) => {
     for (const selector of [".cy-tree", ".cy-tree-row", ".cy-tree-label"]) {
@@ -602,9 +600,9 @@ export const StableUnderHostileHost: Story = {
       await expect(hostile).toEqual(clean);
     }
   },
-};
+});
 
-export const TouchRows: Story = {
+export const TouchRows = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ args, canvas, userEvent }) => {
     const row = canvas.getByRole("treeitem", { name: "index.ts" });
@@ -612,7 +610,7 @@ export const TouchRows: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: row });
     await expect(args.onSelectionChange).toHaveBeenLastCalledWith(["index"]);
   },
-};
+});
 
 // ── Schema explorer: groups, trailing counts, icon colours, payloads, row actions and context menus ──
 
@@ -680,7 +678,7 @@ const actionsOf = (el: HTMLElement) => el.querySelector(".cy-tree-actions") as H
 // Shown: not hidden by opacity (a reveal may still be easing in).
 const shows = (el: HTMLElement) => getComputedStyle(el).opacity !== "0";
 
-export const GroupRowsOpenAndCountButNeverSelect: Story = {
+export const GroupRowsOpenAndCountButNeverSelect = meta.story({
   args: { label: "Schema", items: explorer, defaultExpanded: ["tables", "views"] },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     // A group is named with its count, and is not selectable.
@@ -708,9 +706,9 @@ export const GroupRowsOpenAndCountButNeverSelect: Story = {
     );
     await expect(args.onSelectionChange).toHaveBeenLastCalledWith(["users"]);
   },
-};
+});
 
-export const IconsTakeATone: Story = {
+export const IconsTakeATone = meta.story({
   args: { label: "Schema", items: explorer, defaultExpanded: ["tables", "views"] },
   play: async ({ canvasElement }) => {
     const iconOf = (name: string | RegExp) =>
@@ -721,9 +719,9 @@ export const IconsTakeATone: Story = {
     await expect(iconOf("old_view")).not.toHaveAttribute("data-tone");
     await expect((iconOf("old_view") as HTMLElement).style.color).toBe("");
   },
-};
+});
 
-export const RowActionsFromTheKeyboard: Story = {
+export const RowActionsFromTheKeyboard = meta.story({
   args: { label: "Schema", items: explorer, defaultExpanded: ["tables"], onCommand: fn() },
   play: async ({ args, canvasElement, userEvent }) => {
     const users = row(canvasElement, "users 1.2k");
@@ -765,9 +763,9 @@ export const RowActionsFromTheKeyboard: Story = {
     const tabbable = [...canvasElement.querySelectorAll<HTMLElement>("[tabindex='0']")];
     await expect(tabbable).toEqual([orders, ...within(orders).getAllByRole("button")]);
   },
-};
+});
 
-export const RowActionsByPointer: Story = {
+export const RowActionsByPointer = meta.story({
   args: { label: "Schema", items: explorer, defaultExpanded: ["tables"], onCommand: fn(), onAction: fn() },
   play: async ({ args, canvasElement, userEvent }) => {
     const users = row(canvasElement, "users 1.2k");
@@ -783,9 +781,9 @@ export const RowActionsByPointer: Story = {
     await userEvent.dblClick(within(orders).getByRole("button", { name: "View data" }));
     await expect(args.onAction).not.toHaveBeenCalled();
   },
-};
+});
 
-export const RowActionsShowOnHover: Story = {
+export const RowActionsShowOnHover = meta.story({
   tags: ["!dev"],
   args: { label: "Schema", items: explorer, defaultExpanded: ["tables"] },
   play: async ({ canvasElement }) => {
@@ -798,11 +796,11 @@ export const RowActionsShowOnHover: Story = {
     await realHover(label, false);
     await waitFor(() => expect(shows(actionsOf(users))).toBe(false));
   },
-};
+});
 
 const menuPanel = () => document.querySelector('[role="menu"]:popover-open') as HTMLElement | null;
 
-export const ContextMenuOnRows: Story = {
+export const ContextMenuOnRows = meta.story({
   args: { label: "Schema", items: explorer, defaultExpanded: ["tables"], onCommand: fn() },
   play: async ({ args, canvasElement, userEvent }) => {
     const orders = row(canvasElement, "orders 880");
@@ -836,9 +834,9 @@ export const ContextMenuOnRows: Story = {
     await userEvent.keyboard("{ArrowDown}");
     await expect(orders).toHaveFocus();
   },
-};
+});
 
-export const ContextMenuNameOverride: Story = {
+export const ContextMenuNameOverride = meta.story({
   args: {
     label: "Schéma",
     items: explorer,
@@ -851,7 +849,7 @@ export const ContextMenuNameOverride: Story = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(menuPanel()).toBeNull());
   },
-};
+});
 
 // ── Loading driven from outside: the handle's reload, and loadingIds / errorIds from a store ──
 
@@ -882,7 +880,7 @@ function Reloadable({ delay = () => 100 }: { delay?: (n: number) => number }) {
   );
 }
 
-export const ReloadRunsLoadChildrenAgain: Story = {
+export const ReloadRunsLoadChildrenAgain = meta.story({
   render: () => <Reloadable />,
   play: async ({ canvas, userEvent }) => {
     const remote = canvas.getByRole("treeitem", { name: "remote" });
@@ -903,10 +901,10 @@ export const ReloadRunsLoadChildrenAgain: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Reload static" }));
     await expect(canvas.getByRole("treeitem", { name: "remote load 3" })).toBeInTheDocument();
   },
-};
+});
 
 /** Reloading again before the last load answered: the latest load wins, whichever answers last. */
-export const AnOlderLoadNeverOverwritesANewerOne: Story = {
+export const AnOlderLoadNeverOverwritesANewerOne = meta.story({
   // Load 2 is slow and load 3 fast: load 2 answers last.
   render: () => <Reloadable delay={(n) => (n === 2 ? 400 : 50)} />,
   play: async ({ canvas, userEvent }) => {
@@ -920,7 +918,7 @@ export const AnOlderLoadNeverOverwritesANewerOne: Story = {
     await expect(canvas.getByRole("treeitem", { name: "remote load 3" })).toBeInTheDocument();
     await expect(canvas.queryByRole("treeitem", { name: "remote load 2" })).toBeNull();
   },
-};
+});
 
 const retried = fn();
 
@@ -979,7 +977,7 @@ function StoreDriven() {
   );
 }
 
-export const LoadingAndErrorsFromAStore: Story = {
+export const LoadingAndErrorsFromAStore = meta.story({
   render: () => <StoreDriven />,
   play: async ({ canvas, userEvent }) => {
     retried.mockClear();
@@ -1012,9 +1010,9 @@ export const LoadingAndErrorsFromAStore: Story = {
       "aria-selected",
     );
   },
-};
+});
 
-export const RetryButtonInTheErrorRowRetriesOnce: Story = {
+export const RetryButtonInTheErrorRowRetriesOnce = meta.story({
   render: () => <StoreDriven />,
   play: async ({ canvas, userEvent }) => {
     retried.mockClear();
@@ -1025,9 +1023,9 @@ export const RetryButtonInTheErrorRowRetriesOnce: Story = {
     await expect(retried).toHaveBeenCalledTimes(1);
     await canvas.findByRole("treeitem", { name: "id" });
   },
-};
+});
 
-export const ErrorRowRetriesLoadChildrenByClick: Story = {
+export const ErrorRowRetriesLoadChildrenByClick = meta.story({
   args: {
     defaultExpanded: [],
     ...lazyTree(),
@@ -1046,7 +1044,7 @@ export const ErrorRowRetriesLoadChildrenByClick: Story = {
     await expect(args.onRetry).toHaveBeenCalledWith(expect.objectContaining({ id: "broken" }));
     await canvas.findByRole("treeitem", { name: "broken child" });
   },
-};
+});
 
 // ── Filtering ──
 
@@ -1064,7 +1062,7 @@ const shownRows = (root: HTMLElement) =>
   [...root.querySelectorAll<HTMLElement>('[role="treeitem"] .cy-tree-label')].map((l) => l.textContent);
 const marksIn = (root: HTMLElement) => [...root.querySelectorAll("mark")].map((m) => m.textContent);
 
-export const FilterShowsMatchesWithTheirAncestors: Story = {
+export const FilterShowsMatchesWithTheirAncestors = meta.story({
   render: () => <Filtered />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const tree = canvas.getByRole("tree");
@@ -1120,7 +1118,7 @@ export const FilterShowsMatchesWithTheirAncestors: Story = {
       "old_view",
     ]);
   },
-};
+});
 
 /** A tiny subsequence matcher, as fuzzy finders work: the positions of the query's letters in order, or null. */
 const fuzzy = (query: string) => (item: TreeItem) => {
@@ -1137,7 +1135,7 @@ const fuzzy = (query: string) => (item: TreeItem) => {
 const byAcu = fuzzy("acu");
 const anyView = (item: TreeItem) => item.id === "active_users";
 
-export const FilterWithAFunctionMarksItsPositions: Story = {
+export const FilterWithAFunctionMarksItsPositions = meta.story({
   args: { label: "Schema", items: explorer, filter: byAcu },
   play: async ({ canvasElement }) => {
     const tree = canvasElement.querySelector('[role="tree"]') as HTMLElement;
@@ -1146,20 +1144,20 @@ export const FilterWithAFunctionMarksItsPositions: Story = {
     await expect(marksIn(tree)).toEqual(["ac", "u"]);
     await expect(row(canvasElement, "active_users")).toHaveAccessibleName("active_users");
   },
-};
+});
 
-export const FilterReturningTrueMatchesWithoutMarks: Story = {
+export const FilterReturningTrueMatchesWithoutMarks = meta.story({
   args: { label: "Schema", items: explorer, filter: anyView },
   play: async ({ canvasElement }) => {
     const tree = canvasElement.querySelector('[role="tree"]') as HTMLElement;
     await expect(shownRows(tree)).toEqual(["Views", "active_users"]);
     await expect(marksIn(tree)).toEqual([]);
   },
-};
+});
 
 const hugeFilter = (item: TreeItem) => (item.label.endsWith(".42") ? true : null);
 
-export const VirtualTreesFilterToo: Story = {
+export const VirtualTreesFilterToo = meta.story({
   args: {
     items: huge,
     label: "Document",
@@ -1178,9 +1176,9 @@ export const VirtualTreesFilterToo: Story = {
     await userEvent.keyboard("{End}");
     await waitFor(() => expect(canvas.getByRole("treeitem", { name: "leaf 999.42" })).toHaveFocus());
   },
-};
+});
 
-export const RowEndsFollowTheTextDirection: Story = {
+export const RowEndsFollowTheTextDirection = meta.story({
   args: { label: "Schema", items: explorer, defaultExpanded: ["tables"], defaultSelected: ["users"] },
   render: (args: TreeProps) => (
     <div dir="rtl">
@@ -1196,9 +1194,9 @@ export const RowEndsFollowTheTextDirection: Story = {
     await expect(trailing.right).toBeLessThanOrEqual(label.left + 1);
     await expect(actions.right).toBeLessThanOrEqual(trailing.left + 1);
   },
-};
+});
 
-export const RowPartsStableUnderHostileHost: Story = {
+export const RowPartsStableUnderHostileHost = meta.story({
   args: { label: "Schema", items: explorer, defaultExpanded: ["tables"], defaultSelected: ["users"] },
   play: async ({ canvasElement }) => {
     for (const selector of [".cy-tree-trailing", ".cy-tree-actions", ".cy-tree-row[data-group]"]) {
@@ -1215,9 +1213,9 @@ export const RowPartsStableUnderHostileHost: Story = {
       await expect(hostile).toEqual(clean);
     }
   },
-};
+});
 
-export const TouchShowsActionsAndLongPressOpensTheMenu: Story = {
+export const TouchShowsActionsAndLongPressOpensTheMenu = meta.story({
   tags: ["touch", "!dev"],
   args: { label: "Schema", items: explorer, defaultExpanded: ["tables"], onCommand: fn() },
   play: async ({ args, canvasElement, userEvent }) => {
@@ -1237,4 +1235,4 @@ export const TouchShowsActionsAndLongPressOpensTheMenu: Story = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(menuPanel()).toBeNull());
   },
-};
+});

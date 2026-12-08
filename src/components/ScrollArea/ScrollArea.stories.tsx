@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { createStyleSheet } from "../../styles/inline.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { pressKey } from "../../test/keys.js";
@@ -13,7 +13,7 @@ import { ScrollArea, type ScrollAreaHandle, type ScrollAreaProps } from "./Scrol
 const lines = (n: number, from = 0) =>
   Array.from({ length: n }, (_, i) => <p key={`line-${from + i}`}>{`Line ${from + i + 1}`}</p>);
 
-const meta = {
+const meta = preview.meta({
   tags: ["serial"],
   title: "Components/Structure/ScrollArea",
   component: ScrollArea,
@@ -30,9 +30,7 @@ const meta = {
       <ScrollArea {...args}>{lines(40)}</ScrollArea>
     </div>
   ),
-} satisfies Meta<typeof ScrollArea>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const viewport = (el: Element) => el.querySelector(".cy-scroll-area-viewport") as HTMLElement;
 const atEnd = (el: HTMLElement) => el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
@@ -86,7 +84,7 @@ function Feed(props: Partial<ScrollAreaProps> & { start?: number }) {
   );
 }
 
-export const FollowKeepsTheEndInView: Story = {
+export const FollowKeepsTheEndInView = meta.story({
   tags: ["visual"],
   render: (args) => <Feed onAtBottomChange={args.onAtBottomChange} />,
   play: async ({ canvas, canvasElement, args, userEvent }) => {
@@ -116,9 +114,9 @@ export const FollowKeepsTheEndInView: Story = {
     await waitFor(() => expect(canvas.getByText("Line 34")).toBeInTheDocument());
     await waitFor(() => expect(atEnd(el)).toBe(true));
   },
-};
+});
 
-export const ScrollingBackToTheEndResumes: Story = {
+export const ScrollingBackToTheEndResumes = meta.story({
   render: (args) => <Feed onAtBottomChange={args.onAtBottomChange} />,
   play: async ({ canvas, canvasElement, args, userEvent }) => {
     const el = viewport(canvasElement);
@@ -135,9 +133,9 @@ export const ScrollingBackToTheEndResumes: Story = {
     await waitFor(() => expect(canvas.getByText("Line 31")).toBeInTheDocument());
     await waitFor(() => expect(atEnd(el)).toBe(true));
   },
-};
+});
 
-export const WithoutFollowNewContentStaysBelow: Story = {
+export const WithoutFollowNewContentStaysBelow = meta.story({
   render: (args) => <Feed follow={false} onAtBottomChange={args.onAtBottomChange} />,
   play: async ({ canvas, canvasElement, args, userEvent }) => {
     const el = viewport(canvasElement);
@@ -148,9 +146,9 @@ export const WithoutFollowNewContentStaysBelow: Story = {
     await new Promise((res) => setTimeout(res, 50));
     await expect(el.scrollTop).toBe(0);
   },
-};
+});
 
-export const OverlayStaysPut: Story = {
+export const OverlayStaysPut = meta.story({
   render: () => (
     <div style={{ blockSize: 200, inlineSize: 320 }}>
       <ScrollArea
@@ -186,9 +184,9 @@ export const OverlayStaysPut: Story = {
     // It is not part of the scrolling region.
     await expect(canvas.getByRole("region", { name: "Log" })).not.toContainElement(pill);
   },
-};
+});
 
-export const KeyboardScrollsTheRegion: Story = {
+export const KeyboardScrollsTheRegion = meta.story({
   render: () => (
     <>
       <div style={{ blockSize: 160, inlineSize: 320 }}>
@@ -232,9 +230,9 @@ export const KeyboardScrollsTheRegion: Story = {
     const end = region.scrollTop;
     await press("PageUp", () => expect(region.scrollTop).toBeLessThan(end - 50));
   },
-};
+});
 
-export const WithoutALabelItIsNotARegion: Story = {
+export const WithoutALabelItIsNotARegion = meta.story({
   render: () => (
     <div style={{ blockSize: 120, inlineSize: 320 }}>
       <ScrollArea data-testid="area">
@@ -254,11 +252,11 @@ export const WithoutALabelItIsNotARegion: Story = {
     await expect(canvas.getByRole("button", { name: "Item 12" })).toHaveFocus();
     await expect(viewport(canvasElement).scrollTop).toBeGreaterThan(0);
   },
-};
+});
 
 const wide = <div style={{ inlineSize: 900, blockSize: 400 }}>Wide and tall</div>;
 
-export const DirectionPicksTheAxes: Story = {
+export const DirectionPicksTheAxes = meta.story({
   render: () => (
     <>
       {(["vertical", "horizontal", "both"] as const).map((direction) => (
@@ -284,10 +282,10 @@ export const DirectionPicksTheAxes: Story = {
       expect(canvas.getByRole("region", { name: "horizontal" })).toHaveAttribute("tabindex", "0"),
     );
   },
-};
+});
 
 /** An app shell column: the ScrollArea takes what the header and footer leave, and scrolls; the page does not. */
-export const FillsItsParent: Story = {
+export const FillsItsParent = meta.story({
   render: () => (
     <>
       <div style={{ blockSize: 200, inlineSize: 300 }} data-testid="box">
@@ -314,10 +312,10 @@ export const FillsItsParent: Story = {
     const body = canvas.getByRole("region", { name: "Body" });
     await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
   },
-};
+});
 
 /** In a parent with no height of its own, `maxHeight` (or the token) stops the area growing and it scrolls. */
-export const MaxHeightCapsTheArea: Story = {
+export const MaxHeightCapsTheArea = meta.story({
   render: () => (
     <>
       <ScrollArea label="Capped" maxHeight="10rem" data-testid="capped">
@@ -347,7 +345,7 @@ export const MaxHeightCapsTheArea: Story = {
     // The token caps every area under it.
     await expect(Math.abs(height("token") - 6 * rem)).toBeLessThan(1);
   },
-};
+});
 
 function Jump({
   dir,
@@ -396,7 +394,7 @@ const inView = (target: Element, area: Element) => {
   );
 };
 
-export const ScrollIntoViewMovesOnlyTheArea: Story = {
+export const ScrollIntoViewMovesOnlyTheArea = meta.story({
   render: () => <Jump />,
   play: async ({ canvas, userEvent }) => {
     const region = canvas.getByRole("region", { name: "Results" });
@@ -416,9 +414,9 @@ export const ScrollIntoViewMovesOnlyTheArea: Story = {
     await expect(m.top + m.height / 2 - (r.top + region.clientHeight / 2)).toBeCloseTo(0, 0);
     await expect(window.scrollY).toBe(page);
   },
-};
+});
 
-export const ScrollIntoViewNearestFromPastAndInView: Story = {
+export const ScrollIntoViewNearestFromPastAndInView = meta.story({
   render: () => <Jump />,
   play: async ({ canvas, userEvent }) => {
     const region = canvas.getByRole("region", { name: "Results" });
@@ -438,9 +436,9 @@ export const ScrollIntoViewNearestFromPastAndInView: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Nearest" }));
     await expect([region.scrollTop, region.scrollLeft]).toEqual([top, left]);
   },
-};
+});
 
-export const ScrollIntoViewKeepsToTheAreaAxis: Story = {
+export const ScrollIntoViewKeepsToTheAreaAxis = meta.story({
   render: () => (
     <>
       <Jump direction="vertical" label="Down" />
@@ -459,9 +457,9 @@ export const ScrollIntoViewKeepsToTheAreaAxis: Story = {
     await expect(horizontal.scrollLeft).toBeGreaterThan(0);
     await expect(horizontal.scrollTop).toBe(0);
   },
-};
+});
 
-export const ScrollIntoViewInRtl: Story = {
+export const ScrollIntoViewInRtl = meta.story({
   render: () => <Jump dir="rtl" />,
   play: async ({ canvas, userEvent }) => {
     const region = canvas.getByRole("region", { name: "Results" });
@@ -471,18 +469,18 @@ export const ScrollIntoViewInRtl: Story = {
     await expect(inView(match, region)).toBe(true);
     await expect(region.scrollLeft).toBeLessThan(0);
   },
-};
+});
 
-export const ReportsScrolling: Story = {
+export const ReportsScrolling = meta.story({
   play: async ({ canvasElement, args }) => {
     await scrollTo(viewport(canvasElement), 80);
     await waitFor(() => expect(args.onScroll).toHaveBeenCalled());
     const event = (args.onScroll as ReturnType<typeof fn>).mock.calls[0]?.[0] as { target: unknown };
     await expect(event.target).toBe(viewport(canvasElement));
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { overlay: <Badge>New</Badge> },
   play: async ({ canvasElement }) => {
     const parts: [string, string[]][] = [
@@ -494,7 +492,7 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});
 
 function ShadowFeed() {
   const host = useRef<HTMLDivElement>(null);
@@ -510,7 +508,7 @@ function ShadowFeed() {
   return <div data-testid="host" ref={host} />;
 }
 
-export const WorksInsideAShadowRoot: Story = {
+export const WorksInsideAShadowRoot = meta.story({
   render: () => <ShadowFeed />,
   play: async ({ canvas, userEvent }) => {
     const host = await canvas.findByTestId("host");
@@ -524,9 +522,9 @@ export const WorksInsideAShadowRoot: Story = {
     // Its styles reach it inside the shadow root.
     await expect(getComputedStyle(el).overflowY).toBe("auto");
   },
-};
+});
 
-export const TouchTapsTheOverlayAndPans: Story = {
+export const TouchTapsTheOverlayAndPans = meta.story({
   tags: ["touch", "!dev"],
   render: () => <Feed />,
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -541,4 +539,4 @@ export const TouchTapsTheOverlayAndPans: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: pill });
     await waitFor(() => expect(atEnd(el)).toBe(true));
   },
-};
+});

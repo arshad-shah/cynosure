@@ -1,12 +1,12 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { backdrop, contrast } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { shownFully } from "../../test/settle.js";
 import { ColorField, readColor } from "./ColorField.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/ColorField",
   component: ColorField,
   args: { label: "Accent", defaultValue: "rgb(51 102 255)", format: "hex", onChange: fn() },
@@ -18,15 +18,13 @@ const meta = {
     inline: { control: "boolean" },
   },
   decorators: [(Story) => <div style={{ maxWidth: 300 }}>{Story()}</div>],
-} satisfies Meta<typeof ColorField>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 type EyeDropperWindow = Window & { EyeDropper?: unknown };
 const swatch = (root: HTMLElement) => root.querySelector(".cy-color-field-swatch") as HTMLElement;
 const painted = (el: HTMLElement) => getComputedStyle(el).getPropertyValue("--_c").trim();
 
-export const TypeAnyCssColour: Story = {
+export const TypeAnyCssColour = meta.story({
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const input = canvas.getByRole("textbox", { name: "Accent" });
     // Values are written in the chosen format.
@@ -41,9 +39,9 @@ export const TypeAnyCssColour: Story = {
     await userEvent.tab();
     await expect(input).toHaveValue("#ff0000");
   },
-};
+});
 
-export const InvalidTextIsExplained: Story = {
+export const InvalidTextIsExplained = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole("textbox", { name: "Accent" });
     await userEvent.clear(input);
@@ -59,10 +57,10 @@ export const InvalidTextIsExplained: Story = {
     await expect(input).not.toHaveAttribute("aria-invalid");
     await expect(input).toHaveValue("#008080");
   },
-};
+});
 
 /** A form will not submit while the text is not a colour (it would send the last good one). */
-export const InvalidTextBlocksTheForm: Story = {
+export const InvalidTextBlocksTheForm = meta.story({
   args: { name: "accent" },
   render: (args) => (
     <form data-testid="form">
@@ -86,10 +84,10 @@ export const InvalidTextBlocksTheForm: Story = {
     await waitFor(() => expect(input).toHaveValue("#3366ff"));
     await expect(form.checkValidity()).toBe(true);
   },
-};
+});
 
 /** Keys that belong to an input method's composition are not the field's: Enter does not commit. */
-export const EnterWhileComposingDoesNotCommit: Story = {
+export const EnterWhileComposingDoesNotCommit = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole("textbox", { name: "Accent" });
     await userEvent.clear(input);
@@ -100,9 +98,9 @@ export const EnterWhileComposingDoesNotCommit: Story = {
     await expect(args.onChange).not.toHaveBeenCalled();
     await expect(input).toHaveValue("teal");
   },
-};
+});
 
-export const OutputFormats: Story = {
+export const OutputFormats = meta.story({
   render: (args) => (
     <>
       <ColorField {...args} label="Hex" defaultValue="red" format="hex" />
@@ -115,9 +113,9 @@ export const OutputFormats: Story = {
     await expect(canvas.getByRole("textbox", { name: "Rgb" })).toHaveValue("rgb(255 0 0)");
     await expect(canvas.getByRole("textbox", { name: "Oklch" })).toHaveValue("oklch(62.8% 0.258 29.2)");
   },
-};
+});
 
-export const PickerAreaAndHue: Story = {
+export const PickerAreaAndHue = meta.story({
   args: { defaultValue: "red" },
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole("textbox", { name: "Accent" });
@@ -175,9 +173,9 @@ export const PickerAreaAndHue: Story = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(canvas.getByRole("button", { name: "Choose colour" })).toHaveFocus());
   },
-};
+});
 
-export const OpacityWithAlpha: Story = {
+export const OpacityWithAlpha = meta.story({
   args: { alpha: true, defaultValue: "blue" },
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole("textbox", { name: "Accent" });
@@ -191,9 +189,9 @@ export const OpacityWithAlpha: Story = {
     await userEvent.keyboard("{End}");
     await waitFor(() => expect(input).toHaveValue("#0000ff"));
   },
-};
+});
 
-export const WithoutAlphaOpacityIsDropped: Story = {
+export const WithoutAlphaOpacityIsDropped = meta.story({
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole("textbox", { name: "Accent" });
     await userEvent.clear(input);
@@ -203,9 +201,9 @@ export const WithoutAlphaOpacityIsDropped: Story = {
     await canvas.findByRole("slider", { name: "Hue" });
     await expect(canvas.queryByRole("slider", { name: "Opacity" })).toBeNull();
   },
-};
+});
 
-export const EyeDropperWhereSupported: Story = {
+export const EyeDropperWhereSupported = meta.story({
   beforeEach: () => {
     const w = window as EyeDropperWindow;
     const original = w.EyeDropper;
@@ -223,9 +221,9 @@ export const EyeDropperWhereSupported: Story = {
     await waitFor(() => expect(canvas.getByRole("textbox", { name: "Accent" })).toHaveValue("#123456"));
     await expect(args.onChange).toHaveBeenLastCalledWith("#123456");
   },
-};
+});
 
-export const NoEyeDropperWhereUnsupported: Story = {
+export const NoEyeDropperWhereUnsupported = meta.story({
   beforeEach: () => {
     const w = window as EyeDropperWindow;
     const original = w.EyeDropper;
@@ -238,9 +236,9 @@ export const NoEyeDropperWhereUnsupported: Story = {
     await new Promise((r) => setTimeout(r, 50));
     await expect(canvas.queryByRole("button", { name: "Pick a colour from the screen" })).toBeNull();
   },
-};
+});
 
-export const SwatchStaysVisibleOnAnyColour: Story = {
+export const SwatchStaysVisibleOnAnyColour = meta.story({
   render: (args) => (
     <>
       <ColorField {...args} label="White" defaultValue="white" />
@@ -254,9 +252,9 @@ export const SwatchStaysVisibleOnAnyColour: Story = {
       await expect(contrast(border, backdrop(el.parentElement))).toBeGreaterThanOrEqual(3);
     }
   },
-};
+});
 
-export const FormValueResetAndDisabled: Story = {
+export const FormValueResetAndDisabled = meta.story({
   args: { name: "accent" },
   render: (args) => (
     <form data-testid="form">
@@ -276,9 +274,9 @@ export const FormValueResetAndDisabled: Story = {
     await waitFor(() => expect(input).toHaveValue("#3366ff"));
     await expect(canvas.getByRole("textbox", { name: "Locked" })).toBeDisabled();
   },
-};
+});
 
-export const ReadsEveryCssSyntax: Story = {
+export const ReadsEveryCssSyntax = meta.story({
   play: async () => {
     const read = (t: string) => {
       const c = readColor(t);
@@ -295,9 +293,9 @@ export const ReadsEveryCssSyntax: Story = {
     await expect(read("rebeccapurple")).toEqual({ rgb: [102, 51, 153], a: 1 });
     await expect(read("transparent")).toEqual({ rgb: [0, 0, 0], a: 0 });
   },
-};
+});
 
-export const FormatsWithAlphaControlledAndDrag: Story = {
+export const FormatsWithAlphaControlledAndDrag = meta.story({
   render: (args) => {
     function Controlled() {
       const [value, setValue] = useState("rgb(0 0 255 / 0.5)");
@@ -352,9 +350,9 @@ export const FormatsWithAlphaControlledAndDrag: Story = {
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
     await waitFor(() => expect(input).toHaveValue("rgb(0 0 0)"));
   },
-};
+});
 
-export const ControlledKeepsSaturationAtBlack: Story = {
+export const ControlledKeepsSaturationAtBlack = meta.story({
   render: (args) => {
     function Controlled() {
       const [value, setValue] = useState("#ff0000");
@@ -381,9 +379,9 @@ export const ControlledKeepsSaturationAtBlack: Story = {
     await expect(area).toHaveAttribute("aria-valuetext", "Saturation and brightness: 100%, 50%");
     await expect(canvas.getByTestId("parent")).toHaveTextContent("#800000");
   },
-};
+});
 
-export const SwatchesInThePicker: Story = {
+export const SwatchesInThePicker = meta.story({
   args: {
     swatches: [
       { value: "rgb(194 65 12)", label: "Ember" },
@@ -405,9 +403,9 @@ export const SwatchesInThePicker: Story = {
     await userEvent.keyboard("{ArrowRight}");
     await expect(args.onChange).toHaveBeenLastCalledWith("#2f66b0");
   },
-};
+});
 
-export const InlinePicker: Story = {
+export const InlinePicker = meta.story({
   args: { inline: true, alpha: true, defaultValue: "red", label: "Base colour" },
   decorators: [(Story) => <div style={{ inlineSize: 320 }}>{Story()}</div>],
   beforeEach: () => {
@@ -453,9 +451,9 @@ export const InlinePicker: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Pick a colour from the screen" }));
     await waitFor(() => expect(input).toHaveValue("#123456"));
   },
-};
+});
 
-export const InlinePickerDisabled: Story = {
+export const InlinePickerDisabled = meta.story({
   args: { inline: true, disabled: true },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("slider", { name: "Hue" })).toHaveAttribute("aria-disabled", "true");
@@ -463,9 +461,9 @@ export const InlinePickerDisabled: Story = {
     await expect(area).toHaveAttribute("aria-disabled", "true");
     await expect(area).not.toHaveAttribute("tabindex", "0");
   },
-};
+});
 
-export const InlinePickerOnTouch: Story = {
+export const InlinePickerOnTouch = meta.story({
   tags: ["touch", "!dev"],
   args: { inline: true },
   play: async ({ canvas }) => {
@@ -473,9 +471,9 @@ export const InlinePickerOnTouch: Story = {
     await expect(getComputedStyle(area).touchAction).toBe("none");
     await expect(area.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     for (const selector of [".cy-color-field", ".cy-color-field-swatch", ".cy-text-field-input"]) {
       const { clean, hostile } = computeUnderHostileHost(canvasElement, selector, [
@@ -490,9 +488,9 @@ export const StableUnderHostileHost: Story = {
       await expect(hostile).toEqual(clean);
     }
   },
-};
+});
 
-export const TouchArea: Story = {
+export const TouchArea = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas, userEvent }) => {
     await userEvent.pointer({
@@ -506,4 +504,4 @@ export const TouchArea: Story = {
     const hit = getComputedStyle(trigger, "::before");
     await expect(Number.parseFloat(hit.height)).toBeGreaterThanOrEqual(44);
   },
-};
+});

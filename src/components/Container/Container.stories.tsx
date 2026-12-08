@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { expect } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { BREAKPOINT_NAMES, expectVisibilityFollowsTheWindow } from "../../test/visibility.js";
 import { Card } from "../Card/Card.js";
@@ -10,7 +10,7 @@ import { Container } from "./Container.js";
 const SPACES = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
 const SIZES = ["sm", "md", "lg", "xl"] as const;
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/Container",
   component: Container,
   args: { size: "sm", center: true, as: "div" },
@@ -29,15 +29,13 @@ const meta = {
       </Stack>
     </Container>
   ),
-} satisfies Meta<typeof Container>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const box = (el: Element) => el.getBoundingClientRect();
 /** A wide room for the container to sit in, wider than the story canvas if need be. */
 const room = (width: number, style?: CSSProperties) => ({ inlineSize: width, ...style });
 
-export const CentredColumnWithGutters: Story = {
+export const CentredColumnWithGutters = meta.story({
   tags: ["visual"],
   render: (args) => (
     <div style={room(900)} data-testid="room">
@@ -62,9 +60,9 @@ export const CentredColumnWithGutters: Story = {
     await expect(container.right - content.right).toBeCloseTo(16, 0);
     await expect(content.top - container.top).toBeCloseTo(0, 0);
   },
-};
+});
 
-export const EachSizeIsCappedAtItsToken: Story = {
+export const EachSizeIsCappedAtItsToken = meta.story({
   render: () => (
     <div style={room(2000)}>
       {SIZES.map((size) => (
@@ -101,9 +99,9 @@ export const EachSizeIsCappedAtItsToken: Story = {
       );
     }
   },
-};
+});
 
-export const FullHasNoCap: Story = {
+export const FullHasNoCap = meta.story({
   args: { size: "full" },
   render: (args) => (
     <div style={room(3000)} data-testid="room">
@@ -120,9 +118,9 @@ export const FullHasNoCap: Story = {
     await expect(getComputedStyle(container).paddingLeft).toBe("16px");
     await expect(getComputedStyle(container).paddingRight).toBe("16px");
   },
-};
+});
 
-export const NeverOverflowsANarrowParent: Story = {
+export const NeverOverflowsANarrowParent = meta.story({
   render: () => (
     <>
       {[320, 97].map((width) => (
@@ -157,9 +155,9 @@ export const NeverOverflowsANarrowParent: Story = {
     await expect(box(canvas.getByTestId("in-row")).width).toBe(300);
     await expect(box(canvas.getByTestId("in-centred-stack")).width).toBe(300);
   },
-};
+});
 
-export const GuttersUseSpaceTokens: Story = {
+export const GuttersUseSpaceTokens = meta.story({
   render: () => (
     <div style={room(600)}>
       <Container size="sm" padding="8" data-testid="wide-gutters">
@@ -204,9 +202,9 @@ export const GuttersUseSpaceTokens: Story = {
     // Gutters are inside the cap: the box is still the size's width.
     await expect(box(canvas.getByTestId("wide-gutters")).width).toBe(600);
   },
-};
+});
 
-export const GuttersAndCentringInRtl: Story = {
+export const GuttersAndCentringInRtl = meta.story({
   render: () => (
     <div dir="rtl" style={room(900)} data-testid="room">
       <Container size="sm" padding="7" data-testid="centred">
@@ -231,9 +229,9 @@ export const GuttersAndCentringInRtl: Story = {
     await expect(start.right).toBeCloseTo(parent.right, 0);
     await expect(start.left).toBeGreaterThan(parent.left + 100);
   },
-};
+});
 
-export const NotCentred: Story = {
+export const NotCentred = meta.story({
   args: { center: false },
   render: (args) => (
     <div style={room(900)} data-testid="room">
@@ -247,9 +245,9 @@ export const NotCentred: Story = {
     await expect(container.left).toBeCloseTo(parent.left, 0);
     await expect(parent.right - container.right).toBeCloseTo(900 - 640, 0);
   },
-};
+});
 
-export const RendersTheRequestedElement: Story = {
+export const RendersTheRequestedElement = meta.story({
   render: () => {
     let node: HTMLElement | null = null;
     return (
@@ -287,9 +285,9 @@ export const RendersTheRequestedElement: Story = {
     await expect(canvas.getByTestId("main")).toHaveClass("cy-container", "host-page");
     await expect(getComputedStyle(canvas.getByTestId("main")).minBlockSize).toBe("50px");
   },
-};
+});
 
-export const AddsNoStylingOfItsOwn: Story = {
+export const AddsNoStylingOfItsOwn = meta.story({
   render: () => (
     <div style={{ color: "rgb(1, 2, 3)", fontSize: 21, lineHeight: "30px", fontFamily: "monospace" }}>
       <Container data-testid="container">Text</Container>
@@ -307,9 +305,9 @@ export const AddsNoStylingOfItsOwn: Story = {
     await expect(style.backgroundColor).toBe("rgba(0, 0, 0, 0)");
     await expect(style.borderTopWidth).toBe("0px");
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   render: () => (
     <div style={room(900)}>
       <Container size="sm" paddingBlock="4">
@@ -337,9 +335,9 @@ export const StableUnderHostileHost: Story = {
       "padding-top": "8px",
     });
   },
-};
+});
 
-export const LinkableAndNamed: Story = {
+export const LinkableAndNamed = meta.story({
   render: () => (
     <>
       <Container as="section" id="pricing" aria-label="Pricing">
@@ -367,9 +365,9 @@ export const LinkableAndNamed: Story = {
     for (const c of shown) await expect(getComputedStyle(c).display).toBe("block");
     await expect(shown).toHaveLength(BREAKPOINT_NAMES.length);
   },
-};
+});
 
-export const PassesHandlersDataAndRef: Story = {
+export const PassesHandlersDataAndRef = meta.story({
   render: () => {
     function Zone() {
       const ref = useRef<HTMLElement>(null);
@@ -414,4 +412,4 @@ export const PassesHandlersDataAndRef: Story = {
     await expect(canvas.getByTestId("log")).toHaveTextContent("enter-pointer,click,enter");
     await expect(zone).toHaveAttribute("data-state", "used");
   },
-};
+});

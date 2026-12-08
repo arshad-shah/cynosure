@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import type { ZoomSetting } from "../../foundations/zoom.js";
 import { createStyleSheet } from "../../styles/inline.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
@@ -106,14 +106,12 @@ function Board({
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/PanZoomCanvas",
   component: PanZoomCanvas,
   args: { label: "Schema" },
   render: () => <Board />,
-} satisfies Meta<typeof PanZoomCanvas>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const surface = (el: HTMLElement) => el.querySelector(".cy-pan-zoom-canvas") as HTMLElement;
 const viewOf = (el: HTMLElement) =>
@@ -159,7 +157,7 @@ function Painted({ view, width, height }: CanvasScreen) {
 const red = (el: HTMLCanvasElement, x: number, y: number) =>
   (el.getContext("2d") as CanvasRenderingContext2D).getImageData(x, y, 1, 1).data[0] === 255;
 
-export const PaintedIntoACanvas: Story = {
+export const PaintedIntoACanvas = meta.story({
   render: () => {
     const [view, setView] = useState<CanvasView>({ x: 0, y: 0, scale: 1 });
     return (
@@ -198,7 +196,7 @@ export const PaintedIntoACanvas: Story = {
     const v = viewOf(canvasElement);
     await waitFor(() => expect(red(painted, 110 * v.scale + v.x, 110 * v.scale + v.y)).toBe(true));
   },
-};
+});
 
 /** Paints through the screen's helpers: its canvas sized in device pixels, drawn in canvas units. */
 function Crisp(screen: CanvasScreen) {
@@ -218,7 +216,7 @@ function Crisp(screen: CanvasScreen) {
 const setRatio = (ratio: number) =>
   Object.defineProperty(window, "devicePixelRatio", { configurable: true, value: ratio });
 
-export const CrispOnHighDensityScreens: Story = {
+export const CrispOnHighDensityScreens = meta.story({
   beforeEach: () => {
     // The window's own property (or the prototype's, in some engines) is put back afterwards.
     const own = Object.getOwnPropertyDescriptor(window, "devicePixelRatio");
@@ -267,9 +265,9 @@ export const CrispOnHighDensityScreens: Story = {
     await expect(painted.width).toBe(region.clientWidth * 3);
     await waitFor(() => expect(red(painted, 3 * 165, 3 * 175)).toBe(true));
   },
-};
+});
 
-export const FitsItsContent: Story = {
+export const FitsItsContent = meta.story({
   tags: ["visual"],
   render: () => <Board className="layout-probe" />,
   play: async ({ canvas, canvasElement }) => {
@@ -287,9 +285,9 @@ export const FitsItsContent: Story = {
       await expect(n.bottom).toBeLessThanOrEqual(r.bottom);
     }
   },
-};
+});
 
-export const DragTheBackgroundToPan: Story = {
+export const DragTheBackgroundToPan = meta.story({
   render: () => <Board start={{ x: 0, y: 0, scale: 1 }} />,
   play: async ({ canvas, canvasElement }) => {
     const r = box(surface(canvasElement));
@@ -300,9 +298,9 @@ export const DragTheBackgroundToPan: Story = {
     drag(canvas.getByTestId("node-A"), { x: a.left + 10, y: a.top + 10 }, { x: 80, y: 0 });
     await expect(viewOf(canvasElement)).toEqual({ x: -100, y: -50, scale: 1 });
   },
-};
+});
 
-export const WheelPansAndCtrlWheelZooms: Story = {
+export const WheelPansAndCtrlWheelZooms = meta.story({
   render: () => <Board start={{ x: 0, y: 0, scale: 1 }} />,
   play: async ({ canvas, canvasElement }) => {
     const el = surface(canvasElement);
@@ -321,9 +319,9 @@ export const WheelPansAndCtrlWheelZooms: Story = {
     const after = b();
     await expect(after.left - at.clientX).toBeCloseTo((before.left - at.clientX) * k, 0);
   },
-};
+});
 
-export const SlowTrackpadPinchZooms: Story = {
+export const SlowTrackpadPinchZooms = meta.story({
   render: () => <Board start={{ x: 0, y: 0, scale: 1 }} />,
   play: async ({ canvasElement }) => {
     const el = surface(canvasElement);
@@ -353,9 +351,9 @@ export const SlowTrackpadPinchZooms: Story = {
     }
     await waitFor(() => expect(viewOf(canvasElement).scale).toBeCloseTo(1, 1));
   },
-};
+});
 
-export const KeysPanZoomAndFit: Story = {
+export const KeysPanZoomAndFit = meta.story({
   render: () => <Board start={{ x: 0, y: 0, scale: 1 }} />,
   play: async ({ canvasElement, userEvent }) => {
     surface(canvasElement).focus();
@@ -371,7 +369,7 @@ export const KeysPanZoomAndFit: Story = {
     await userEvent.keyboard("{Shift>}!{/Shift}");
     await waitFor(() => expect(viewOf(canvasElement).scale).toBeLessThan(1));
   },
-};
+});
 
 /** Two fingers, each pressed at (x, 200) and moved to its own place, then lifted. */
 function pinch(el: HTMLElement, [a, b]: [number, number], [toA, toB]: [number, number]) {
@@ -403,7 +401,7 @@ function pinch(el: HTMLElement, [a, b]: [number, number], [toA, toB]: [number, n
   };
 }
 
-export const ZoomLimits: Story = {
+export const ZoomLimits = meta.story({
   render: () => <Board start={{ x: 0, y: 0, scale: 1 }} min={20} max={300} />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const el = surface(canvasElement);
@@ -446,17 +444,17 @@ export const ZoomLimits: Story = {
     await waitFor(() => expect(viewOf(canvasElement).scale).toBe(3));
     fingers.up();
   },
-};
+});
 
-export const FitKeepsToTheLimits: Story = {
+export const FitKeepsToTheLimits = meta.story({
   render: () => <Board min={60} max={300} />,
   play: async ({ canvasElement }) => {
     // Fitting 1200 by 800 into this canvas needs under 50%; this canvas stops at 60%.
     await waitFor(() => expect(viewOf(canvasElement)?.scale).toBe(0.6));
   },
-};
+});
 
-export const FitZoomAndCentreFromTheApp: Story = {
+export const FitZoomAndCentreFromTheApp = meta.story({
   render: () => <Board start={{ x: 0, y: 0, scale: 0.5 }} />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Actual size" }));
@@ -468,9 +466,9 @@ export const FitZoomAndCentreFromTheApp: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Fit" }));
     await waitFor(() => expect(viewOf(canvasElement).scale).toBeLessThan(0.5));
   },
-};
+});
 
-export const ZoomSettingsThroughTheHandle: Story = {
+export const ZoomSettingsThroughTheHandle = meta.story({
   render: () => <Board start={{ x: 0, y: 0, scale: 1 }} minimap={false} />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     // `zoom(setting)` takes what ZoomControls reports: fit-width fits the bounds' width with their top in view.
@@ -482,7 +480,7 @@ export const ZoomSettingsThroughTheHandle: Story = {
     await expect(view.x + BOUNDS.x * view.scale).toBeCloseTo(pad, 0);
     await expect(view.y + BOUNDS.y * view.scale).toBeCloseTo(pad, 0);
   },
-};
+});
 
 /** The handle as it was first released: on `ref`, with `centreOn`. */
 function OnRef() {
@@ -505,7 +503,7 @@ function OnRef() {
   );
 }
 
-export const TheRefAndCentreOnStillWork: Story = {
+export const TheRefAndCentreOnStillWork = meta.story({
   render: () => <OnRef />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Show table C" }));
@@ -516,9 +514,9 @@ export const TheRefAndCentreOnStillWork: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Half size" }));
     await waitFor(() => expect(canvas.getByRole("status")).toHaveTextContent("Zoom 50%"));
   },
-};
+});
 
-export const TheMinimapMovesTheView: Story = {
+export const TheMinimapMovesTheView = meta.story({
   render: () => <Board start={{ x: 0, y: 0, scale: 1 }} />,
   play: async ({ canvasElement }) => {
     const map = canvasElement.querySelector(".cy-pan-zoom-canvas-minimap") as HTMLElement;
@@ -530,14 +528,14 @@ export const TheMinimapMovesTheView: Story = {
     await waitFor(() => expect(viewOf(canvasElement).x).toBeLessThan(-400));
     await expect(viewOf(canvasElement).y).toBeLessThan(-300);
   },
-};
+});
 
-export const WithoutAMinimap: Story = {
+export const WithoutAMinimap = meta.story({
   render: () => <Board minimap={false} />,
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector(".cy-pan-zoom-canvas-minimap")).toBeNull();
   },
-};
+});
 
 type Spot = { x: number; y: number };
 const textOf = (el: HTMLElement, id: string) =>
@@ -607,7 +605,7 @@ function Movable({
 }
 const atOf = (el: HTMLElement) => JSON.parse(textOf(el, "at")) as Record<string, Spot>;
 
-export const DragANodeNotTheView: Story = {
+export const DragANodeNotTheView = meta.story({
   render: () => <Movable />,
   play: async ({ canvas, canvasElement }) => {
     const el = surface(canvasElement);
@@ -648,9 +646,9 @@ export const DragANodeNotTheView: Story = {
     await expect(atOf(canvasElement).A).toEqual({ x: 80, y: 30 });
     el.dispatchEvent(new KeyboardEvent("keyup", { key: " ", bubbles: true }));
   },
-};
+});
 
-export const DragANodeAtAnyZoom: Story = {
+export const DragANodeAtAnyZoom = meta.story({
   render: () => <Movable start={{ x: 20, y: 10, scale: 2 }} />,
   play: async ({ canvas, canvasElement }) => {
     // The press and the drag come in canvas units: 80 by 40 screen pixels at 200% is 40 by 20.
@@ -660,7 +658,7 @@ export const DragANodeAtAnyZoom: Story = {
     await expect(textOf(canvasElement, "log")).toBe("pressed A at 15,25 by mouse");
     await expect(viewOf(canvasElement)).toEqual({ x: 20, y: 10, scale: 2 });
   },
-};
+});
 
 /** Painted squares: red moves, blue is claimed but stays (locked), green is picked with a tap; the app hit-tests. */
 function Squares(screen: CanvasScreen & { red: Spot }) {
@@ -681,7 +679,7 @@ function Squares(screen: CanvasScreen & { red: Spot }) {
   return <canvas ref={el} {...screen.canvasProps} data-testid="painted" />;
 }
 
-export const DragAPaintedNode: Story = {
+export const DragAPaintedNode = meta.story({
   render: () => {
     const [view, setView] = useState<CanvasView>({ x: 10, y: 20, scale: 2 });
     const [red, setRed] = useState<Spot>({ x: 100, y: 100 });
@@ -731,9 +729,9 @@ export const DragAPaintedNode: Story = {
     drag(region, { x: r.left + 60, y: r.top + 60 }, { x: -40, y: 0 });
     await waitFor(() => expect(viewOf(canvasElement)).toEqual({ x: -30, y: 20, scale: 2 }));
   },
-};
+});
 
-export const FingersDragNodes: Story = {
+export const FingersDragNodes = meta.story({
   tags: ["touch", "!dev"],
   render: () => <Movable />,
   play: async ({ canvas, canvasElement }) => {
@@ -766,9 +764,9 @@ export const FingersDragNodes: Story = {
     touch("pointerup", 41, 20, 20);
     touch("pointerup", 42, 400, 20);
   },
-};
+});
 
-export const FingersPanAndPinch: Story = {
+export const FingersPanAndPinch = meta.story({
   tags: ["touch", "!dev"],
   render: () => <Board start={{ x: 0, y: 0, scale: 1 }} />,
   play: async ({ canvasElement }) => {
@@ -801,7 +799,7 @@ export const FingersPanAndPinch: Story = {
     touch("pointerup", 1, 260);
     touch("pointerup", 2, 380);
   },
-};
+});
 
 /** A schema view with controls in its corners: zoom controls, a legend, a minimap toggle and a status note. */
 function Cornered({ claimed }: { claimed?: string[] }) {
@@ -862,7 +860,7 @@ function Cornered({ claimed }: { claimed?: string[] }) {
 }
 const near = (a: number, b: number) => Math.abs(a - b) < 1;
 
-export const ControlsInTheCorners: Story = {
+export const ControlsInTheCorners = meta.story({
   render: () => <Cornered />,
   play: async ({ canvas, canvasElement }) => {
     const r = box(surface(canvasElement));
@@ -892,12 +890,12 @@ export const ControlsInTheCorners: Story = {
     await expect(box(canvas.getByTestId("legend"))).toEqual(legend);
     await expect(box(canvas.getByRole("toolbar", { name: "Zoom" }))).toEqual(zoom);
   },
-};
+});
 
 /** What claimPress was offered in ControlsKeepTheirOwnPointer, read by its play function directly. */
 const offered: string[] = [];
 
-export const ControlsKeepTheirOwnPointer: Story = {
+export const ControlsKeepTheirOwnPointer = meta.story({
   render: () => {
     offered.length = 0;
     return <Cornered claimed={offered} />;
@@ -949,9 +947,9 @@ export const ControlsKeepTheirOwnPointer: Story = {
     // button right after a synthetic drag can be swallowed as the drag's own click, as WebKit did on CI.)
     await expect(offered).toEqual(["cy-pan-zoom-canvas"]);
   },
-};
+});
 
-export const ControlsByKeyboard: Story = {
+export const ControlsByKeyboard = meta.story({
   render: () => <Cornered />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const start = { x: 0, y: 0, scale: 1 };
@@ -973,9 +971,9 @@ export const ControlsByKeyboard: Story = {
     await expect(surface(canvasElement)).not.toHaveAttribute("data-panning");
     await waitFor(() => expect(canvasElement.querySelector(".cy-pan-zoom-canvas-minimap")).toBeNull());
   },
-};
+});
 
-export const ControlsInRightToLeft: Story = {
+export const ControlsInRightToLeft = meta.story({
   render: () => (
     <div dir="rtl">
       <Cornered />
@@ -1006,9 +1004,9 @@ export const ControlsInRightToLeft: Story = {
     drag(minimap, { x: map.left + 2, y: map.top + 2 }, { x: 0, y: 0 });
     await waitFor(() => expect(viewOf(canvasElement).x).toBeGreaterThan(0));
   },
-};
+});
 
-export const ControlsOnATouchScreen: Story = {
+export const ControlsOnATouchScreen = meta.story({
   tags: ["touch", "!dev"],
   render: () => <Cornered />,
   play: async ({ canvas, canvasElement }) => {
@@ -1040,7 +1038,7 @@ export const ControlsOnATouchScreen: Story = {
     touch("pointerup", 53, 200);
     await expect(viewOf(canvasElement)).toEqual({ x: 0, y: 0, scale: 1 });
   },
-};
+});
 
 /** The canvas with a corner control inside a shadow root, as an extension's in-page UI has it. */
 function ShadowCanvas() {
@@ -1057,7 +1055,7 @@ function ShadowCanvas() {
   return <div data-testid="host" ref={host} />;
 }
 
-export const InsideAShadowRoot: Story = {
+export const InsideAShadowRoot = meta.story({
   render: () => <ShadowCanvas />,
   play: async ({ canvas }) => {
     const host = await canvas.findByTestId("host");
@@ -1081,9 +1079,9 @@ export const InsideAShadowRoot: Story = {
     drag(fit, { x: f.left + 5, y: f.top + 5 }, { x: 60, y: 0 });
     await expect(view()).toEqual({ x: -30, y: 0, scale: 1 });
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   render: () => <Cornered />,
   play: async ({ canvasElement }) => {
     const props = [
@@ -1105,4 +1103,4 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});

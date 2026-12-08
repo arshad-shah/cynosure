@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import type { FieldRender } from "../../foundations/field.js";
 import { InputBase } from "../../foundations/InputBase/InputBase.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
@@ -16,7 +16,7 @@ import { TextField } from "../TextField/TextField.js";
 import { TimeField } from "../TimeField/TimeField.js";
 import { Field } from "./Field.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Feedback and display/Field",
   component: Field,
   args: {
@@ -35,19 +35,17 @@ const meta = {
     layout: { control: "inline-radio", options: ["stack", "split"] },
     width: { control: "inline-radio", options: ["sm", "md", "lg", "full"] },
   },
-} satisfies Meta<typeof Field>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const LabelAndDescription: Story = {
+export const LabelAndDescription = meta.story({
   tags: ["visual"],
   play: async ({ canvas }) => {
     const input = canvas.getByRole("textbox", { name: "Email" });
     await expect(input).toHaveAccessibleDescription("We never share it.");
   },
-};
+});
 
-export const ErrorAnnouncesAndMarksInvalid: Story = {
+export const ErrorAnnouncesAndMarksInvalid = meta.story({
   tags: ["visual"],
   args: { error: "Enter a valid email." },
   play: async ({ canvas }) => {
@@ -56,9 +54,9 @@ export const ErrorAnnouncesAndMarksInvalid: Story = {
     await expect(input).toHaveAccessibleDescription("We never share it. Enter a valid email.");
     await expect(canvas.getByRole("alert")).toHaveTextContent("Enter a valid email.");
   },
-};
+});
 
-export const RequiredMarkerIsDrawnNotTyped: Story = {
+export const RequiredMarkerIsDrawnNotTyped = meta.story({
   args: {
     required: true,
     children: (f) => <InputBase id={f.id} required aria-describedby={f.describedBy} />,
@@ -69,16 +67,16 @@ export const RequiredMarkerIsDrawnNotTyped: Story = {
     await expect(getComputedStyle(label, "::after").content).not.toBe("none");
     await expect(canvas.getByRole("textbox", { name: "Email" })).toBeRequired();
   },
-};
+});
 
-export const GroupLabelsAGroup: Story = {
+export const GroupLabelsAGroup = meta.story({
   args: { group: true, children: (f) => <div aria-describedby={f.describedBy}>options</div> },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("group", { name: "Email" })).toBeInTheDocument();
   },
-};
+});
 
-export const LabelFollowsTheControlSize: Story = {
+export const LabelFollowsTheControlSize = meta.story({
   render: (args) => (
     <div>
       {(["xs", "sm", "md", "lg"] as const).map((size) => (
@@ -93,7 +91,7 @@ export const LabelFollowsTheControlSize: Story = {
     await expect(size("Label sm")).toBeLessThan(size("Label md"));
     await expect(size("Label md")).toBeLessThanOrEqual(size("Label lg"));
   },
-};
+});
 
 /** A bare input sized like the field controls (TextField, Select), which are border-box. */
 const input = (f: FieldRender) => (
@@ -106,7 +104,7 @@ const input = (f: FieldRender) => (
 );
 const rect = (el: Element | null) => (el as Element).getBoundingClientRect();
 
-export const SplitPutsTheControlAtTheEnd: Story = {
+export const SplitPutsTheControlAtTheEnd = meta.story({
   tags: ["visual"],
   render: () => (
     <div style={{ display: "grid", gap: 24 }}>
@@ -180,9 +178,9 @@ export const SplitPutsTheControlAtTheEnd: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});
 
-export const ControlWidthsLineUp: Story = {
+export const ControlWidthsLineUp = meta.story({
   render: () => (
     <div style={{ display: "grid", gap: 12, inlineSize: 600 }} data-testid="column">
       <Field layout="split" width="md" label="Theme" description="Light, dark or the system's.">
@@ -241,9 +239,9 @@ export const ControlWidthsLineUp: Story = {
     // A width never pushes the control out of a narrower field.
     await expect(control("Squeezed").width).toBeLessThanOrEqual(120);
   },
-};
+});
 
-export const SplitColumnLinesUpMixedControls: Story = {
+export const SplitColumnLinesUpMixedControls = meta.story({
   render: () => (
     <div style={{ display: "grid", gap: 12, inlineSize: 640 }}>
       <TextField layout="split" width="md" label="Name" description="Shown in the title bar." />
@@ -283,9 +281,9 @@ export const SplitColumnLinesUpMixedControls: Story = {
       await expect(Math.round(shown.right)).toBe(Math.round(md.right));
     }
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const { clean, hostile } = computeUnderHostileHost(canvasElement, ".cy-field-label", [
       "font-size",
@@ -295,4 +293,4 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});

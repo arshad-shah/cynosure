@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   type CSSProperties,
   type ReactElement,
@@ -9,6 +8,7 @@ import {
 } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, waitFor } from "storybook/test";
+import preview from "../../.storybook/preview";
 import { Button } from "../components/Button/Button.js";
 import { Inline } from "../components/Inline/Inline.js";
 import { SegmentedControl } from "../components/SegmentedControl/SegmentedControl.js";
@@ -28,13 +28,11 @@ import {
 import { CynosureTheme } from "./CynosureTheme.js";
 import { useCynosureTheme } from "./use-cynosure-theme.js";
 
-const meta = {
+const meta = preview.meta({
   tags: ["serial"],
   title: "Foundations/CynosureTheme",
   component: CynosureTheme,
-} satisfies Meta<typeof CynosureTheme>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const token = (el: Element, name: string) => getComputedStyle(el).getPropertyValue(name).trim();
 const Swatch = ({ id }: { id: string }) => (
@@ -46,7 +44,7 @@ const Swatch = ({ id }: { id: string }) => (
   </div>
 );
 
-export const OwnWrapperOnly: Story = {
+export const OwnWrapperOnly = meta.story({
   args: { theme: createTheme({ accent: "#e8462e" }), children: <Swatch id="swatch" /> },
   play: async ({ canvas }) => {
     const swatch = await canvas.findByTestId("swatch");
@@ -54,9 +52,9 @@ export const OwnWrapperOnly: Story = {
     await expect(document.documentElement.hasAttribute("data-cy-mode")).toBe(false);
     await expect(document.documentElement.style.getPropertyValue("--cy-color-accent")).toBe("");
   },
-};
+});
 
-export const Nested: Story = {
+export const Nested = meta.story({
   args: {
     theme: createTheme({ accent: "#e8462e" }),
     mode: "light",
@@ -79,9 +77,9 @@ export const Nested: Story = {
     await expect(getComputedStyle(outer).colorScheme).toBe("light");
     await expect(getComputedStyle(inner).colorScheme).toBe("dark");
   },
-};
+});
 
-export const DenseControlHeightIsOneToken: Story = {
+export const DenseControlHeightIsOneToken = meta.story({
   args: {
     theme: createTheme({ tokens: { control: { height: { xs: 24 } } } }),
     children: (
@@ -112,16 +110,16 @@ export const DenseControlHeightIsOneToken: Story = {
     ];
     for (const box of boxes) await expect((box as Element).getBoundingClientRect().height).toBe(24);
   },
-};
+});
 
-export const SystemMode: Story = {
+export const SystemMode = meta.story({
   args: { mode: "system", children: <Swatch id="system" /> },
   play: async ({ canvas }) => {
     await expect(getComputedStyle(await canvas.findByTestId("system")).colorScheme).toBe("light dark");
   },
-};
+});
 
-export const ContrastMore: Story = {
+export const ContrastMore = meta.story({
   args: {
     theme: createTheme(),
     mode: "light",
@@ -135,7 +133,7 @@ export const ContrastMore: Story = {
   play: async ({ canvas }) => {
     await expect(getComputedStyle(await canvas.findByTestId("ink")).color).toBe("rgb(0, 0, 0)");
   },
-};
+});
 
 function DocumentTarget() {
   const [on, setOn] = useState(true);
@@ -157,7 +155,7 @@ function DocumentTarget() {
   );
 }
 
-export const TargetDocument: Story = {
+export const TargetDocument = meta.story({
   args: { children: null },
   render: () => <DocumentTarget />,
   play: async ({ canvas, userEvent }) => {
@@ -170,7 +168,7 @@ export const TargetDocument: Story = {
     await expect(html.hasAttribute("data-cy-contrast")).toBe(false);
     await expect(html.style.getPropertyValue("--cy-color-accent")).toBe("");
   },
-};
+});
 
 function ShadowHost({ content = <Swatch id="shadow" /> }: { content?: ReactElement }) {
   const host = useRef<HTMLDivElement>(null);
@@ -186,7 +184,7 @@ function ShadowHost({ content = <Swatch id="shadow" /> }: { content?: ReactEleme
   return <div data-testid="host" ref={host} />;
 }
 
-export const InsideShadowRoot: Story = {
+export const InsideShadowRoot = meta.story({
   args: { children: null },
   render: () => <ShadowHost />,
   play: async ({ canvas }) => {
@@ -196,7 +194,7 @@ export const InsideShadowRoot: Story = {
     await expect(token(swatch, "--cy-color-bg")).toBe("light-dark(#f4f1ea,#14120f)");
     await expect(getComputedStyle(swatch).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
   },
-};
+});
 
 /*
  * On an OS set to more contrast, the stylesheet gives the root (here a shadow host) the high-contrast palettes;
@@ -211,7 +209,7 @@ const normalAndSystem = (
     </CynosureTheme>
   </div>
 );
-export const ContrastNormalOnMoreContrastOs: Story = {
+export const ContrastNormalOnMoreContrastOs = meta.story({
   tags: ["!dev"],
   args: { children: null },
   render: () => <ShadowHost content={normalAndSystem} />,
@@ -242,9 +240,9 @@ export const ContrastNormalOnMoreContrastOs: Story = {
       await emulateMedia({ contrast: null });
     }
   },
-};
+});
 
-export const NestedWithoutThemeInherits: Story = {
+export const NestedWithoutThemeInherits = meta.story({
   args: {
     theme: createTheme({ accent: "#e8462e", scale: "compact" }),
     mode: "light",
@@ -260,16 +258,16 @@ export const NestedWithoutThemeInherits: Story = {
     await expect(token(swatch, "--cy-control-height-md")).toBe("28px");
     await expect(getComputedStyle(swatch).colorScheme).toBe("dark");
   },
-};
+});
 
-export const NeverTouchesHostColorScheme: Story = {
+export const NeverTouchesHostColorScheme = meta.story({
   args: { children: <Swatch id="host" /> },
   play: async () => {
     await expect(getComputedStyle(document.documentElement).colorScheme).toBe("normal");
   },
-};
+});
 
-export const LayoutPropsAndSpanWrapper: Story = {
+export const LayoutPropsAndSpanWrapper = meta.story({
   args: {
     as: "span",
     className: "app-root",
@@ -281,13 +279,13 @@ export const LayoutPropsAndSpanWrapper: Story = {
     await expect(wrapper).toBeTruthy();
     await expect(getComputedStyle(wrapper).marginTop).toBe("4px");
   },
-};
+});
 
 function BareDocumentTarget() {
   return <CynosureTheme theme={createTheme({ accent: "#14b8a6" })} target="document" />;
 }
 
-export const TargetDocumentWithoutModeLeavesAttributes: Story = {
+export const TargetDocumentWithoutModeLeavesAttributes = meta.story({
   args: { children: null },
   render: () => <BareDocumentTarget />,
   play: async () => {
@@ -296,7 +294,7 @@ export const TargetDocumentWithoutModeLeavesAttributes: Story = {
     await expect(html.hasAttribute("data-cy-mode")).toBe(false);
     await expect(html.hasAttribute("data-cy-contrast")).toBe(false);
   },
-};
+});
 
 function MountToggle() {
   const [on, setOn] = useState(false);
@@ -310,7 +308,7 @@ function MountToggle() {
   );
 }
 
-export const TargetDocumentRestoresHostAttributes: Story = {
+export const TargetDocumentRestoresHostAttributes = meta.story({
   args: { children: null },
   render: () => <MountToggle />,
   play: async ({ canvas, userEvent }) => {
@@ -325,7 +323,7 @@ export const TargetDocumentRestoresHostAttributes: Story = {
     html.removeAttribute("data-cy-mode");
     html.style.removeProperty("--cy-color-accent");
   },
-};
+});
 
 /* Named themes and useCynosureTheme. */
 
@@ -338,7 +336,7 @@ const midnightDefinition: ThemeDefinition = {
 };
 const midnight = defineTheme(midnightDefinition);
 
-export const FixedModeThemeIgnoresTheColourMode: Story = {
+export const FixedModeThemeIgnoresTheColourMode = meta.story({
   args: {
     theme: midnight.theme,
     mode: "light",
@@ -361,7 +359,7 @@ export const FixedModeThemeIgnoresTheColourMode: Story = {
     await expect(getComputedStyle(nested).colorScheme).toBe("dark");
     await expect(token(nested, "--cy-color-bg")).toBe("#05070d");
   },
-};
+});
 
 /** Reads one canvas pixel as hex. */
 function pixel(canvas: HTMLCanvasElement, x: number, y: number): string {
@@ -445,7 +443,7 @@ function ThemePicker() {
   );
 }
 
-export const SwitchingNamedThemes: Story = {
+export const SwitchingNamedThemes = meta.story({
   args: { children: null },
   render: () => <ThemePicker />,
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -485,10 +483,10 @@ export const SwitchingNamedThemes: Story = {
     await expect(pixel(drawn, 10, 10)).toBe("#2563eb");
     await expect(getComputedStyle(swatch).colorScheme).toBe("light");
   },
-};
+});
 
 /* Rendered in its own React root (ShadowHost), so no CynosureTheme (not even Storybook's) sits above the hook. */
-export const ThemeHookWithoutAWrapper: Story = {
+export const ThemeHookWithoutAWrapper = meta.story({
   tags: ["!dev"],
   args: { children: null },
   render: () => <ShadowHost content={<ChartSwatch />} />,
@@ -508,10 +506,10 @@ export const ThemeHookWithoutAWrapper: Story = {
       await emulateMedia({ colorScheme: null });
     }
   },
-};
+});
 
 /* Its own React root again: an outermost CynosureTheme without a theme reports Cynosure's theme in its mode. */
-export const OutermostWrapperWithoutATheme: Story = {
+export const OutermostWrapperWithoutATheme = meta.story({
   args: { children: null },
   render: () => (
     <ShadowHost
@@ -529,9 +527,9 @@ export const OutermostWrapperWithoutATheme: Story = {
     await waitFor(() => expect(pixel(drawn, 10, 30)).toBe(createTheme().palettes.dark.bg));
     await expect(drawn.dataset.palette).toBe("dark");
   },
-};
+});
 
-export const ThemeHookFollowsSystemModeAndScale: Story = {
+export const ThemeHookFollowsSystemModeAndScale = meta.story({
   tags: ["!dev"],
   args: {
     theme: createTheme({ scale: "spacious" }),
@@ -553,9 +551,9 @@ export const ThemeHookFollowsSystemModeAndScale: Story = {
       await emulateMedia({ colorScheme: null, contrast: null });
     }
   },
-};
+});
 
-export const NamedThemeUnderHostileHost: Story = {
+export const NamedThemeUnderHostileHost = meta.story({
   args: { children: null },
   render: () => <ThemePicker />,
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -570,9 +568,9 @@ export const NamedThemeUnderHostileHost: Story = {
     await expect(clean["color-scheme"]).toBe("dark");
     await expect(pixel(drawn, 10, 10)).toBe("#7a5cff");
   },
-};
+});
 
-export const ThemeHookInsideShadowRoot: Story = {
+export const ThemeHookInsideShadowRoot = meta.story({
   args: { children: null },
   render: () => (
     <ShadowHost
@@ -591,7 +589,7 @@ export const ThemeHookInsideShadowRoot: Story = {
     await expect(drawn.dataset.palette).toBe("dark");
     await expect(pixel(drawn, 30, 10)).toBe(midnight.theme.palettes.dark.seriesColors[1]);
   },
-};
+});
 
 function MidnightOnDocument() {
   return (
@@ -601,7 +599,7 @@ function MidnightOnDocument() {
   );
 }
 
-export const FixedModeThemeOnTheDocument: Story = {
+export const FixedModeThemeOnTheDocument = meta.story({
   args: { children: null },
   render: () => <MidnightOnDocument />,
   play: async ({ canvasElement }) => {
@@ -609,7 +607,7 @@ export const FixedModeThemeOnTheDocument: Story = {
     await waitFor(() => expect(html.getAttribute("data-cy-mode")).toBe("dark"));
     await expect(chart(canvasElement).dataset.palette).toBe("dark");
   },
-};
+});
 
 /* Product colours built on Cynosure's: a mix, a light-dark pair, a plain colour, a missing one. */
 const PRODUCT_COLOURS = [
@@ -671,7 +669,7 @@ async function expectResolved(out: HTMLElement, pair: string) {
   await expect(rest).toEqual(["", ""]);
 }
 
-export const ResolvesProductColours: Story = {
+export const ResolvesProductColours = meta.story({
   args: { children: null },
   render: () => <ProductColourPage />,
   play: async ({ canvas, userEvent }) => {
@@ -685,9 +683,9 @@ export const ResolvesProductColours: Story = {
     // Resolving leaves nothing behind in the wrapper.
     await expect(out.parentElement?.querySelector("span[hidden]")).toBeNull();
   },
-};
+});
 
-export const ResolvesProductColoursInAShadowRoot: Story = {
+export const ResolvesProductColoursInAShadowRoot = meta.story({
   args: { children: null },
   render: () => (
     <ShadowHost
@@ -706,7 +704,7 @@ export const ResolvesProductColoursInAShadowRoot: Story = {
       "#445566",
     );
   },
-};
+});
 
 function ProductColoursOnDocument() {
   return (
@@ -716,7 +714,7 @@ function ProductColoursOnDocument() {
   );
 }
 
-export const ResolvesProductColoursOnTheDocument: Story = {
+export const ResolvesProductColoursOnTheDocument = meta.story({
   args: { children: null },
   beforeEach: () => {
     const html = document.documentElement;
@@ -738,4 +736,4 @@ export const ResolvesProductColoursOnTheDocument: Story = {
     await expectResolved(out, "#445566");
     await expect(html.childElementCount).toBe(before);
   },
-};
+});

@@ -1,16 +1,14 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { HiddenValue } from "./HiddenValue.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Foundations/HiddenValue",
   component: HiddenValue,
   args: { name: "fruit", value: "apple" },
-} satisfies Meta<typeof HiddenValue>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const SubmitsValidatesAndResets: Story = {
+export const SubmitsValidatesAndResets = meta.story({
   args: { onReset: fn() },
   render: (args) => (
     <form data-testid="form">
@@ -25,4 +23,4 @@ export const SubmitsValidatesAndResets: Story = {
     form.reset();
     await expect(args.onReset).toHaveBeenCalledTimes(1);
   },
-};
+});

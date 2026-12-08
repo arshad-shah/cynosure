@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { VideoBase } from "./VideoBase.js";
 
 /** A live stream that needs no camera: a canvas painted red, captured. */
@@ -19,15 +19,13 @@ function redStream() {
   return { stream, stop: () => clearInterval(timer) };
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Foundations/VideoBase",
   component: VideoBase,
   args: { label: "Camera", stream: null },
-} satisfies Meta<typeof VideoBase>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const PlaysAStreamMutedAndInline: Story = {
+export const PlaysAStreamMutedAndInline = meta.story({
   render: () => {
     function Player() {
       const [live, setLive] = useState<ReturnType<typeof redStream> | null>(null);
@@ -57,4 +55,4 @@ export const PlaysAStreamMutedAndInline: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Toggle" }));
     await waitFor(() => expect(video.srcObject).toBeNull());
   },
-};
+});

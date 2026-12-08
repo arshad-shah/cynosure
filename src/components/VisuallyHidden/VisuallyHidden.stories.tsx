@@ -1,12 +1,12 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { trash } from "../../icons/trash.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { Button } from "../Button/Button.js";
 import { Link } from "../Link/Link.js";
 import { VisuallyHidden } from "./VisuallyHidden.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/VisuallyHidden",
   component: VisuallyHidden,
   args: { children: "Read by screen readers only", as: "span", focusable: false },
@@ -16,9 +16,7 @@ const meta = {
     focusable: { control: "boolean" },
     id: { control: "text" },
   },
-} satisfies Meta<typeof VisuallyHidden>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const box = (el: Element) => el.getBoundingClientRect();
 const hidden = (el: Element) => {
@@ -26,7 +24,7 @@ const hidden = (el: Element) => {
   return width <= 1 && height <= 1;
 };
 
-export const HiddenButStillRead: Story = {
+export const HiddenButStillRead = meta.story({
   render: (args) => (
     <p data-testid="line">
       Total: 42 <VisuallyHidden {...args}>items in the basket</VisuallyHidden>
@@ -47,9 +45,9 @@ export const HiddenButStillRead: Story = {
     await expect(text.tagName).toBe("SPAN");
     await expect(canvasElement.querySelector(".cy-visually-hidden")).toBe(text);
   },
-};
+});
 
-export const NamesAnIconOnlyControl: Story = {
+export const NamesAnIconOnlyControl = meta.story({
   render: () => (
     <Button icon={trash}>
       <VisuallyHidden>Delete draft</VisuallyHidden>
@@ -60,9 +58,9 @@ export const NamesAnIconOnlyControl: Story = {
     await expect(canvas.getByRole("button", { name: "Delete draft" })).toBeVisible();
     await expect(hidden(canvas.getByText("Delete draft"))).toBe(true);
   },
-};
+});
 
-export const HeadingForScreenReaders: Story = {
+export const HeadingForScreenReaders = meta.story({
   render: () => (
     <section aria-labelledby="plans-heading">
       <VisuallyHidden as="h2" id="plans-heading">
@@ -78,9 +76,9 @@ export const HeadingForScreenReaders: Story = {
     // The id is forwarded, so the section is a named region.
     await expect(canvas.getByRole("region", { name: "Plans and pricing" })).toBeInTheDocument();
   },
-};
+});
 
-export const FocusableShowsOnFocus: Story = {
+export const FocusableShowsOnFocus = meta.story({
   args: { focusable: true, as: "div" },
   render: (args) => (
     <div>
@@ -106,9 +104,9 @@ export const FocusableShowsOnFocus: Story = {
     await expect(canvas.getByRole("button", { name: "After" })).toHaveFocus();
     await expect(hidden(wrapper)).toBe(true);
   },
-};
+});
 
-export const NotFocusableStaysHidden: Story = {
+export const NotFocusableStaysHidden = meta.story({
   render: () => (
     <VisuallyHidden>
       <Link href="#top">Back to top</Link>
@@ -120,9 +118,9 @@ export const NotFocusableStaysHidden: Story = {
     await expect(canvas.getByRole("link", { name: "Back to top" })).toHaveFocus();
     await expect(hidden(canvasElement.querySelector(".cy-visually-hidden") as Element)).toBe(true);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   render: () => (
     <p>
       Total <VisuallyHidden>items in the basket</VisuallyHidden>
@@ -141,4 +139,4 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});

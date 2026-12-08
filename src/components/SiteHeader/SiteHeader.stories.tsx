@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { expect, waitFor, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { fakeRouter } from "../../test/router.js";
 import { shownFully } from "../../test/settle.js";
@@ -14,7 +14,7 @@ const NAV: SiteHeaderLink[] = [
   { label: "Pricing", href: "#pricing" },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/SiteHeader",
   component: SiteHeader,
   args: {
@@ -45,9 +45,7 @@ const meta = {
       <SiteHeader {...args} actions={<Button>Sign in</Button>} />
     </Page>
   ),
-} satisfies Meta<typeof SiteHeader>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** A page of the given width: the header, then `main` (the skip link's target). */
 function Page({ width, children }: { width: number; children: ReactNode }) {
@@ -92,7 +90,7 @@ const stayPut = (event: Event) => {
   if ((event.target as Element).closest?.("a[href^='#']")) event.preventDefault();
 };
 
-export const BrandNavigationAndActions: Story = {
+export const BrandNavigationAndActions = meta.story({
   tags: ["visual"],
   play: async ({ canvas, canvasElement }) => {
     // A top-level header is the banner landmark; the navigation inside it is named.
@@ -124,9 +122,9 @@ export const BrandNavigationAndActions: Story = {
       40,
     );
   },
-};
+});
 
-export const KeyboardOrder: Story = {
+export const KeyboardOrder = meta.story({
   play: async ({ canvas, userEvent }) => {
     const expected = [
       "Skip to content",
@@ -154,9 +152,9 @@ export const KeyboardOrder: Story = {
     await userEvent.tab();
     await expect(canvas.getByRole("button", { name: "In the page" })).toHaveFocus();
   },
-};
+});
 
-export const NarrowMenuWithTheKeyboard: Story = {
+export const NarrowMenuWithTheKeyboard = meta.story({
   render: (args) => (
     <Page width={400}>
       <SiteHeader {...args} actions={<Button>Sign in</Button>} />
@@ -189,9 +187,9 @@ export const NarrowMenuWithTheKeyboard: Story = {
     await expect(open).toHaveFocus();
     await expect(open).toHaveAttribute("aria-expanded", "false");
   },
-};
+});
 
-export const ChoosingALinkClosesTheMenu: Story = {
+export const ChoosingALinkClosesTheMenu = meta.story({
   render: (args) => (
     <Page width={400}>
       <SiteHeader {...args} />
@@ -214,9 +212,9 @@ export const ChoosingALinkClosesTheMenu: Story = {
       document.removeEventListener("click", stayPut);
     }
   },
-};
+});
 
-export const CollapsesOnItsOwnWidth: Story = {
+export const CollapsesOnItsOwnWidth = meta.story({
   render: (args) => (
     <div style={{ display: "grid", gap: 16 }}>
       {(
@@ -253,9 +251,9 @@ export const CollapsesOnItsOwnWidth: Story = {
     await expect(collapsed("md-800")).toBe(false);
     await expect(collapsed("lg-900")).toBe(true);
   },
-};
+});
 
-export const StickyWhileThePageScrolls: Story = {
+export const StickyWhileThePageScrolls = meta.story({
   render: (args) => (
     <div style={{ display: "flex", gap: 16 }}>
       {[true, false].map((sticky) => (
@@ -292,9 +290,9 @@ export const StickyWhileThePageScrolls: Story = {
       }
     }
   },
-};
+});
 
-export const SkipLinkOptions: Story = {
+export const SkipLinkOptions = meta.story({
   render: (args) => (
     <div>
       <Demo name="default">
@@ -323,9 +321,9 @@ export const SkipLinkOptions: Story = {
     const first = skip("default")[0] as HTMLElement;
     await expect(first.nextElementSibling?.tagName).toBe("HEADER");
   },
-};
+});
 
-export const BrandWithoutLinkAndLabels: Story = {
+export const BrandWithoutLinkAndLabels = meta.story({
   args: {
     brandHref: false,
     labels: { nav: "Hauptmenü", openMenu: "Menü öffnen", menu: "Menü", skip: "Zum Inhalt" },
@@ -354,9 +352,9 @@ export const BrandWithoutLinkAndLabels: Story = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(dialog.open).toBe(false));
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   render: (args) => (
     <div dir="rtl">
       <Page width={1100}>
@@ -370,9 +368,9 @@ export const RightToLeft: Story = {
     await expect(bar.right - box(canvas.getByRole("link", { name: "Acme" })).right).toBeLessThan(40);
     await expect(box(canvas.getByRole("button", { name: "Sign in" })).left - bar.left).toBeLessThan(40);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const check = (selector: string, props: string[]) => {
       const { clean, hostile } = computeUnderHostileHost(canvasElement, selector, props);
@@ -385,9 +383,9 @@ export const StableUnderHostileHost: Story = {
     await check(".cy-site-header-brand", ["display", "height", ...text]);
     await check(".cy-site-header-list", ["display", "gap", "padding-left", "margin-top", "list-style-type"]);
   },
-};
+});
 
-export const TouchHitAreas: Story = {
+export const TouchHitAreas = meta.story({
   tags: ["touch", "!dev"],
   render: (args) => (
     <div>
@@ -419,9 +417,9 @@ export const TouchHitAreas: Story = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(dialog.open).toBe(false));
   },
-};
+});
 
-export const RendersYourRoutersLinks: Story = {
+export const RendersYourRoutersLinks = meta.story({
   render: (args) => {
     const router = fakeRouter();
     (window as unknown as { headerRouter: typeof router }).headerRouter = router;
@@ -439,9 +437,9 @@ export const RendersYourRoutersLinks: Story = {
     await userEvent.click(within(nav).getByRole("link", { name: "Blog" }));
     await expect(visits).toEqual(["#blog"]);
   },
-};
+});
 
-export const RendersYourRoutersLinksInTheMenu: Story = {
+export const RendersYourRoutersLinksInTheMenu = meta.story({
   render: (args) => {
     const router = fakeRouter();
     (window as unknown as { menuRouter: typeof router }).menuRouter = router;
@@ -463,4 +461,4 @@ export const RendersYourRoutersLinksInTheMenu: Story = {
     await expect(visits).toEqual(["#pricing"]);
     await waitFor(() => expect(dialog.open).toBe(false));
   },
-};
+});

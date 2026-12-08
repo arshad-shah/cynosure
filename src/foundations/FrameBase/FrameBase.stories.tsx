@@ -1,18 +1,16 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { FrameBase } from "./FrameBase.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Foundations/FrameBase",
   component: FrameBase,
   args: { label: "Preview", srcDoc: "<p>Hello</p>" },
-} satisfies Meta<typeof FrameBase>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const frameOf = (el: Element) => el.querySelector("iframe") as HTMLIFrameElement;
 
-export const SandboxedByDefault: Story = {
+export const SandboxedByDefault = meta.story({
   play: async ({ canvasElement }) => {
     const frame = frameOf(canvasElement);
     // Named without a tooltip, with every sandbox restriction and no referrer.
@@ -23,9 +21,9 @@ export const SandboxedByDefault: Story = {
     // A sandboxed document is another origin: the page cannot reach into it.
     await waitFor(() => expect(frame.contentDocument).toBeNull());
   },
-};
+});
 
-export const ScriptsDoNotRun: Story = {
+export const ScriptsDoNotRun = meta.story({
   args: { srcDoc: `<script>parent.postMessage("ran", "*")</script>` },
   play: async ({ canvasElement }) => {
     const frame = canvasElement.querySelector("iframe") as HTMLIFrameElement;
@@ -40,9 +38,9 @@ export const ScriptsDoNotRun: Story = {
     window.removeEventListener("message", listen);
     await expect(ran).toBe(false);
   },
-};
+});
 
-export const TokensWhenAsked: Story = {
+export const TokensWhenAsked = meta.story({
   args: { srcDoc: `<script>parent.postMessage("allowed", "*")</script>`, sandbox: "allow-scripts" },
   play: async ({ canvasElement }) => {
     const frame = canvasElement.querySelector("iframe") as HTMLIFrameElement;
@@ -60,4 +58,4 @@ export const TokensWhenAsked: Story = {
     frame.srcdoc = `${frame.srcdoc} `;
     await expect(await got).toBe("allowed");
   },
-};
+});

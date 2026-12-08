@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { bell, gitBranch, warning } from "../../icons/index.js";
 import { createStyleSheet } from "../../styles/inline.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
@@ -44,7 +44,7 @@ const end = (
   </>
 );
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/StatusBar",
   component: StatusBar,
   args: { label: "Status", start, end },
@@ -62,9 +62,7 @@ const meta = {
       </div>
     ),
   ],
-} satisfies Meta<typeof StatusBar>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const isOpen = (el: Element | null) => !!el?.matches(":popover-open");
 const settledClosed = (el: Element) =>
@@ -75,7 +73,7 @@ const settledClosed = (el: Element) =>
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const box = (el: Element) => el.getBoundingClientRect();
 
-export const StartAndEndClusters: Story = {
+export const StartAndEndClusters = meta.story({
   tags: ["visual"],
   play: async ({ canvas }) => {
     const bar = canvas.getByRole("toolbar", { name: "Status" });
@@ -97,7 +95,7 @@ export const StartAndEndClusters: Story = {
     await expect(getComputedStyle(connection).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
     await expect(getComputedStyle(label).backgroundColor).toBe("rgba(0, 0, 0, 0)");
   },
-};
+});
 
 function Counter() {
   const [count, setCount] = useState(0);
@@ -116,7 +114,7 @@ function Counter() {
   );
 }
 
-export const PressingCallsOnClick: Story = {
+export const PressingCallsOnClick = meta.story({
   render: () => <Counter />,
   play: async ({ canvas, userEvent }) => {
     const pressed = canvas.getByRole("button", { name: "Pressed 0" });
@@ -133,9 +131,9 @@ export const PressingCallsOnClick: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Offline" }));
     await expect(canvas.getByRole("button", { name: "Pressed 3" })).toBeVisible();
   },
-};
+});
 
-export const DotTones: Story = {
+export const DotTones = meta.story({
   tags: ["visual"],
   args: {
     start: (
@@ -173,9 +171,9 @@ export const DotTones: Story = {
       "cy-badge-live",
     );
   },
-};
+});
 
-export const LayoutPropsAndAnOpenPopover: Story = {
+export const LayoutPropsAndAnOpenPopover = meta.story({
   args: {
     start: (
       <>
@@ -201,9 +199,9 @@ export const LayoutPropsAndAnOpenPopover: Story = {
       expect(canvasElement.ownerDocument.querySelector("[popover]:popover-open")).not.toBeNull(),
     );
   },
-};
+});
 
-export const SoftTintToken: Story = {
+export const SoftTintToken = meta.story({
   args: {
     start: (
       <>
@@ -238,9 +236,9 @@ export const SoftTintToken: Story = {
     bar.style.removeProperty("--cy-button-soft-mix");
     await waitFor(() => expect(fill("clickable")).toBe(before));
   },
-};
+});
 
-export const MonospaceText: Story = {
+export const MonospaceText = meta.story({
   args: {
     start: (
       <>
@@ -259,9 +257,9 @@ export const MonospaceText: Story = {
     await expect(family("v2.4.1")).toMatch(/monospace/);
     await expect(family("UTF-8")).not.toMatch(/monospace/);
   },
-};
+});
 
-export const PopoverOpensUpward: Story = {
+export const PopoverOpensUpward = meta.story({
   args: {
     start: (
       <StatusBarSegment
@@ -316,7 +314,7 @@ export const PopoverOpensUpward: Story = {
     await userEvent.click(segment);
     await settledClosed(panel);
   },
-};
+});
 
 function Controlled() {
   const [open, setOpen] = useState(false);
@@ -341,7 +339,7 @@ function Controlled() {
   );
 }
 
-export const ControlledPopover: Story = {
+export const ControlledPopover = meta.story({
   render: () => <Controlled />,
   play: async ({ canvas, userEvent }) => {
     // Another control (a menu command, a second segment) opens the segment's popover.
@@ -353,9 +351,9 @@ export const ControlledPopover: Story = {
     await settledClosed(panel);
     await expect(canvas.getByTestId("state")).toHaveTextContent("closed");
   },
-};
+});
 
-export const ArrowsMoveBetweenClickableSegments: Story = {
+export const ArrowsMoveBetweenClickableSegments = meta.story({
   render: (args) => (
     <>
       <Button>Before</Button>
@@ -415,11 +413,11 @@ export const ArrowsMoveBetweenClickableSegments: Story = {
     await settledClosed(panel);
     await expect(schema).toHaveFocus();
   },
-};
+});
 
 const LONG = "postgres://analytics-replica-eu-west-1.internal:5432/warehouse";
 
-export const LongTextShowsInFullInATooltip: Story = {
+export const LongTextShowsInFullInATooltip = meta.story({
   args: {
     style: { "--cy-status-bar-segment-max-width": "14ch" } as React.CSSProperties,
     start: (
@@ -467,9 +465,9 @@ export const LongTextShowsInFullInATooltip: Story = {
     await waitFor(() => expect(openTip()).toHaveTextContent(`${LONG} (button)`));
     await shownFully(openTip() as HTMLElement);
   },
-};
+});
 
-export const TouchHitArea: Story = {
+export const TouchHitArea = meta.story({
   tags: ["touch", "!dev"],
   args: {
     start: (
@@ -496,9 +494,9 @@ export const TouchHitArea: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: segment });
     await settledClosed(panel);
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   render: (args) => (
     <div dir="rtl">
       <StatusBar
@@ -531,9 +529,9 @@ export const RightToLeft: Story = {
     await userEvent.keyboard("{ArrowRight}");
     await expect(second).toHaveFocus();
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const props = ["display", "height", "font-size", "font-weight", "box-sizing", "background-color", "gap"];
     const bar = computeUnderHostileHost(canvasElement, ".cy-status-bar", [...props, "border-top-width"]);
@@ -564,7 +562,7 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(button.hostile).toEqual(button.clean);
   },
-};
+});
 
 function ShadowStatusBar() {
   const host = useRef<HTMLDivElement>(null);
@@ -593,7 +591,7 @@ function ShadowStatusBar() {
   return <div data-testid="host" ref={host} />;
 }
 
-export const WorksInsideAShadowRoot: Story = {
+export const WorksInsideAShadowRoot = meta.story({
   render: () => <ShadowStatusBar />,
   decorators: [],
   play: async ({ canvas, userEvent }) => {
@@ -612,4 +610,4 @@ export const WorksInsideAShadowRoot: Story = {
     await settledClosed(panel);
     await expect(root.activeElement).toBe(schema);
   },
-};
+});

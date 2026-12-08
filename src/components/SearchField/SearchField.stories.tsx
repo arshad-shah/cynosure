@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { SearchField, type SearchFieldProps } from "./SearchField.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/SearchField",
   component: SearchField,
   args: { label: "Search documents", onSubmit: fn(), onChange: fn(), size: "md" },
@@ -15,11 +15,9 @@ const meta = {
     disabled: { control: "boolean" },
     trailing: { control: "text" },
   },
-} satisfies Meta<typeof SearchField>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const SubmitsOnEnter: Story = {
+export const SubmitsOnEnter = meta.story({
   tags: ["visual"],
   play: async ({ canvas, args, userEvent }) => {
     const box = canvas.getByRole("searchbox", { name: "Search documents" });
@@ -29,9 +27,9 @@ export const SubmitsOnEnter: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(args.onSubmit).toHaveBeenCalledWith("invoices");
   },
-};
+});
 
-export const IgnoresEnterDuringComposition: Story = {
+export const IgnoresEnterDuringComposition = meta.story({
   play: async ({ canvas, args }) => {
     const box = canvas.getByRole("searchbox");
     box.focus();
@@ -39,9 +37,9 @@ export const IgnoresEnterDuringComposition: Story = {
     box.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, isComposing: true }));
     await expect(args.onSubmit).not.toHaveBeenCalled();
   },
-};
+});
 
-export const EscapeDuringCompositionKeepsTheQuery: Story = {
+export const EscapeDuringCompositionKeepsTheQuery = meta.story({
   args: { defaultValue: "draft" },
   play: async ({ canvas, args }) => {
     const box = canvas.getByRole("searchbox");
@@ -65,9 +63,9 @@ export const EscapeDuringCompositionKeepsTheQuery: Story = {
     await expect(box).toHaveValue("draft");
     await expect(composing.defaultPrevented).toBe(false);
   },
-};
+});
 
-export const EscapeClearsThenBlurs: Story = {
+export const EscapeClearsThenBlurs = meta.story({
   args: { defaultValue: "draft" },
   play: async ({ canvas, args, userEvent }) => {
     const box = canvas.getByRole("searchbox");
@@ -79,7 +77,7 @@ export const EscapeClearsThenBlurs: Story = {
     await userEvent.keyboard("{Escape}");
     await expect(box).not.toHaveFocus();
   },
-};
+});
 
 const DOCS = ["Invoice March", "Invoice April", "Receipt", "Contract", "Invoice May"];
 
@@ -97,7 +95,7 @@ function Counted(props: Partial<SearchFieldProps>) {
   );
 }
 
-export const TrailingMatchCount: Story = {
+export const TrailingMatchCount = meta.story({
   tags: ["visual"],
   render: () => <Counted />,
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -122,9 +120,9 @@ export const TrailingMatchCount: Story = {
     await expect(canvasElement.querySelector(".cy-search-field-trailing")).toBeNull();
     await expect(status).toHaveTextContent(/^$/);
   },
-};
+});
 
-export const TrailingAnyContent: Story = {
+export const TrailingAnyContent = meta.story({
   args: {
     defaultValue: "report",
     trailing: (
@@ -141,9 +139,9 @@ export const TrailingAnyContent: Story = {
     await expect(canvas.getByRole("searchbox")).toHaveValue("");
     await expect(args.onChange).toHaveBeenLastCalledWith("");
   },
-};
+});
 
-export const TrailingSitsAtTheEndInRtl: Story = {
+export const TrailingSitsAtTheEndInRtl = meta.story({
   args: { defaultValue: "فاتورة", trailing: "3" },
   decorators: [(Story) => <div dir="rtl">{Story()}</div>],
   play: async ({ canvas, canvasElement }) => {
@@ -152,9 +150,9 @@ export const TrailingSitsAtTheEndInRtl: Story = {
     // The inline end is the left in right-to-left text.
     await expect(count.getBoundingClientRect().right).toBeLessThanOrEqual(box.getBoundingClientRect().left);
   },
-};
+});
 
-export const TrailingUnderHostileHost: Story = {
+export const TrailingUnderHostileHost = meta.story({
   args: { defaultValue: "a", trailing: "2 of 9" },
   play: async ({ canvasElement }) => {
     const { clean, hostile } = computeUnderHostileHost(canvasElement, ".cy-search-field-trailing", [
@@ -168,9 +166,9 @@ export const TrailingUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});
 
-export const TrailingDuringComposition: Story = {
+export const TrailingDuringComposition = meta.story({
   render: () => <Counted />,
   play: async ({ canvas, userEvent }) => {
     const box = canvas.getByRole("searchbox");
@@ -184,4 +182,4 @@ export const TrailingDuringComposition: Story = {
     await expect(box).toHaveValue("rec");
     await expect(canvas.getByRole("status")).toHaveTextContent("1 of 1");
   },
-};
+});

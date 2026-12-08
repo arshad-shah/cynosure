@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useRef, useState } from "react";
 import { expect, fn, waitFor, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import type { ZoomSetting } from "../../foundations/zoom.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { shownFully } from "../../test/settle.js";
@@ -28,19 +28,17 @@ function Alone(props: Partial<ZoomControlsProps> & { start?: ZoomSetting }) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/ZoomControls",
   component: ZoomControls,
   args: { zoom: { kind: "percent", value: 100 }, percent: 100, onZoomChange: fn() },
   render: (args) => <Alone onZoomChange={args.onZoomChange} />,
-} satisfies Meta<typeof ZoomControls>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const zoomOf = (el: HTMLElement) =>
   JSON.parse(el.querySelector('[data-testid="zoom"]')?.textContent as string);
 
-export const StepsAndAMenu: Story = {
+export const StepsAndAMenu = meta.story({
   tags: ["visual"],
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     await expect(canvas.getByRole("toolbar", { name: "Zoom" })).toBeVisible();
@@ -66,9 +64,9 @@ export const StepsAndAMenu: Story = {
     await userEvent.click(canvas.getByRole("menuitemradio", { name: "200%" }));
     await expect(zoomOf(canvasElement)).toEqual({ kind: "percent", value: 200 });
   },
-};
+});
 
-export const OneTabStop: Story = {
+export const OneTabStop = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
     await expect(canvas.getByRole("button", { name: "Zoom out" })).toHaveFocus();
@@ -77,9 +75,9 @@ export const OneTabStop: Story = {
     await userEvent.keyboard("{ArrowRight}{Enter}");
     await expect(canvas.getByRole("button", { name: "Zoom 110%" })).toBeVisible();
   },
-};
+});
 
-export const StopsAtTheLimits: Story = {
+export const StopsAtTheLimits = meta.story({
   render: () => (
     <>
       <Alone start={{ kind: "percent", value: 800 }} labels={{ group: "Largest" }} />
@@ -93,9 +91,9 @@ export const StopsAtTheLimits: Story = {
     await expect(largest.querySelector('[aria-label="Zoom out"]')).toBeEnabled();
     await expect(smallest.querySelector('[aria-label="Zoom out"]')).toBeDisabled();
   },
-};
+});
 
-export const LimitsOfItsOwn: Story = {
+export const LimitsOfItsOwn = meta.story({
   render: () => (
     <>
       <Alone start={{ kind: "percent", value: 300 }} min={20} max={300} labels={{ group: "Largest" }} />
@@ -120,9 +118,9 @@ export const LimitsOfItsOwn: Story = {
     await expect(canvas.queryByRole("menuitemradio", { name: "400%" })).toBeNull();
     await userEvent.keyboard("{Escape}");
   },
-};
+});
 
-export const DrivesADocumentViewport: Story = {
+export const DrivesADocumentViewport = meta.story({
   render: () => {
     function Reader() {
       const [zoom, setZoom] = useState<ZoomSetting>({ kind: "percent", value: 100 });
@@ -159,9 +157,9 @@ export const DrivesADocumentViewport: Story = {
     await waitFor(() => expect(page.getBoundingClientRect().width).toBeLessThan(600));
     await expect(canvas.getByRole("button", { name: /^Zoom \d+%$/ })).not.toHaveAccessibleName("Zoom 110%");
   },
-};
+});
 
-export const DrivesAPanZoomCanvas: Story = {
+export const DrivesAPanZoomCanvas = meta.story({
   render: () => {
     function Board() {
       const canvas = useRef<PanZoomCanvasHandle>(null);
@@ -227,9 +225,9 @@ export const DrivesAPanZoomCanvas: Story = {
       .map((b) => b.getAttribute("aria-label"));
     await expect(buttons).toEqual(["Zoom out", "Zoom 75%", "Zoom in", "Fit to view", "Actual size"]);
   },
-};
+});
 
-export const FitAndActualSizeButtons: Story = {
+export const FitAndActualSizeButtons = meta.story({
   render: () => (
     <Alone
       start={{ kind: "percent", value: 150 }}
@@ -254,9 +252,9 @@ export const FitAndActualSizeButtons: Story = {
     await expect(canvas.queryByRole("menuitemradio", { name: "Fit width" })).toBeNull();
     await userEvent.keyboard("{Escape}");
   },
-};
+});
 
-export const Labels: Story = {
+export const Labels = meta.story({
   render: () => (
     <Alone
       className="product-zoom"
@@ -280,17 +278,17 @@ export const Labels: Story = {
     await expect(canvas.queryByRole("menuitemradio", { name: "50%" })).toBeNull();
     await expect(canvas.getByRole("menuitemradio", { name: "Breite" })).toBeVisible();
   },
-};
+});
 
-export const TouchTargets: Story = {
+export const TouchTargets = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas }) => {
     const button = canvas.getByRole("button", { name: "Zoom in" });
     await expect(Number.parseFloat(getComputedStyle(button, "::before").width)).toBeGreaterThanOrEqual(44);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const props = ["display", "min-width", "font-size", "box-sizing"];
     for (const selector of [".cy-zoom-controls", ".cy-zoom-controls-value"]) {
@@ -298,4 +296,4 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});

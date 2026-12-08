@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, spyOn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { KeyValueEditor, type KeyValuePair } from "./KeyValueEditor.js";
 
@@ -35,14 +35,12 @@ function Headers(props: {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/KeyValueEditor",
   component: KeyValueEditor,
   args: { label: "Headers", defaultPairs: HEADERS, onChange: fn() },
   render: () => <Headers />,
-} satisfies Meta<typeof KeyValueEditor>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const state = (el: HTMLElement) =>
   JSON.parse((el.querySelector('[data-testid="pairs"]') as HTMLElement).textContent as string) as [
@@ -50,7 +48,7 @@ const state = (el: HTMLElement) =>
     string,
   ][];
 
-export const EditPairs: Story = {
+export const EditPairs = meta.story({
   tags: ["visual"],
   play: async ({ canvas, canvasElement, userEvent }) => {
     await expect(canvas.getByRole("list", { name: "Headers" })).toBeVisible();
@@ -65,9 +63,9 @@ export const EditPairs: Story = {
     await expect(state(canvasElement)[0]).toEqual(["#Accept", "text/html"]);
     await expect(canvas.getByRole("checkbox", { name: "Use X-Debug" })).not.toBeChecked();
   },
-};
+});
 
-export const AddAndRemoveMoveFocus: Story = {
+export const AddAndRemoveMoveFocus = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Add" }));
     // A new row is named by position until it has a key; focus lands in its key field.
@@ -82,26 +80,26 @@ export const AddAndRemoveMoveFocus: Story = {
     await waitFor(() => expect(canvas.getByRole("textbox", { name: "Key (X-Debug)" })).toHaveFocus());
     await expect(state(canvasElement).map((p) => p[0])).toEqual(["Accept", "#X-Debug"]);
   },
-};
+});
 
-export const RemovingTheLastRowFocusesAdd: Story = {
+export const RemovingTheLastRowFocusesAdd = meta.story({
   render: () => <Headers start={[{ id: "x", key: "Only", value: "1" }]} />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Remove Only" }));
     await waitFor(() => expect(canvas.getByRole("button", { name: "Add" })).toHaveFocus());
     await expect(canvas.queryByRole("list")).toBeNull();
   },
-};
+});
 
-export const ReorderWithTheKeyboard: Story = {
+export const ReorderWithTheKeyboard = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     canvas.getByRole("button", { name: /Move X-Debug/ }).focus();
     await userEvent.keyboard(" {ArrowUp}{ArrowUp} ");
     await expect(state(canvasElement).map((p) => p[0])).toEqual(["#X-Debug", "Accept", "Authorization"]);
   },
-};
+});
 
-export const EditAsText: Story = {
+export const EditAsText = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     const toggle = canvas.getByRole("button", { name: "Edit as text" });
     await userEvent.click(toggle);
@@ -123,26 +121,26 @@ export const EditAsText: Story = {
     await expect(canvas.getByLabelText("Value (Authorization)")).toHaveAttribute("type", "password");
     await expect(canvas.getByRole("checkbox", { name: "Use Trace" })).not.toBeChecked();
   },
-};
+});
 
-export const WithoutTogglesOrText: Story = {
+export const WithoutTogglesOrText = meta.story({
   render: () => <Headers toggleable={false} bulkEdit={false} />,
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("checkbox")).toBeNull();
     await expect(canvas.queryByRole("button", { name: "Edit as text" })).toBeNull();
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   render: () => <Headers disabled />,
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("textbox", { name: "Key (Accept)" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "Add" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "Remove Accept" })).toBeDisabled();
   },
-};
+});
 
-export const LabelsAndUncontrolled: Story = {
+export const LabelsAndUncontrolled = meta.story({
   render: (args) => (
     <KeyValueEditor
       {...args}
@@ -170,7 +168,7 @@ export const LabelsAndUncontrolled: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Als Text" }));
     await expect(canvas.getByRole("textbox", { name: "Kopfzeilen als Text" })).toHaveValue("A: ");
   },
-};
+});
 
 /** A multipart form's fields: a row's value can be a file. */
 function FormFields() {
@@ -188,7 +186,7 @@ function FormFields() {
   );
 }
 
-export const FileValuedRows: Story = {
+export const FileValuedRows = meta.story({
   render: () => <FormFields />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const picker = canvasElement.querySelector('input[type="file"]') as HTMLInputElement;
@@ -234,7 +232,7 @@ export const FileValuedRows: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Edit as text" }));
     await expect(state(canvasElement)[1]).toEqual(["avatar", "@photo.pngx", null]);
   },
-};
+});
 
 function Variables({ files = false }: { files?: boolean }) {
   const [pairs, setPairs] = useState<KeyValuePair[]>([
@@ -252,7 +250,7 @@ function Variables({ files = false }: { files?: boolean }) {
 }
 
 /** `rowTypes`: a Type select per row, so the user marks a pair Secret (masked) or Text, and File with `allowFiles`. */
-export const UserMarksAPairSecret: Story = {
+export const UserMarksAPairSecret = meta.story({
   render: () => <Variables />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const out = () => JSON.parse(canvas.getByTestId("pairs").textContent as string);
@@ -276,10 +274,10 @@ export const UserMarksAPairSecret: Story = {
     await expect(out()[1]).toEqual(["token", "text"]);
     await expect(canvas.getByRole("textbox", { name: "Value (token)" })).toHaveValue("abc123");
   },
-};
+});
 
 /** With `allowFiles`, File is a type too: choosing it opens the file picker, and Text takes the file away. */
-export const RowTypesWithFiles: Story = {
+export const RowTypesWithFiles = meta.story({
   render: () => <Variables files />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const out = () => JSON.parse(canvas.getByTestId("pairs").textContent as string);
@@ -297,17 +295,17 @@ export const RowTypesWithFiles: Story = {
     await expect(out()[0]).toEqual(["host", "text"]);
     await expect(canvas.getByRole("textbox", { name: "Value (host)" })).not.toHaveAttribute("readonly");
   },
-};
+});
 
-export const TouchRows: Story = {
+export const TouchRows = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas }) => {
     const remove = canvas.getByRole("button", { name: "Remove Accept" });
     await expect(Number.parseFloat(getComputedStyle(remove, "::before").width)).toBeGreaterThanOrEqual(44);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const props = ["display", "gap", "font-size", "box-sizing", "align-items"];
     for (const selector of [".cy-key-value-editor", ".cy-key-value-editor-row"]) {
@@ -315,4 +313,4 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});

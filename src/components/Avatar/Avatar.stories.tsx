@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type CSSProperties, useRef, useState } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { expect, userEvent, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { folder, user } from "../../icons/index.js";
 import { textContrast } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
@@ -21,7 +21,7 @@ const PICTURE =
  * take longer than `waitFor`'s second (Firefox, 2026-12-08). */
 const MISSING = "data:image/png;base64,bm90IGFuIGltYWdl";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Feedback and display/Avatar",
   component: Avatar,
   args: { name: "Ada Lovelace", size: "md", shape: "circle", tone: "neutral" },
@@ -38,9 +38,7 @@ const meta = {
     labels: { control: "object" },
     decorative: { control: "boolean" },
   },
-} satisfies Meta<typeof Avatar>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const row = { display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" } as const;
 const box = (el: Element) => el.getBoundingClientRect();
@@ -49,7 +47,7 @@ const avatars = (root: Element) => [...root.querySelectorAll(".cy-avatar")] as H
 const loaded = (root: Element) =>
   waitFor(() => expect(root.querySelector('img[data-state="loaded"]')).not.toBeNull());
 
-export const NamedPictureOfAPerson: Story = {
+export const NamedPictureOfAPerson = meta.story({
   args: { className: "mine", style: { marginInlineStart: 8 } },
   play: async ({ canvas }) => {
     // One image named after the person; the initials inside are not announced separately.
@@ -63,7 +61,7 @@ export const NamedPictureOfAPerson: Story = {
     await expect(avatar).toHaveClass("cy-avatar", "mine");
     await expect(css(avatar).marginInlineStart).toBe("8px");
   },
-};
+});
 
 const NAMES: [name: string, initials: string][] = [
   ["Ada Lovelace", "AL"],
@@ -84,7 +82,7 @@ const NAMES: [name: string, initials: string][] = [
   ["Agent 47", "A4"],
 ];
 
-export const InitialsComeFromTheName: Story = {
+export const InitialsComeFromTheName = meta.story({
   render: () => (
     <div style={row}>
       {NAMES.map(([name]) => (
@@ -97,15 +95,15 @@ export const InitialsComeFromTheName: Story = {
     // First letters of the first and last word, upper-cased; whole emoji and non-Latin letters survive.
     await expect(shown).toEqual(NAMES);
   },
-};
+});
 
-export const InitialsOverride: Story = {
+export const InitialsOverride = meta.story({
   args: { name: "Design Systems Team", initials: "DS" },
   play: async ({ canvas }) => {
     const avatar = canvas.getByRole("img", { name: "Design Systems Team" });
     await expect(avatar).toHaveTextContent(/^DS$/);
   },
-};
+});
 
 function AddLater() {
   const [shown, setShown] = useState(false);
@@ -117,7 +115,7 @@ function AddLater() {
   );
 }
 
-export const InitialsWithoutTextSegmentation: Story = {
+export const InitialsWithoutTextSegmentation = meta.story({
   render: () => <AddLater />,
   play: async ({ canvas }) => {
     // An engine without Intl.Segmenter still gets whole code points (an emoji is not cut in half).
@@ -131,9 +129,9 @@ export const InitialsWithoutTextSegmentation: Story = {
       intl.Segmenter = original;
     }
   },
-};
+});
 
-export const PictureReplacesTheFallback: Story = {
+export const PictureReplacesTheFallback = meta.story({
   args: { src: PICTURE, size: "xl" },
   play: async ({ canvas, canvasElement }) => {
     const avatar = canvas.getByRole("img", { name: "Ada Lovelace" });
@@ -150,9 +148,9 @@ export const PictureReplacesTheFallback: Story = {
     await expect(picture).toHaveAttribute("alt", "");
     await expect(canvas.getAllByRole("img")).toHaveLength(1);
   },
-};
+});
 
-export const FallbackWhenThePictureFails: Story = {
+export const FallbackWhenThePictureFails = meta.story({
   args: { src: MISSING, size: "xl" },
   play: async ({ canvas }) => {
     const avatar = canvas.getByRole("img", { name: "Ada Lovelace" });
@@ -161,7 +159,7 @@ export const FallbackWhenThePictureFails: Story = {
     await waitFor(() => expect(avatar.querySelector("img")).toBeNull());
     await expect(avatar).toHaveTextContent("AL");
   },
-};
+});
 
 function Swap() {
   const [src, setSrc] = useState(MISSING);
@@ -174,7 +172,7 @@ function Swap() {
   );
 }
 
-export const ANewPictureIsTriedAgain: Story = {
+export const ANewPictureIsTriedAgain = meta.story({
   render: () => <Swap />,
   play: async ({ canvas, canvasElement }) => {
     const avatar = canvas.getByRole("img", { name: "Ada Lovelace" });
@@ -187,9 +185,9 @@ export const ANewPictureIsTriedAgain: Story = {
     await waitFor(() => expect(avatar.querySelector("img")).toBeNull());
     await expect(avatar).toHaveTextContent("AL");
   },
-};
+});
 
-export const IconFallback: Story = {
+export const IconFallback = meta.story({
   render: () => (
     <div style={row}>
       <Avatar name="?" size="lg" />
@@ -225,9 +223,9 @@ export const IconFallback: Story = {
     await expect(both).toHaveTextContent("DF");
     await expect(both.querySelector("svg")).toBeNull();
   },
-};
+});
 
-export const SizesFollowControlHeights: Story = {
+export const SizesFollowControlHeights = meta.story({
   tags: ["visual"],
   render: () => (
     <div style={{ display: "grid", gap: 12 }}>
@@ -291,9 +289,9 @@ export const SizesFollowControlHeights: Story = {
       [70, 70],
     ]);
   },
-};
+});
 
-export const CircleAndSquare: Story = {
+export const CircleAndSquare = meta.story({
   render: () => (
     <div style={row}>
       <Avatar name="Ada Lovelace" size="lg" />
@@ -319,9 +317,9 @@ export const CircleAndSquare: Story = {
     await expect(radius(square)).toBeLessThan(box(square).width / 2);
     await expect(radius(themed)).toBe(3);
   },
-};
+});
 
-export const TonesAndOneOffColour: Story = {
+export const TonesAndOneOffColour = meta.story({
   tags: ["visual"],
   render: () => (
     <div style={row}>
@@ -351,7 +349,7 @@ export const TonesAndOneOffColour: Story = {
     await expect(toned.map((el) => css(el).backgroundColor)).not.toContain(css(custom).backgroundColor);
     await expect(css(icon.querySelector("svg") as Element).color).toBe(css(custom).color);
   },
-};
+});
 
 const PEOPLE = [
   "Ada Lovelace",
@@ -362,7 +360,7 @@ const PEOPLE = [
   "Margaret Hamilton",
 ];
 
-export const AutoToneFollowsTheName: Story = {
+export const AutoToneFollowsTheName = meta.story({
   render: () => (
     <div style={{ display: "grid", gap: 12 }}>
       {["first", "again"].map((id) => (
@@ -385,9 +383,9 @@ export const AutoToneFollowsTheName: Story = {
     // Decoration only: every avatar still carries its name.
     await expect(canvas.getAllByRole("img", { name: "Ada Lovelace" })).toHaveLength(2);
   },
-};
+});
 
-export const StatusIsSpokenWithTheName: Story = {
+export const StatusIsSpokenWithTheName = meta.story({
   render: () => (
     <div style={{ display: "grid", gap: 12 }}>
       <div style={row}>
@@ -428,16 +426,16 @@ export const StatusIsSpokenWithTheName: Story = {
     await expect(quiet).not.toHaveAttribute("aria-label");
     await expect(dot(quiet)).toBeVisible();
   },
-};
+});
 
-export const StatusLabelFallsBackToEnglish: Story = {
+export const StatusLabelFallsBackToEnglish = meta.story({
   args: { status: "busy", labels: { online: "en ligne" } },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("img", { name: "Ada Lovelace, busy" })).toBeVisible();
   },
-};
+});
 
-export const DecorativeBesideAWrittenName: Story = {
+export const DecorativeBesideAWrittenName = meta.story({
   args: { decorative: true, src: PICTURE },
   render: (args) => (
     <div style={row}>
@@ -455,7 +453,7 @@ export const DecorativeBesideAWrittenName: Story = {
     await expect(canvas.getAllByText("Ada Lovelace")).toHaveLength(1);
     await loaded(canvasElement);
   },
-};
+});
 
 function Measured() {
   const ref = useRef<HTMLSpanElement>(null);
@@ -472,7 +470,7 @@ function Measured() {
   );
 }
 
-export const RefsReachTheRootElements: Story = {
+export const RefsReachTheRootElements = meta.story({
   render: () => <Measured />,
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Measure" }));
@@ -481,12 +479,12 @@ export const RefsReachTheRootElements: Story = {
     await expect(group).toHaveClass("cy-avatar-group", "mine");
     await expect(css(group).marginInlineStart).toBe("8px");
   },
-};
+});
 
 const people = (count: number) =>
   PEOPLE.slice(0, count).map((name) => <Avatar key={name} name={name} tone="auto" />);
 
-export const GroupSummarisesTheRest: Story = {
+export const GroupSummarisesTheRest = meta.story({
   tags: ["visual"],
   render: () => (
     <div style={{ display: "grid", gap: 16, justifyItems: "start" }}>
@@ -535,9 +533,9 @@ export const GroupSummarisesTheRest: Story = {
       "2 more: Ada Lovelace, Grace Hopper",
     ]);
   },
-};
+});
 
-export const GroupSetsTheSize: Story = {
+export const GroupSetsTheSize = meta.story({
   render: () => (
     <div style={{ display: "grid", gap: 16, justifyItems: "start" }}>
       {SIZES.map((size) => (
@@ -569,9 +567,9 @@ export const GroupSetsTheSize: Story = {
     // Outside a group an avatar keeps its own size.
     await expect(canvas.getByRole("img", { name: "Standalone" })).toHaveAttribute("data-size", "xl");
   },
-};
+});
 
-export const GroupOverlapsAlongTheReadingDirection: Story = {
+export const GroupOverlapsAlongTheReadingDirection = meta.story({
   render: () => (
     <div style={{ display: "grid", gap: 16, justifyItems: "start" }}>
       <AvatarGroup label="Left to right" size="lg">
@@ -610,15 +608,15 @@ export const GroupOverlapsAlongTheReadingDirection: Story = {
       await expect(css(el).boxShadow).toMatch(/0px 0px 0px [1-9]/);
     }
   },
-};
+});
 
-export const LoneAvatarHasNoRing: Story = {
+export const LoneAvatarHasNoRing = meta.story({
   play: async ({ canvas }) => {
     await expect(css(canvas.getByRole("img", { name: "Ada Lovelace" })).boxShadow).toBe("none");
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   render: () => (
     <AvatarGroup label="Team" max={3}>
       <Avatar name="Ada Lovelace" tone="accent" status="online" />
@@ -663,9 +661,9 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});
 
-export const ShowsWithoutScript: Story = {
+export const ShowsWithoutScript = meta.story({
   render: () => <div className="server" />,
   play: async ({ canvasElement }) => {
     const host = canvasElement.querySelector(".server") as HTMLElement;
@@ -688,9 +686,9 @@ export const ShowsWithoutScript: Story = {
       app.unmount();
     }
   },
-};
+});
 
-export const MissingPictureWithoutScript: Story = {
+export const MissingPictureWithoutScript = meta.story({
   render: () => <div className="server" />,
   play: async ({ canvasElement }) => {
     const host = canvasElement.querySelector(".server") as HTMLElement;
@@ -701,9 +699,11 @@ export const MissingPictureWithoutScript: Story = {
     await expect(host.querySelector(".cy-avatar-initials")).toHaveTextContent("GH");
     await expect(img.naturalWidth).toBe(0);
   },
-};
+});
 
-export const PassesIdDataAndRef: Story = rootAttributesStory<HTMLSpanElement>(
-  (ref) => <Avatar ref={ref} {...ROOT_ATTRIBUTES} name="Ada Lovelace" />,
-  "cy-avatar",
+export const PassesIdDataAndRef = meta.story(
+  rootAttributesStory<HTMLSpanElement>(
+    (ref) => <Avatar ref={ref} {...ROOT_ATTRIBUTES} name="Ada Lovelace" />,
+    "cy-avatar",
+  ),
 );

@@ -5,6 +5,7 @@
 
 import { storybook } from "@arshad-shah/cynosure/brands";
 import {
+  bot,
   code,
   history,
   home,
@@ -68,8 +69,8 @@ export default defineDocs({
     "testing",
     "superpowers",
   ],
-  order: ["theming", "icons", "accessibility", "code-editors", "without-react", "adapters"],
-  labels: { adapters: "Build adapters", "without-react": "Without React" },
+  order: ["theming", "icons", "accessibility", "code-editors", "without-react", "adapters", "coding-agents"],
+  labels: { adapters: "Build adapters", "without-react": "Without React", "coding-agents": "Coding agents" },
   components: {
     folders: ["src/components", "src/foundations"],
     groups: "README.md#Components",
@@ -84,6 +85,7 @@ export default defineDocs({
     "code-editors": code,
     "without-react": layers,
     adapters: packageIcon,
+    "coding-agents": bot,
     components: puzzle,
     changelog: history,
   },

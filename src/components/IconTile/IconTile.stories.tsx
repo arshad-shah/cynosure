@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type CSSProperties, useRef, useState } from "react";
 import { expect, userEvent } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { chartBar, folder, zap } from "../../icons/index.js";
 import { textContrast } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
@@ -11,7 +11,7 @@ import { IconTile } from "./IconTile.js";
 const TONES = ["accent", "neutral", "danger", "success", "warning", "info"] as const;
 const VARIANTS = ["soft", "solid", "outline"] as const;
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Feedback and display/IconTile",
   component: IconTile,
   args: { icon: zap, size: "md", tone: "accent", variant: "soft", shape: "square" },
@@ -23,16 +23,14 @@ const meta = {
     variant: { control: "inline-radio", options: VARIANTS },
     shape: { control: "inline-radio", options: ["square", "circle"] },
   },
-} satisfies Meta<typeof IconTile>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const row = { display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" } as const;
 const box = (el: Element) => el.getBoundingClientRect();
 const css = (el: Element) => getComputedStyle(el);
 const tiles = (root: Element) => [...root.querySelectorAll(".cy-icon-tile")] as HTMLElement[];
 
-export const Default: Story = {
+export const Default = meta.story({
   tags: ["visual"],
   render: (args) => (
     <div style={row}>
@@ -56,9 +54,9 @@ export const Default: Story = {
     await userEvent.tab();
     await expect(tile.contains(document.activeElement)).toBe(false);
   },
-};
+});
 
-export const LabelledIsAnImage: Story = {
+export const LabelledIsAnImage = meta.story({
   args: { icon: chartBar, label: "Analytics", className: "mine", style: { marginInlineStart: 8 } },
   play: async ({ canvas }) => {
     // With a label: one image with that name; the svg inside is not announced separately.
@@ -70,7 +68,7 @@ export const LabelledIsAnImage: Story = {
     await expect(tile).toHaveClass("cy-icon-tile", "mine");
     await expect(css(tile).marginInlineStart).toBe("8px");
   },
-};
+});
 
 function Renamed() {
   const ref = useRef<HTMLSpanElement>(null);
@@ -86,7 +84,7 @@ function Renamed() {
   );
 }
 
-export const LabelCanComeAndGo: Story = {
+export const LabelCanComeAndGo = meta.story({
   render: () => <Renamed />,
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("img", { name: "Folder" })).toBeVisible();
@@ -99,9 +97,9 @@ export const LabelCanComeAndGo: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Measure" }));
     await expect(canvas.getByRole("status")).toHaveTextContent("SPAN");
   },
-};
+});
 
-export const SizesFollowControlHeights: Story = {
+export const SizesFollowControlHeights = meta.story({
   tags: ["visual"],
   render: () => (
     <div style={{ display: "grid", gap: 12 }}>
@@ -153,9 +151,9 @@ export const SizesFollowControlHeights: Story = {
     const [tile] = tiles(scaled) as [HTMLElement];
     await expect(box(tile).height).toBe(box(scaled.querySelector("button") as Element).height);
   },
-};
+});
 
-export const SquareAndCircle: Story = {
+export const SquareAndCircle = meta.story({
   render: () => (
     <div style={row}>
       <IconTile icon={zap} size="lg" />
@@ -173,9 +171,9 @@ export const SquareAndCircle: Story = {
     await expect(radius(circle)).toBeGreaterThanOrEqual(box(circle).width / 2);
     await expect(radius(themed)).toBe(3);
   },
-};
+});
 
-export const TonesAndVariants: Story = {
+export const TonesAndVariants = meta.story({
   tags: ["visual"],
   render: () => (
     <div style={{ display: "grid", gap: 12 }}>
@@ -208,9 +206,9 @@ export const TonesAndVariants: Story = {
       });
     }
   },
-};
+});
 
-export const DefaultToneIsAccent: Story = {
+export const DefaultToneIsAccent = meta.story({
   render: () => (
     <div style={row}>
       <IconTile icon={zap} label="Default" />
@@ -223,9 +221,9 @@ export const DefaultToneIsAccent: Story = {
     await expect(css(plain).backgroundColor).toBe(css(accent).backgroundColor);
     await expect(css(plain).color).toBe(css(accent).color);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { label: "Hostile", variant: "outline" },
   play: async ({ canvasElement }) => {
     const parts: [selector: string, props: string[]][] = [
@@ -252,9 +250,11 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});
 
-export const PassesIdDataAndRef: Story = rootAttributesStory<HTMLSpanElement>(
-  (ref) => <IconTile ref={ref} {...ROOT_ATTRIBUTES} icon={folder} />,
-  "cy-icon-tile",
+export const PassesIdDataAndRef = meta.story(
+  rootAttributesStory<HTMLSpanElement>(
+    (ref) => <IconTile ref={ref} {...ROOT_ATTRIBUTES} icon={folder} />,
+    "cy-icon-tile",
+  ),
 );

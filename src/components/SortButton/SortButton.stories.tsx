@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { nextSort, type SortDirection } from "../../foundations/sort.js";
 import { arrowDown } from "../../icons/arrow-down.js";
 import { arrowUp } from "../../icons/arrow-up.js";
@@ -9,7 +9,7 @@ import type { IconData } from "../../icons/types.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { SortButton } from "./SortButton.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/SortButton",
   component: SortButton,
   args: { children: "Name", onClick: fn(), fill: false, align: "start" },
@@ -19,9 +19,7 @@ const meta = {
     fill: { control: "boolean" },
     align: { control: "inline-radio", options: ["start", "end"] },
   },
-} satisfies Meta<typeof SortButton>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** The icon drawn: its first path, compared with the Facet icon's. */
 const drawn = (button: HTMLElement) => button.querySelector("svg path")?.getAttribute("d");
@@ -43,9 +41,9 @@ function Cycling({ onClick }: { onClick?: (() => void) | undefined }) {
   );
 }
 
-export const Default: Story = {
+export const Default = meta.story({
   tags: ["visual"],
-  render: (args) => <Cycling onClick={args.onClick} />,
+  render: (args) => <Cycling onClick={args.onClick as (() => void) | undefined} />,
   play: async ({ canvas, args, userEvent }) => {
     const button = canvas.getByRole("button", { name: "Name" });
     // Unsorted: the both-ways icon; each press moves the sort on and the icon follows.
@@ -60,9 +58,9 @@ export const Default: Story = {
     await expect(drawn(button)).toBe(first(chevronsUpDown));
     await expect(button).not.toHaveAttribute("data-sorted");
   },
-};
+});
 
-export const Keyboard: Story = {
+export const Keyboard = meta.story({
   play: async ({ canvas, args, userEvent }) => {
     await userEvent.tab();
     const button = canvas.getByRole("button", { name: "Name" });
@@ -71,9 +69,9 @@ export const Keyboard: Story = {
     await userEvent.keyboard(" ");
     await expect(args.onClick).toHaveBeenCalledTimes(2);
   },
-};
+});
 
-export const SortedUsesTheInkColour: Story = {
+export const SortedUsesTheInkColour = meta.story({
   render: (args) => (
     <div style={{ color: "var(--cy-color-muted)" }}>
       <SortButton {...args}>Unsorted</SortButton>
@@ -91,9 +89,9 @@ export const SortedUsesTheInkColour: Story = {
     );
     await expect(getComputedStyle(sorted).color).not.toBe(getComputedStyle(plain).color);
   },
-};
+});
 
-export const EndAlignedPutsTheIconFirst: Story = {
+export const EndAlignedPutsTheIconFirst = meta.story({
   render: (args) => (
     <div style={{ display: "grid", justifyItems: "end" }}>
       <SortButton {...args} align="end">
@@ -107,9 +105,9 @@ export const EndAlignedPutsTheIconFirst: Story = {
     const label = (button.querySelector("span") as HTMLElement).getBoundingClientRect();
     await expect(icon.right).toBeLessThanOrEqual(label.left);
   },
-};
+});
 
-export const FillsItsCell: Story = {
+export const FillsItsCell = meta.story({
   args: { fill: true, children: "A heading too long for its narrow column" },
   render: (args) => (
     <div data-testid="cell" style={{ display: "flex", inlineSize: 120, blockSize: 40 }}>
@@ -133,18 +131,18 @@ export const FillsItsCell: Story = {
     await expect(button).toHaveAttribute("aria-keyshortcuts", "Alt+ArrowLeft");
     await expect(button).toHaveAttribute("data-cell", "-1:0");
   },
-};
+});
 
-export const HitArea: Story = {
+export const HitArea = meta.story({
   args: { className: "layout-probe" },
   play: async ({ canvas }) => {
     const button = canvas.getByRole("button", { name: "Name" });
     await expect(button).toHaveClass("cy-sort-button", "layout-probe");
     await expect(button.getBoundingClientRect().height).toBeGreaterThanOrEqual(24);
   },
-};
+});
 
-export const FocusRing: Story = {
+export const FocusRing = meta.story({
   args: { fill: true },
   render: (args) => (
     <div style={{ display: "flex", inlineSize: 160, blockSize: 32 }}>
@@ -157,9 +155,9 @@ export const FocusRing: Story = {
     // Filling a cell, the ring is drawn inside it.
     await waitFor(() => expect(getComputedStyle(button).boxShadow).toContain("inset"));
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { direction: "ascending" },
   play: async ({ canvasElement }) => {
     const props = [
@@ -174,9 +172,9 @@ export const StableUnderHostileHost: Story = {
     const { clean, hostile } = computeUnderHostileHost(canvasElement, ".cy-sort-button", props);
     await expect(hostile).toEqual(clean);
   },
-};
+});
 
-export const TouchHitArea: Story = {
+export const TouchHitArea = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas, args, userEvent }) => {
     const button = canvas.getByRole("button", { name: "Name" });
@@ -185,13 +183,13 @@ export const TouchHitArea: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: button });
     await expect(args.onClick).toHaveBeenCalledTimes(1);
   },
-};
+});
 
 /**
  * `rank`: one of several sort keys shows its place, small and hidden from assistive technology (say it in the label);
  * `onClick` gets the event, so a Shift+click can add a sort key.
  */
-export const RankAndShiftClick: Story = {
+export const RankAndShiftClick = meta.story({
   args: { direction: "descending", rank: 2 },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const button = canvas.getByRole("button", { name: "Name" });
@@ -208,4 +206,4 @@ export const RankAndShiftClick: Story = {
     const click = (args.onClick as ReturnType<typeof fn>).mock.lastCall?.[0] as MouseEvent;
     await expect(click.shiftKey).toBe(true);
   },
-};
+});

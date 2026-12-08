@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { ROOT_ATTRIBUTES, rootAttributesStory } from "../../test/root-attributes.js";
 import { HtmlPreview, htmlPolicy } from "./HtmlPreview.js";
@@ -8,7 +8,7 @@ import { HtmlPreview, htmlPolicy } from "./HtmlPreview.js";
 const PAGE = `<h1>Order shipped</h1><p>Your parcel is on its way.</p>`;
 const WITH_IMAGE = `<p>Logo:</p><img src="https://images.example.com/logo.png" alt="Logo">`;
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Feedback and display/HtmlPreview",
   component: HtmlPreview,
   args: { label: "Response preview", html: PAGE },
@@ -18,16 +18,14 @@ const meta = {
     ratio: { control: "number" },
   },
   decorators: [(Story) => <div style={{ inlineSize: 480 }}>{Story()}</div>],
-} satisfies Meta<typeof HtmlPreview>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const frameOf = (el: Element) => el.querySelector("iframe") as HTMLIFrameElement;
 /** The policy written into the frame's document. */
 const policyOf = (el: Element) =>
   /http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(frameOf(el).srcdoc)?.[1] ?? "";
 
-export const ShowsHtmlInASandbox: Story = {
+export const ShowsHtmlInASandbox = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const frame = frameOf(canvasElement);
     // A named frame, with every sandbox restriction.
@@ -43,9 +41,9 @@ export const ShowsHtmlInASandbox: Story = {
     // No notice: nothing remote to block.
     await expect(canvas.queryByRole("button", { name: "Show remote images" })).toBeNull();
   },
-};
+});
 
-export const ScriptsNeverRun: Story = {
+export const ScriptsNeverRun = meta.story({
   args: {
     html: `<script>parent.postMessage("ran", "*")</script><img src=x onerror="parent.postMessage('ran','*')">`,
   },
@@ -64,9 +62,9 @@ export const ScriptsNeverRun: Story = {
     await expect(ran).toBe(false);
     await expect(policyOf(canvasElement)).toContain("script-src 'none'");
   },
-};
+});
 
-export const RemoteImagesAreAnOptIn: Story = {
+export const RemoteImagesAreAnOptIn = meta.story({
   args: { html: WITH_IMAGE, onRemoteImagesChange: fn() },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     // Remote pictures are blocked, and a notice offers to show them.
@@ -79,9 +77,9 @@ export const RemoteImagesAreAnOptIn: Story = {
     await expect(policyOf(canvasElement)).toContain("default-src 'none'");
     await expect(canvas.queryByRole("button", { name: "Show remote images" })).toBeNull();
   },
-};
+});
 
-export const RemoteImagesControlled: Story = {
+export const RemoteImagesControlled = meta.story({
   render: (args) => {
     function Controlled() {
       const [on, setOn] = useState(true);
@@ -98,9 +96,9 @@ export const RemoteImagesControlled: Story = {
     await expect(policyOf(canvasElement)).toContain("https:");
     await expect(canvas.queryByText(/Remote images are blocked/)).toBeNull();
   },
-};
+});
 
-export const FindsRemoteReferencesOfEveryKind: Story = {
+export const FindsRemoteReferencesOfEveryKind = meta.story({
   render: () => (
     <>
       <HtmlPreview label="srcset" html={`<img srcset="https://a.example/x.png 2x">`} />
@@ -115,16 +113,16 @@ export const FindsRemoteReferencesOfEveryKind: Story = {
     // A link is not loaded, so it is no reason for the notice; srcset and CSS pictures are.
     await expect(canvas.getAllByRole("button", { name: "Show remote images" })).toHaveLength(2);
   },
-};
+});
 
-export const WithoutTheNotice: Story = {
+export const WithoutTheNotice = meta.story({
   args: { html: WITH_IMAGE, notice: false },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: "Show remote images" })).toBeNull();
   },
-};
+});
 
-export const SizedByRatioOrTokens: Story = {
+export const SizedByRatioOrTokens = meta.story({
   render: () => (
     <>
       <HtmlPreview label="Wide" html={PAGE} ratio={2} />
@@ -140,9 +138,9 @@ export const SizedByRatioOrTokens: Story = {
     await expect(w.height).toBeCloseTo(240, 0);
     await expect((tall as HTMLIFrameElement).getBoundingClientRect().height).toBeCloseTo(150, 0);
   },
-};
+});
 
-export const Labels: Story = {
+export const Labels = meta.story({
   args: {
     html: WITH_IMAGE,
     labels: { blocked: "Externe Bilder sind blockiert.", allow: "Bilder anzeigen" },
@@ -151,18 +149,18 @@ export const Labels: Story = {
     await expect(canvas.getByText("Externe Bilder sind blockiert.")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Bilder anzeigen" })).toBeVisible();
   },
-};
+});
 
-export const PolicyHelper: Story = {
+export const PolicyHelper = meta.story({
   play: async () => {
     await expect(htmlPolicy(false)).toBe(
       "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; form-action 'none'; base-uri 'none'",
     );
     await expect(htmlPolicy(true)).toContain("img-src data: blob: https:;");
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { html: WITH_IMAGE },
   play: async ({ canvasElement }) => {
     // Its own parts; the notice is Notice's and is tested there.
@@ -178,9 +176,11 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});
 
-export const PassesIdDataAndRef: Story = rootAttributesStory<HTMLDivElement>(
-  (ref) => <HtmlPreview ref={ref} label="Preview" html={PAGE} {...ROOT_ATTRIBUTES} />,
-  "cy-html-preview",
+export const PassesIdDataAndRef = meta.story(
+  rootAttributesStory<HTMLDivElement>(
+    (ref) => <HtmlPreview ref={ref} label="Preview" html={PAGE} {...ROOT_ATTRIBUTES} />,
+    "cy-html-preview",
+  ),
 );

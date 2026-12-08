@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type CSSProperties, useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { Badge } from "../Badge/Badge.js";
 import { Button } from "../Button/Button.js";
@@ -20,7 +20,7 @@ const Scroller = () => (
   </section>
 );
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/OverlayFrame",
   component: OverlayFrame,
   args: { overlay: <Badge tone="accent">3 new</Badge> },
@@ -35,16 +35,14 @@ const meta = {
       </OverlayFrame>
     </div>
   ),
-} satisfies Meta<typeof OverlayFrame>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const scrollTo = async (el: HTMLElement, top: number) => {
   el.scrollTop = top;
   await new Promise((res) => el.addEventListener("scroll", res, { once: true }));
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   tags: ["visual"],
   play: async ({ canvas }) => {
     const frame = canvas.getByTestId("frame");
@@ -72,9 +70,9 @@ export const Default: Story = {
     // It is not inside the content.
     await expect(scroller).not.toContainElement(pill);
   },
-};
+});
 
-export const OverlayIsAboveRaisedContent: Story = {
+export const OverlayIsAboveRaisedContent = meta.story({
   args: {
     overlay: (
       <Button size="sm" onClick={fn()}>
@@ -95,10 +93,10 @@ export const OverlayIsAboveRaisedContent: Story = {
     );
     await expect(button.contains(hit)).toBe(true);
   },
-};
+});
 
 /** The offset token, set through `style`, moves the overlay; `className` adds a layout class beside the frame's own. */
-export const OffsetTokenAndClassName: Story = {
+export const OffsetTokenAndClassName = meta.story({
   render: (args) => (
     <div style={{ display: "grid", gridTemplateRows: "minmax(0, 1fr)", blockSize: 200, inlineSize: 320 }}>
       <OverlayFrame
@@ -117,7 +115,7 @@ export const OffsetTokenAndClassName: Story = {
     const pill = canvas.getByText("3 new").getBoundingClientRect();
     await expect(Math.round(frame.bottom - pill.bottom)).toBe(0);
   },
-};
+});
 
 function Toggling() {
   const [shown, setShown] = useState(false);
@@ -133,7 +131,7 @@ function Toggling() {
   );
 }
 
-export const OverlayComesAndGoesWithoutRemounting: Story = {
+export const OverlayComesAndGoesWithoutRemounting = meta.story({
   render: () => <Toggling />,
   play: async ({ canvas, userEvent }) => {
     const scroller = canvas.getByTestId("scroller");
@@ -149,9 +147,9 @@ export const OverlayComesAndGoesWithoutRemounting: Story = {
     await waitFor(() => expect(canvas.queryByText("New")).toBeNull());
     await expect(scroller.scrollTop).toBe(200);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const parts: [string, string[]][] = [
       [".cy-overlay-frame", ["display", "box-sizing", "margin-top", "padding-left", "grid-template-rows"]],
@@ -165,4 +163,4 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});

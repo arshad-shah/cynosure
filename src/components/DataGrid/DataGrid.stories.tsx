@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { createStyleSheet } from "../../styles/inline.js";
 import { textContrast } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
@@ -28,7 +28,7 @@ const huge: DataGridProps<number> = {
   getRowId: (r) => String(r),
 };
 
-const meta = {
+const meta = preview.meta({
   tags: ["serial"],
   title: "Components/Feedback and display/DataGrid",
   component: DataGrid,
@@ -47,9 +47,7 @@ const meta = {
     selectionMode: { control: "inline-radio", options: ["none", "row", "cell", "range"] },
     manualSort: { control: "boolean" },
   },
-} satisfies Meta<typeof DataGrid>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const grid = (el: Element) => el.querySelector('[role="grid"]') as HTMLElement;
 const cells = (el: Element) => el.querySelectorAll('[role="gridcell"]').length;
@@ -73,7 +71,7 @@ function inView(root: Element, el: HTMLElement) {
 }
 const nextFrame = () => new Promise((res) => requestAnimationFrame(() => res(null)));
 
-export const AHundredThousandRowsByFiftyColumns: Story = {
+export const AHundredThousandRowsByFiftyColumns = meta.story({
   tags: ["visual"],
   play: async ({ canvas, canvasElement }) => {
     const g = canvas.getByRole("grid", { name: "Results" });
@@ -97,9 +95,9 @@ export const AHundredThousandRowsByFiftyColumns: Story = {
     const head = canvas.getByRole("columnheader", { name: "Column 50" });
     await expect(head.getBoundingClientRect().top).toBeLessThan(g.getBoundingClientRect().top + 4);
   },
-};
+});
 
-export const KeyboardMovesFocusAndRevealsIt: Story = {
+export const KeyboardMovesFocusAndRevealsIt = meta.story({
   play: async ({ canvasElement, userEvent }) => {
     // One tab stop: the first cell.
     await userEvent.tab();
@@ -146,9 +144,9 @@ export const KeyboardMovesFocusAndRevealsIt: Story = {
     await userEvent.tab();
     await expect(grid(canvasElement).contains(document.activeElement)).toBe(false);
   },
-};
+});
 
-export const FocusSurvivesScrollingAway: Story = {
+export const FocusSurvivesScrollingAway = meta.story({
   play: async ({ canvasElement, userEvent }) => {
     await userEvent.click(cell(canvasElement, "R2C2"));
     await expect(focused()).toBe("R2C2");
@@ -163,7 +161,7 @@ export const FocusSurvivesScrollingAway: Story = {
     await expect(focused()).toBe("R3C2");
     await expect(inView(canvasElement, document.activeElement as HTMLElement)).toBe(true);
   },
-};
+});
 
 interface Person {
   id: string;
@@ -202,7 +200,7 @@ const names = (el: Element) =>
     .sort((a, b) => Number(a.getAttribute("aria-rowindex")) - Number(b.getAttribute("aria-rowindex")))
     .map((r) => r.querySelector('[aria-colindex="1"]')?.textContent);
 
-export const SortingCyclesAndCompares: Story = {
+export const SortingCyclesAndCompares = meta.story({
   args: people,
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const name = canvas.getByRole("columnheader", { name: "Name" });
@@ -227,9 +225,9 @@ export const SortingCyclesAndCompares: Story = {
     await expect(names(canvasElement)).toEqual(["Grace", "ada", "Barbara", "Linus"]);
     await expect(name).toHaveAttribute("aria-sort", "none");
   },
-};
+});
 
-export const SortFromTheKeyboard: Story = {
+export const SortFromTheKeyboard = meta.story({
   args: people,
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.tab();
@@ -246,9 +244,9 @@ export const SortFromTheKeyboard: Story = {
     await userEvent.keyboard("{Enter}{ArrowDown}");
     await expect(focused()).toBe("London");
   },
-};
+});
 
-export const ControlledAndManualSort: Story = {
+export const ControlledAndManualSort = meta.story({
   args: { ...people, sort: { key: "age", direction: "descending" }, manualSort: true },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     // The server sorts: the rows stay as given, the header shows the sort.
@@ -265,22 +263,22 @@ export const ControlledAndManualSort: Story = {
       "descending",
     );
   },
-};
+});
 
-export const ControlledSortSortsTheRows: Story = {
+export const ControlledSortSortsTheRows = meta.story({
   args: { ...people, sort: { key: "city", direction: "ascending" } },
   play: async ({ canvasElement }) => {
     // A sort on a column that is not sortable by the header still sorts, by the column's value.
     await expect(names(canvasElement)).toEqual(["Grace", "Barbara", "Linus", "ada"]);
   },
-};
+});
 
-export const SortByAColumnThatIsGone: Story = {
+export const SortByAColumnThatIsGone = meta.story({
   args: { ...people, defaultSort: { key: "missing", direction: "ascending" } },
   play: async ({ canvasElement }) => {
     await expect(names(canvasElement)).toEqual(["Grace", "ada", "Linus", "Barbara"]);
   },
-};
+});
 
 const width = (el: Element | null) => Math.round((el as HTMLElement).getBoundingClientRect().width);
 const header = (el: Element, name: string) =>
@@ -321,7 +319,7 @@ function Resettable(props: Partial<DataGridProps<Person>>) {
   );
 }
 
-export const DragAHeaderEdgeToResize: Story = {
+export const DragAHeaderEdgeToResize = meta.story({
   render: (args) => <Resettable {...(args as Partial<DataGridProps<Person>>)} />,
   args: people,
   play: async ({ args, canvas, canvasElement, userEvent }) => {
@@ -357,9 +355,9 @@ export const DragAHeaderEdgeToResize: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Saved layout" }));
     await expect(width(header(canvasElement, "Name"))).toBe(300);
   },
-};
+});
 
-export const ResizeFromTheKeyboard: Story = {
+export const ResizeFromTheKeyboard = meta.story({
   args: people,
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     await userEvent.tab();
@@ -389,7 +387,7 @@ export const ResizeFromTheKeyboard: Story = {
     await userEvent.keyboard("{ArrowDown}{Alt>}{ArrowLeft}{/Alt}");
     await expect(focused()).toBe("85");
   },
-};
+});
 
 const selectedRowNames = (el: Element) =>
   [...el.querySelectorAll('[role="row"][aria-selected="true"]')].map(
@@ -418,7 +416,7 @@ function copy(target: Element) {
   return { text, taken: event.defaultPrevented };
 }
 
-export const SelectRows: Story = {
+export const SelectRows = meta.story({
   args: { ...people, selectionMode: "row" },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     await expect(canvas.getByRole("grid")).toHaveAttribute("aria-multiselectable", "true");
@@ -462,9 +460,9 @@ export const SelectRows: Story = {
     await userEvent.keyboard("{Control>}a{/Control}");
     await expect(selectedRowNames(canvasElement)).toEqual(["Grace", "ada", "Linus", "Barbara"]);
   },
-};
+});
 
-export const ControlledRows: Story = {
+export const ControlledRows = meta.story({
   args: { ...people, selectionMode: "row", selected: ["p2"] },
   play: async ({ args, canvasElement, userEvent }) => {
     await expect(selectedRowNames(canvasElement)).toEqual(["ada"]);
@@ -472,9 +470,9 @@ export const ControlledRows: Story = {
     await expect(args.onSelectionChange).toHaveBeenLastCalledWith(["p1"]);
     await expect(selectedRowNames(canvasElement)).toEqual(["ada"]);
   },
-};
+});
 
-export const SelectACell: Story = {
+export const SelectACell = meta.story({
   args: { ...people, selectionMode: "cell" },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     await expect(canvas.getByRole("grid")).not.toHaveAttribute("aria-multiselectable");
@@ -499,9 +497,9 @@ export const SelectACell: Story = {
     await expect(selectedCells(canvasElement)).toEqual(["85"]);
     await expect(copy(document.activeElement as Element)).toEqual({ text: "85", taken: true });
   },
-};
+});
 
-export const SelectARangeAndCopy: Story = {
+export const SelectARangeAndCopy = meta.story({
   args: { ...people, selectionMode: "range" },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     await expect(canvas.getByRole("grid")).toHaveAttribute("aria-multiselectable", "true");
@@ -548,9 +546,9 @@ export const SelectARangeAndCopy: Story = {
       "Arlington",
     ]);
   },
-};
+});
 
-export const TextInCellsStillSelects: Story = {
+export const TextInCellsStillSelects = meta.story({
   args: { ...people, selectionMode: "range" },
   play: async ({ canvasElement, userEvent }) => {
     await userEvent.click(cell(canvasElement, "Grace"));
@@ -562,9 +560,9 @@ export const TextInCellsStillSelects: Story = {
     document.getSelection()?.removeAllRanges();
     await expect(copy(document.activeElement as Element)).toEqual({ text: "Grace", taken: true });
   },
-};
+});
 
-export const NothingSelectedCopiesNothing: Story = {
+export const NothingSelectedCopiesNothing = meta.story({
   args: people,
   play: async ({ canvas, canvasElement, userEvent }) => {
     await expect(canvas.getByRole("grid")).not.toHaveAttribute("aria-multiselectable");
@@ -575,14 +573,14 @@ export const NothingSelectedCopiesNothing: Story = {
     await userEvent.keyboard(" {Control>}a{/Control}");
     await expect(canvasElement.querySelectorAll("[aria-selected]")).toHaveLength(0);
   },
-};
+});
 
 interface Note {
   id: string;
   text: string;
   extra: unknown;
 }
-export const CopyQuotesAwkwardValues: Story = {
+export const CopyQuotesAwkwardValues = meta.story({
   args: {
     label: "Notes",
     selectionMode: "range",
@@ -606,9 +604,9 @@ export const CopyQuotesAwkwardValues: Story = {
       taken: true,
     });
   },
-};
+});
 
-export const ClickAndActivateRows: Story = {
+export const ClickAndActivateRows = meta.story({
   args: people,
   play: async ({ args, canvasElement, userEvent }) => {
     await userEvent.click(cell(canvasElement, "36"));
@@ -629,7 +627,7 @@ export const ClickAndActivateRows: Story = {
     );
     await expect(args.onAction).toHaveBeenCalledTimes(2);
   },
-};
+});
 
 /** Fifty rows at a time: each time the end comes into view, fifty more. */
 function LoadMore(props: Partial<DataGridProps<number>>) {
@@ -647,7 +645,7 @@ function LoadMore(props: Partial<DataGridProps<number>>) {
   );
 }
 
-export const LoadMoreAtTheEnd: Story = {
+export const LoadMoreAtTheEnd = meta.story({
   render: (args) => <LoadMore {...(args as Partial<DataGridProps<number>>)} />,
   play: async ({ args, canvas, canvasElement }) => {
     const g = canvas.getByRole("grid");
@@ -665,7 +663,7 @@ export const LoadMoreAtTheEnd: Story = {
     await waitFor(() => expect(cell(canvasElement, "R100C1")).toBeVisible());
     await expect(args.onEndReached).toHaveBeenCalledTimes(2);
   },
-};
+});
 
 /** A page of fifty rows under a Pagination: paging is composed, not built in. */
 function Paged() {
@@ -683,7 +681,7 @@ function Paged() {
   );
 }
 
-export const PagedWithPagination: Story = {
+export const PagedWithPagination = meta.story({
   render: () => <Paged />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     await expect(canvas.getByRole("grid")).toHaveAttribute("aria-rowcount", "51");
@@ -691,14 +689,14 @@ export const PagedWithPagination: Story = {
     await waitFor(() => expect(cell(canvasElement, "R51C1")).toBeVisible());
     await expect(cell(canvasElement, "R1C1")).toBeUndefined();
   },
-};
+});
 
 const LONG = "A description far too long to fit in its column, cut short with an ellipsis";
 interface Item {
   id: string;
   title: string;
 }
-export const TooltipShowsTheFullValue: Story = {
+export const TooltipShowsTheFullValue = meta.story({
   args: {
     label: "Items",
     rows: [
@@ -744,9 +742,9 @@ export const TooltipShowsTheFullValue: Story = {
     await expect(canvasElement.ownerDocument.querySelector(".cy-tooltip:popover-open")).toBeNull();
     await expect(document.activeElement?.parentElement?.querySelector(".cy-tooltip")).toBeNull();
   },
-};
+});
 
-export const DenseRowsAndCellTones: Story = {
+export const DenseRowsAndCellTones = meta.story({
   args: {
     ...people,
     size: "sm",
@@ -786,9 +784,9 @@ export const DenseRowsAndCellTones: Story = {
       getComputedStyle(canvas.getByTestId("ink")).color,
     );
   },
-};
+});
 
-export const EmptyWithOwnMessage: Story = {
+export const EmptyWithOwnMessage = meta.story({
   args: { ...people, rows: [], labels: { empty: "No rows returned" } },
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByText("No rows returned")).toBeVisible();
@@ -799,9 +797,9 @@ export const EmptyWithOwnMessage: Story = {
     await userEvent.keyboard("{ArrowDown}{Control>}{End}{/Control}");
     await expect(document.activeElement).toBe(canvas.getByRole("columnheader", { name: "City" }));
   },
-};
+});
 
-export const TouchScrollsAndTaps: Story = {
+export const TouchScrollsAndTaps = meta.story({
   tags: ["touch", "!dev"],
   args: { ...people, selectionMode: "cell" },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
@@ -819,9 +817,9 @@ export const TouchScrollsAndTaps: Story = {
     dragEdge(canvasElement, 0, 30, { pointerType: "touch" });
     await waitFor(() => expect(width(header(canvasElement, "Name"))).toBe(190));
   },
-};
+});
 
-export const TouchScrollsAHugeGrid: Story = {
+export const TouchScrollsAHugeGrid = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvasElement }) => {
     const g = grid(canvasElement);
@@ -829,9 +827,9 @@ export const TouchScrollsAHugeGrid: Story = {
     await waitFor(() => expect(cell(canvasElement, "R5001C1")).toBeDefined());
     await expect(cells(canvasElement)).toBeLessThan(400);
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   args: people,
   render: (args) => (
     <div dir="rtl">
@@ -856,9 +854,9 @@ export const RightToLeft: Story = {
     await waitFor(() => expect(width(header(canvasElement, "Name"))).toBe(200));
     await expect(args.onColumnResize).toHaveBeenLastCalledWith("name", 200);
   },
-};
+});
 
-export const RightToLeftRevealsColumns: Story = {
+export const RightToLeftRevealsColumns = meta.story({
   render: (args) => (
     <div dir="rtl">
       <DataGrid {...(args as DataGridProps<unknown>)} />
@@ -874,7 +872,7 @@ export const RightToLeftRevealsColumns: Story = {
     await expect(focused()).toBe("R1C1");
     await expect(inView(canvasElement, document.activeElement as HTMLElement)).toBe(true);
   },
-};
+});
 
 function ShadowGrid() {
   const host = useRef<HTMLDivElement>(null);
@@ -897,7 +895,7 @@ function ShadowGrid() {
   );
 }
 
-export const InsideShadowRoot: Story = {
+export const InsideShadowRoot = meta.story({
   render: () => <ShadowGrid />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const host = await canvas.findByTestId("host");
@@ -914,9 +912,9 @@ export const InsideShadowRoot: Story = {
     await expect(selectedCells(shadow as unknown as Element)).toEqual(["Grace", "85", "ada", "36"]);
     await expect(copy(shadow.activeElement as Element)).toEqual({ text: "Grace\t85\nada\t36", taken: true });
   },
-};
+});
 
-export const ReadableInLightAndDark: Story = {
+export const ReadableInLightAndDark = meta.story({
   tags: ["visual"],
   args: { ...people, selectionMode: "row", defaultSelected: ["p2"], style: { blockSize: 220 } },
   render: (args) => (
@@ -937,7 +935,7 @@ export const ReadableInLightAndDark: Story = {
       await expect(textContrast(header(surface, "City"))).toBeGreaterThanOrEqual(4.5);
     }
   },
-};
+});
 
 const shiftPress = (target: Element) => {
   const event = new MouseEvent("mousedown", { bubbles: true, cancelable: true, shiftKey: true, button: 0 });
@@ -945,7 +943,7 @@ const shiftPress = (target: Element) => {
   return event.defaultPrevented;
 };
 
-export const ShiftClickSelectsCellsNotText: Story = {
+export const ShiftClickSelectsCellsNotText = meta.story({
   args: { ...people, selectionMode: "cell" },
   play: async ({ args, canvasElement }) => {
     // With a selection mode, Shift+press on a cell keeps the browser from extending a text selection to it.
@@ -953,17 +951,17 @@ export const ShiftClickSelectsCellsNotText: Story = {
     await expect(shiftPress(canvasElement.querySelector(".cy-data-grid-body") as Element)).toBe(false);
     await expect(args.onSelectedRangeChange).not.toHaveBeenCalled();
   },
-};
+});
 
-export const ShiftPressSelectsTextWithoutSelection: Story = {
+export const ShiftPressSelectsTextWithoutSelection = meta.story({
   args: people,
   play: async ({ canvasElement }) => {
     // Without one, Shift+press is the browser's (extending a text selection).
     await expect(shiftPress(cell(canvasElement, "London"))).toBe(false);
   },
-};
+});
 
-export const CtrlCCopiesTheCells: Story = {
+export const CtrlCCopiesTheCells = meta.story({
   tags: ["!dev"],
   args: { ...people, selectionMode: "range" },
   play: async ({ canvasElement, userEvent }) => {
@@ -984,9 +982,9 @@ export const CtrlCCopiesTheCells: Story = {
       window.removeEventListener("copy", listen);
     }
   },
-};
+});
 
-export const ARangeWhoseRowsAreGone: Story = {
+export const ARangeWhoseRowsAreGone = meta.story({
   args: {
     ...people,
     selectionMode: "range",
@@ -998,9 +996,9 @@ export const ARangeWhoseRowsAreGone: Story = {
     await userEvent.click(cell(canvasElement, "London"));
     await expect(copy(document.activeElement as Element).taken).toBe(false);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { rows: HUGE_ROWS.slice(0, 20), columns: HUGE_COLUMNS.slice(0, 4), className: "results" } as Partial<
     DataGridProps<unknown>
   >,
@@ -1029,7 +1027,7 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});
 
 // ── Editing, multi-sort, filters, the column menu and row details ──
 
@@ -1077,7 +1075,7 @@ const edits = fn();
  * Cell editing: Enter or F2 edits the focused cell, typing a character replaces its value; Enter commits and stays,
  * Tab commits and moves on, Escape cancels, leaving the cell commits. `onCellEdit(row, key, value)` gets the value.
  */
-export const EditCellsWithTheKeyboard: Story = {
+export const EditCellsWithTheKeyboard = meta.story({
   render: () => <Editable onCellEdit={edits} onAction={editAction} />,
   play: async ({ canvas, userEvent }) => {
     edits.mockClear();
@@ -1136,11 +1134,11 @@ export const EditCellsWithTheKeyboard: Story = {
     await expect(canvas.queryByRole("combobox")).toBeNull();
     await expect(editAction).toHaveBeenCalledTimes(1);
   },
-};
+});
 const editAction = fn();
 
 /** A double-click edits an editable cell; leaving the field (a click elsewhere) commits it. */
-export const DoubleClickEditsAndLeavingCommits: Story = {
+export const DoubleClickEditsAndLeavingCommits = meta.story({
   render: () => (
     <Stack gap="2">
       <Editable onCellEdit={edits} />
@@ -1161,7 +1159,7 @@ export const DoubleClickEditsAndLeavingCommits: Story = {
     await expect(canvas.queryByRole("textbox")).toBeNull();
     await expect(cell(canvasElement, "Barbara Liskov")).toBeVisible();
   },
-};
+});
 
 const TEAM: Person[] = [
   { id: "t1", name: "Cy", age: 40, city: "London" },
@@ -1175,7 +1173,7 @@ const sortsChanged = fn();
  * Multi-column sort: Shift+click (or Shift+Enter) on another header adds it as the next key; each sorted header shows
  * its priority. A plain click sorts by that column alone again.
  */
-export const ShiftClickSortsByMoreColumns: Story = {
+export const ShiftClickSortsByMoreColumns = meta.story({
   args: {
     ...people,
     rows: TEAM,
@@ -1225,14 +1223,14 @@ export const ShiftClickSortsByMoreColumns: Story = {
     await expect(args.onSortChange).toHaveBeenLastCalledWith({ key: "age", direction: "ascending" });
     await expect(button(/^Age/)).toHaveAccessibleName("Age");
   },
-};
+});
 
 const filtersChanged = fn();
 /**
  * Column filters: a column with `filter` gets a field in a row under the header. `text` keeps rows whose value holds
  * the text; `number` takes a number or a comparison (`>30`, `<=40`, `30..40`); a function filters as it likes.
  */
-export const FilterRowFiltersByColumn: Story = {
+export const FilterRowFiltersByColumn = meta.story({
   args: {
     ...people,
     rows: TEAM,
@@ -1274,7 +1272,7 @@ export const FilterRowFiltersByColumn: Story = {
     await userEvent.clear(name);
     await expect(names(canvasElement)).toEqual(["Cy", "Bo"]);
   },
-};
+});
 
 const orderChanged = fn();
 const hiddenChanged = fn();
@@ -1287,7 +1285,7 @@ const headerNames = (el: Element) =>
  * `columnMenu`: each header has a menu (its button, or Alt+Down, Shift+F10 or the context menu key on the header) to
  * sort, move the column left or right, hide it, and show hidden columns again.
  */
-export const ColumnMenuHidesAndReorders: Story = {
+export const ColumnMenuHidesAndReorders = meta.story({
   args: {
     ...people,
     columns: PEOPLE_COLUMNS,
@@ -1334,10 +1332,10 @@ export const ColumnMenuHidesAndReorders: Story = {
     );
     await userEvent.keyboard("{Escape}");
   },
-};
+});
 
 /** The column menu's names, and the filter fields', take `labels`. */
-export const ColumnMenuAndFilterLabels: Story = {
+export const ColumnMenuAndFilterLabels = meta.story({
   args: {
     ...people,
     columns: PEOPLE_COLUMNS.map((c) => ({ ...c, filter: "text" as const })),
@@ -1355,10 +1353,10 @@ export const ColumnMenuAndFilterLabels: Story = {
     await waitFor(() => expect(hide).toBeVisible());
     await userEvent.keyboard("{Escape}");
   },
-};
+});
 
 /** Controlled order and hidden columns: the grid shows what it is given. */
-export const ControlledColumns: Story = {
+export const ControlledColumns = meta.story({
   args: { ...people, columnOrder: ["city", "name"], hiddenColumns: ["age"] } as Partial<
     DataGridProps<unknown>
   >,
@@ -1367,7 +1365,7 @@ export const ControlledColumns: Story = {
     await expect(headerNames(canvasElement)).toEqual(["City", "Name"]);
     await expect(canvas.getByRole("grid")).toHaveAttribute("aria-colcount", "2");
   },
-};
+});
 
 function Details(props: Partial<DataGridProps<number>>) {
   return (
@@ -1391,7 +1389,7 @@ const expandedChanged = fn();
  * Row details: `renderRowDetails` adds a first column whose cell shows or hides a panel under the row (a click,
  * Enter or Space on it). The rows below move down, and the grid stays virtual.
  */
-export const RowDetailsOpenUnderTheRow: Story = {
+export const RowDetailsOpenUnderTheRow = meta.story({
   render: () => <Details onExpandedRowsChange={expandedChanged} />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const g = canvas.getByRole("grid", { name: "Results" });
@@ -1438,10 +1436,10 @@ export const RowDetailsOpenUnderTheRow: Story = {
     await userEvent.click(toggle(99_999));
     await waitFor(() => expect(canvas.getByText("Details of row 100000")).toBeVisible());
   },
-};
+});
 
 /** With a touch screen, the details toggle keeps a 44px hit area. */
-export const TouchOpensRowDetails: Story = {
+export const TouchOpensRowDetails = meta.story({
   tags: ["touch", "!dev"],
   render: () => <Details />,
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -1451,7 +1449,7 @@ export const TouchOpensRowDetails: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: toggle });
     await expect(canvas.getByText("Details of row 1")).toBeVisible();
   },
-};
+});
 
 let valueCalls = 0;
 let idCalls = 0;
@@ -1492,7 +1490,7 @@ function Counted() {
  * Scrolling a sorted grid, or the parent rendering again with an inline `getRowId` and a new `sort` object of the same
  * sort, sorts and keys nothing again. Counted, not timed: sorting ten thousand rows reads well over 100,000 values.
  */
-export const ScrollingDoesNotSortOrKeyAgain: Story = {
+export const ScrollingDoesNotSortOrKeyAgain = meta.story({
   render: () => <Counted />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const g = canvas.getByRole("grid", { name: "Counted" });
@@ -1520,13 +1518,13 @@ export const ScrollingDoesNotSortOrKeyAgain: Story = {
     await expect(valueCalls).toBeLessThan(2000);
     await expect(idCalls).toBe(0);
   },
-};
+});
 
 /**
  * A hidden column neither filters nor sorts: what shapes the rows is always on screen. Its filter text and sort are
  * kept, and apply again when the column is shown.
  */
-export const AHiddenColumnNeitherFiltersNorSorts: Story = {
+export const AHiddenColumnNeitherFiltersNorSorts = meta.story({
   args: {
     ...people,
     rows: TEAM,
@@ -1563,7 +1561,7 @@ export const AHiddenColumnNeitherFiltersNorSorts: Story = {
     await expect(canvas.getByRole("textbox", { name: "Filter City" })).toHaveValue("Lon");
     await expect(names(canvasElement)).toEqual(["Cy", "Bo"]);
   },
-};
+});
 
 /** People whose parent adds a person at the top. */
 function Growing() {
@@ -1583,7 +1581,7 @@ function Growing() {
 }
 
 /** The tab stop stays on its cell's row when rows are added above it. */
-export const TabStopFollowsItsRowWhenRowsChange: Story = {
+export const TabStopFollowsItsRowWhenRowsChange = meta.story({
   render: () => <Growing />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(cell(canvasElement, "Linus"));
@@ -1593,7 +1591,7 @@ export const TabStopFollowsItsRowWhenRowsChange: Story = {
     await userEvent.tab({ shift: true });
     await expect(focused()).toBe("Linus");
   },
-};
+});
 
 /** A grid whose density the parent switches. */
 function Density() {
@@ -1607,7 +1605,7 @@ function Density() {
 }
 
 /** Changing `size` places the rows at their new height: no gaps, no overlap. */
-export const ChangingSizeRePlacesTheRows: Story = {
+export const ChangingSizeRePlacesTheRows = meta.story({
   render: () => <Density />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const top = (text: string) => cell(canvasElement, text).getBoundingClientRect().top;
@@ -1619,4 +1617,4 @@ export const ChangingSizeRePlacesTheRows: Story = {
     await waitFor(() => expect(top("R2C1") - top("R1C1")).toBeCloseTo(height(), 0));
     await expect(top("R5C1") - top("R1C1")).toBeCloseTo(4 * height(), 0);
   },
-};
+});

@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { flag, settings, tag } from "../../icons/index.js";
 import { backdrop, contrast, rgb } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
@@ -17,7 +17,7 @@ const fruits = [
   { value: "date", label: "Date" },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/Select",
   component: Select,
   args: {
@@ -38,9 +38,7 @@ const meta = {
     disabled: { control: "boolean" },
     required: { control: "boolean" },
   },
-} satisfies Meta<typeof Select>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const list = (root: HTMLElement) => root.querySelector('[role="listbox"]') as HTMLElement;
 const isOpen = (el: HTMLElement) => el.matches(":popover-open");
@@ -49,7 +47,7 @@ const active = (root: HTMLElement) => {
   return id ? (root.querySelector(`[id="${id}"]`) as HTMLElement).textContent : null;
 };
 
-export const ClickToOpenAndSelect: Story = {
+export const ClickToOpenAndSelect = meta.story({
   tags: ["visual"],
   play: async ({ canvas, canvasElement, args, userEvent }) => {
     const trigger = canvas.getByRole("combobox", { name: "Fruit" });
@@ -64,9 +62,9 @@ export const ClickToOpenAndSelect: Story = {
     await expect(isOpen(list(canvasElement))).toBe(false);
     await expect(trigger).toHaveFocus();
   },
-};
+});
 
-export const KeyboardNavigatesSkipsDisabledAndEscapeCancels: Story = {
+export const KeyboardNavigatesSkipsDisabledAndEscapeCancels = meta.story({
   args: { defaultValue: "apple" },
   play: async ({ canvas, canvasElement, args, userEvent }) => {
     const trigger = canvas.getByRole("combobox");
@@ -83,9 +81,9 @@ export const KeyboardNavigatesSkipsDisabledAndEscapeCancels: Story = {
     await expect(trigger).toHaveTextContent("Date");
     await expect(args.onChange).toHaveBeenCalledWith("date");
   },
-};
+});
 
-export const TypeaheadIgnoresComposition: Story = {
+export const TypeaheadIgnoresComposition = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     const trigger = canvas.getByRole("combobox");
     await userEvent.click(trigger);
@@ -96,14 +94,14 @@ export const TypeaheadIgnoresComposition: Story = {
     await userEvent.keyboard("{Tab}");
     await expect(trigger).toHaveTextContent("Cherry");
   },
-};
+});
 
 const many = Array.from({ length: 200 }, (_, i) => ({
   value: `item-${i}`,
   label: `Item ${String(i + 1).padStart(3, "0")} with a rather long descriptive label`,
 }));
 
-export const ManyOptionsScrollAndTruncate: Story = {
+export const ManyOptionsScrollAndTruncate = meta.story({
   args: { options: many, defaultValue: "item-0" },
   render: (args) => (
     <div style={{ width: 220 }}>
@@ -125,9 +123,9 @@ export const ManyOptionsScrollAndTruncate: Story = {
       expect(o.top).toBeGreaterThanOrEqual(l.top - 1);
     });
   },
-};
+});
 
-export const FormValueRequiredAndReset: Story = {
+export const FormValueRequiredAndReset = meta.story({
   render: (args) => (
     <form data-testid="form">
       <Select {...args} name="fruit" required defaultValue="" />
@@ -144,13 +142,13 @@ export const FormValueRequiredAndReset: Story = {
     await waitFor(() => expect(canvas.getByRole("combobox")).toHaveTextContent("Pick one"));
     await expect(new FormData(form).get("fruit")).toBe("");
   },
-};
+});
 
 /**
  * `emptyOption` is a first option for no value ("Any"): choosing it sets "" with no sentinel, the trigger shows its
  * label, and the form submits "". It is reached by the keys and type-ahead like any option, and works with groups.
  */
-export const EmptyOptionForNoValue: Story = {
+export const EmptyOptionForNoValue = meta.story({
   render: (args) => (
     <form data-testid="form">
       <Select
@@ -202,7 +200,7 @@ export const EmptyOptionForNoValue: Story = {
     form.reset();
     await waitFor(() => expect(trigger).toHaveTextContent("Warning"));
   },
-};
+});
 
 function Controlled() {
   const [value, setValue] = useState("cherry");
@@ -214,7 +212,7 @@ function Controlled() {
   );
 }
 
-export const ControlledValue: Story = {
+export const ControlledValue = meta.story({
   render: () => <Controlled />,
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("combobox")).toHaveTextContent("Cherry");
@@ -222,9 +220,9 @@ export const ControlledValue: Story = {
     await userEvent.click(canvas.getByRole("option", { name: "Apple" }));
     await expect(canvas.getByTestId("out")).toHaveTextContent("apple");
   },
-};
+});
 
-export const InsideAPopover: Story = {
+export const InsideAPopover = meta.story({
   render: (args) => (
     <Popover label="Filters" trigger={(p) => <Button {...p}>Filters</Button>}>
       <Select {...args} />
@@ -249,9 +247,9 @@ export const InsideAPopover: Story = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(canvas.queryByRole("dialog", { name: "Filters" })).toBeNull());
   },
-};
+});
 
-export const GroupedOptions: Story = {
+export const GroupedOptions = meta.story({
   args: {
     label: "Format",
     options: [
@@ -269,18 +267,18 @@ export const GroupedOptions: Story = {
     await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
     await expect(canvas.getByRole("combobox", { name: "Format" })).toHaveTextContent("PDF");
   },
-};
+});
 
-export const OutsideClickCloses: Story = {
+export const OutsideClickCloses = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("combobox"));
     await waitFor(() => expect(isOpen(list(canvasElement))).toBe(true));
     await userEvent.click(canvasElement);
     await expect(isOpen(list(canvasElement))).toBe(false);
   },
-};
+});
 
-export const FlipsAboveNearTheBottom: Story = {
+export const FlipsAboveNearTheBottom = meta.story({
   render: (args) => (
     <div style={{ position: "fixed", insetInline: 16, bottom: 4 }}>
       <Select {...args} />
@@ -294,20 +292,20 @@ export const FlipsAboveNearTheBottom: Story = {
       trigger.getBoundingClientRect().top,
     );
   },
-};
+});
 
-export const CoarsePointerRows: Story = {
+export const CoarsePointerRows = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("combobox"));
     for (const option of canvas.getAllByRole("option"))
       await expect(option.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
   },
-};
+});
 
 const hitArea = (el: Element) => Number.parseFloat(getComputedStyle(el, "::before").height);
 
-export const ExtraSmallForDenseChrome: Story = {
+export const ExtraSmallForDenseChrome = meta.story({
   args: { size: "xs", defaultValue: "apple", label: "Dense" },
   render: (args) => (
     <div style={{ display: "flex", gap: 12, alignItems: "end", inlineSize: 360 }}>
@@ -343,9 +341,9 @@ export const ExtraSmallForDenseChrome: Story = {
     await expect(xs).toHaveTextContent("Banana");
     await expect(args.onChange).toHaveBeenCalledWith("banana");
   },
-};
+});
 
-export const ExtraSmallCoarsePointer: Story = {
+export const ExtraSmallCoarsePointer = meta.story({
   tags: ["touch", "!dev"],
   args: { size: "xs" },
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -356,9 +354,9 @@ export const ExtraSmallCoarsePointer: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: trigger });
     await waitFor(() => expect(isOpen(list(canvasElement))).toBe(true));
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const { clean, hostile } = computeUnderHostileHost(canvasElement, '[role="combobox"]', [
       "height",
@@ -369,9 +367,9 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});
 
-export const ArrowUpOpensAtLastAndTypingWhileClosedJumps: Story = {
+export const ArrowUpOpensAtLastAndTypingWhileClosedJumps = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     const trigger = canvas.getByRole("combobox");
     trigger.focus();
@@ -384,9 +382,9 @@ export const ArrowUpOpensAtLastAndTypingWhileClosedJumps: Story = {
     await waitFor(() => expect(isOpen(list(canvasElement))).toBe(true));
     await expect(active(canvasElement)).toBe("Cherry");
   },
-};
+});
 
-export const PageKeysStopAtTheLastUsableOption: Story = {
+export const PageKeysStopAtTheLastUsableOption = meta.story({
   args: {
     options: [
       { value: "first", label: "First", disabled: true },
@@ -407,7 +405,7 @@ export const PageKeysStopAtTheLastUsableOption: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(canvas.getByRole("combobox")).toHaveTextContent("Alpha");
   },
-};
+});
 
 const manageConnections = fn();
 const connections: SelectOption[] = [
@@ -416,7 +414,7 @@ const connections: SelectOption[] = [
   { value: "local", label: "Local", trailing: "Ctrl+3" },
 ];
 
-export const TrailingDimmedAndAFooterAction: Story = {
+export const TrailingDimmedAndAFooterAction = meta.story({
   tags: ["visual"],
   args: {
     label: "Connection",
@@ -469,9 +467,9 @@ export const TrailingDimmedAndAFooterAction: Story = {
     await userEvent.click(canvas.getByRole("option", { name: /Staging/ }));
     await expect(args.onChange).toHaveBeenLastCalledWith("staging");
   },
-};
+});
 
-export const AllDisabledHasNoActiveOption: Story = {
+export const AllDisabledHasNoActiveOption = meta.story({
   args: { options: [{ value: "x", label: "Only", disabled: true }], labels: { empty: "Nothing" } },
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("combobox"));
@@ -479,17 +477,17 @@ export const AllDisabledHasNoActiveOption: Story = {
     await userEvent.keyboard("{ArrowDown}{Enter}");
     await expect(canvas.getByRole("combobox")).toHaveTextContent("Pick one");
   },
-};
+});
 
-export const EmptyOptionsShowsEmptyLabel: Story = {
+export const EmptyOptionsShowsEmptyLabel = meta.story({
   args: { options: [], labels: { empty: "Nothing to pick" } },
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("combobox"));
     await expect(list(canvasElement)).toHaveTextContent("Nothing to pick");
   },
-};
+});
 
-export const DisabledNeitherSubmitsNorBlocks: Story = {
+export const DisabledNeitherSubmitsNorBlocks = meta.story({
   render: (args) => (
     <form data-testid="form">
       <Select {...args} name="fruit" required disabled defaultValue="" />
@@ -501,9 +499,9 @@ export const DisabledNeitherSubmitsNorBlocks: Story = {
     await expect(form.checkValidity()).toBe(true);
     await expect(new FormData(form).has("kept")).toBe(false);
   },
-};
+});
 
-export const InvalidSubmitFocusesTheTriggerAndExplains: Story = {
+export const InvalidSubmitFocusesTheTriggerAndExplains = meta.story({
   render: (args) => (
     <form data-testid="form" onSubmit={(e) => e.preventDefault()}>
       <Select {...args} name="fruit" required defaultValue="" labels={{ required: "Choose a fruit." }} />
@@ -516,9 +514,9 @@ export const InvalidSubmitFocusesTheTriggerAndExplains: Story = {
     await expect(canvas.getByRole("alert")).toHaveTextContent("Choose a fruit.");
     await expect(trigger).toHaveAttribute("aria-invalid", "true");
   },
-};
+});
 
-export const NarrowTriggerLongLabels: Story = {
+export const NarrowTriggerLongLabels = meta.story({
   args: {
     options: Array.from({ length: 5 }, (_, i) => ({
       value: `long-${i}`,
@@ -542,9 +540,9 @@ export const NarrowTriggerLongLabels: Story = {
     const label = canvasElement.querySelector(".cy-option-list-label") as HTMLElement;
     await expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
   },
-};
+});
 
-export const SpaceOpensAndStaysOpen: Story = {
+export const SpaceOpensAndStaysOpen = meta.story({
   args: { defaultValue: "apple" },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const trigger = canvas.getByRole("combobox");
@@ -557,9 +555,9 @@ export const SpaceOpensAndStaysOpen: Story = {
     await new Promise((r) => setTimeout(r, 150));
     await expect(isOpen(list(canvasElement))).toBe(false);
   },
-};
+});
 
-export const HiddenLabelStillNamesTheTrigger: Story = {
+export const HiddenLabelStillNamesTheTrigger = meta.story({
   args: { labelHidden: true },
   play: async ({ canvas, canvasElement }) => {
     const trigger = canvas.getByRole("combobox", { name: "Fruit" });
@@ -568,7 +566,7 @@ export const HiddenLabelStillNamesTheTrigger: Story = {
       Math.abs(trigger.getBoundingClientRect().top - field.getBoundingClientRect().top),
     ).toBeLessThan(1);
   },
-};
+});
 
 /** A colour token as painted sRGB, resolved next to `near` (so it follows that element's theme). */
 function token(near: Element, name: string) {
@@ -592,7 +590,7 @@ const priorities: SelectOption[] = [
 const optionIcon = (option: HTMLElement) => option.querySelector(".cy-icon") as SVGElement;
 const colourOf = (el: Element) => rgb(getComputedStyle(el).color);
 
-export const OptionIconsKeepTheirColourInTheListAndTheTrigger: Story = {
+export const OptionIconsKeepTheirColourInTheListAndTheTrigger = meta.story({
   args: { label: "Priority", options: priorities },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const trigger = canvas.getByRole("combobox", { name: "Priority" });
@@ -644,9 +642,9 @@ export const OptionIconsKeepTheirColourInTheListAndTheTrigger: Story = {
     await waitFor(() => expect(isOpen(list(canvasElement))).toBe(false));
     await expect(colourOf(optionIcon(trigger))).toEqual(colourOf(trigger));
   },
-};
+});
 
-export const DisabledSelectMutesTheChosenIcon: Story = {
+export const DisabledSelectMutesTheChosenIcon = meta.story({
   args: { label: "Priority", options: priorities, defaultValue: "high", disabled: true },
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole("combobox", { name: "Priority" });
@@ -654,9 +652,9 @@ export const DisabledSelectMutesTheChosenIcon: Story = {
     await expect(colourOf(optionIcon(trigger))).toEqual(colourOf(trigger));
     await expect(optionIcon(trigger)).not.toHaveAttribute("data-tone");
   },
-};
+});
 
-export const OptionIconColourIsStableUnderHostileHost: Story = {
+export const OptionIconColourIsStableUnderHostileHost = meta.story({
   args: { label: "Priority", options: priorities, defaultValue: "high" },
   play: async ({ canvasElement }) => {
     for (const selector of [
@@ -673,9 +671,9 @@ export const OptionIconColourIsStableUnderHostileHost: Story = {
       token(canvasElement.querySelector(".cy-select") as Element, "--cy-color-danger"),
     );
   },
-};
+});
 
-export const SplitSettingsRow: Story = {
+export const SplitSettingsRow = meta.story({
   render: (args) => (
     <div style={{ display: "grid", gap: 12, inlineSize: 560 }}>
       <Select {...args} label="Theme" description="Light, dark or the system's." layout="split" width="md" />
@@ -701,9 +699,9 @@ export const SplitSettingsRow: Story = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(theme).toHaveAttribute("aria-expanded", "false"));
   },
-};
+});
 
-export const IdAndNamedAndDescribedFromOutside: Story = {
+export const IdAndNamedAndDescribedFromOutside = meta.story({
   render: (args) => (
     <div>
       <span id="sel-heading">Favourite fruit</span>
@@ -726,4 +724,4 @@ export const IdAndNamedAndDescribedFromOutside: Story = {
     await expect(list(canvasElement)).toHaveAccessibleName("Favourite fruit");
     await userEvent.keyboard("{Escape}");
   },
-};
+});

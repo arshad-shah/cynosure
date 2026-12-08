@@ -511,6 +511,66 @@ function ownershipRules(root: string, out: Violation[]) {
   }
 }
 
+/**
+ * Story files are CSF Next (CSF factories): the default export of `.storybook/preview` builds the meta
+ * (`const meta = preview.meta({...})`), every exported story is `meta.story(...)`, and nothing is exported by default.
+ * The stories are then typed against the preview's addons and globals, and every reader of story files (this check,
+ * the docs site's canvases) sees one shape. Returns the meta's own tags, which the serial rule reads.
+ */
+function csfNextRules(rel: string, text: string, out: Violation[]): { metaTags: string[] } {
+  const source = ts.createSourceFile(rel, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const at = (node: ts.Node) => source.getLineAndCharacterOfPosition(node.getStart()).line + 1;
+  const push = (line: number, message: string) => out.push({ rule: "csf-next", file: rel, line, message });
+  let preview: string | undefined;
+  let meta: ts.CallExpression | undefined;
+  for (const statement of source.statements) {
+    if (
+      ts.isImportDeclaration(statement) &&
+      ts.isStringLiteral(statement.moduleSpecifier) &&
+      /(^|\/)\.storybook\/preview(\.tsx?)?$/.test(statement.moduleSpecifier.text)
+    )
+      preview = statement.importClause?.name?.text;
+    if (ts.isExportAssignment(statement))
+      push(at(statement), "no default export: the meta comes from preview.meta() and is found without one");
+    if (!ts.isVariableStatement(statement)) continue;
+    const exported = statement.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
+    for (const declaration of statement.declarationList.declarations) {
+      const init = declaration.initializer;
+      const name = declaration.name.getText(source);
+      const calls = (object: string, method: string) =>
+        init !== undefined &&
+        ts.isCallExpression(init) &&
+        ts.isPropertyAccessExpression(init.expression) &&
+        init.expression.expression.getText(source) === object &&
+        init.expression.name.text === method;
+      if (name === "meta") {
+        if (preview && calls(preview, "meta")) meta = init as ts.CallExpression;
+        else
+          push(
+            at(declaration),
+            'build the meta with the preview: `import preview from "…/.storybook/preview"; const meta = preview.meta({...})`',
+          );
+      } else if (exported && !calls("meta", "story"))
+        push(at(declaration), `story ${name} must be \`meta.story({...})\` (CSF Next), not a plain object`);
+    }
+  }
+  if (!meta && !out.some((v) => v.rule === "csf-next" && v.file === rel))
+    push(1, "no `const meta = preview.meta({...})`: story files are CSF Next");
+  const input = meta?.arguments[0];
+  const tags =
+    input && ts.isObjectLiteralExpression(input)
+      ? input.properties.find(
+          (p): p is ts.PropertyAssignment => ts.isPropertyAssignment(p) && p.name.getText(source) === "tags",
+        )?.initializer
+      : undefined;
+  return {
+    metaTags:
+      tags && ts.isArrayLiteralExpression(tags)
+        ? tags.elements.filter(ts.isStringLiteralLike).map((e) => e.text)
+        : [],
+  };
+}
+
 export function check(root: string): Violation[] {
   const out: Violation[] = [];
   const fonts = fontClasses(root);
@@ -537,20 +597,19 @@ export function check(root: string): Violation[] {
     )
       literalRules(root, file, out);
     if (isStory(file)) {
-      // Touch stories only pass under the touch project's emulation; on the published Storybook they would fail.
       const text = readFileSync(file, "utf8");
+      const csf = csfNextRules(rel, text, out);
       // Emulated media features, the real pointer and real keys act on the whole page, which test files share in
       // parallel frames: such a story file runs in the "serial" project (vitest.config.ts), one file at a time.
       const pageWide = /\b(emulateMedia|realHover|pressKey)\(/.exec(text);
-      const metaStart = text.indexOf("const meta");
-      const meta = metaStart < 0 ? "" : text.slice(metaStart, text.indexOf("export default meta", metaStart));
-      if (pageWide && !/tags:\s*\[[^\]]*["']serial["']/.test(meta))
+      if (pageWide && !csf.metaTags.includes("serial"))
         out.push({
           rule: "serial-stories",
           file: rel,
           line: lineOf(text, pageWide.index),
           message: `${pageWide[1]} acts on the whole page: tag the file's meta "serial" so it runs one file at a time`,
         });
+      // Touch stories only pass under the touch project's emulation; on the published Storybook they would fail.
       for (const m of text.matchAll(/tags:\s*\[([^\]]*)\]/g))
         if (/["']touch["']/.test(m[1] ?? "") && !/["']!dev["']/.test(m[1] ?? ""))
           out.push({

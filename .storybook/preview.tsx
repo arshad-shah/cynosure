@@ -1,6 +1,11 @@
-import type { Decorator, Preview } from "@storybook/react-vite";
+/// <reference types="vite/client" />
+import addonA11y from "@storybook/addon-a11y";
+import addonDocs from "@storybook/addon-docs";
+import { type Decorator, definePreview } from "@storybook/react-vite";
 import { useEffect } from "react";
+import type { GlobalTypes } from "storybook/internal/types";
 import "../src/styles/base.css";
+import { bridge } from "../src/test/bridge";
 import { hostileHostCss } from "../src/test/hostile";
 import { CynosureTheme } from "../src/theme";
 import { createTheme, type Scale } from "../src/tokens";
@@ -59,28 +64,27 @@ const withCynosure: Decorator = (Story, { globals, viewMode }) => {
   );
 };
 
-const choice = (title: string, items: string[], icon?: string) => ({
+type ToolbarIcon = NonNullable<NonNullable<GlobalTypes[string]["toolbar"]>["icon"]>;
+
+const choice = (title: string, items: string[], icon: ToolbarIcon) => ({
   toolbar: { title, icon, items: items.map((value) => ({ value, title: value })), dynamicTitle: true },
 });
 
-const preview: Preview = {
+/**
+ * The project annotations (CSF Next): every story file builds its meta with `preview.meta({...})` from this object,
+ * so stories are typed against these addons, decorators and globals. The sidebar order lives in main.ts
+ * (`storySorts`).
+ */
+export default definePreview({
+  addons: [addonDocs(), addonA11y()],
   decorators: [withCynosure],
+  // The Vitest run's own hooks (.storybook/vitest.setup.ts): focus the frame, park the pointer, take screenshots.
+  // Nothing in the published Storybook, where the setup file never runs.
+  beforeEach: () => bridge("cyBeforeEach")?.(),
+  afterEach: ({ id, tags, canvasElement }) => bridge("cyAfterEach")?.({ id, tags, canvasElement }),
   parameters: {
     a11y: { test: "error" },
     layout: "fullscreen",
-    // Sidebar order: the component groups in the README's order (tools/component-groups.ts). Components inside a group
-    // and stories inside a component keep their file order.
-    options: {
-      storySort: {
-        order: [
-          "Introduction",
-          "Components",
-          ["Controls", "Structure", "Overlays", "Feedback and display"],
-          "Foundations",
-          "Contracts",
-        ],
-      },
-    },
   },
   globalTypes: {
     mode: choice("Mode", ["light", "dark", "system"], "mirror"),
@@ -96,5 +100,4 @@ const preview: Preview = {
     accent: "Default",
     host: "clean",
   },
-};
-export default preview;
+});

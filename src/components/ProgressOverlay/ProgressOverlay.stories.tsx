@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { shownFully } from "../../test/settle.js";
 import { Button } from "../Button/Button.js";
@@ -36,15 +36,13 @@ function Job({ cancellable = true, onCancel }: { cancellable?: boolean; onCancel
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Overlays/ProgressOverlay",
   component: ProgressOverlay,
   args: { open: true, title: "Compressing the PDF", value: 3, max: 12 },
-} satisfies Meta<typeof ProgressOverlay>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const ShowsHowFarItHasGot: Story = {
+export const ShowsHowFarItHasGot = meta.story({
   tags: ["visual"],
   play: async ({ canvas }) => {
     const dialog = await canvas.findByRole("dialog", { name: "Compressing the PDF" });
@@ -56,9 +54,9 @@ export const ShowsHowFarItHasGot: Story = {
     // Without onCancel there is nothing to press and Escape does not close it.
     await expect(canvas.queryByRole("button")).toBeNull();
   },
-};
+});
 
-export const RunsAndClosesWhenDone: Story = {
+export const RunsAndClosesWhenDone = meta.story({
   render: () => <Job />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Export" }));
@@ -69,9 +67,9 @@ export const RunsAndClosesWhenDone: Story = {
     await waitFor(() => expect(canvas.getByTestId("done")).toHaveTextContent("4"));
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
   },
-};
+});
 
-export const CancelAndEscapeStopTheWork: Story = {
+export const CancelAndEscapeStopTheWork = meta.story({
   render: () => {
     const spy = fn();
     (window as unknown as { cancels: typeof spy }).cancels = spy;
@@ -90,9 +88,9 @@ export const CancelAndEscapeStopTheWork: Story = {
     await userEvent.keyboard("{Escape}");
     await expect(cancels).toHaveBeenCalledTimes(2);
   },
-};
+});
 
-export const NoCancelNoClose: Story = {
+export const NoCancelNoClose = meta.story({
   render: () => <Job cancellable={false} />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Export" }));
@@ -105,9 +103,9 @@ export const NoCancelNoClose: Story = {
     // It closes itself when the work is done.
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
   },
-};
+});
 
-export const UnknownAmount: Story = {
+export const UnknownAmount = meta.story({
   args: { value: undefined, max: undefined, title: "Reading the file" } as Partial<ProgressOverlayProps>,
   play: async ({ canvas }) => {
     const bar = await canvas.findByRole("progressbar", { name: "Reading the file" });
@@ -115,9 +113,9 @@ export const UnknownAmount: Story = {
     await expect(bar).not.toHaveAttribute("aria-valuenow");
     await expect(canvas.getByRole("dialog")).toHaveTextContent("Working…");
   },
-};
+});
 
-export const StatusAndLabels: Story = {
+export const StatusAndLabels = meta.story({
   args: {
     value: 40,
     max: 200,
@@ -135,13 +133,13 @@ export const StatusAndLabels: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Abbrechen" }));
     await expect(args.onCancel).toHaveBeenCalled();
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvas, canvasElement }) => {
     await canvas.findByRole("dialog");
     const props = ["font-size", "margin-top", "color", "letter-spacing", "text-transform"];
     const { clean, hostile } = computeUnderHostileHost(canvasElement, ".cy-progress-overlay-status", props);
     await expect(hostile).toEqual(clean);
   },
-};
+});
