@@ -15,3 +15,5 @@ export const spyOn = inert;
 export const userEvent = inert;
 export const fireEvent = inert;
 export const waitFor = async () => undefined;
+/** `mocked(spy)` only retypes a spy for the type checker: the spy itself, unchanged. */
+export const mocked = <T>(spy: T): T => spy;
