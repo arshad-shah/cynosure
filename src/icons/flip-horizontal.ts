@@ -4,8 +4,8 @@ export const flipHorizontal: IconData = {
   name: "flip-horizontal",
   category: "editing",
   body: [
-    ["path", { d: "M12 3v2m0 3.5v2m0 3.5v2m0 3.5v2" }],
-    ["path", { d: "M9 6.5v11L3.5 12zm6 0v11l5.5-5.5z", animate: true }],
+    ["path", { d: "M12 4v16" }],
+    ["path", { d: "M8.5 7v10l-5-5zm7 0v10l5-5z", animate: true }],
   ],
   motion: "flip",
 };
