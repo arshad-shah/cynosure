@@ -9,4 +9,3 @@ minimumReleaseAgeExclude:
   - "@arshad-shah/*"
 onlyBuiltDependencies:
   - esbuild
-  - simple-git-hooks

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { optimizePath, PRECISION } from "../../tools/icon-optimize";
+import { optimizePath, PRECISION } from "../../tools/icon-svgo";
 
 describe("icon path optimization", () => {
   it("shortens path data", () => {

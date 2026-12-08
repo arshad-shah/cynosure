@@ -1,6 +1,6 @@
 /**
  * `pnpm icons:optimize`: makes every Facet icon as small as it can be drawn identically. Each icon is optimized
- * (tools/icon-optimize.ts), then both versions are rendered in Chromium at 16, 24 and 96px; a change is written back
+ * (tools/icon-svgo.ts), then both versions are rendered in Chromium at 16, 24 and 96px; a change is written back
  * only when every pixel matches. `--check` reports what would change and exits 1 if anything would.
  */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -9,7 +9,7 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 import * as facet from "../src/icons/facet";
 import type { IconData } from "../src/icons/types";
-import { iconSvg, optimizeIcon } from "./icon-optimize";
+import { iconSvg, optimizeIcon } from "./icon-svgo";
 
 const SIZES = [16, 24, 96];
 
