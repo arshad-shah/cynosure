@@ -2,6 +2,8 @@
 
 ## Status
 
+**Stopped 2026-12-08 14:15, to continue 2026-12-09: the audit batches are half merged; 0.10.0 is not released yet.** Read "Current task" and "Next step" below; they list every open pull request and what each still needs.
+
 **Now (2026-12-08): library audit, fixes in batches (see "Current task").** On `main`: #181 (site builds under a sub-path) and #182 (links point at docs.arshadshah.com/cynosure) merged, 0.9.0 released (#180, `bf67b5af`, tag `v0.9.0`). Work now goes on feature branches into `main`; `next` is retired.
 
 **Now (2026-12-06): the documentation site can be built for a sub-path (branch `chore/docs-consolidation`).** For docs.arshadshah.com, which serves this site at `/cynosure/`.
@@ -153,7 +155,24 @@ Chromatic is not used (removed with the old monorepo); visual regression is the 
 
 ## Next step
 
-Merge each batch's pull request when CI is green (Arshad's go-ahead for this audit, 2026-12-08), then batches 6 and 7. In `arshad-shah/docs`: move the Cynosure pin to the 0.9.0 commit `bf67b5af` (it was still `bac07eac`, 0.8.0 with pending changesets), and give CONTRIBUTING a Cynosure exception to "prose is written here only".
+**Merged into `main` (2026-12-08):** #184 (publishing after docs consolidation), #186 (every dependency to latest, CI split and sharded), #183 (packaging), #185 (shared Claude Code setup), #188 (foundation fixes). Do these in order; Arshad's go-ahead covers merging each when CI is green and publishing 0.10.0. Update a branch by **merging `main` into it** (never rebase, never force-push).
+
+1. **#189 `fix/component-bugs`**: `main` was merged in (VirtualList's type-ahead kept with the Caps Lock Ctrl+A fix; NumberField and ProgressOverlay budgets raised). Merge when green.
+2. **#187 `fix/segmented-control-radius`**: concentric selected-pill corners and the Storybook test-panel fix. Green; merge `main` again if it conflicts after #189.
+3. **#195 `feat/new-icons`**: 41 new Facet icons (526 → 567), approved by Arshad after a second legibility review; added with `cy new icon`, pixel-identical after optimising; `icons/by-name` budget 27.40 kB. Green.
+4. **#191 `fix/icon-legibility`**: 50 icons redrawn for 16px, approved by Arshad. Its failing checks were a WebKit StatusBar colour test and a shard that did not relate to icons: re-run them. Its `visual-baselines` run refreshed the screenshots. Expect a `keywords.ts`/budget conflict with #195: merge `main` in and keep both.
+5. **#190 `feat/storybook-11`**: Storybook 11, CSF Next, `@storybook/addon-mcp`. `main` is merged in, and both CI failures are fixed and pushed (`6e0a99fa`), waiting on CI. (a) Storybook 11 runs `afterEach` hooks in reverse order of registration, so the screenshot hook flipped themes before axe ran; the Vitest hooks are now a `definePreviewAddon` (`vitestRun`) listed first, so screenshots run after the a11y check. (b) A real Menubar bug: in Firefox, Tab from an open menu landed on the closing menu's item; Menubar now marks open menus `inert` for that tick (changeset `menubar-tab-leaves`). On macOS WebKit, `cyPressKey` holds Option for Tab. #187 changes `vitest.config.ts` the same way as #190; keep #190's version.
+6. **Release 0.10.0:** merge the "chore(release): version packages" pull request; check npm, tag `v0.10.0` and the GitHub release (first run of changesets/action v2). Then pin Cynosure in `arshad-shah/docs` to the release commit (`node scripts/pin.mjs cynosure <sha>`; docs#12 moved it to 0.9.0) unless the `DOCS_DISPATCH_TOKEN` dispatch did it.
+7. **Dependabot:** 11 stale pull requests were closed. Open: #192 (dev minors, merge when green), #193 and #194 (`@types/node` 26: Node 24 is the runtime, so close them and ignore `@types/node` majors in `.github/dependabot.yml`; waiting on Arshad).
+8. Then batches 6 (`refactor/…`) and 7 (`perf/…`), the 1.0 gaps below, and the hover previews.
+
+**CI lessons (2026-12-08):** with every story file in one browser page Firefox ran out of memory, so CI shards stories four ways per engine and runs each `serial` file in its own browser. Under Vitest 5 Firefox, moving the real pointer onto a Tree row crashed the page (plain Playwright does not): the story hovers the row's label. A 404 image raced `waitFor` under load: Avatar's broken picture is now an undecodable `data:` URI. A `tests/unit/tokens.test.ts` case failed once and passed on re-run: find the flaky test.
+
+**Icon findings not yet fixed:** `bell`'s clapper is 0.25 from its base (bell-ring was lifted 0.5); `clipboard-paste` draws the board edge through the clip (fixed in `clipboard`); the `user` family's head sits 0.25 into the shoulders.
+
+**Toward 1.0 (gap audit, 2026-12-08):** 1.0 is "Prism ships on Cynosure". Prism still needs: ThemeToggle `contrast`; TextArea `fill` (no auto-size, for a 20 MiB raw view); Tree `renderLabel` getting `{ index, level }`; Preact-project tests for the components Prism uses; a benchmark of Tree on a large real document. prism#7's gap list is stale (Tree `onAction`, reveal, row actions and the case/regex icons exist). Close #124 (targets code that no longer exists) and most of #171 (only Text `faint`/`semibold` is left). Worth adding: Dialog `alert` (alertdialog), Toolbar `overflow="menu"`, Calendar/DateField `range`, SiteHeader sub-menus, ProgressBar `shape="ring"`.
+
+**Hover previews (Arshad's idea, after 0.10.0):** a picture of each component's main story and links to Storybook and the docs in its JSDoc, so the editor shows them on hover; images in a version-pinned `@arshad-shah/cynosure-previews` package. Open questions to Arshad: where the images live, and whether to keep a Storybook per version.
 
 ## Earlier task notes
 
