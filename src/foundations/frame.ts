@@ -1,7 +1,8 @@
-import { clamp } from "../../foundations/math.js";
+import { clamp } from "./math.js";
 /**
- * Geometry for SelectionFrame, in the frame's own units (page points, canvas pixels…). Pure functions, so the pointer
- * and keyboard paths agree and can be tested without a browser. Rotation is in degrees, clockwise, about the centre.
+ * Geometry for a box moved and resized on screen (SelectionFrame's object, FloatingPanel's window), in the caller's
+ * own units (page points, canvas pixels, viewport pixels). Pure functions, so the pointer and keyboard paths agree and
+ * can be tested without a browser. Rotation is in degrees, clockwise, about the centre.
  */
 
 export interface FrameBox {
@@ -11,9 +12,15 @@ export interface FrameBox {
   height: number;
 }
 export type FrameHandle = "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "nw";
+export interface FrameSize {
+  width: number;
+  height: number;
+}
 export interface FrameLimits {
-  /** Smallest width and height. */
-  minSize: number;
+  /** Smallest width and height: one number for both, or each its own. */
+  minSize: number | FrameSize;
+  /** Largest width and height (none by default). */
+  maxSize?: FrameSize | undefined;
   /** Keep the box inside this area (ignored while rotated: a rotated box is clamped by its centre). */
   bounds?: { width: number; height: number } | undefined;
 }
@@ -52,8 +59,11 @@ export function resizeBy(
   const [lx, ly] = rot(dx, dy, -rotate);
   const sx = handle.includes("e") ? 1 : handle.includes("w") ? -1 : 0;
   const sy = handle.includes("s") ? 1 : handle.includes("n") ? -1 : 0;
-  let width = Math.max(limits.minSize, box.width + sx * lx);
-  let height = Math.max(limits.minSize, box.height + sy * ly);
+  const min =
+    typeof limits.minSize === "number" ? { width: limits.minSize, height: limits.minSize } : limits.minSize;
+  const max = limits.maxSize ?? { width: Number.POSITIVE_INFINITY, height: Number.POSITIVE_INFINITY };
+  let width = clamp(box.width + sx * lx, min.width, Math.max(min.width, max.width));
+  let height = clamp(box.height + sy * ly, min.height, Math.max(min.height, max.height));
   if (keepAspect) {
     const ratio = box.width / box.height;
     // Corners follow the larger change; an edge carries the other side with it.

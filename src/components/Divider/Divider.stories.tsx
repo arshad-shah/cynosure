@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ComponentProps, type CSSProperties, createRef } from "react";
 import { expect } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { rgb } from "../../test/color.js";
 import { computeUnderHostileHost, hostileHostCss } from "../../test/hostile.js";
 import { Button } from "../Button/Button.js";
@@ -10,7 +10,7 @@ import { Stack } from "../Stack/Stack.js";
 import { Text } from "../Text/Text.js";
 import { Divider } from "./Divider.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/Divider",
   component: Divider,
   args: {
@@ -30,9 +30,7 @@ const meta = {
     decorative: { control: "boolean" },
     children: { control: "text" },
   },
-} satisfies Meta<typeof Divider>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** The pixel length a CSS value (a token) resolves to inside `host`. */
 const length = (host: Element, value: string) => {
@@ -63,7 +61,7 @@ const line = (el: Element, pseudo = "::before") => {
 const box = (el: Element) => el.getBoundingClientRect();
 const divider = (root: Element, id = "divider") => root.querySelector(`[data-testid="${id}"]`) as HTMLElement;
 
-export const Default: Story = {
+export const Default = meta.story({
   tags: ["visual"],
   render: (args) => (
     <Stack gap="5" data-testid="box" style={{ inlineSize: 320 }}>
@@ -98,9 +96,9 @@ export const Default: Story = {
     await expect(el).toHaveAttribute("role", "none");
     await expect(el).toBeEmptyDOMElement();
   },
-};
+});
 
-export const ReadsItsTokens: Story = {
+export const ReadsItsTokens = meta.story({
   render: (args) => (
     <div
       style={
@@ -135,9 +133,9 @@ export const ReadsItsTokens: Story = {
     // The line on each side of the label keeps the thickness and colour.
     await expect(line(labelled, "::after")).toEqual({ style: "solid", width: 4, color: [10, 120, 200] });
   },
-};
+});
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   tags: ["visual"],
   args: { orientation: "vertical" },
   render: (args) => (
@@ -165,9 +163,9 @@ export const Vertical: Story = {
     await expect(box(el).left).toBeGreaterThan(box(canvas.getByRole("link", { name: "Docs" })).right);
     await expect(box(el).right).toBeLessThan(box(canvas.getByRole("link", { name: "Privacy" })).left);
   },
-};
+});
 
-export const VerticalFollowsRowHeight: Story = {
+export const VerticalFollowsRowHeight = meta.story({
   args: { orientation: "vertical" },
   render: (args) => (
     <div style={{ display: "flex" }}>
@@ -180,9 +178,9 @@ export const VerticalFollowsRowHeight: Story = {
     const el = divider(canvasElement);
     await expect(box(el).height).toBe(box(canvas.getByRole("button", { name: "Tall" })).height);
   },
-};
+});
 
-export const VerticalIgnoresLabel: Story = {
+export const VerticalIgnoresLabel = meta.story({
   args: { orientation: "vertical", children: "or", decorative: false },
   render: (args) => (
     <Inline>
@@ -196,9 +194,9 @@ export const VerticalIgnoresLabel: Story = {
     await expect(separator).not.toHaveAttribute("aria-labelledby");
     await expect(separator).not.toHaveAttribute("data-label");
   },
-};
+});
 
-export const WithLabel: Story = {
+export const WithLabel = meta.story({
   tags: ["visual"],
   args: { children: "or" },
   render: (args) => (
@@ -234,7 +232,7 @@ export const WithLabel: Story = {
     // Decorative: the label is plain text, there is no separator.
     await expect(canvas.queryByRole("separator")).toBeNull();
   },
-};
+});
 
 const aligned = (dir: "ltr" | "rtl") =>
   function Aligned(args: ComponentProps<typeof Divider>) {
@@ -259,7 +257,7 @@ const aligned = (dir: "ltr" | "rtl") =>
     );
   };
 
-export const LabelAlign: Story = {
+export const LabelAlign = meta.story({
   tags: ["visual"],
   render: aligned("ltr"),
   play: async ({ canvasElement, canvas }) => {
@@ -283,9 +281,9 @@ export const LabelAlign: Story = {
     const rest = box(end).width - box(canvas.getByText("Last week")).width - length(end, "var(--cy-space-4)");
     await expect(Math.abs(Number.parseFloat(getComputedStyle(end, "::before").width) - rest)).toBeLessThan(1);
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   render: aligned("rtl"),
   play: async ({ canvasElement, canvas }) => {
     const start = divider(canvasElement, "start");
@@ -296,9 +294,9 @@ export const RightToLeft: Story = {
     await expect(box(canvas.getByText("Last week")).left).toBeCloseTo(box(end).left, 1);
     await expect(box(canvas.getByText("Last week")).right).toBeLessThan(box(end).right - 100);
   },
-};
+});
 
-export const Dashed: Story = {
+export const Dashed = meta.story({
   tags: ["visual"],
   args: { variant: "dashed" },
   render: (args) => (
@@ -319,9 +317,9 @@ export const Dashed: Story = {
       "dashed",
     );
   },
-};
+});
 
-export const StrongTone: Story = {
+export const StrongTone = meta.story({
   args: { tone: "strong" },
   render: (args) => (
     <Stack gap="5" style={{ inlineSize: 320 }}>
@@ -334,7 +332,7 @@ export const StrongTone: Story = {
     await expect(line(strong).color).toEqual(colour(strong, "var(--cy-color-muted)"));
     await expect(line(strong).color).not.toEqual(line(divider(canvasElement, "neutral")).color);
   },
-};
+});
 
 const SPACING = {
   none: "0px",
@@ -344,7 +342,7 @@ const SPACING = {
 } as const;
 const spacings = Object.keys(SPACING) as (keyof typeof SPACING)[];
 
-export const Spacing: Story = {
+export const Spacing = meta.story({
   render: (args) => (
     <div style={{ inlineSize: 320 }}>
       {spacings.map((spacing) => (
@@ -382,9 +380,9 @@ export const Spacing: Story = {
     await expect(length(canvasElement, SPACING.lg)).toBeGreaterThan(length(canvasElement, SPACING.md));
     await expect(margins(divider(canvasElement, "token"))).toEqual([30, 30, 0, 0]);
   },
-};
+});
 
-export const Separator: Story = {
+export const Separator = meta.story({
   args: { decorative: false },
   render: (args) => (
     <div style={{ inlineSize: 320 }}>
@@ -408,9 +406,9 @@ export const Separator: Story = {
     await expect(named).toContainElement(canvas.getByText("Earlier messages"));
     await expect(named).not.toHaveAttribute("aria-orientation");
   },
-};
+});
 
-export const DecorativeIsNotASeparator: Story = {
+export const DecorativeIsNotASeparator = meta.story({
   args: { children: "or" },
   render: (args) => (
     <div style={{ inlineSize: 320 }}>
@@ -434,10 +432,10 @@ export const DecorativeIsNotASeparator: Story = {
     await expect(canvas.getByTestId("empty")).toBeEmptyDOMElement();
     await expect(canvas.getByTestId("empty")).not.toHaveAttribute("data-label");
   },
-};
+});
 
 const ref = createRef<HTMLDivElement>();
-export const RefClassNameAndStyle: Story = {
+export const RefClassNameAndStyle = meta.story({
   render: (args) => (
     <div style={{ inlineSize: 320 }}>
       <Divider
@@ -455,9 +453,9 @@ export const RefClassNameAndStyle: Story = {
     await expect(el).toHaveClass("cy-divider", "host-divider");
     await expect(box(el).width).toBe(120);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { children: "or", spacing: "md" },
   render: (args) => (
     <div style={{ inlineSize: 320 }}>
@@ -524,4 +522,4 @@ export const StableUnderHostileHost: Story = {
       style.remove();
     }
   },
-};
+});

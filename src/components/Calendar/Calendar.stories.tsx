@@ -1,25 +1,23 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { shownFully } from "../../test/settle.js";
 import { Button } from "../Button/Button.js";
 import { Popover } from "../Popover/Popover.js";
 import { Calendar, type CalendarDayMark, type CalendarDayState } from "./Calendar.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/Calendar",
   component: Calendar,
   args: { today: "2026-11-10", weekStartsOn: 1, locale: "en-GB", onChange: fn(), onMonthChange: fn() },
   argTypes: { size: { control: "inline-radio", options: ["sm", "md", "lg"] } },
-} satisfies Meta<typeof Calendar>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const day = (el: Element, date: string) => el.querySelector(`[data-date="${date}"]`) as HTMLElement;
 const focusedDate = () => (document.activeElement as HTMLElement | null)?.dataset.date;
 
-export const PickADay: Story = {
+export const PickADay = meta.story({
   tags: ["visual"],
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const grid = canvas.getByRole("grid", { name: "November 2026" });
@@ -44,9 +42,9 @@ export const PickADay: Story = {
     await userEvent.keyboard(" ");
     await expect(args.onChange).toHaveBeenLastCalledWith("2026-11-20");
   },
-};
+});
 
-export const KeysMoveByDayWeekMonthAndYear: Story = {
+export const KeysMoveByDayWeekMonthAndYear = meta.story({
   args: { defaultFocusedDate: "2026-11-10" },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     day(canvasElement, "2026-11-10").focus();
@@ -70,10 +68,10 @@ export const KeysMoveByDayWeekMonthAndYear: Story = {
     await press("{End}{ArrowDown}{ArrowDown}{ArrowDown}", "2025-12-07");
     await expect(canvas.getByRole("grid", { name: "December 2025" })).toBeVisible();
   },
-};
+});
 
 /** A value that is not a real date ("2026-02-30") is no value: the calendar still has its Tab stop and its keys. */
-export const NotARealDateIsNoValue: Story = {
+export const NotARealDateIsNoValue = meta.story({
   args: { value: "2026-02-30" },
   play: async ({ canvasElement, userEvent }) => {
     const stops = canvasElement.querySelectorAll('[data-date][tabindex="0"]');
@@ -87,9 +85,9 @@ export const NotARealDateIsNoValue: Story = {
     await userEvent.keyboard("{ArrowRight}");
     await waitFor(() => expect(focusedDate()).toBe("2026-11-16"));
   },
-};
+});
 
-export const MonthEndsAreKept: Story = {
+export const MonthEndsAreKept = meta.story({
   args: { defaultFocusedDate: "2027-01-31", className: "mine", style: { padding: 4 } },
   play: async ({ canvasElement, userEvent }) => {
     await expect(canvasElement.querySelector(".cy-calendar.mine")).not.toBeNull();
@@ -103,9 +101,9 @@ export const MonthEndsAreKept: Story = {
     await userEvent.keyboard("a");
     await expect(focusedDate()).toBe("2028-02-28");
   },
-};
+});
 
-export const MonthButtons: Story = {
+export const MonthButtons = meta.story({
   play: async ({ args, canvas }) => {
     const next = canvas.getByRole("button", { name: "Next month" });
     await next.click();
@@ -117,9 +115,9 @@ export const MonthButtons: Story = {
     // The title is announced as it changes.
     await expect(canvas.getByText("October 2026")).toHaveAttribute("aria-live", "polite");
   },
-};
+});
 
-export const LimitsAndUnavailableDays: Story = {
+export const LimitsAndUnavailableDays = meta.story({
   args: {
     min: "2026-11-05",
     max: "2026-11-20",
@@ -148,9 +146,9 @@ export const LimitsAndUnavailableDays: Story = {
     await expect(canvas.getByRole("button", { name: "Previous month" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "Next month" })).toBeDisabled();
   },
-};
+});
 
-export const WeekStartAndOtherMonthsDays: Story = {
+export const WeekStartAndOtherMonthsDays = meta.story({
   args: { weekStartsOn: 0, locale: "en-US" },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const heads = canvas.getAllByRole("columnheader");
@@ -163,9 +161,9 @@ export const WeekStartAndOtherMonthsDays: Story = {
     await expect(args.onChange).toHaveBeenLastCalledWith("2026-12-05");
     await expect(canvas.getByRole("grid", { name: "December 2026" })).toBeVisible();
   },
-};
+});
 
-export const OtherLanguages: Story = {
+export const OtherLanguages = meta.story({
   args: { locale: "fr-FR", weekStartsOn: undefined },
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("grid", { name: "novembre 2026" })).toBeVisible();
@@ -175,9 +173,9 @@ export const OtherLanguages: Story = {
       new Intl.DateTimeFormat("fr-FR", { dateStyle: "full" }).format(new Date(2026, 10, 10)),
     );
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   args: { locale: "ar-EG", weekStartsOn: 6, defaultFocusedDate: "2026-11-10" },
   render: (args) => (
     <div dir="rtl">
@@ -192,9 +190,9 @@ export const RightToLeft: Story = {
     await userEvent.keyboard("{ArrowRight}{ArrowRight}");
     await waitFor(() => expect(focusedDate()).toBe("2026-11-09"));
   },
-};
+});
 
-export const ControlledFromOutside: Story = {
+export const ControlledFromOutside = meta.story({
   render: (args) => {
     const [date, setDate] = useState<string | null>("2026-11-03");
     return (
@@ -212,11 +210,11 @@ export const ControlledFromOutside: Story = {
     await expect(day(canvasElement, "2027-03-14")).toHaveAttribute("tabindex", "0");
     await expect(day(canvasElement, "2027-03-14")).toHaveAttribute("aria-selected", "true");
   },
-};
+});
 
 const PLANS: Record<string, string[]> = { "2026-11-10": ["Stand-up", "Dentist"], "2026-11-12": ["Release"] };
 
-export const AMonthOfPlans: Story = {
+export const AMonthOfPlans = meta.story({
   tags: ["visual"],
   args: {
     renderDay: (date: string) =>
@@ -235,9 +233,9 @@ export const AMonthOfPlans: Story = {
     await expect(cell.width).toBeGreaterThan(80);
     await expect(cell.height).toBeGreaterThan(cell.width / 2);
   },
-};
+});
 
-export const TouchDays: Story = {
+export const TouchDays = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ args, canvasElement, userEvent }) => {
     const cell = day(canvasElement, "2026-11-10");
@@ -246,9 +244,9 @@ export const TouchDays: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: cell });
     await expect(args.onChange).toHaveBeenLastCalledWith("2026-11-10");
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const { clean, hostile } = computeUnderHostileHost(canvasElement, ".cy-calendar-day", [
       "width",
@@ -260,7 +258,7 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});
 
 /** The colour a CSS value paints inside the calendar (its tokens resolved), as the browser serialises it. */
 const painted = (root: Element, value: string) => {
@@ -274,7 +272,7 @@ const painted = (root: Element, value: string) => {
 const tabStop = (el: Element) =>
   (el.querySelector('[role="gridcell"][tabindex="0"]') as HTMLElement).dataset.date;
 
-export const ControlledMonth: Story = {
+export const ControlledMonth = meta.story({
   render: (args) => {
     const [month, setMonth] = useState("2026-11");
     return (
@@ -312,9 +310,9 @@ export const ControlledMonth: Story = {
     await userEvent.keyboard("{PageUp}");
     await waitFor(() => expect(focusedDate()).toBe("2027-04-01"));
   },
-};
+});
 
-export const ControlledMonthThatStays: Story = {
+export const ControlledMonthThatStays = meta.story({
   args: { month: "2026-11", defaultFocusedDate: "2026-11-30" },
   render: (args) => {
     const [date, setDate] = useState<string | null>(null);
@@ -358,9 +356,9 @@ export const ControlledMonthThatStays: Story = {
     await expect(args.onMonthChange).toHaveBeenCalledTimes(asked);
     await expect(tabStop(canvasElement)).toBe("2026-11-30");
   },
-};
+});
 
-export const StartingMonthAndLimits: Story = {
+export const StartingMonthAndLimits = meta.story({
   render: (args) => (
     <div style={{ display: "grid", gap: 16 }}>
       <div data-testid="start">
@@ -386,12 +384,12 @@ export const StartingMonthAndLimits: Story = {
     await expect(tabStop(beyond)).toBe("2027-01-10");
     await expect(day(beyond, "2027-01-10")).toHaveAttribute("aria-disabled", "true");
   },
-};
+});
 
 const jump = (canvas: { getByRole: (role: string, options: { name: RegExp }) => HTMLElement }) =>
   canvas.getByRole("button", { name: /Choose month and year$/ });
 
-export const JumpToAMonthAndYear: Story = {
+export const JumpToAMonthAndYear = meta.story({
   args: { monthPicker: true },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     // The heading is a button that says what it opens; the grid is still named by the month alone.
@@ -426,9 +424,9 @@ export const JumpToAMonthAndYear: Story = {
     await expect(args.onMonthChange).toHaveBeenCalledTimes(1);
     await expect(args.onChange).not.toHaveBeenCalled();
   },
-};
+});
 
-export const JumpWithTheKeyboard: Story = {
+export const JumpWithTheKeyboard = meta.story({
   args: { monthPicker: true },
   play: async ({ canvas, canvasElement, userEvent }) => {
     // Tab: previous month, the heading, next month, the grid.
@@ -465,9 +463,9 @@ export const JumpWithTheKeyboard: Story = {
     await waitFor(() => expect(jump(canvas)).toHaveFocus());
     await expect(tabStop(canvasElement)).toBe("2024-02-10");
   },
-};
+});
 
-export const JumpWithinLimits: Story = {
+export const JumpWithinLimits = meta.story({
   args: { monthPicker: true, min: "2026-09-15", max: "2027-02-10", defaultFocusedDate: "2026-11-25" },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     await userEvent.click(jump(canvas));
@@ -485,9 +483,9 @@ export const JumpWithinLimits: Story = {
     // The Tab stop keeps within the limits: the 25th is past the last day allowed.
     await expect(tabStop(canvasElement)).toBe("2027-02-10");
   },
-};
+});
 
-export const JumpInAnotherLanguage: Story = {
+export const JumpInAnotherLanguage = meta.story({
   args: {
     monthPicker: true,
     size: "lg",
@@ -511,9 +509,9 @@ export const JumpInAnotherLanguage: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "août 2025" }));
     await expect(canvas.getByRole("grid", { name: "août 2025" })).toBeVisible();
   },
-};
+});
 
-export const JumpInASmallCalendarInAPopover: Story = {
+export const JumpInASmallCalendarInAPopover = meta.story({
   args: { monthPicker: true, size: "sm", defaultMonth: "2026-09" },
   render: (args) => (
     <Popover label="Date" trigger={(props) => <Button {...props}>Pick a date</Button>}>
@@ -543,7 +541,7 @@ export const JumpInASmallCalendarInAPopover: Story = {
     await waitFor(() => expect(canvas.queryByRole("dialog", { name: "Choose month and year" })).toBeNull());
     await expect(canvas.getByRole("dialog", { name: "Date" })).toBeVisible();
   },
-};
+});
 
 const MARKS: Record<string, CalendarDayMark> = {
   "2026-11-10": {
@@ -559,7 +557,7 @@ const MARKS: Record<string, CalendarDayMark> = {
 const markDay = (date: string, state: CalendarDayState) =>
   MARKS[date] ?? (state.weekend ? { tone: "neutral" as const, label: "Weekend" } : undefined);
 
-export const MarkedDays: Story = {
+export const MarkedDays = meta.story({
   tags: ["visual"],
   args: {
     defaultValue: "2026-11-12",
@@ -618,7 +616,7 @@ export const MarkedDays: Story = {
     await userEvent.unhover(day(canvasElement, "2026-11-10"));
     await expect(bg("2026-11-10")).toBe(painted(canvasElement, "var(--cy-color-accent)"));
   },
-};
+});
 
 /** The weekend the browser knows for a locale (0 Sunday to 6 Saturday), or undefined where it does not say. */
 const platformWeekend = (locale: string) => {
@@ -629,7 +627,7 @@ const platformWeekend = (locale: string) => {
   return (loc.getWeekInfo?.() ?? loc.weekInfo)?.weekend?.map((d) => d % 7);
 };
 
-export const Weekends: Story = {
+export const Weekends = meta.story({
   args: {
     markDay: (_date: string, state: CalendarDayState) => (state.weekend ? { tone: "neutral" } : undefined),
   },
@@ -660,9 +658,9 @@ export const Weekends: Story = {
     await expect(toned(canvas.getByTestId("eg"))).toEqual(expected);
     if (platformWeekend("ar-EG")) await expect(expected).toContain("2026-11-06");
   },
-};
+});
 
-export const PlannerMarksAndSizes: Story = {
+export const PlannerMarksAndSizes = meta.story({
   args: {
     markDay,
     renderDay: (date: string) => PLANS[date]?.length,
@@ -692,9 +690,9 @@ export const PlannerMarksAndSizes: Story = {
     // The name: the date, the mark's label, then the content.
     await expect(cell).toHaveAccessibleName(/10 November 2026, 5 tasks 2$/);
   },
-};
+});
 
-export const TouchPlannerMonthFitsAPhone: Story = {
+export const TouchPlannerMonthFitsAPhone = meta.story({
   tags: ["touch", "!dev"],
   args: {
     defaultMonth: "2026-08",
@@ -742,9 +740,9 @@ export const TouchPlannerMonthFitsAPhone: Story = {
     for (const cell of cells(canvas.getByTestId("narrow")))
       await expect(cell.width).toBeGreaterThanOrEqual(44);
   },
-};
+});
 
-export const MarksStableUnderHostileHost: Story = {
+export const MarksStableUnderHostileHost = meta.story({
   args: { markDay, monthPicker: true },
   play: async ({ canvasElement }) => {
     const dot = computeUnderHostileHost(canvasElement, ".cy-calendar-dot", [
@@ -768,4 +766,4 @@ export const MarksStableUnderHostileHost: Story = {
     ]);
     await expect(title.hostile).toEqual(title.clean);
   },
-};
+});

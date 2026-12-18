@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { retry } from "../../icons/retry.js";
 import { sparkles } from "../../icons/sparkles.js";
 import { createStyleSheet } from "../../styles/inline.js";
@@ -28,7 +28,7 @@ const actions = (
   </>
 );
 
-const meta = {
+const meta = preview.meta({
   tags: ["serial"],
   title: "Components/Feedback and display/ChatMessage",
   component: ChatMessage,
@@ -59,9 +59,7 @@ const meta = {
       </div>
     ),
   ],
-} satisfies Meta<typeof ChatMessage>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const bubble = (el: ParentNode) => el.querySelector(".cy-chat-message-bubble") as HTMLElement;
 const actionsOf = (el: ParentNode) => el.querySelector(".cy-chat-message-actions") as HTMLElement;
@@ -80,7 +78,7 @@ function Pair({ dir }: { dir?: "rtl" }) {
   );
 }
 
-export const Default: Story = {
+export const Default = meta.story({
   tags: ["visual"],
   render: () => <Pair />,
   play: async ({ canvas }) => {
@@ -101,9 +99,9 @@ export const Default: Story = {
     await expect(rect(bubble(assistant)).left).toBeGreaterThan(rect(avatar).right);
     await expect(rect(bubble(assistant)).right).toBeLessThan(area.right - 40);
   },
-};
+});
 
-export const KeyboardReachesTheActions: Story = {
+export const KeyboardReachesTheActions = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     const toolbar = canvas.getByRole("toolbar", { name: "Message actions" });
     await expect(actionsOf(canvasElement).contains(toolbar)).toBe(true);
@@ -122,9 +120,9 @@ export const KeyboardReachesTheActions: Story = {
     await userEvent.tab();
     await expect(toolbar.contains(document.activeElement)).toBe(false);
   },
-};
+});
 
-export const HoverRevealsTheActions: Story = {
+export const HoverRevealsTheActions = meta.story({
   tags: ["!dev"],
   play: async ({ canvas, canvasElement }) => {
     const toolbar = actionsOf(canvasElement);
@@ -139,9 +137,9 @@ export const HoverRevealsTheActions: Story = {
     await realHover(null);
     await waitFor(() => expect(getComputedStyle(toolbar).opacity).toBe("0"), { timeout: 3000 });
   },
-};
+});
 
-export const TouchShowsTheActions: Story = {
+export const TouchShowsTheActions = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas, canvasElement, userEvent }) => {
     // No hover on a touch screen: the actions are always shown, and big enough for a finger.
@@ -153,9 +151,9 @@ export const TouchShowsTheActions: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: retryButton });
     await expect(onRetry).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const StreamingShowsACaret: Story = {
+export const StreamingShowsACaret = meta.story({
   args: { streaming: true },
   render: function Render(args) {
     const [streaming, setStreaming] = useState(Boolean(args.streaming));
@@ -180,9 +178,9 @@ export const StreamingShowsACaret: Story = {
     await expect(canvasElement.querySelector(".cy-chat-message-caret")).toBeNull();
     await expect(article).not.toHaveAttribute("aria-busy");
   },
-};
+});
 
-export const CaretRestsUnderReducedMotion: Story = {
+export const CaretRestsUnderReducedMotion = meta.story({
   tags: ["!dev"],
   args: { streaming: true },
   play: async ({ canvasElement }) => {
@@ -195,9 +193,9 @@ export const CaretRestsUnderReducedMotion: Story = {
       await emulateMedia({ reducedMotion: null });
     }
   },
-};
+});
 
-export const DangerTone: Story = {
+export const DangerTone = meta.story({
   render: () => (
     <div>
       <ChatMessage role="assistant" avatar={assistantAvatar}>
@@ -217,9 +215,9 @@ export const DangerTone: Story = {
         getComputedStyle(bubble(fine)).getPropertyValue(prop),
       );
   },
-};
+});
 
-export const WideContentTakesTheWholeRow: Story = {
+export const WideContentTakesTheWholeRow = meta.story({
   render: () => (
     <div>
       <ChatMessage role="assistant" avatar={assistantAvatar}>
@@ -252,9 +250,9 @@ export const WideContentTakesTheWholeRow: Story = {
     // A long one stops short of the row's end.
     await expect(rect(bubble(long)).right).toBeLessThan(rect(long).right - 40);
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   render: () => <Pair dir="rtl" />,
   play: async ({ canvas }) => {
     const [user, assistant] = canvas.getAllByRole("article") as [HTMLElement, HTMLElement];
@@ -265,9 +263,9 @@ export const RightToLeft: Story = {
     await expect(rect(avatar).right).toBeCloseTo(area.right, 0);
     await expect(rect(bubble(assistant)).right).toBeLessThan(rect(avatar).left);
   },
-};
+});
 
-export const LabelsName: Story = {
+export const LabelsName = meta.story({
   render: () => (
     <div>
       <ChatMessage role="user" labels={{ user: "Arshad" }}>
@@ -287,9 +285,9 @@ export const LabelsName: Story = {
     await expect(canvas.getByRole("article", { name: "Verql" })).toBeVisible();
     await expect(canvas.getByRole("toolbar", { name: "Actions du message" })).toBeInTheDocument();
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   render: () => <Pair />,
   play: async ({ canvasElement }) => {
     const parts: [string, string[]][] = [
@@ -305,7 +303,7 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});
 
 function ShadowPair() {
   const host = useRef<HTMLDivElement>(null);
@@ -321,7 +319,7 @@ function ShadowPair() {
   return <div data-testid="host" ref={host} />;
 }
 
-export const WorksInsideAShadowRoot: Story = {
+export const WorksInsideAShadowRoot = meta.story({
   render: () => <ShadowPair />,
   play: async ({ canvas }) => {
     const host = await canvas.findByTestId("host");
@@ -333,7 +331,7 @@ export const WorksInsideAShadowRoot: Story = {
     const row = (root.querySelector(".cy-chat-message") as HTMLElement).getBoundingClientRect();
     await expect(rect(user).right).toBeCloseTo(row.right, 0);
   },
-};
+});
 
 const REPLY = "The orders table has 1.2 million rows, and events has 880 thousand.";
 
@@ -407,7 +405,7 @@ function Thread() {
   );
 }
 
-export const Thread_: Story = {
+export const Thread_ = meta.story({
   name: "Thread",
   render: () => (
     <Announcer>
@@ -435,9 +433,9 @@ export const Thread_: Story = {
     await waitFor(() => expect(atEnd()).toBe(true));
     await waitFor(() => expect(canvas.queryByRole("button", { name: "Latest" })).toBeNull());
   },
-};
+});
 
-export const LayoutHooks: Story = {
+export const LayoutHooks = meta.story({
   render: function Render(args) {
     const ref = useRef<HTMLElement>(null);
     const [tag, setTag] = useState("");
@@ -456,4 +454,4 @@ export const LayoutHooks: Story = {
     await expect(article).toHaveClass("cy-chat-message", "host-message");
     await expect(article.style.marginBlockEnd).toBe("12px");
   },
-};
+});

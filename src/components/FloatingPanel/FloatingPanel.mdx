@@ -1,0 +1,72 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./FloatingPanel.stories";
+
+<Meta of={Stories} />
+
+# FloatingPanel
+
+A floating, non-modal window over a page that people move, resize and dock: an inspector, a layers list, an extension's panel on a site that is not yours. It never traps focus and writes nothing to the page.
+
+<Canvas of={Stories.ANonModalWindow} />
+
+## When to use
+
+- A tool window that stays open beside the work, which people arrange themselves.
+- An extension's panel injected into other people's pages (it sits in the top layer and works from a shadow root).
+
+**Use something else when:**
+
+- The task blocks the page until it is done: [Dialog](?path=/docs/components-overlays-dialog--docs).
+- Content belongs to a trigger and closes when focus leaves: [Popover](?path=/docs/components-overlays-popover--docs).
+- A panel slides in from an edge and is not moved around: [Sheet](?path=/docs/components-overlays-sheet--docs).
+- A compact bar of actions follows a selection: [FloatingToolbar](?path=/docs/components-overlays-floatingtoolbar--docs).
+
+## Usage
+
+```tsx
+import { FloatingPanel } from "@arshad-shah/cynosure";
+
+<FloatingPanel
+  title="Inspector"
+  rect={rect}
+  onRectChange={setRect}
+  onRectCommit={save}
+  dockEdges={["left", "right", "bottom"]}
+  dock={dock}
+  onDockChange={setDock}
+>
+  …
+</FloatingPanel>
+```
+
+Docked to a side, it fills the side's height and keeps its own width:
+
+<Canvas of={Stories.DockByDraggingToAnEdge} />
+
+## Props
+
+<ArgTypes of={Stories} />
+
+## Behaviour and accessibility
+
+| Key                      | Where                                   | Does                                                                 |
+| ------------------------ | --------------------------------------- | -------------------------------------------------------------------- |
+| Arrows (Shift: by 50)    | The grip ("Move panel")                 | Move by 10px; pushing against a dockable edge docks; away floats     |
+| Arrows (Shift: by 50)    | The corner button ("Resize panel")      | Resize from the bottom end corner (docked: from the inner edge)      |
+| Escape                   | During a drag or a held key             | Puts the panel back where the change began                           |
+
+- A `dialog` named by its title, without `aria-modal`. Opening it moves no focus; Tab reaches it in page order.
+- Letting go of a key or the pointer commits once and announces where it went ("Moved to 60, 50", "Resized to 290 by 210", "Docked to the left edge", "Floating").
+- It stays inside the viewport and above `minSize`, and comes back inside when the window shrinks.
+
+## Touch
+
+The title bar drags at once under a finger (`touch-action: none`). Resize strips and corners are at least 44px across on coarse pointers, mostly outside the border.
+
+## Theming
+
+Tokens: `--cy-floating-panel-background`, `--cy-floating-panel-radius`, `--cy-floating-panel-shadow`, `--cy-floating-panel-snap-color`, `--cy-floating-panel-z-index`.
+
+## Related
+
+[Dialog](?path=/docs/components-overlays-dialog--docs), [Sheet](?path=/docs/components-overlays-sheet--docs), [FloatingToolbar](?path=/docs/components-overlays-floatingtoolbar--docs), [SelectionFrame](?path=/docs/components-controls-selectionframe--docs) (moves and resizes objects with the same geometry).

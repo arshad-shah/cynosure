@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { contrast } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { CynosureTheme } from "../../theme/CynosureTheme.js";
@@ -61,7 +61,7 @@ function Article() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Feedback and display/Prose",
   component: Prose,
   args: { size: "md", as: "article" },
@@ -74,15 +74,13 @@ const meta = {
       <Article />
     </Prose>
   ),
-} satisfies Meta<typeof Prose>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const q = (root: Element, selector: string) => root.querySelector(selector) as HTMLElement;
 const css = (el: Element) => getComputedStyle(el);
 const px = (value: string) => Number.parseFloat(value);
 
-export const HeadingsStepDownInSize: Story = {
+export const HeadingsStepDownInSize = meta.story({
   tags: ["visual"],
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("article")).toBeVisible();
@@ -94,9 +92,9 @@ export const HeadingsStepDownInSize: Story = {
       Number(css(q(canvasElement, "p")).fontWeight),
     );
   },
-};
+});
 
-export const BlocksAreSpacedApart: Story = {
+export const BlocksAreSpacedApart = meta.story({
   play: async ({ canvasElement }) => {
     const root = q(canvasElement, ".cy-prose");
     // The first block touches the top; later blocks are separated, headings more than paragraphs.
@@ -109,9 +107,9 @@ export const BlocksAreSpacedApart: Story = {
       px(css(q(canvasElement, "ul")).marginBlockStart),
     );
   },
-};
+});
 
-export const ListsKeepTheirMarkers: Story = {
+export const ListsKeepTheirMarkers = meta.story({
   play: async ({ canvasElement }) => {
     await expect(css(q(canvasElement, "ul")).listStyleType).toBe("disc");
     await expect(css(q(canvasElement, "ul ul")).listStyleType).toBe("circle");
@@ -119,9 +117,9 @@ export const ListsKeepTheirMarkers: Story = {
     await expect(px(css(q(canvasElement, "ul")).paddingInlineStart)).toBeGreaterThan(0);
     await expect(css(q(canvasElement, "li")).display).toBe("list-item");
   },
-};
+});
 
-export const LinksStandOut: Story = {
+export const LinksStandOut = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     const link = canvas.getByRole("link", { name: "full changelog" });
     await expect(css(link).textDecorationLine).toBe("underline");
@@ -132,9 +130,9 @@ export const LinksStandOut: Story = {
     await expect(link).toHaveFocus();
     await expect(css(link).outlineStyle).toBe("solid");
   },
-};
+});
 
-export const CodeIsMonospacedAndWraps: Story = {
+export const CodeIsMonospacedAndWraps = meta.story({
   render: (args) => (
     <div style={{ inlineSize: 320 }}>
       <Prose {...args}>
@@ -152,9 +150,9 @@ export const CodeIsMonospacedAndWraps: Story = {
     await expect(pre.scrollWidth).toBeLessThanOrEqual(pre.clientWidth);
     await expect(css(pre).whiteSpace).toBe("pre-wrap");
   },
-};
+});
 
-export const LinesStayReadable: Story = {
+export const LinesStayReadable = meta.story({
   render: (args) => (
     <div style={{ inlineSize: 2000 }}>
       <Prose {...args}>
@@ -168,9 +166,9 @@ export const LinesStayReadable: Story = {
     // About 70 characters a line at most, however wide the page.
     await expect(p.getBoundingClientRect().width).toBeLessThan(em * 50);
   },
-};
+});
 
-export const ComponentsInsideKeepTheirStyles: Story = {
+export const ComponentsInsideKeepTheirStyles = meta.story({
   render: (args) => (
     <Stack gap="6">
       <Prose {...args}>
@@ -204,9 +202,9 @@ export const ComponentsInsideKeepTheirStyles: Story = {
       await expect({ selector, ...read(inside) }).toEqual({ selector, ...read(outside) });
     }
   },
-};
+});
 
-export const HostClassesStillWin: Story = {
+export const HostClassesStillWin = meta.story({
   render: (args) => (
     <Prose {...args}>
       <style>{".token-keyword{color:rgb(0, 90, 0)}"}</style>
@@ -221,9 +219,9 @@ export const HostClassesStillWin: Story = {
     // A syntax highlighter's classes beat Prose's colour reset.
     await expect(css(q(canvasElement, ".token-keyword")).color).toBe("rgb(0, 90, 0)");
   },
-};
+});
 
-export const FollowsTheTextDirection: Story = {
+export const FollowsTheTextDirection = meta.story({
   render: (args) => (
     <div dir="rtl">
       <Prose {...args}>
@@ -238,9 +236,9 @@ export const FollowsTheTextDirection: Story = {
     await expect(ul.getBoundingClientRect().right - li.getBoundingClientRect().right).toBeGreaterThan(0);
     await expect(px(css(q(canvasElement, "blockquote")).borderRightWidth)).toBeGreaterThan(0);
   },
-};
+});
 
-export const ReadableInLightAndDark: Story = {
+export const ReadableInLightAndDark = meta.story({
   render: (args) => (
     <Stack gap="4">
       {(["light", "dark"] as const).map((mode) => (
@@ -265,9 +263,9 @@ export const ReadableInLightAndDark: Story = {
       await expect(contrast(css(code).color, css(code).backgroundColor)).toBeGreaterThanOrEqual(4.5);
     }
   },
-};
+});
 
-export const DefaultsAndLayout: Story = {
+export const DefaultsAndLayout = meta.story({
   render: () => (
     <Stack gap="4">
       <Prose className="host-prose" style={{ marginInline: "auto" }}>
@@ -293,9 +291,9 @@ export const DefaultsAndLayout: Story = {
     await expect(size(".small")).toBeLessThan(size(".host-prose"));
     await expect(size(".host-prose")).toBeLessThan(size(".large"));
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const props = [
       "font-size",
@@ -327,4 +325,4 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});

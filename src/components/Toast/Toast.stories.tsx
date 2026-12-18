@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Component, type ReactNode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, fn, waitFor, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { createStyleSheet } from "../../styles/inline.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { settled, shownFully } from "../../test/settle.js";
@@ -36,7 +36,7 @@ function Demo({ options }: { options: Record<string, ToastOptions> }) {
 
 const saved: ToastOptions = { title: "Saved", description: "Your changes are live.", tone: "success" };
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Overlays/Toast",
   component: Toaster,
   args: { position: "bottom-end", max: 3 },
@@ -59,9 +59,7 @@ const meta = {
       />
     </Toaster>
   ),
-} satisfies Meta<typeof Toaster>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const toasts = () => [...document.querySelectorAll<HTMLElement>(".cy-toast")];
 const gone = (el: HTMLElement) => waitFor(() => expect(el.isConnected).toBe(false), { timeout: 3000 });
@@ -72,7 +70,7 @@ const withToaster = (options: Record<string, ToastOptions>, props: Partial<Toast
   </Toaster>
 );
 
-export const ShowsAndAutoDismisses: Story = {
+export const ShowsAndAutoDismisses = meta.story({
   render: (args) => withToaster({ Save: { ...saved, duration: 400 } }, args),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
@@ -85,9 +83,9 @@ export const ShowsAndAutoDismisses: Story = {
     await expect(region).toContainElement(toast);
     await gone(toast);
   },
-};
+});
 
-export const PausesOnHoverAndFocus: Story = {
+export const PausesOnHoverAndFocus = meta.story({
   render: (args) => withToaster({ Save: { ...saved, duration: 300 } }, args),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
@@ -108,9 +106,9 @@ export const PausesOnHoverAndFocus: Story = {
     canvas.getByRole("button", { name: "Save" }).focus();
     await gone(next);
   },
-};
+});
 
-export const MaxVisibleOlderCollapse: Story = {
+export const MaxVisibleOlderCollapse = meta.story({
   args: { max: 2 },
   render: (args) =>
     withToaster(
@@ -142,11 +140,11 @@ export const MaxVisibleOlderCollapse: Story = {
     await gone(one);
     await gone(two);
   },
-};
+});
 
 const undo = fn();
 
-export const KeyboardDismissKeepsFocusInTheStack: Story = {
+export const KeyboardDismissKeepsFocusInTheStack = meta.story({
   render: (args) =>
     withToaster(
       {
@@ -168,7 +166,7 @@ export const KeyboardDismissKeepsFocusInTheStack: Story = {
     await userEvent.keyboard("{Enter}");
     await gone(one);
   },
-};
+});
 
 function ShadowToaster() {
   const host = useRef<HTMLDivElement>(null);
@@ -189,7 +187,7 @@ function ShadowToaster() {
   return <div data-testid="host" ref={host} />;
 }
 
-export const KeyboardDismissInsideAShadowRoot: Story = {
+export const KeyboardDismissInsideAShadowRoot = meta.story({
   render: () => <ShadowToaster />,
   play: async ({ canvas }) => {
     const host = await canvas.findByTestId("host");
@@ -209,9 +207,9 @@ export const KeyboardDismissInsideAShadowRoot: Story = {
     // Focus moved to the remaining toast's close button, though the page only sees the shadow host focused.
     await expect(root.activeElement).toBe(close(one));
   },
-};
+});
 
-export const ActionButton: Story = {
+export const ActionButton = meta.story({
   render: (args) =>
     withToaster(
       {
@@ -233,9 +231,9 @@ export const ActionButton: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Dismiss" }));
     await gone(toast);
   },
-};
+});
 
-export const AnnouncedOnceWithTheRightUrgency: Story = {
+export const AnnouncedOnceWithTheRightUrgency = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Note" }));
     const status = await canvas.findByRole("status");
@@ -256,9 +254,9 @@ export const AnnouncedOnceWithTheRightUrgency: Story = {
     await waitFor(() => expect(alert).toHaveTextContent("Upload failed"));
     await expect(alert).toHaveAttribute("data-tone", "danger");
   },
-};
+});
 
-export const ReducedMotion: Story = {
+export const ReducedMotion = meta.story({
   render: () => (
     <CynosureTheme theme={createTheme({ motion: "reduced" })}>
       {withToaster({ Save: { ...saved, duration: Number.POSITIVE_INFINITY } })}
@@ -271,9 +269,9 @@ export const ReducedMotion: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Dismiss" }));
     await waitFor(() => expect(toast.isConnected).toBe(false), { timeout: 200 });
   },
-};
+});
 
-export const PositionsAndRightToLeft: Story = {
+export const PositionsAndRightToLeft = meta.story({
   args: { position: "top-start" },
   render: (args) => (
     <div dir="rtl">{withToaster({ Save: { ...saved, duration: Number.POSITIVE_INFINITY } }, args)}</div>
@@ -288,7 +286,7 @@ export const PositionsAndRightToLeft: Story = {
       expect(box.right).toBeGreaterThan(window.innerWidth - 40);
     });
   },
-};
+});
 
 const POSITIONS: ToastPosition[] = [
   "top-start",
@@ -398,14 +396,14 @@ async function expectOffsets(root: Element, rtl: boolean) {
     }
 }
 
-export const OffsetKeepsToastsClearOfFixedUi: Story = {
+export const OffsetKeepsToastsClearOfFixedUi = meta.story({
   render: () => <EveryPosition sets={OFFSET_SETS} />,
   play: async ({ canvasElement }) => {
     await expectOffsets(canvasElement, false);
   },
-};
+});
 
-export const OffsetInRightToLeft: Story = {
+export const OffsetInRightToLeft = meta.story({
   render: () => (
     <div dir="rtl">
       <EveryPosition sets={OFFSET_SETS} />
@@ -421,9 +419,9 @@ export const OffsetInRightToLeft: Story = {
     await expect(start.inline).toBeGreaterThan(px(canvasElement, "var(--cy-space-6)"));
     await expectOffsets(canvasElement, true);
   },
-};
+});
 
-export const OffsetFromTokens: Story = {
+export const OffsetFromTokens = meta.story({
   render: () => (
     <>
       {/* What an app's stylesheet does, for example inside a media query for phones. */}
@@ -455,10 +453,10 @@ export const OffsetFromTokens: Story = {
       await expect(theme.inline, position).toBeCloseTo(edge, 0);
     }
   },
-};
+});
 
 /** A phone with a bottom tab bar: the toasts sit above it, and work as they always do. */
-export const AboveABottomTabBar: Story = {
+export const AboveABottomTabBar = meta.story({
   args: { position: "bottom-center", offset: "56px" },
   render: (args) => (
     <Toaster {...args} style={{ zIndex: 1 }} className="app-toasts">
@@ -503,9 +501,9 @@ export const AboveABottomTabBar: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Dismiss" }));
     await gone(toast);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   render: (args) => withToaster({ Save: { ...saved, duration: Number.POSITIVE_INFINITY } }, args),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
@@ -524,7 +522,7 @@ export const StableUnderHostileHost: Story = {
       await expect(hostile).toEqual(clean);
     }
   },
-};
+});
 
 class Catch extends Component<{ children: ReactNode }, { error?: string }> {
   override state: { error?: string } = {};
@@ -540,7 +538,7 @@ function Orphan() {
   return null;
 }
 
-export const NeedsAToaster: Story = {
+export const NeedsAToaster = meta.story({
   render: () => (
     <Catch>
       <Orphan />
@@ -549,11 +547,11 @@ export const NeedsAToaster: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("useToast() needs a <Toaster> around it.")).toBeVisible();
   },
-};
+});
 
 const swiped = fn();
 
-export const SwipeToDismiss: Story = {
+export const SwipeToDismiss = meta.story({
   tags: ["touch", "!dev"],
   render: (args) =>
     withToaster({ Save: { ...saved, duration: Number.POSITIVE_INFINITY, onDismiss: swiped } }, args),
@@ -582,11 +580,11 @@ export const SwipeToDismiss: Story = {
     await expect(swiped).toHaveBeenCalledTimes(1);
     await expect(swiped).toHaveBeenCalledWith(toast.dataset.id, "user");
   },
-};
+});
 
 const tapUndo = fn();
 
-export const SwipeCancelsWithEscapeAndTapsStillWork: Story = {
+export const SwipeCancelsWithEscapeAndTapsStillWork = meta.story({
   tags: ["touch", "!dev"],
   render: (args) =>
     withToaster(
@@ -622,9 +620,9 @@ export const SwipeCancelsWithEscapeAndTapsStillWork: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: canvas.getByRole("button", { name: "Dismiss" }) });
     await gone(toast);
   },
-};
+});
 
-export const TouchTargets: Story = {
+export const TouchTargets = meta.story({
   tags: ["touch", "!dev"],
   render: (args) => withToaster({ Save: { ...saved, duration: Number.POSITIVE_INFINITY } }, args),
   play: async ({ canvas, userEvent }) => {
@@ -634,7 +632,7 @@ export const TouchTargets: Story = {
     const hit = getComputedStyle(close, "::before");
     await expect(Number.parseFloat(hit.blockSize || hit.height)).toBeGreaterThanOrEqual(44);
   },
-};
+});
 
 /** A Dialog with buttons that raise toasts while it is open. */
 function DialogRaisingToasts() {
@@ -669,7 +667,7 @@ const closeDialog = async (press: (keys: string) => unknown) => {
   await waitFor(() => expect(dialogEl().open).toBe(false));
 };
 
-export const ToastsInsideADialogShowAboveIt: Story = {
+export const ToastsInsideADialogShowAboveIt = meta.story({
   render: (args) => (
     <Toaster {...args}>
       <DialogRaisingToasts />
@@ -693,9 +691,9 @@ export const ToastsInsideADialogShowAboveIt: Story = {
     await waitFor(() => expect(toast.isConnected).toBe(false), { timeout: 3000 });
     await expect(dialogEl().open).toBe(true);
   },
-};
+});
 
-export const ToastsOutliveTheDialogWithoutAnnouncingAgain: Story = {
+export const ToastsOutliveTheDialogWithoutAnnouncingAgain = meta.story({
   render: (args) => (
     <Toaster {...args}>
       <DialogRaisingToasts />
@@ -716,9 +714,9 @@ export const ToastsOutliveTheDialogWithoutAnnouncingAgain: Story = {
     await expect(canvas.queryByRole("alert")).toBeNull();
     await shownFully(toast);
   },
-};
+});
 
-export const ToastsKeepTheirTimeWhenTheDialogCloses: Story = {
+export const ToastsKeepTheirTimeWhenTheDialogCloses = meta.story({
   render: (args) => (
     <Toaster {...args}>
       <DialogRaisingToasts />
@@ -739,7 +737,7 @@ export const ToastsKeepTheirTimeWhenTheDialogCloses: Story = {
     // It finished its remaining second or so, rather than starting a fresh 3s.
     await expect(Date.now() - closedAt).toBeLessThan(2500);
   },
-};
+});
 
 /** Buttons that each run a step against the real `useToast()` API. */
 function Steps({ steps }: { steps: Record<string, (api: ToastApi) => unknown> }) {
@@ -771,7 +769,7 @@ const QUERY_STEPS: Record<string, (api: ToastApi) => unknown> = {
     ),
 };
 
-export const UpdatesInPlaceFromLoadingToDone: Story = {
+export const UpdatesInPlaceFromLoadingToDone = meta.story({
   render: (args) => (
     <Toaster {...args}>
       <Steps steps={QUERY_STEPS} />
@@ -798,7 +796,7 @@ export const UpdatesInPlaceFromLoadingToDone: Story = {
     // Updated, it times out with its new duration.
     await gone(toast);
   },
-};
+});
 
 const UPDATE_STEPS: Record<string, (api: ToastApi) => unknown> = {
   Start: ({ toast }) => toast({ id: "sync", title: "Syncing", loading: true }),
@@ -806,7 +804,7 @@ const UPDATE_STEPS: Record<string, (api: ToastApi) => unknown> = {
   Change: ({ toast }) => toast({ id: "sync", title: "Synced", duration: Number.POSITIVE_INFINITY }),
 };
 
-export const UpdatesAreAnnouncedOnce: Story = {
+export const UpdatesAreAnnouncedOnce = meta.story({
   render: (args) => (
     <Toaster {...args}>
       <Steps steps={UPDATE_STEPS} />
@@ -837,7 +835,7 @@ export const UpdatesAreAnnouncedOnce: Story = {
       observer.disconnect();
     }
   },
-};
+});
 
 const ended = fn();
 const DISMISS_STEPS: Record<string, (api: ToastApi) => unknown> = {
@@ -861,7 +859,7 @@ const DISMISS_STEPS: Record<string, (api: ToastApi) => unknown> = {
   },
 };
 
-export const OnDismissSaysWhy: Story = {
+export const OnDismissSaysWhy = meta.story({
   render: (args) => (
     <Toaster {...args}>
       <Steps steps={DISMISS_STEPS} />
@@ -901,7 +899,7 @@ export const OnDismissSaysWhy: Story = {
     await expect(ended).toHaveBeenCalledTimes(calls);
     await expect(calls).toBe(5);
   },
-};
+});
 
 const REVIVE_STEPS: Record<string, (api: ToastApi) => unknown> = {
   Show: ({ toast }) => {
@@ -914,7 +912,7 @@ const REVIVE_STEPS: Record<string, (api: ToastApi) => unknown> = {
   },
 };
 
-export const UpdatingAClosingToastBringsItBack: Story = {
+export const UpdatingAClosingToastBringsItBack = meta.story({
   render: (args) => (
     <Toaster {...args}>
       <Steps steps={REVIVE_STEPS} />
@@ -935,7 +933,7 @@ export const UpdatingAClosingToastBringsItBack: Story = {
     await expect(toasts()).toEqual([toast, other]);
     await expect(other).toHaveTextContent("Other");
   },
-};
+});
 
 /** A Dialog whose buttons run a loading toast through to done. */
 function DialogWithProgress() {
@@ -956,7 +954,7 @@ function DialogWithProgress() {
   );
 }
 
-export const UpdatesInsideADialog: Story = {
+export const UpdatesInsideADialog = meta.story({
   render: (args) => (
     <Toaster {...args}>
       <DialogWithProgress />
@@ -982,4 +980,4 @@ export const UpdatesInsideADialog: Story = {
     await expect(moved).toHaveAttribute("data-tone", "success");
     await expect(toasts()).toEqual([moved]);
   },
-};
+});

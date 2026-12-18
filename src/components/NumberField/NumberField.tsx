@@ -11,6 +11,7 @@ import type { IconData } from "../../icons/types.js";
 import type { Size } from "../../tokens/schema.js";
 import type { FieldLayoutProps } from "../Field/Field.js";
 import { IconButton } from "../IconButton/IconButton.js";
+import { Select } from "../Select/Select.js";
 import { TextField } from "../TextField/TextField.js";
 
 export interface NumberFieldTokens {
@@ -28,6 +29,8 @@ export interface NumberFieldLabels {
   /** Stepper button names. Defaults: "Decrease", "Increase". */
   decrement: string;
   increment: string;
+  /** Name of the unit list shown with `units`. Default "Unit". */
+  unit: string;
 }
 
 export interface NumberFieldProps extends FieldLayoutProps {
@@ -57,9 +60,29 @@ export interface NumberFieldProps extends FieldLayoutProps {
   commit?: "blur" | "input" | undefined;
   /**
    * Text after the number, inside the field ("px", "ms", "×"), for a unit `formatOptions` cannot write. It is not part
-   * of the typed text, and is read with the value ("12 px").
+   * of the typed text, and is read with the value ("12 px"). With `units`, the chosen unit (controlled).
    */
   unit?: string | undefined;
+  /**
+   * Units to choose from ("px", "rem", "%"): the unit becomes a compact list after the number, and typing a unit after
+   * the number ("1.5rem", any case) switches to it. The value stays a plain number; the unit is reported apart.
+   */
+  units?: readonly string[] | undefined;
+  /** Starting unit when `unit` is not controlled. Default: the first of `units`. */
+  defaultUnit?: string | undefined;
+  /** Called with the new unit, typed or chosen. */
+  onUnitChange?: ((unit: string) => void) | undefined;
+  /**
+   * Words allowed in place of a number ("auto", "none", "fit-content"), typed in any case. A keyword is shown and read
+   * as itself and keeps the number underneath: a step or a typed number goes back to numbers.
+   */
+  keywords?: readonly string[] | undefined;
+  /** The keyword in place of the number, or `null` (controlled). */
+  keyword?: string | null | undefined;
+  /** Starting keyword when uncontrolled. Default `null`. */
+  defaultKeyword?: string | null | undefined;
+  /** Called with the keyword when one is typed, and with `null` when the field goes back to a number. */
+  onKeywordChange?: ((keyword: string | null) => void) | undefined;
   /** Icon of the decrease stepper. Default: minus. */
   decrementIcon?: IconData | undefined;
   /** Icon of the increase stepper. Default: plus. */
@@ -118,7 +141,7 @@ export interface NumberFieldProps extends FieldLayoutProps {
   style?: CSSProperties;
 }
 
-const DEFAULT_LABELS: NumberFieldLabels = { decrement: "Decrease", increment: "Increase" };
+const DEFAULT_LABELS: NumberFieldLabels = { decrement: "Decrease", increment: "Increase", unit: "Unit" };
 
 /** The marks a format writes, learnt from `Intl.NumberFormat` itself so every locale reads its own output. */
 interface NumberMarks {
@@ -258,6 +281,13 @@ export function NumberField({
   hideSteppers = false,
   commit: commitOn = "blur",
   unit,
+  units,
+  defaultUnit,
+  onUnitChange,
+  keywords,
+  keyword,
+  defaultKeyword = null,
+  onKeywordChange,
   decrementIcon = minus,
   incrementIcon = plus,
   steppersFocusable = false,
@@ -283,6 +313,18 @@ export function NumberField({
     defaultValue,
     onChange,
   );
+  const firstUnit = defaultUnit ?? units?.[0] ?? "";
+  const [chosenUnit, setChosenUnit, resetUnit] = useControllableState<string>(
+    units ? unit : undefined,
+    firstUnit,
+    onUnitChange,
+  );
+  const [currentKeyword, setKeyword, resetKeyword] = useControllableState<string | null>(
+    keyword,
+    defaultKeyword,
+    onKeywordChange,
+  );
+  const shownUnit = units ? chosenUnit : unit;
   const [draft, setDraft] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const format = useMemo(
@@ -290,18 +332,40 @@ export function NumberField({
     [locale, formatOptions],
   );
   const shown = (n: number | null) => (n === null ? "" : format.format(n));
-  const spoken = (n: number) => (unit ? `${shown(n)} ${unit}` : shown(n));
+  const spoken = (n: number) => (shownUnit ? `${shown(n)} ${shownUnit}` : shown(n));
+
+  /**
+   * Reads typed text: a keyword (any case), else a number with an optional unit from `units` after it ("1.5rem"),
+   * longest unit first so "rem" is not read as "em". `null` when it is neither.
+   */
+  const read = (typed: string): { keyword: string } | { number: number; unit?: string } | null => {
+    const t = typed.trim();
+    const word = keywords?.find((k) => k.toLowerCase() === t.toLowerCase());
+    if (word) return { keyword: word };
+    const suffix = [...(units ?? [])]
+      .sort((a, b) => b.length - a.length)
+      .find((u) => u && t.toLowerCase().endsWith(u.toLowerCase()));
+    const numberText = suffix ? t.slice(0, t.length - suffix.length) : t;
+    const n = parseNumber(numberText, locale, formatOptions);
+    if (n === null) return null;
+    return suffix ? { number: n, unit: suffix } : { number: n };
+  };
+  const parseTyped = (typed: string) => {
+    const r = read(typed);
+    return r && "number" in r ? r.number : null;
+  };
 
   const limit = (n: number) => clamp(n, min ?? Number.NEGATIVE_INFINITY, max ?? Number.POSITIVE_INFINITY);
   const commit = (next: number | null) => {
     setDraft(null);
+    if (currentKeyword !== null) setKeyword(null);
     if (next !== current) setCurrent(next);
     return next;
   };
   const stepBy = (delta: number): number | null => {
     if (disabled || readOnly) return current;
     const base = min ?? 0;
-    const from = draft !== null ? (parseNumber(draft, locale, formatOptions) ?? current) : current;
+    const from = draft !== null ? (parseTyped(draft) ?? current) : current;
     const start = from ?? (delta > 0 ? (min ?? 0) : (max ?? 0));
     // Snap onto the step grid (counted from min), without floating-point noise (0.3, not 0.30000000000000004).
     return commit(
@@ -317,16 +381,30 @@ export function NumberField({
       if (!required && current !== null) setCurrent(null);
       return;
     }
-    const parsed = parseNumber(text, locale, formatOptions);
-    if (parsed === null || parsed !== limit(parsed) || parsed === current) return;
-    setCurrent(parsed);
+    const typed = read(text);
+    if (!typed || "keyword" in typed) return;
+    const parsed = typed.number;
+    if (parsed !== limit(parsed)) return;
+    if (typed.unit && typed.unit !== chosenUnit) setChosenUnit(typed.unit);
+    if (currentKeyword !== null) setKeyword(null);
+    if (parsed !== current) setCurrent(parsed);
   };
   const commitDraft = () => {
     if (draft === null) return;
     if (draft.trim() === "") return commit(null);
-    const parsed = parseNumber(draft, locale, formatOptions);
-    // Unreadable text goes back to the last good value.
-    commit(parsed === null ? current : limit(parsed));
+    const typed = read(draft);
+    // Unreadable text goes back to the last good value (or keyword).
+    if (!typed) {
+      setDraft(null);
+      return;
+    }
+    if ("keyword" in typed) {
+      setDraft(null);
+      if (typed.keyword !== currentKeyword) setKeyword(typed.keyword);
+      return;
+    }
+    if (typed.unit && typed.unit !== chosenUnit) setChosenUnit(typed.unit);
+    commit(limit(typed.number));
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -403,26 +481,42 @@ export function NumberField({
         autoComplete="off"
         autoCorrect="off"
         spellCheck={false}
-        aria-valuenow={ariaNumber(current)}
+        aria-valuenow={currentKeyword === null ? ariaNumber(current) : undefined}
         aria-valuemin={ariaNumber(min)}
         aria-valuemax={ariaNumber(max)}
-        aria-valuetext={current === null ? undefined : spoken(current)}
+        aria-valuetext={currentKeyword ?? (current === null ? undefined : spoken(current))}
         required={required}
         disabled={disabled}
         readOnly={readOnly}
         placeholder={placeholder}
         form={form}
-        value={draft ?? shown(current)}
+        value={draft ?? currentKeyword ?? shown(current)}
         onChange={onType}
         onKeyDown={onKeyDown}
         onBlur={commitDraft}
         addonEnd={
-          (unit || !hideSteppers) && (
+          (unit || units || !hideSteppers) && (
             <>
-              {unit && (
-                <span className="cy-number-field-unit" aria-hidden="true">
-                  {unit}
-                </span>
+              {units ? (
+                <Select
+                  className="cy-number-field-units"
+                  label={text.unit}
+                  labelHidden
+                  size="xs"
+                  variant="soft"
+                  options={units.map((u) => ({ value: u, label: u }))}
+                  value={chosenUnit}
+                  onChange={(u) => {
+                    if (u !== chosenUnit) setChosenUnit(u);
+                  }}
+                  disabled={Boolean(disabled || readOnly)}
+                />
+              ) : (
+                unit && (
+                  <span className="cy-number-field-unit" aria-hidden="true">
+                    {unit}
+                  </span>
+                )
               )}
               {!hideSteppers && (
                 <span className="cy-number-field-steppers">
@@ -462,11 +556,16 @@ export function NumberField({
       <HiddenValue
         name={name}
         form={form}
-        value={current === null ? "" : plainNumber(current)}
+        value={
+          currentKeyword ??
+          (current === null ? "" : units ? `${plainNumber(current)}${chosenUnit}` : plainNumber(current))
+        }
         disabled={disabled}
         onReset={() => {
           setDraft(null);
           resetCurrent(defaultValue);
+          resetUnit(firstUnit);
+          resetKeyword(defaultKeyword);
         }}
       />
     </>

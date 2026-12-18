@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  angleFrom,
-  contain,
-  moveBy,
-  resizeBy,
-  resizeByKey,
-} from "../../src/components/SelectionFrame/frame-math";
+import { angleFrom, contain, moveBy, resizeBy, resizeByKey } from "../../src/foundations/frame";
 
 const box = { x: 10, y: 10, width: 100, height: 50 };
 const limits = { minSize: 1 };
@@ -23,6 +17,14 @@ describe("frame math", () => {
       y: 50,
     });
     expect(contain(box, limits)).toBe(box);
+  });
+
+  it("keeps each side between its own smallest and largest size", () => {
+    const panel = { minSize: { width: 80, height: 40 }, maxSize: { width: 150, height: 70 } };
+    close(resizeBy(box, "se", -60, -30, 0, false, panel), { x: 10, y: 10, width: 80, height: 40 });
+    close(resizeBy(box, "se", 200, 200, 0, false, panel), { x: 10, y: 10, width: 150, height: 70 });
+    // The anchor stays put at a limit too: a west edge stopped at the smallest width keeps the east edge.
+    close(resizeBy(box, "w", 60, 0, 0, false, panel), { x: 30, y: 10, width: 80, height: 50 });
   });
 
   it("resizes from any handle with the opposite side fixed", () => {

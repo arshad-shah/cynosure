@@ -26,7 +26,33 @@ import "virtual:cynosure/theme.css"; // the product theme, built at compile time
 import css from "virtual:cynosure/inline"; // all CSS + theme as a string
 ```
 
-Options: `theme` (any `createTheme` input; invalid input fails the build), `selector` (default `:root`/`:host`), `stylesheet` (override the compiled CSS path), `styles: "imports"` (add only the stylesheets the imported components need, from `styles/manifest.json`, plus `tokens.css` when no `theme` is given; then import `virtual:cynosure/theme.css` for a theme instead of `styles.css`), `manifest` (path to `styles/manifest.json`; defaults to the installed package's).
+Options: `theme` (any `createTheme` input; invalid input fails the build), `selector` (default `:root`/`:host`), `stylesheet` (override the compiled CSS path), `styles: "imports"` (add only the stylesheets the imported components need, from `styles/manifest.json`, plus `tokens.css` when no `theme` is given; then import `virtual:cynosure/theme.css` for a theme instead of `styles.css`), `manifest` (path to `styles/manifest.json`; defaults to the installed package's), `components` (limit `virtual:cynosure/inline` to those components' stylesheets, below).
+
+## Only the CSS a shadow root needs (`components`)
+
+`styles.inline` and `virtual:cynosure/inline` hold every stylesheet (about 280 kB before compression). An extension that adopts Cynosure into a shadow root on every page should parse only what it renders. Give the Vite or esbuild adapter the components you use, and `virtual:cynosure/inline` becomes your theme plus only their stylesheets (with everything they need, from `styles/manifest.json`), each once, in `styles.css` order:
+
+```ts
+cynosure({ theme: { accent: "#e8462e" }, components: ["Button", "IconButton", "Tree", "Popover", "Tabs"] });
+```
+
+```ts
+import css from "virtual:cynosure/inline";
+const sheet = new CSSStyleSheet();
+sheet.replaceSync(css);
+shadowRoot.adoptedStyleSheets = [sheet];
+```
+
+An unknown component name fails the build. Without `components` the module holds all of Cynosure's CSS, as before.
+
+## esbuild and extforge (`@arshad-shah/cynosure/esbuild`)
+
+```ts
+import { cynosure } from "@arshad-shah/cynosure/esbuild";
+await esbuild.build({ plugins: [cynosure({ theme, components: ["Button", "Tree"] })] /* … */ });
+```
+
+The same virtual modules as the Vite adapter: `virtual:cynosure/inline` (a string, for shadow roots) and `virtual:cynosure/theme.css`. Options: `theme`, `selector`, `components`, `stylesDir`. Types: declare `virtual:cynosure/inline` as a module whose default export is a `string`.
 
 ## Astro (`@arshad-shah/cynosure/astro`)
 

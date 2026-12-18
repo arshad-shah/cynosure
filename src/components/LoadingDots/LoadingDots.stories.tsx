@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { emulateMedia } from "../../test/media.js";
 import { CynosureTheme } from "../../theme/index.js";
@@ -7,7 +7,7 @@ import { createTheme } from "../../tokens/index.js";
 import { Button } from "../Button/Button.js";
 import { LoadingDots } from "./LoadingDots.js";
 
-const meta = {
+const meta = preview.meta({
   tags: ["serial"],
   title: "Components/Feedback and display/LoadingDots",
   component: LoadingDots,
@@ -23,13 +23,11 @@ const meta = {
     color: { control: "color" },
     label: { control: "text" },
   },
-} satisfies Meta<typeof LoadingDots>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const dots = (root: HTMLElement) => [...root.querySelectorAll(".cy-loading-dots-dot")] as HTMLElement[];
 
-export const Default: Story = {
+export const Default = meta.story({
   tags: ["visual"],
   play: async ({ canvasElement }) => {
     const root = canvasElement.querySelector(".cy-loading-dots") as HTMLElement;
@@ -37,17 +35,17 @@ export const Default: Story = {
     await expect(root).not.toHaveAttribute("role");
     await expect(dots(canvasElement)).toHaveLength(3);
   },
-};
+});
 
-export const Labelled: Story = {
+export const Labelled = meta.story({
   args: { label: "Saving document" },
   play: async ({ canvas }) => {
     const status = canvas.getByRole("status", { name: "Saving document" });
     await expect(status).not.toHaveAttribute("aria-hidden");
   },
-};
+});
 
-export const PulsesInSequence: Story = {
+export const PulsesInSequence = meta.story({
   play: async ({ canvasElement }) => {
     const styles = dots(canvasElement).map((d) => getComputedStyle(d));
     for (const s of styles) await expect(s.animationName).toBe("cy-loading-dots-pulse");
@@ -55,9 +53,9 @@ export const PulsesInSequence: Story = {
     await expect(delays[0]).toBeLessThan(delays[1] as number);
     await expect(delays[1]).toBeLessThan(delays[2] as number);
   },
-};
+});
 
-export const ReducedMotion: Story = {
+export const ReducedMotion = meta.story({
   render: () => (
     <CynosureTheme theme={createTheme({ motion: "reduced" })}>
       <LoadingDots size="lg" />
@@ -71,9 +69,9 @@ export const ReducedMotion: Story = {
       await expect(d.getBoundingClientRect().width).toBeGreaterThan(4);
     }
   },
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   tags: ["visual"],
   render: () => (
     <div style={{ display: "flex", gap: 24, alignItems: "center" }}>
@@ -87,9 +85,9 @@ export const Sizes: Story = {
     await expect(width("sm")).toBeLessThan(width("md"));
     await expect(width("md")).toBeLessThan(width("lg"));
   },
-};
+});
 
-export const Tones: Story = {
+export const Tones = meta.story({
   tags: ["visual"],
   render: () => (
     <div style={{ display: "flex", gap: 24 }}>
@@ -108,9 +106,9 @@ export const Tones: Story = {
     probe.remove();
     await expect(new Set(["accent", "neutral", "danger", "success"].map(colour)).size).toBe(4);
   },
-};
+});
 
-export const CustomColourAndSpeed: Story = {
+export const CustomColourAndSpeed = meta.story({
   args: { color: "rgb(0, 128, 0)", speed: "slow", size: "lg" },
   play: async ({ canvasElement }) => {
     const [first] = dots(canvasElement);
@@ -118,9 +116,9 @@ export const CustomColourAndSpeed: Story = {
     const slow = Number.parseFloat(getComputedStyle(first as Element).animationDuration);
     await expect(slow).toBeGreaterThan(1.2);
   },
-};
+});
 
-export const InheritsColourAndSize: Story = {
+export const InheritsColourAndSize = meta.story({
   render: () => (
     <div>
       <span data-testid="small" style={{ color: "rgb(255, 0, 0)", fontSize: 10 }}>
@@ -139,9 +137,9 @@ export const InheritsColourAndSize: Story = {
       (small as Element).getBoundingClientRect().width * 2.5,
     );
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const { clean, hostile } = computeUnderHostileHost(canvasElement, ".cy-loading-dots-dot", [
       "width",
@@ -151,7 +149,7 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});
 
 const spinner = (root: Element) => root.querySelector(".cy-loading-dots-spinner") as SVGSVGElement | null;
 /** The spinner's current rotation in degrees, read from its computed transform matrix. */
@@ -161,7 +159,7 @@ const angle = (el: Element) => {
 };
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export const Spinner: Story = {
+export const Spinner = meta.story({
   tags: ["visual"],
   args: { variant: "spinner" },
   play: async ({ canvasElement }) => {
@@ -179,18 +177,18 @@ export const Spinner: Story = {
     const first = angle(svg as Element);
     await waitFor(() => expect(angle(svg as Element)).not.toBe(first));
   },
-};
+});
 
-export const SpinnerLabelled: Story = {
+export const SpinnerLabelled = meta.story({
   args: { variant: "spinner", label: "Running query" },
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("status", { name: "Running query" })).toBeInTheDocument();
     // The icon itself stays decorative: the status carries the name.
     await expect(spinner(canvasElement)).toHaveAttribute("aria-hidden", "true");
   },
-};
+});
 
-export const SpinnerSizesAndColour: Story = {
+export const SpinnerSizesAndColour = meta.story({
   tags: ["visual"],
   render: () => (
     <div style={{ display: "flex", gap: 24, alignItems: "center" }}>
@@ -222,9 +220,9 @@ export const SpinnerSizesAndColour: Story = {
     await expect(getComputedStyle(svg("danger")).stroke).toBe(getComputedStyle(probe).color);
     probe.remove();
   },
-};
+});
 
-export const SpinnerSpeed: Story = {
+export const SpinnerSpeed = meta.story({
   render: () => (
     <div>
       <LoadingDots variant="spinner" speed="slow" data-testid="slow" />
@@ -238,9 +236,9 @@ export const SpinnerSpeed: Story = {
     await expect(time("slow")).toBeGreaterThan(time("normal"));
     await expect(time("normal")).toBeGreaterThan(time("fast"));
   },
-};
+});
 
-export const SpinnerInButton: Story = {
+export const SpinnerInButton = meta.story({
   render: () => (
     <Button data-testid="button">
       <LoadingDots variant="spinner" className="connect-spinner" /> Connecting
@@ -259,9 +257,9 @@ export const SpinnerInButton: Story = {
     // A Button plays its icons' hover motion; the spinner has none to add to its turning.
     await expect(svg).not.toHaveAttribute("data-motion");
   },
-};
+});
 
-export const SpinnerReducedMotionTheme: Story = {
+export const SpinnerReducedMotionTheme = meta.story({
   render: () => (
     <CynosureTheme theme={createTheme({ motion: "reduced" })}>
       <LoadingDots variant="spinner" size="lg" />
@@ -276,9 +274,9 @@ export const SpinnerReducedMotionTheme: Story = {
     await expect(angle(svg)).toBe(first);
     await expect(svg.getBoundingClientRect().width).toBeGreaterThan(20);
   },
-};
+});
 
-export const SpinnerReducedMotion: Story = {
+export const SpinnerReducedMotion = meta.story({
   tags: ["!dev"],
   args: { variant: "spinner", size: "lg" },
   play: async ({ canvasElement }) => {
@@ -295,9 +293,9 @@ export const SpinnerReducedMotion: Story = {
       await emulateMedia({ reducedMotion: null });
     }
   },
-};
+});
 
-export const SpinnerStableUnderHostileHost: Story = {
+export const SpinnerStableUnderHostileHost = meta.story({
   args: { variant: "spinner" },
   play: async ({ canvasElement }) => {
     const { clean, hostile } = computeUnderHostileHost(canvasElement, ".cy-loading-dots-spinner", [
@@ -308,4 +306,4 @@ export const SpinnerStableUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});

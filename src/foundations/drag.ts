@@ -47,6 +47,10 @@ export function useDrag(ref: RefObject<HTMLElement | null>, options: DragOptions
     const handle = bindPointer(el, {
       distance,
       delay,
+      // "css": detent writes no inline touch-action, so the stylesheet's applies.
+      touchAction: touchAction === "css" ? false : "none",
+      // Rule 4: the drag lock (user-select and detent's dragging attribute) goes on the element, never on <body>.
+      lockTarget: el,
       onStart: (session) => {
         // Only the main button drags (detent checks mice; this covers pens' barrel buttons too). The start event is the
         // press itself, or a move after some travel, which reports the buttons held instead.
@@ -57,8 +61,6 @@ export function useDrag(ref: RefObject<HTMLElement | null>, options: DragOptions
       onMove: (session) => latest.current.onMove?.(session),
       onEnd: (session, cancelled) => latest.current.onEnd?.(session, cancelled),
     });
-    // detent always writes an inline touch-action; clear it so the stylesheet's applies (detent restores it on destroy).
-    if (touchAction === "css") el.style.touchAction = "";
     bound.current = { el, config, handle };
   });
   useEffect(

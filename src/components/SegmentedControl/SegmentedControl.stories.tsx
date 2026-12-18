@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { CSSProperties } from "react";
 import { expect, fn, waitFor, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { code, moon, sun, tree } from "../../icons/index.js";
 import { contrast, textContrast } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
@@ -9,7 +9,7 @@ import { createTheme } from "../../tokens/index.js";
 import { Button } from "../Button/Button.js";
 import { SegmentedControl } from "./SegmentedControl.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/SegmentedControl",
   component: SegmentedControl,
   args: {
@@ -33,11 +33,9 @@ const meta = {
     disabled: { control: "boolean" },
     label: { control: "text" },
   },
-} satisfies Meta<typeof SegmentedControl>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const ArrowKeysSelect: Story = {
+export const ArrowKeysSelect = meta.story({
   tags: ["visual"],
   play: async ({ canvas, args, userEvent }) => {
     await expect(canvas.getByRole("radiogroup", { name: "View" })).toBeInTheDocument();
@@ -47,9 +45,9 @@ export const ArrowKeysSelect: Story = {
     await expect(canvas.getByRole("radio", { name: "Raw" })).toBeChecked();
     await expect(args.onChange).toHaveBeenLastCalledWith("raw");
   },
-};
+});
 
-export const HomeAndEndJumpToTheEnds: Story = {
+export const HomeAndEndJumpToTheEnds = meta.story({
   args: {
     defaultValue: "b",
     options: [
@@ -75,10 +73,10 @@ export const HomeAndEndJumpToTheEnds: Story = {
     await userEvent.keyboard("{Home}");
     await expect(args.onChange).toHaveBeenCalledTimes(2);
   },
-};
+});
 
 /** Any text is a value: quotes, spaces and brackets in values still label their segment and work with Home and End. */
-export const AnyTextIsAValue: Story = {
+export const AnyTextIsAValue = meta.story({
   args: {
     defaultValue: 'say "hi"',
     options: [
@@ -102,9 +100,9 @@ export const AnyTextIsAValue: Story = {
     await expect(canvas.getByRole("radio", { name: "Quoted" })).toHaveFocus();
     await expect(args.onChange).toHaveBeenLastCalledWith('say "hi"');
   },
-};
+});
 
-export const IconOnlySegmentsAreNamed: Story = {
+export const IconOnlySegmentsAreNamed = meta.story({
   tags: ["visual"],
   args: {
     iconOnly: true,
@@ -119,16 +117,16 @@ export const IconOnlySegmentsAreNamed: Story = {
     await expect(canvas.getByRole("radio", { name: "Light" })).toBeChecked();
     await expect(canvas.getByRole("radio", { name: "Dark" })).toBeInTheDocument();
   },
-};
+});
 
-export const DoubleActivationChangesOnce: Story = {
+export const DoubleActivationChangesOnce = meta.story({
   play: async ({ canvas, args, userEvent }) => {
     await userEvent.dblClick(canvas.getByText("Raw"));
     await expect(args.onChange).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const IndicatorFollowsSelectionAndResets: Story = {
+export const IndicatorFollowsSelectionAndResets = meta.story({
   render: (args) => (
     <form data-testid="form">
       <SegmentedControl {...args} />
@@ -146,9 +144,9 @@ export const IndicatorFollowsSelectionAndResets: Story = {
     await waitFor(() => expect(canvas.getByRole("radio", { name: "Tree" })).toBeChecked());
     await expect(canvasElement.querySelectorAll(".cy-segmented-control-segment")).toHaveLength(3);
   },
-};
+});
 
-export const ActiveSegmentStandsOutInLightAndDark: Story = {
+export const ActiveSegmentStandsOutInLightAndDark = meta.story({
   render: (args) => (
     <div style={{ display: "grid", gap: 12, justifyItems: "start" }}>
       {(["light", "dark"] as const).map((mode) => (
@@ -170,9 +168,9 @@ export const ActiveSegmentStandsOutInLightAndDark: Story = {
       await expect(textContrast(within(group).getByText("Raw"))).toBeGreaterThanOrEqual(4.5);
     }
   },
-};
+});
 
-export const SameNameTwiceKeepsEachSelection: Story = {
+export const SameNameTwiceKeepsEachSelection = meta.story({
   render: (args) => (
     <div style={{ display: "grid", gap: 12, justifyItems: "start" }}>
       <SegmentedControl {...args} label="First view" defaultValue="tree" />
@@ -195,9 +193,9 @@ export const SameNameTwiceKeepsEachSelection: Story = {
     const ids = [...canvasElement.querySelectorAll("input[type=radio]")].map((input) => input.id);
     await expect(new Set(ids).size).toBe(ids.length);
   },
-};
+});
 
-export const NameSubmitsTheValueWithItsForm: Story = {
+export const NameSubmitsTheValueWithItsForm = meta.story({
   render: (args) => (
     <form data-testid="form">
       <SegmentedControl {...args} />
@@ -214,9 +212,9 @@ export const NameSubmitsTheValueWithItsForm: Story = {
     form.reset();
     await waitFor(() => expect(sent()).toEqual(["tree"]));
   },
-};
+});
 
-export const SelectedSegmentCornersFollowTheTrack: Story = {
+export const SelectedSegmentCornersFollowTheTrack = meta.story({
   tags: ["visual"],
   args: { defaultValue: "raw" },
   render: (args) => (
@@ -254,9 +252,9 @@ export const SelectedSegmentCornersFollowTheTrack: Story = {
       }
     }
   },
-};
+});
 
-export const SmallLinesUpWithOtherSmallControls: Story = {
+export const SmallLinesUpWithOtherSmallControls = meta.story({
   args: { size: "sm" },
   render: (args) => (
     <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -273,17 +271,17 @@ export const SmallLinesUpWithOtherSmallControls: Story = {
     const segment = canvasElement.querySelector(".cy-segmented-control-segment") as Element;
     await expect(Number.parseFloat(getComputedStyle(segment, "::before").height)).toBeGreaterThanOrEqual(24);
   },
-};
+});
 
-export const CoarsePointerSegments: Story = {
+export const CoarsePointerSegments = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvasElement }) => {
     for (const s of canvasElement.querySelectorAll(".cy-segmented-control-segment"))
       await expect(s.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
   },
-};
+});
 
-export const ExtraSmallLinesUpWithOtherDenseControls: Story = {
+export const ExtraSmallLinesUpWithOtherDenseControls = meta.story({
   args: { size: "xs" },
   render: (args) => (
     <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -315,9 +313,9 @@ export const ExtraSmallLinesUpWithOtherDenseControls: Story = {
     await expect(within(group).getByRole("radio", { name: "Raw" })).toBeChecked();
     await expect(args.onChange).toHaveBeenLastCalledWith("raw");
   },
-};
+});
 
-export const ExtraSmallCoarsePointer: Story = {
+export const ExtraSmallCoarsePointer = meta.story({
   tags: ["touch", "!dev"],
   args: { size: "xs" },
   play: async ({ canvas, args, userEvent }) => {
@@ -329,9 +327,9 @@ export const ExtraSmallCoarsePointer: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: canvas.getByText("Raw") });
     await expect(args.onChange).toHaveBeenLastCalledWith("raw");
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const { clean, hostile } = computeUnderHostileHost(canvasElement, ".cy-segmented-control", [
       "height",
@@ -341,4 +339,4 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});

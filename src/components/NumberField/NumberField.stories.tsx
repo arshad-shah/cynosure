@@ -1,13 +1,13 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { chevronDown, chevronUp } from "../../icons/index.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { Button } from "../Button/Button.js";
 import { Stack } from "../Stack/Stack.js";
 import { NumberField } from "./NumberField.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/NumberField",
   component: NumberField,
   args: { label: "Seats", defaultValue: 5, min: 1, max: 20, step: 1, onChange: fn(), locale: "en-US" },
@@ -17,11 +17,9 @@ const meta = {
     hideSteppers: { control: "boolean" },
   },
   decorators: [(Story) => <div style={{ maxWidth: 280 }}>{Story()}</div>],
-} satisfies Meta<typeof NumberField>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const SpinButtonWithItsValue: Story = {
+export const SpinButtonWithItsValue = meta.story({
   tags: ["visual"],
   play: async ({ canvas }) => {
     const input = canvas.getByRole("spinbutton", { name: "Seats" });
@@ -31,9 +29,9 @@ export const SpinButtonWithItsValue: Story = {
     await expect(input).toHaveAttribute("aria-valuemax", "20");
     await expect(input).toHaveAttribute("inputmode", "numeric");
   },
-};
+});
 
-export const KeyboardSteps: Story = {
+export const KeyboardSteps = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole("spinbutton", { name: "Seats" });
     input.focus();
@@ -54,10 +52,10 @@ export const KeyboardSteps: Story = {
     await userEvent.keyboard("{End}");
     await expect(input).toHaveAttribute("aria-valuenow", "20");
   },
-};
+});
 
 /** Keys that belong to an input method's composition are not the field's: no step, no commit. */
-export const KeysWhileComposingAreTheInputMethods: Story = {
+export const KeysWhileComposingAreTheInputMethods = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole("spinbutton", { name: "Seats" });
     await userEvent.click(input);
@@ -72,9 +70,9 @@ export const KeysWhileComposingAreTheInputMethods: Story = {
     await expect(args.onChange).not.toHaveBeenCalled();
     await expect(input).toHaveAttribute("aria-valuenow", "5");
   },
-};
+});
 
-export const SteppersWithThePointer: Story = {
+export const SteppersWithThePointer = meta.story({
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole("spinbutton", { name: "Seats" });
     const plusButton = canvas.getByRole("button", { name: "Increase" });
@@ -91,17 +89,17 @@ export const SteppersWithThePointer: Story = {
     const hit = getComputedStyle(plusButton, "::before");
     await expect(Number.parseFloat(hit.height)).toBeGreaterThanOrEqual(24);
   },
-};
+});
 
-export const SteppersStopAtTheLimits: Story = {
+export const SteppersStopAtTheLimits = meta.story({
   args: { defaultValue: 20 },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: "Increase" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "Decrease" })).toBeEnabled();
   },
-};
+});
 
-export const TypingInYourOwnFormat: Story = {
+export const TypingInYourOwnFormat = meta.story({
   args: { label: "Amount", locale: "de-DE", min: undefined, max: undefined, step: 0.5, defaultValue: 1234.5 },
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole("spinbutton", { name: "Amount" });
@@ -125,9 +123,9 @@ export const TypingInYourOwnFormat: Story = {
     await expect(args.onChange).toHaveBeenLastCalledWith(null);
     await expect(input).not.toHaveAttribute("aria-valuenow");
   },
-};
+});
 
-export const ReadsItsOwnOutputInEveryLocale: Story = {
+export const ReadsItsOwnOutputInEveryLocale = meta.story({
   render: (args) => (
     <Stack gap="4">
       <NumberField {...args} label="Arabic" locale="ar-EG" defaultValue={1234.5} />
@@ -160,9 +158,9 @@ export const ReadsItsOwnOutputInEveryLocale: Story = {
     await expect(kroner).toHaveAttribute("aria-valuenow", "1234.5");
     await expect(kroner).toHaveValue(written);
   },
-};
+});
 
-export const TypedValuesAreClamped: Story = {
+export const TypedValuesAreClamped = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole("spinbutton", { name: "Seats" });
     await userEvent.clear(input);
@@ -175,9 +173,9 @@ export const TypedValuesAreClamped: Story = {
     await userEvent.keyboard("{ArrowUp}");
     await expect(input).toHaveValue("8");
   },
-};
+});
 
-export const DecimalStepsStayExact: Story = {
+export const DecimalStepsStayExact = meta.story({
   args: { label: "Opacity", min: 0, max: 1, step: 0.1, defaultValue: 0.1 },
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole("spinbutton", { name: "Opacity" });
@@ -188,9 +186,9 @@ export const DecimalStepsStayExact: Story = {
     await expect(input).toHaveValue("0.3");
     await expect(input).toHaveAttribute("aria-valuenow", "0.3");
   },
-};
+});
 
-export const ExponentSteps: Story = {
+export const ExponentSteps = meta.story({
   args: { label: "Tolerance", defaultValue: 0, min: 0, max: 5e-7, step: 1e-7 },
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole("spinbutton", { name: "Tolerance" });
@@ -201,9 +199,9 @@ export const ExponentSteps: Story = {
     // The limits are written out too, as ARIA expects.
     await expect(input).toHaveAttribute("aria-valuemax", "0.0000005");
   },
-};
+});
 
-export const CurrencyAndPercent: Story = {
+export const CurrencyAndPercent = meta.story({
   render: () => (
     <Stack gap="6">
       <NumberField
@@ -236,9 +234,9 @@ export const CurrencyAndPercent: Story = {
     await expect(discount).toHaveAttribute("aria-valuenow", "0.2");
     await expect(discount).toHaveValue("20%");
   },
-};
+});
 
-export const ControlledValue: Story = {
+export const ControlledValue = meta.story({
   render: (args) => {
     function Controlled() {
       const [seats, setSeats] = useState<number | null>(3);
@@ -260,9 +258,9 @@ export const ControlledValue: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Ten seats" }));
     await expect(input).toHaveValue("10");
   },
-};
+});
 
-export const FormsGetThePlainNumber: Story = {
+export const FormsGetThePlainNumber = meta.story({
   args: { name: "amount", label: "Amount", min: undefined, max: undefined, defaultValue: 1234.5, step: 0.5 },
   render: (args) => (
     <form data-testid="form">
@@ -286,9 +284,9 @@ export const FormsGetThePlainNumber: Story = {
     await waitFor(() => expect(input).toHaveValue("1,234.5"));
     await expect(new FormData(form).get("amount")).toBe("1234.5");
   },
-};
+});
 
-export const RequiredAndReadOnly: Story = {
+export const RequiredAndReadOnly = meta.story({
   render: () => (
     <form data-testid="form">
       <Stack gap="4">
@@ -310,9 +308,9 @@ export const RequiredAndReadOnly: Story = {
     for (const b of canvas.getAllByRole("button", { name: /Increase|Decrease/ }).slice(2))
       await expect(b).toBeDisabled();
   },
-};
+});
 
-export const StartingFromEmpty: Story = {
+export const StartingFromEmpty = meta.story({
   render: () => (
     <Stack gap="6">
       <NumberField label="Free" locale="en-US" hideSteppers />
@@ -345,9 +343,9 @@ export const StartingFromEmpty: Story = {
     await expect(ten).toHaveValue("15");
     await expect(canvas.getByRole("button", { name: "Decrease" })).toBeEnabled();
   },
-};
+});
 
-export const TouchSteppers: Story = {
+export const TouchSteppers = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas, userEvent }) => {
     const plusButton = canvas.getByRole("button", { name: "Increase" });
@@ -356,9 +354,9 @@ export const TouchSteppers: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: plusButton });
     await expect(canvas.getByRole("spinbutton", { name: "Seats" })).toHaveValue("6");
   },
-};
+});
 
-export const ScrubTheLabel: Story = {
+export const ScrubTheLabel = meta.story({
   args: { label: "Width", defaultValue: 100, min: 0, max: 500, step: 1, scrub: true },
   play: async ({ canvas, canvasElement }) => {
     const field = canvas.getByRole("spinbutton", { name: "Width" });
@@ -394,9 +392,9 @@ export const ScrubTheLabel: Story = {
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
     await waitFor(() => expect(field).toHaveAttribute("aria-valuenow", "110"));
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const props = ["height", "font-size", "font-variant-numeric", "color", "padding-left", "box-sizing"];
     for (const selector of [".cy-text-field", ".cy-text-field-input", ".cy-number-field-steppers"]) {
@@ -407,9 +405,9 @@ export const StableUnderHostileHost: Story = {
     const input = canvasElement.querySelector(".cy-text-field-input") as HTMLElement;
     await expect(getComputedStyle(input).fontVariantNumeric).toBe("tabular-nums");
   },
-};
+});
 
-export const IdAndNamedAndDescribedFromOutside: Story = {
+export const IdAndNamedAndDescribedFromOutside = meta.story({
   render: (args) => (
     <div>
       <span id="nf-heading">Guests</span>
@@ -429,9 +427,9 @@ export const IdAndNamedAndDescribedFromOutside: Story = {
     await expect(input).toHaveAttribute("id", "nf-guests");
     await expect(input).toHaveAccessibleDescription("Adults only Up to 20");
   },
-};
+});
 
-export const CommitWhileTyping: Story = {
+export const CommitWhileTyping = meta.story({
   args: { label: "Opacity", min: 0, max: 100, defaultValue: 50, commit: "input" },
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole("spinbutton", { name: "Opacity" });
@@ -453,9 +451,9 @@ export const CommitWhileTyping: Story = {
     await expect(args.onChange).toHaveBeenLastCalledWith(100);
     await expect(input).toHaveValue("100");
   },
-};
+});
 
-export const CommitWhileTypingKeepsARequiredValue: Story = {
+export const CommitWhileTypingKeepsARequiredValue = meta.story({
   args: { label: "Opacity", min: 0, max: 100, defaultValue: 50, commit: "input", required: true },
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole("spinbutton", { name: "Opacity" });
@@ -466,9 +464,9 @@ export const CommitWhileTypingKeepsARequiredValue: Story = {
     await userEvent.type(input, "8");
     await expect(args.onChange).toHaveBeenLastCalledWith(8);
   },
-};
+});
 
-export const UnitStepperIconsAndFocusableSteppers: Story = {
+export const UnitStepperIconsAndFocusableSteppers = meta.story({
   args: {
     label: "Width",
     defaultValue: 12,
@@ -505,9 +503,9 @@ export const UnitStepperIconsAndFocusableSteppers: Story = {
     await waitFor(() => expect(tip.matches(":popover-open")).toBe(true));
     await expect(tip).toHaveTextContent("Increase");
   },
-};
+});
 
-export const FocusableStepperAtItsLimitHandsFocusBack: Story = {
+export const FocusableStepperAtItsLimitHandsFocusBack = meta.story({
   args: { defaultValue: 19, steppersFocusable: true },
   play: async ({ canvas, userEvent }) => {
     const plusButton = canvas.getByRole("button", { name: "Increase" });
@@ -517,4 +515,132 @@ export const FocusableStepperAtItsLimitHandsFocusBack: Story = {
     await expect(plusButton).toBeDisabled();
     await expect(canvas.getByRole("spinbutton", { name: "Seats" })).toHaveFocus();
   },
-};
+});
+
+/** CSS lengths: a unit picked from `units` (typed after the number, or chosen in the list), read with the value. */
+export const UnitsTypedOrChosen = meta.story({
+  args: {
+    label: "Width",
+    min: undefined,
+    max: undefined,
+    defaultValue: 12,
+    step: 0.5,
+    units: ["px", "rem", "%"],
+    onUnitChange: fn(),
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const input = canvas.getByRole("spinbutton", { name: "Width" });
+    const unit = canvas.getByRole("combobox", { name: "Unit" });
+    // The first unit by default; the number stays a plain number and the unit is read with it.
+    await expect(unit).toHaveTextContent("px");
+    await expect(input).toHaveAttribute("aria-valuetext", "12 px");
+    // Typing a unit after the number switches it (any case), and the number keeps only the number.
+    await userEvent.clear(input);
+    await userEvent.type(input, "1.5REM{Enter}");
+    await expect(input).toHaveValue("1.5");
+    await expect(args.onChange).toHaveBeenLastCalledWith(1.5);
+    await expect(args.onUnitChange).toHaveBeenLastCalledWith("rem");
+    await expect(unit).toHaveTextContent("rem");
+    await expect(input).toHaveAttribute("aria-valuetext", "1.5 rem");
+    // Or choose it in the list: the number stays.
+    await userEvent.click(unit);
+    await userEvent.click(canvas.getByRole("option", { name: "%" }));
+    await expect(args.onUnitChange).toHaveBeenLastCalledWith("%");
+    await expect(input).toHaveValue("1.5");
+    // An unknown unit is unreadable text: the last good value comes back.
+    await userEvent.clear(input);
+    await userEvent.type(input, "3vmax{Enter}");
+    await expect(input).toHaveValue("1.5");
+    await expect(unit).toHaveTextContent("%");
+    // Stepping keeps the unit.
+    await userEvent.keyboard("{ArrowUp}");
+    await expect(input).toHaveAttribute("aria-valuetext", "2 %");
+  },
+});
+
+/** CSS keywords (`auto`, `none`) in place of a number; a step or a typed number goes back to numbers. */
+export const KeywordsInsteadOfANumber = meta.story({
+  args: {
+    label: "Height",
+    min: 0,
+    max: undefined,
+    defaultValue: 12,
+    units: ["px", "%"],
+    keywords: ["auto", "fit-content"],
+    onKeywordChange: fn(),
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const input = canvas.getByRole("spinbutton", { name: "Height" });
+    await userEvent.clear(input);
+    await userEvent.type(input, "Auto{Enter}");
+    await expect(input).toHaveValue("auto");
+    await expect(args.onKeywordChange).toHaveBeenLastCalledWith("auto");
+    // A keyword is not a number: no aria-valuenow, and it is read as itself.
+    await expect(input).not.toHaveAttribute("aria-valuenow");
+    await expect(input).toHaveAttribute("aria-valuetext", "auto");
+    // The number is kept: a step resumes from it and leaves the keyword.
+    await userEvent.keyboard("{ArrowUp}");
+    await expect(input).toHaveValue("13");
+    await expect(args.onKeywordChange).toHaveBeenLastCalledWith(null);
+    await expect(args.onChange).toHaveBeenLastCalledWith(13);
+    // A keyword with its own hyphen is read whole, and typing a number leaves it.
+    await userEvent.clear(input);
+    await userEvent.type(input, "fit-content{Enter}");
+    await expect(input).toHaveValue("fit-content");
+    await userEvent.clear(input);
+    await userEvent.type(input, "40%{Enter}");
+    await expect(input).toHaveValue("40");
+    await expect(input).toHaveAttribute("aria-valuetext", "40 %");
+    await expect(args.onKeywordChange).toHaveBeenLastCalledWith(null);
+  },
+});
+
+/** With `units` or `keywords`, a form gets the CSS value ("12px", "auto"); reset brings back the defaults. */
+export const FormsGetTheCssValue = meta.story({
+  render: () => (
+    <form data-testid="form">
+      <Stack gap="4">
+        <NumberField
+          label="Width"
+          name="width"
+          defaultValue={12}
+          units={["px", "rem"]}
+          keywords={["auto"]}
+          locale="en-US"
+        />
+        <Button type="reset">Reset</Button>
+      </Stack>
+    </form>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const form = canvas.getByTestId("form") as HTMLFormElement;
+    const input = canvas.getByRole("spinbutton", { name: "Width" });
+    await expect(new FormData(form).get("width")).toBe("12px");
+    await userEvent.clear(input);
+    await userEvent.type(input, "2rem{Enter}");
+    await expect(new FormData(form).get("width")).toBe("2rem");
+    await userEvent.clear(input);
+    await userEvent.type(input, "auto{Enter}");
+    await expect(new FormData(form).get("width")).toBe("auto");
+    await userEvent.click(canvas.getByRole("button", { name: "Reset" }));
+    await waitFor(() => expect(input).toHaveValue("12"));
+    await expect(canvas.getByRole("combobox", { name: "Unit" })).toHaveTextContent("px");
+    await expect(new FormData(form).get("width")).toBe("12px");
+  },
+});
+
+/** The unit list is disabled with the field, and a read-only field keeps its unit. */
+export const UnitsFollowDisabledAndReadOnly = meta.story({
+  render: () => (
+    <Stack gap="4">
+      <NumberField label="Gap" defaultValue={4} units={["px", "rem"]} disabled />
+      <NumberField label="Inset" defaultValue={2} units={["px", "rem"]} defaultUnit="rem" readOnly />
+    </Stack>
+  ),
+  play: async ({ canvas }) => {
+    const [gapUnit, insetUnit] = canvas.getAllByRole("combobox", { name: "Unit" });
+    await expect(gapUnit).toBeDisabled();
+    await expect(insetUnit).toBeDisabled();
+    await expect(insetUnit).toHaveTextContent("rem");
+  },
+});

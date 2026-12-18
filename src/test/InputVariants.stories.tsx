@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
+import preview from "../../.storybook/preview";
 import { Button } from "../components/Button/Button.js";
 import { IconButton } from "../components/IconButton/IconButton.js";
 import { Inline } from "../components/Inline/Inline.js";
@@ -12,9 +12,7 @@ import { TextArea } from "../components/TextArea/TextArea.js";
 import { TextField } from "../components/TextField/TextField.js";
 import { copy, filter, list, mail, table } from "../icons/index.js";
 
-const meta = { title: "Contracts/Input variants" } satisfies Meta;
-export default meta;
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ title: "Contracts/Input variants" });
 
 const SIZES = ["sm", "md", "lg"] as const;
 const HEIGHT = { sm: 26, md: 32, lg: 40 };
@@ -23,7 +21,7 @@ const fruit = [
   { value: "pear", label: "Pear" },
 ];
 
-export const SizesLineUpWithButtons: Story = {
+export const SizesLineUpWithButtons = meta.story({
   tags: ["visual"],
   render: () => (
     <Stack gap="6">
@@ -51,11 +49,11 @@ export const SizesLineUpWithButtons: Story = {
       await expect(new Set(bottoms).size).toBe(1);
     }
   },
-};
+});
 
 const DENSE = ["xs", "sm"] as const;
 
-export const ExtraSmallRowBesideSmall: Story = {
+export const ExtraSmallRowBesideSmall = meta.story({
   render: () => (
     <div style={{ display: "grid", gap: 20, maxInlineSize: 760 }}>
       {DENSE.map((size) => (
@@ -123,9 +121,9 @@ export const ExtraSmallRowBesideSmall: Story = {
       canvas.getByRole("textbox", { name: "Filter xs" }).getBoundingClientRect().height,
     ).toBeGreaterThanOrEqual(24);
   },
-};
+});
 
-export const States: Story = {
+export const States = meta.story({
   tags: ["visual"],
   render: () => (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 260px))", gap: 16 }}>
@@ -147,9 +145,9 @@ export const States: Story = {
     await expect(canvas.getByRole("textbox", { name: "Disabled" })).toBeDisabled();
     await expect(canvas.getByRole("textbox", { name: "Read only" })).toHaveAttribute("readonly");
   },
-};
+});
 
-export const NeighboursOfAnErrorStayAligned: Story = {
+export const NeighboursOfAnErrorStayAligned = meta.story({
   render: () => (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 220px)", gap: 16 }}>
       <TextField label="With error" error="Something is wrong here." description="And a description." />
@@ -167,9 +165,9 @@ export const NeighboursOfAnErrorStayAligned: Story = {
       top(canvas.getByRole("combobox", { name: "Select with error" })),
     );
   },
-};
+});
 
-export const ReadOnlyLooksDifferentFromEditable: Story = {
+export const ReadOnlyLooksDifferentFromEditable = meta.story({
   render: () => (
     <Stack gap="4">
       <TextField label="Editable" defaultValue="value" />
@@ -187,4 +185,4 @@ export const ReadOnlyLooksDifferentFromEditable: Story = {
     const area = getComputedStyle(canvas.getByRole("textbox", { name: "Area read only" }));
     await expect(area.backgroundColor).toBe(shell("Read only").backgroundColor);
   },
-};
+});

@@ -11,7 +11,7 @@
       "dist/index.js": "*"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "134.15 kB",
+    "limit": "138.24 kB",
     "gzip": true
   },
   {
@@ -37,7 +37,7 @@
       "dist/index.js": "{ useDrag }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "1.38 kB",
+    "limit": "1.45 kB",
     "gzip": true
   },
   {
@@ -195,7 +195,7 @@
       "dist/index.js": "{ TextArea }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "8.23 kB",
+    "limit": "8.30 kB",
     "gzip": true
   },
   {
@@ -459,7 +459,7 @@
       "dist/index.js": "{ Tab, TabList, TabPanel, Tabs }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "18.39 kB",
+    "limit": "18.45 kB",
     "gzip": true
   },
   {
@@ -540,7 +540,7 @@
       "dist/index.js": "{ Menu }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.73 kB",
+    "limit": "6.74 kB",
     "gzip": true
   },
   {
@@ -570,7 +570,7 @@
       "dist/index.js": "{ Dialog }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.96 kB",
+    "limit": "6.95 kB",
     "gzip": true
   },
   {
@@ -615,7 +615,7 @@
       "dist/index.js": "{ Toaster, useToast }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "8.81 kB",
+    "limit": "8.87 kB",
     "gzip": true
   },
   {
@@ -804,7 +804,7 @@
       "dist/index.js": "{ ColorField }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "15.80 kB",
+    "limit": "15.87 kB",
     "gzip": true
   },
   {
@@ -998,7 +998,7 @@
       "dist/index.js": "{ NumberField }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "10.69 kB",
+    "limit": "14.13 kB",
     "gzip": true
   },
   {
@@ -1010,10 +1010,12 @@
       "dist/styles/field.css",
       "dist/styles/loading-dots.css",
       "dist/styles/number-field.css",
+      "dist/styles/option-list.css",
+      "dist/styles/select.css",
       "dist/styles/text-field.css",
       "dist/styles/tooltip.css"
     ],
-    "limit": "6.11 kB",
+    "limit": "8.23 kB",
     "gzip": true
   },
   {
@@ -1122,7 +1124,7 @@
       "dist/index.js": "{ SortableList }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "11.87 kB",
+    "limit": "11.94 kB",
     "gzip": true
   },
   {
@@ -1167,7 +1169,7 @@
       "dist/index.js": "{ DockedToolbar, FloatingToolbar, useSelectionAnchor }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "9.40 kB",
+    "limit": "9.46 kB",
     "gzip": true
   },
   {
@@ -1205,7 +1207,7 @@
       "dist/index.js": "{ SelectionFrame }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "3.90 kB",
+    "limit": "4.03 kB",
     "gzip": true
   },
   {
@@ -1304,7 +1306,7 @@
       "dist/index.js": "{ KeyValueEditor }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "21.35 kB",
+    "limit": "21.43 kB",
     "gzip": true
   },
   {
@@ -1439,7 +1441,7 @@
       "dist/index.js": "{ TimeField }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "15.45 kB",
+    "limit": "15.51 kB",
     "gzip": true
   },
   {
@@ -1645,7 +1647,7 @@
       "dist/index.js": "{ Checklist }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "15.29 kB",
+    "limit": "15.36 kB",
     "gzip": true
   },
   {
@@ -1900,7 +1902,7 @@
       "dist/index.js": "{ Menubar }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.98 kB",
+    "limit": "7.02 kB",
     "gzip": true
   },
   {
@@ -2006,7 +2008,7 @@
       "dist/index.js": "{ HotkeyField }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "8.37 kB",
+    "limit": "8540 B",
     "gzip": true
   },
   {
@@ -2088,7 +2090,7 @@
       "dist/index.js": "{ DataGrid }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "22.97 kB",
+    "limit": "23.04 kB",
     "gzip": true
   },
   {
@@ -2359,6 +2361,28 @@
     "path": "dist/icons/by-name.js",
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
     "limit": "29.37 kB",
+    "gzip": true
+  },
+  {
+    "name": "FloatingPanel",
+    "import": {
+      "dist/index.js": "{ FloatingPanel }"
+    },
+    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "limit": "9.61 kB",
+    "gzip": true
+  },
+  {
+    "name": "FloatingPanel CSS",
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/icon.css",
+      "dist/styles/button.css",
+      "dist/styles/floating-panel.css",
+      "dist/styles/loading-dots.css",
+      "dist/styles/tooltip.css"
+    ],
+    "limit": "5.19 kB",
     "gzip": true
   }
 ]
