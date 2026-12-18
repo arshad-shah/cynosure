@@ -21,24 +21,24 @@ import { Calendar } from "@arshad-shah/cynosure";
 />;
 ```
 
-| Prop                                  | Default           | Notes                                                                 |
-| ------------------------------------- | ----------------- | --------------------------------------------------------------------- |
-| `value` / `defaultValue` / `onChange` | `null`            | `YYYY-MM-DD`; `onChange` when a day is chosen                         |
-| `defaultFocusedDate`                  | today             | Where focus starts when nothing is selected                           |
-| `month`                               | –                 | The month shown, controlled: `YYYY-MM`, or any `YYYY-MM-DD` of it     |
-| `defaultMonth`                        | the value's month | The month shown at first, when uncontrolled                           |
-| `onMonthChange`                       | –                 | The first day (`YYYY-MM-01`) of the month now shown, or asked for     |
-| `monthPicker`                         | `false`           | The heading becomes a button that opens a panel of months and years   |
-| `min`, `max`                          | –                 | Limits: focus and the month buttons stop there                        |
-| `isDateDisabled`                      | –                 | Days that can be focused but not chosen                               |
-| `locale`                              | the browser's     | Month and day names, through `Intl`                                   |
-| `weekStartsOn`                        | the locale's      | 0 Sunday to 6 Saturday; Monday when the browser does not know         |
-| `today`                               | the device's date | What counts as today                                                  |
-| `renderDay`                           | –                 | `(date, state)`: content in the day, under its number                 |
-| `markDay`                             | –                 | `(date, state)` returns `{ tone?, dots?, label? }`: marks, not markup |
-| `labels`                              | –                 | `previous`, `next`, `monthPicker`, `previousYear`, `nextYear`         |
-| `size`                                | `md`              | `sm` · `md` · `lg`                                                    |
-| `className` / `style`                 | –                 | Layout only                                                           |
+| Prop                                  | Default           | Notes                                                                                                      |
+| ------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------- |
+| `value` / `defaultValue` / `onChange` | `null`            | `YYYY-MM-DD` (one that is not a real date, as 2026-02-30, counts as none); `onChange` when a day is chosen |
+| `defaultFocusedDate`                  | today             | Where focus starts when nothing is selected                                                                |
+| `month`                               | –                 | The month shown, controlled: `YYYY-MM`, or any `YYYY-MM-DD` of it                                          |
+| `defaultMonth`                        | the value's month | The month shown at first, when uncontrolled                                                                |
+| `onMonthChange`                       | –                 | The first day (`YYYY-MM-01`) of the month now shown, or asked for                                          |
+| `monthPicker`                         | `false`           | The heading becomes a button that opens a panel of months and years                                        |
+| `min`, `max`                          | –                 | Limits: focus and the month buttons stop there                                                             |
+| `isDateDisabled`                      | –                 | Days that can be focused but not chosen                                                                    |
+| `locale`                              | the browser's     | Month and day names, through `Intl`                                                                        |
+| `weekStartsOn`                        | the locale's      | 0 Sunday to 6 Saturday; Monday when the browser does not know                                              |
+| `today`                               | the device's date | What counts as today                                                                                       |
+| `renderDay`                           | –                 | `(date, state)`: content in the day, under its number                                                      |
+| `markDay`                             | –                 | `(date, state)` returns `{ tone?, dots?, label? }`: marks, not markup                                      |
+| `labels`                              | –                 | `previous`, `next`, `monthPicker`, `previousYear`, `nextYear`                                              |
+| `size`                                | `md`              | `sm` · `md` · `lg`                                                                                         |
+| `className` / `style`                 | –                 | Layout only                                                                                                |
 - Keys: arrows move a day (left and right follow the reading direction) or a week; Home and End go to the ends of the week; Page Up and Down move a month, with Shift a year (31 January plus a month is the end of February); Enter or Space chooses.
 - Each day is named by its full date ("Tuesday 10 November 2026", in the locale's words) followed by any `renderDay` content; today has `aria-current="date"`. The month title is announced as it changes.
 - Days of the previous and next months fill the first and last weeks, muted; choosing one moves there.

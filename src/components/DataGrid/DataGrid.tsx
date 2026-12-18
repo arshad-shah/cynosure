@@ -992,7 +992,9 @@ export function DataGrid<Row>({
           select(row, col, ctrl ? "toggle" : event.shiftKey ? "extend" : "only", false);
         }
         return;
+      // Caps Lock (or Shift) makes the key "A".
       case "a":
+      case "A":
         if (ctrl && last >= 0 && (selectionMode === "row" || selectionMode === "range")) {
           event.preventDefault();
           if (selectionMode === "row") setChosenRows([...ids]);

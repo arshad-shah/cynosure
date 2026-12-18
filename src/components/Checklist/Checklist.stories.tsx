@@ -350,11 +350,15 @@ export const ReadOnly: Story = {
     await expect(canvas.queryAllByRole("button")).toHaveLength(0);
     await expect(canvas.queryByRole("textbox")).toBeNull();
     await expect(canvas.getByRole("list", { name: "Subtasks" })).toBeVisible();
-    // The checkboxes can be reached and read, and a press leaves them as they were.
+    // The checkboxes can be reached and read, are announced as read-only, and a press leaves them as they were.
+    for (const box of canvas.getAllByRole("checkbox"))
+      await expect(box).toHaveAttribute("aria-readonly", "true");
     await userEvent.click(canvas.getByText("Buy milk"));
+    await expect(canvas.getByRole("checkbox", { name: "Buy milk" })).not.toBeChecked();
     const vet = canvas.getByRole("checkbox", { name: "Call the vet" });
     vet.focus();
     await userEvent.keyboard(" ");
+    await expect(vet).toBeChecked();
     await expect(shown(canvasElement)).toEqual(["Buy milk", "+Call the vet", "Put the bins out"]);
     await expect(args.onChange).not.toHaveBeenCalled();
   },

@@ -72,6 +72,23 @@ export const KeysMoveByDayWeekMonthAndYear: Story = {
   },
 };
 
+/** A value that is not a real date ("2026-02-30") is no value: the calendar still has its Tab stop and its keys. */
+export const NotARealDateIsNoValue: Story = {
+  args: { value: "2026-02-30" },
+  play: async ({ canvasElement, userEvent }) => {
+    const stops = canvasElement.querySelectorAll('[data-date][tabindex="0"]');
+    await expect(stops).toHaveLength(1);
+    // It rests on today, with nothing selected.
+    await expect((stops[0] as HTMLElement).dataset.date).toBe("2026-11-10");
+    await expect(canvasElement.querySelector('[aria-selected="true"]')).toBeNull();
+    (stops[0] as HTMLElement).focus();
+    await userEvent.keyboard("{End}");
+    await waitFor(() => expect(focusedDate()).toBe("2026-11-15"));
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() => expect(focusedDate()).toBe("2026-11-16"));
+  },
+};
+
 export const MonthEndsAreKept: Story = {
   args: { defaultFocusedDate: "2027-01-31", className: "mine", style: { padding: 4 } },
   play: async ({ canvasElement, userEvent }) => {

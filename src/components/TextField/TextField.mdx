@@ -34,7 +34,7 @@ import { mail } from "@arshad-shah/cynosure/icons";
 
 ## Clear button
 
-`clearable` shows a clear button while the field has a value. It is hidden when the field is disabled. Change its accessible name with `labels.clear`.
+`clearable` shows a clear button while the field has a value. It is hidden when the field is disabled or read-only. Change its accessible name with `labels.clear`.
 
 <Canvas of={Stories.ClearButton} />
 
@@ -68,7 +68,7 @@ import { mail } from "@arshad-shah/cynosure/icons";
 ## Behaviour and accessibility
 
 - **Label, description and error** are linked to the input through `Field`.
-- **Forms:** works with `FormData`, `form.reset()` and `required` validation. The clear button syncs after reset.
+- **Forms:** works with `FormData`, `form.reset()` and `required` validation. The clear button syncs after reset. `aria-required` without `required` draws the marker and is announced, without the native check.
 - **Clear button:** an [IconButton](?path=/docs/components-controls-iconbutton--docs) that clears the value and returns focus to the input.
 - **Refs:** the ref points at the input element.
 

@@ -1,4 +1,4 @@
-import { type CSSProperties, type KeyboardEvent, type PointerEvent, useState } from "react";
+import { type CSSProperties, type KeyboardEvent, type PointerEvent, useRef, useState } from "react";
 import { useControllableState } from "../../foundations/controllable.js";
 import { isRtl } from "../../foundations/dir.js";
 import { HiddenValue } from "../../foundations/HiddenValue/HiddenValue.js";
@@ -66,6 +66,8 @@ const PX = { sm: 16, md: 20, lg: 28 } as const;
 const START = 3.5 / 24;
 const SPAN = 17 / 24;
 const solid = { ...star, fill: true as const };
+/** How far (CSS pixels) a finger may move between landing and lifting and still count as a tap. */
+const TAP_SLOP = 10;
 const round = (n: number) => Math.round(n * 100) / 100;
 const DEFAULT_LABELS: RatingLabels = {
   value: (value, max) => `${round(value)} out of ${max}`,
@@ -74,8 +76,8 @@ const DEFAULT_LABELS: RatingLabels = {
 
 /**
  * A star rating. Read-only, it draws any value exactly (4.3 fills 30% of the fifth star). Interactive, it is a slider:
- * arrows by `step`, Page Up/Down by a star, Home and End; a hover previews the value under the pointer and a press or
- * tap sets it.
+ * arrows by `step`, Page Up/Down by a star, Home and End; a hover previews the value under the pointer, a press sets it
+ * and a tap sets it when the finger lifts where it landed.
  */
 export function Rating({
   label = "Rating",
@@ -97,6 +99,7 @@ export function Rating({
   const text = { ...DEFAULT_LABELS, ...labels };
   const [current, setCurrent, resetCurrent] = useControllableState(value, defaultValue, onChange);
   const [hover, setHover] = useState<number | null>(null);
+  const touch = useRef<{ id: number; x: number; y: number } | null>(null);
   const live = !readOnly && !disabled;
   const shown = Math.min(max, Math.max(0, live && hover !== null ? hover : current));
   const set = (next: number) => {
@@ -185,21 +188,36 @@ export function Rating({
         onPointerLeave={() => setHover(null)}
         onPointerDown={(event) => {
           if (!live) return;
+          // A finger may be starting a scroll: it rates only when it lifts where it landed (see onPointerUp).
+          if (event.pointerType === "touch") {
+            touch.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+            return;
+          }
           set(under(event));
           setHover(null);
+        }}
+        onPointerUp={(event) => {
+          const press = touch.current;
+          touch.current = null;
+          if (!live || !press || press.id !== event.pointerId) return;
+          if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > TAP_SLOP) return;
+          set(under(event));
+          setHover(null);
+        }}
+        onPointerCancel={() => {
+          touch.current = null;
         }}
       >
         {stars}
       </span>
       {number}
-      {name !== undefined && (
-        <HiddenValue
-          name={name}
-          value={String(current)}
-          disabled={disabled}
-          onReset={() => resetCurrent(defaultValue)}
-        />
-      )}
+      {/* Rendered without a name too, so a form reset still puts back the default. */}
+      <HiddenValue
+        name={name}
+        value={String(current)}
+        disabled={disabled}
+        onReset={() => resetCurrent(defaultValue)}
+      />
     </span>
   );
 }

@@ -138,6 +138,11 @@ export const MultipleSelection: Story = {
     await expect(args.onSelectionChange).toHaveBeenLastCalledWith(["c", "d", "e"]);
     await userEvent.keyboard("{Control>}a{/Control}");
     await expect(args.onSelectionChange).toHaveBeenLastCalledWith(["a", "c", "d", "e"]);
+    // With Caps Lock on the key is "A": it still chooses every row.
+    await userEvent.click(canvas.getByRole("option", { name: "Alpha" }));
+    await expect(args.onSelectionChange).toHaveBeenLastCalledWith(["c", "d", "e"]);
+    await userEvent.keyboard("{Control>}A{/Control}");
+    await expect(args.onSelectionChange).toHaveBeenLastCalledWith(["a", "c", "d", "e"]);
   },
 };
 
@@ -937,11 +942,22 @@ export const SectionHeadingsStayPinned: Story = {
     await expect(canvas.getByRole("option", { name: "Today: file 1" })).toHaveFocus();
     await userEvent.keyboard("{Home}");
     await expect(canvas.getByRole("option", { name: "Today: file 1" })).toHaveFocus();
-    await expect(canvas.getByRole("option", { name: "Today" })).toHaveAttribute("aria-disabled", "true");
+    // A heading is not an option: the options count only the files, 60 in all, each section's numbered on.
+    await expect(canvas.queryByRole("option", { name: "Today" })).toBeNull();
+    const heading = rowAt(canvasElement, 0) as HTMLElement;
+    await expect(heading).toHaveTextContent("Today");
+    await expect(heading).not.toHaveAttribute("tabindex");
+    const first = canvas.getByRole("option", { name: "Today: file 1" });
+    await expect(first).toHaveAttribute("aria-posinset", "1");
+    await expect(first).toHaveAttribute("aria-setsize", "60");
     // Arrows step over a heading.
     el.scrollTop = 0;
     for (let i = 0; i < 20; i++) await userEvent.keyboard("{ArrowDown}");
     await expect(canvas.getByRole("option", { name: "Yesterday: file 1" })).toHaveFocus();
+    await expect(canvas.getByRole("option", { name: "Yesterday: file 1" })).toHaveAttribute(
+      "aria-posinset",
+      "21",
+    );
     // Scrolled into a section, its heading stays at the top (a copy, hidden from screen readers).
     const pinned = () => canvasElement.querySelector(".cy-virtual-list-pinned") as HTMLElement | null;
     el.scrollTop = (rowAt(canvasElement, 21) as HTMLElement).offsetTop + 60;
