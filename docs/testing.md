@@ -40,6 +40,7 @@
 - **Transitions:** never read a colour, opacity or position mid-transition. Wait for it to settle (`waitFor`, up to 3 seconds on CI), and compare colours as painted RGBA with alpha, since engines serialise colours differently.
 - **Unit:** `pnpm test` for pure logic (tokens, CLI, Preact compat).
 - **React 18:** `pnpm test:react18` runs a few core components on React 18 (`tests/react18`, its own install), the oldest supported peer.
+- **Preact 10:** `pnpm test:preact10` runs the core components a Preact product uses on Preact 10 through `preact/compat` (`tests/preact10`, its own install). The `preact` project covers Preact 11.
 - **MV3 extension:** `pnpm test:extension` (after `pnpm build`) bundles the built package into an unpacked extension (`tests/extension`) and drives it in Chromium: a content-script shadow root on a page with a strict CSP and hostile CSS, with the top-layer overlays, focus return and trapping, `useHotkey`, CommandPalette's shortcut, the page's own keys, and touch and pen drags. Firefox and Edge have a manual checklist in `tests/extension/AGENTS.md`.
 - **Published Storybook:** before telling Arshad the site is fine, build it (`pnpm build-storybook`) and load every story under `/storybook/` (published at `/cynosure/storybook/`); play functions run there too and show as errors when they fail.
 - Never weaken a test to pass. Write the failing test first.

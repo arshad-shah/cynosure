@@ -25,6 +25,8 @@ jobs:
         run: pnpm check && pnpm lint && pnpm typecheck
       - name: React 18 smoke (oldest supported peer)
         run: pnpm test:react18
+      - name: Preact 10 smoke (preact/compat, as Aperture and Prism ship it)
+        run: pnpm test:preact10
       - name: Build, package checks, size budgets
         run: pnpm build && pnpm exec publint && pnpm attw && pnpm size
 
