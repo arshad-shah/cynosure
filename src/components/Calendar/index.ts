@@ -1,3 +1,4 @@
+export { addDays, addMonths, fromISODate, isISODate, toISODate } from "../../foundations/dates.js";
 export {
   Calendar,
   type CalendarDayMark,
@@ -6,4 +7,3 @@ export {
   type CalendarProps,
   type CalendarTokens,
 } from "./Calendar.js";
-export { addDays, addMonths, fromISODate, isISODate, toISODate } from "./dates.js";

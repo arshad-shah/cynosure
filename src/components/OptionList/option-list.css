@@ -33,8 +33,19 @@
   &:popover-open {
     animation: cy-option-list-in var(--cy-motion-fast) var(--cy-motion-ease);
   }
-  &:not(:popover-open) {
+  &:not([data-inline]):not(:popover-open) {
     opacity: 0;
+  }
+  /* In place (CommandPalette): part of its container, which gives it its frame. */
+  &[data-inline] {
+    position: static;
+    max-inline-size: none;
+    overscroll-behavior: contain;
+    border: 0;
+    border-radius: 0;
+    background: var(--cy-option-list-bg, transparent);
+    box-shadow: none;
+    animation: none;
   }
 }
 .cy-option-list-option.cy-option-list-option {

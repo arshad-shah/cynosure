@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { formatTime, parseTime } from "../../src/components/TimeField/TimeField.js";
 import {
   addDays,
   addMonths,
@@ -7,8 +8,7 @@ import {
   fromISODate,
   isISODate,
   toISODate,
-} from "../../src/components/Calendar/dates.js";
-import { formatTime, parseTime } from "../../src/components/TimeField/TimeField.js";
+} from "../../src/foundations/dates.js";
 
 describe("dates", () => {
   it("reads only real dates", () => {
