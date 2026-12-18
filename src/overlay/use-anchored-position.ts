@@ -87,7 +87,7 @@ export function useAnchoredPosition(
 function watchMoves(el: Element, onMove: () => void): () => void {
   let observer: IntersectionObserver | undefined;
   let timer = 0;
-  const watch = () => {
+  const watch = (center?: number) => {
     observer?.disconnect();
     const doc = el.ownerDocument;
     const r = el.getBoundingClientRect();
@@ -96,9 +96,13 @@ function watchMoves(el: Element, onMove: () => void): () => void {
     const px = (n: number) => `${-Math.floor(n)}px`;
     // How much of the element is on screen now: all of it, unless it is partly scrolled away.
     const shown =
-      ((Math.min(r.right, w) - Math.max(r.left, 0)) * (Math.min(r.bottom, h) - Math.max(r.top, 0))) /
+      (Math.max(0, Math.min(r.right, w) - Math.max(r.left, 0)) *
+        Math.max(0, Math.min(r.bottom, h) - Math.max(r.top, 0))) /
       (r.width * r.height);
-    const threshold = clamp(shown) || 1;
+    // Two thresholds just either side of the share: a move that shows more or less of the element crosses one.
+    const share = center ?? shown;
+    const low = clamp(share - 1e-3);
+    const high = clamp(share + 1e-3);
     let first = true;
     observer = new IntersectionObserver(
       ([entry]) => {
@@ -108,14 +112,20 @@ function watchMoves(el: Element, onMove: () => void): () => void {
         };
         if (!first) return again();
         first = false;
-        // The first report only confirms the box; if it already differs, the rectangle was stale: look again soon.
-        if (Math.abs((entry?.intersectionRatio ?? 0) - threshold) > 1e-3)
-          timer = window.setTimeout(again, 100);
+        // The first report only confirms the box; if the element already moved, the rectangle was stale.
+        const now = el.getBoundingClientRect();
+        if (Math.abs(now.left - r.left) > 0.5 || Math.abs(now.top - r.top) > 0.5) return again();
+        const ratio = entry?.intersectionRatio ?? 0;
+        if (ratio >= low && (ratio < high || ratio === 1)) return;
+        // Engines round sub-pixel edges their own way, so the share they report can sit outside the band: centre it
+        // on what this engine reports. If even that misses, the layout was still settling: look again soon.
+        if (center === undefined) watch(ratio);
+        else timer = window.setTimeout(again, 100);
       },
       {
         root: doc,
         rootMargin: `${px(r.top)} ${px(w - r.right)} ${px(h - r.bottom)} ${px(r.left)}`,
-        threshold,
+        threshold: [...new Set([low, high])],
       },
     );
     observer.observe(el);
