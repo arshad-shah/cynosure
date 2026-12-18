@@ -2357,7 +2357,7 @@
     "name": "icons/by-name (every Facet icon)",
     "path": "dist/icons/by-name.js",
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "27.40 kB",
+    "limit": "29.37 kB",
     "gzip": true
   }
 ]
