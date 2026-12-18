@@ -44,6 +44,7 @@ export default defineConfig({
         "styles/inline": "src/styles/inline.ts",
         "adapters/vite/index": "src/adapters/vite/index.ts",
         "adapters/astro/index": "src/adapters/astro/index.ts",
+        "adapters/esbuild/index": "src/adapters/esbuild/index.ts",
       },
     },
     rollupOptions: {

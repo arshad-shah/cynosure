@@ -4,8 +4,8 @@ export const user: IconData = {
   name: "user",
   category: "people",
   body: [
-    ["circle", { cx: 12, cy: 8, r: 4, animate: true }],
-    ["path", { d: "M4.5 20.5a7.5 7.5 0 0 1 15 0" }],
+    ["circle", { cx: 12, cy: 7.5, r: 3.5, animate: true }],
+    ["path", { d: "M5 20.5a7 7 0 0 1 14 0" }],
   ],
   motion: "pop",
 };

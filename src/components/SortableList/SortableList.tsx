@@ -246,6 +246,8 @@ export function SortableList({
       keyboard: false,
       // The grip is a dedicated handle that never scrolls the page, so touch needs no press-and-hold.
       delay: 0,
+      // Rule 4: the drag lock goes on the list, never on <body>.
+      lockTarget: el,
       get animation() {
         return motionMs(el);
       },

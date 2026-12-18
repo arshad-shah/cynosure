@@ -58,6 +58,15 @@ export function buildCss(root = "src", out = "dist"): string {
   // Which of these files each component needs (its own, its dependencies', base.css), from the source imports.
   const manifest = styleManifest(root, cssSources(root));
   writeFileSync(join(out, "styles", "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+  // The order styles.css joins them in, so a subset (adapters' `components`) keeps the same cascade.
+  writeFileSync(
+    join(out, "styles", "order.json"),
+    `${JSON.stringify(
+      cssSources(root).map((f) => basename(f)),
+      null,
+      2,
+    )}\n`,
+  );
   const tokens = themeToCss(createTheme());
   writeFileSync(join(out, "styles", "tokens.css"), tokens);
   const all = tokens + parts.join("");
