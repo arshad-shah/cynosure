@@ -4,6 +4,7 @@ import { isRtl } from "../../foundations/dir.js";
 import { HiddenValue } from "../../foundations/HiddenValue/HiddenValue.js";
 import { Icon } from "../../foundations/Icon/Icon.js";
 import { stepKey } from "../../foundations/keys.js";
+import { clamp } from "../../foundations/math.js";
 import { star } from "../../icons/star.js";
 
 export interface RatingTokens {
@@ -101,9 +102,9 @@ export function Rating({
   const [hover, setHover] = useState<number | null>(null);
   const touch = useRef<{ id: number; x: number; y: number } | null>(null);
   const live = !readOnly && !disabled;
-  const shown = Math.min(max, Math.max(0, live && hover !== null ? hover : current));
+  const shown = clamp(live && hover !== null ? hover : current, 0, max);
   const set = (next: number) => {
-    const v = Math.min(max, Math.max(step, next));
+    const v = clamp(next, step, max);
     if (v !== current) setCurrent(v);
   };
   /** The value under the pointer: the star it is over (the nearest one in a gap), stepped across its drawn shape. */
@@ -123,15 +124,11 @@ export function Rating({
     const from = isRtl(event.currentTarget)
       ? r.right - r.width * START - event.clientX
       : event.clientX - (r.left + r.width * START);
-    const across = Math.min(1, Math.max(0, from / (r.width * SPAN)));
-    return Math.min(max, Math.max(step, Math.ceil((best + across) / step - 1e-6) * step));
+    const across = clamp(from / (r.width * SPAN));
+    return clamp(Math.ceil((best + across) / step - 1e-6) * step, step, max);
   };
   const stars = Array.from({ length: max }, (_, i) => (
-    <span
-      key={i}
-      className="cy-rating-star"
-      style={{ "--_fill": round(Math.min(1, Math.max(0, shown - i))) } as CSSProperties}
-    >
+    <span key={i} className="cy-rating-star" style={{ "--_fill": round(clamp(shown - i)) } as CSSProperties}>
       <Icon icon={star} size={PX[size]} className="cy-rating-outline" />
       <span className="cy-rating-filled">
         <Icon icon={solid} size={PX[size]} />

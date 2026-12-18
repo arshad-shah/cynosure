@@ -1,0 +1,2 @@
+# Generic product adapter
+Before engineering work identify product root instructions, test commands, CI runner constraints, architecture records and release rules. Ask if absent or contradictory. Populate an approved adapter in the product repo; do not invent commands, test coverage floors or billing limits. Use product's existing issue labels and release criteria. One coordinator, up to three independent streams by default. No external publishing or infrastructure changes without explicit approval.
