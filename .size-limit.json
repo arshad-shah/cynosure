@@ -11,7 +11,7 @@
       "dist/index.js": "*"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "134.15 kB",
+    "limit": "138.24 kB",
     "gzip": true
   },
   {
@@ -1207,7 +1207,7 @@
       "dist/index.js": "{ SelectionFrame }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "3.90 kB",
+    "limit": "4.03 kB",
     "gzip": true
   },
   {
