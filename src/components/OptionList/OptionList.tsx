@@ -47,6 +47,11 @@ export interface OptionListProps {
    * after the last option and Enter runs it, while focus stays in the field. Select's and Combobox's `footer`.
    */
   footer?: OptionListFooter | undefined;
+  /**
+   * Draw the list in place, in the flow of its container, instead of as a drop-down in the top layer: no popover, no
+   * border or shadow of its own. CommandPalette lists its commands this way.
+   */
+  inline?: boolean | undefined;
 }
 
 /** The footer row: an action the list draws and the field that owns the list runs. */
@@ -69,7 +74,7 @@ export interface OptionListFooter {
  * `aria-activedescendant` from the field, which keeps focus.
  */
 export const OptionList = forwardRef<HTMLDivElement, OptionListProps>(function OptionList(
-  { id, label, "aria-labelledby": labelledBy, busy, className, style, children, footer },
+  { id, label, "aria-labelledby": labelledBy, busy, className, style, children, footer, inline },
   ref,
 ) {
   return (
@@ -82,7 +87,8 @@ export const OptionList = forwardRef<HTMLDivElement, OptionListProps>(function O
       aria-busy={busy || undefined}
       className={`cy-option-list${className ? ` ${className}` : ""}`}
       style={style}
-      {...{ popover: "manual" }}
+      data-inline={inline ? "" : undefined}
+      {...(inline ? {} : { popover: "manual" })}
     >
       {children}
       {footer && (
