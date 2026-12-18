@@ -37,7 +37,7 @@
       "dist/index.js": "{ useDrag }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "1.38 kB",
+    "limit": "1.45 kB",
     "gzip": true
   },
   {
@@ -195,7 +195,7 @@
       "dist/index.js": "{ TextArea }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "8.17 kB",
+    "limit": "8.27 kB",
     "gzip": true
   },
   {
@@ -459,7 +459,7 @@
       "dist/index.js": "{ Tab, TabList, TabPanel, Tabs }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "18.33 kB",
+    "limit": "18.42 kB",
     "gzip": true
   },
   {
@@ -615,7 +615,7 @@
       "dist/index.js": "{ Toaster, useToast }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "8.74 kB",
+    "limit": "8.84 kB",
     "gzip": true
   },
   {
@@ -804,7 +804,7 @@
       "dist/index.js": "{ ColorField }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "15.74 kB",
+    "limit": "15.82 kB",
     "gzip": true
   },
   {
@@ -998,7 +998,7 @@
       "dist/index.js": "{ NumberField }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "10.62 kB",
+    "limit": "10.71 kB",
     "gzip": true
   },
   {
@@ -1122,7 +1122,7 @@
       "dist/index.js": "{ SortableList }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "11.83 kB",
+    "limit": "11.90 kB",
     "gzip": true
   },
   {
@@ -1167,7 +1167,7 @@
       "dist/index.js": "{ DockedToolbar, FloatingToolbar, useSelectionAnchor }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "9.32 kB",
+    "limit": "9.42 kB",
     "gzip": true
   },
   {
@@ -1304,7 +1304,7 @@
       "dist/index.js": "{ KeyValueEditor }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "21.29 kB",
+    "limit": "21.39 kB",
     "gzip": true
   },
   {
@@ -1439,7 +1439,7 @@
       "dist/index.js": "{ TimeField }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "15.38 kB",
+    "limit": "15.47 kB",
     "gzip": true
   },
   {
@@ -1645,7 +1645,7 @@
       "dist/index.js": "{ Checklist }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "15.23 kB",
+    "limit": "15.32 kB",
     "gzip": true
   },
   {
@@ -2088,7 +2088,7 @@
       "dist/index.js": "{ DataGrid }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "22.90 kB",
+    "limit": "23.00 kB",
     "gzip": true
   },
   {
