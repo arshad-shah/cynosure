@@ -11,7 +11,7 @@ export const ocrScan: IconData = {
         animate: true,
       },
     ],
-    ["path", { d: "M8 9h8m-8 3h8m-8 3h5" }],
+    ["path", { d: "M8 8h8m-8 4h8m-8 4h5" }],
   ],
   motion: "pop",
 };
