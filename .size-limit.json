@@ -998,7 +998,7 @@
       "dist/index.js": "{ NumberField }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "10.71 kB",
+    "limit": "14.13 kB",
     "gzip": true
   },
   {
@@ -1010,10 +1010,12 @@
       "dist/styles/field.css",
       "dist/styles/loading-dots.css",
       "dist/styles/number-field.css",
+      "dist/styles/option-list.css",
+      "dist/styles/select.css",
       "dist/styles/text-field.css",
       "dist/styles/tooltip.css"
     ],
-    "limit": "6.11 kB",
+    "limit": "8.23 kB",
     "gzip": true
   },
   {

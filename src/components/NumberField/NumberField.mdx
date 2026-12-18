@@ -41,6 +41,17 @@ import { NumberField } from "@arshad-shah/cynosure";
 
 <Canvas of={Stories.UnitStepperIconsAndFocusableSteppers} />
 
+## CSS lengths: units and keywords
+
+```tsx
+<NumberField label="Width" name="width" defaultValue={12} units={["px", "rem", "%"]} keywords={["auto"]} />
+```
+
+- **`units`:** the unit becomes a compact list after the number. Typing a unit after the number ("1.5rem", in any case) switches to it, longest unit first, so "rem" is never read as "em". The value stays a plain number; `onUnitChange` reports the unit, and `unit` controls it.
+- **`keywords`:** words allowed instead of a number ("auto", "none", "fit-content"). A keyword is shown and read as itself (no `aria-valuenow`). The number stays underneath, so an arrow key or a stepper goes back to it, and typing a number leaves the keyword. `onKeywordChange` reports it (`null` on the way back).
+- **Forms:** with `units` or `keywords`, the field submits the CSS value: "12px", "2rem" or "auto". A form reset brings back the default value, unit and keyword.
+- Text with an unknown unit ("3vmax" when it is not listed) is unreadable, and the last good value comes back.
+
 ## Formats and locales
 
 Numbers are read and written with `Intl.NumberFormat` for `locale` (default: the browser's) and `formatOptions`: currencies, percents, units, fixed digits. People can type group separators, the local decimal mark, a typographic minus and digits of any script (full-width `４２` from a Japanese keyboard); text with any other character (`1e5`) is unreadable. Percents are typed as people say them: 20 means 20%, stored as 0.2.
