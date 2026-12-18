@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type CSSProperties, useRef, useState } from "react";
-import { expect, fn, waitFor } from "storybook/test";
+import { expect, fn, spyOn, waitFor } from "storybook/test";
 import { bold } from "../../icons/bold.js";
 import { italic } from "../../icons/italic.js";
 import { trash } from "../../icons/trash.js";
@@ -108,6 +108,26 @@ export const FollowsItsBox: Story = {
     field.style.marginInlineStart = "120px";
     // The box moved without a scroll or resize; the bar goes with it.
     await waitFor(() => expect(Math.abs(box(bar()).left - box(field).left)).toBeLessThan(2));
+  },
+};
+
+export const FollowsABoxAtAFractionalPosition: Story = {
+  // Sub-pixel edges round differently per engine; a move must still be seen.
+  render: () => <Field top={160.37} />,
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(shown()).toBe(true));
+    const field = canvasElement.querySelector(".box") as HTMLElement;
+    field.style.marginInlineStart = "0.43px";
+    field.style.inlineSize = "240.29px";
+    await waitFor(() => expect(Math.abs(box(bar()).left - box(field).left)).toBeLessThan(1));
+    // Settled, nothing moves: the box is not measured again (no polling at sub-pixel edges).
+    await new Promise((done) => setTimeout(done, 250));
+    const measure = spyOn(field, "getBoundingClientRect");
+    await new Promise((done) => setTimeout(done, 400));
+    await expect(measure).not.toHaveBeenCalled();
+    measure.mockRestore();
+    field.style.marginInlineStart = "120.43px";
+    await waitFor(() => expect(Math.abs(box(bar()).left - box(field).left)).toBeLessThan(1));
   },
 };
 
