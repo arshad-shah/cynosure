@@ -4,8 +4,8 @@ export const kaaba: IconData = {
   name: "kaaba",
   category: "faith",
   body: [
-    ["path", { d: "m3.5 8.5 4.5-3h12.5V17L16 20.5H3.5zm0 0H16v12m0-12 4.5-3M11 18v-3.5h2.5V18" }],
-    ["path", { d: "M3.5 11.5H16l4.5-3", animate: true }],
+    ["path", { d: "M3.5 10h11v10.5h-11zm0 0 6-4.5h11l-6 4.5m6-4.5V16l-6 4.5m-7 0V17h3v3.5" }],
+    ["path", { d: "M3.5 13.5h11l6-4.5", animate: true }],
   ],
   motion: "draw",
 };
