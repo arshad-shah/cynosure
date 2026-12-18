@@ -1224,13 +1224,8 @@
   },
   {
     "name": "ColorSwatches CSS",
-    "path": [
-      "dist/styles/base.css",
-      "dist/styles/icon.css",
-      "dist/styles/color-field.css",
-      "dist/styles/color-swatches.css"
-    ],
-    "limit": "3.05 kB",
+    "path": ["dist/styles/base.css", "dist/styles/icon.css", "dist/styles/color-swatches.css"],
+    "limit": "2.13 kB",
     "gzip": true
   },
   {
@@ -2252,12 +2247,11 @@
       "dist/styles/icon.css",
       "dist/styles/badge.css",
       "dist/styles/button.css",
-      "dist/styles/color-field.css",
       "dist/styles/color-sample.css",
       "dist/styles/loading-dots.css",
       "dist/styles/tooltip.css"
     ],
-    "limit": "6.53 kB",
+    "limit": "5.52 kB",
     "gzip": true
   },
   {
@@ -2310,7 +2304,7 @@
       "dist/styles/notice.css",
       "dist/styles/tooltip.css"
     ],
-    "limit": "5.51 kB",
+    "limit": "5.52 kB",
     "gzip": true
   },
   {
