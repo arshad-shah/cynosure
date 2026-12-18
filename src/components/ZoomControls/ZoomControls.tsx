@@ -1,4 +1,5 @@
-import type { CSSProperties } from "react";
+import { type CSSProperties, type MouseEvent, useRef } from "react";
+import { useClientLayoutEffect } from "../../foundations/client-layout-effect.js";
 import { MAX_PERCENT, MIN_PERCENT, ZOOM_STEPS, type ZoomSetting, zoomStep } from "../../foundations/zoom.js";
 import { zoomActualSize } from "../../icons/zoom-actual-size.js";
 import { zoomFitPage } from "../../icons/zoom-fit-page.js";
@@ -107,8 +108,21 @@ export function ZoomControls({
     ...fits.map((fit) => ({ value: fit, label: fit === "fit-width" ? text.fitWidth : text.fitPage })),
     ...presets.filter((p) => p >= min && p <= max).map((p) => ({ value: `${p}`, label: `${p}%` })),
   ].map((item) => ({ ...item, kind: "radio" as const, checked: item.value === choice, keepOpen: false }));
-  const step = (direction: 1 | -1) =>
+  const outRef = useRef<HTMLButtonElement>(null);
+  const inRef = useRef<HTMLButtonElement>(null);
+  const pressed = useRef<HTMLButtonElement | null>(null);
+  // The pressed button had focus and is now disabled at a limit: focus goes to the other one, not to the page.
+  useClientLayoutEffect(() => {
+    const from = pressed.current;
+    pressed.current = null;
+    if (!from?.disabled) return;
+    (from === inRef.current ? outRef : inRef).current?.focus();
+  });
+  const step = (direction: 1 | -1) => (event: MouseEvent<HTMLButtonElement>) => {
+    const button = event.currentTarget;
+    if ((button.getRootNode() as Document | ShadowRoot).activeElement === button) pressed.current = button;
     onZoomChange({ kind: "percent", value: zoomStep(shown, direction, min, max, steps) });
+  };
   return (
     <Toolbar
       label={text.group}
@@ -121,7 +135,8 @@ export function ZoomControls({
         variant="ghost"
         size={size}
         disabled={shown <= min}
-        onClick={() => step(-1)}
+        ref={outRef}
+        onClick={step(-1)}
       />
       <Menu
         label={text.group}
@@ -151,7 +166,8 @@ export function ZoomControls({
         variant="ghost"
         size={size}
         disabled={shown >= max}
-        onClick={() => step(1)}
+        ref={inRef}
+        onClick={step(1)}
       />
       {buttons?.map((button) =>
         button === "fit" ? (

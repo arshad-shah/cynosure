@@ -1,6 +1,6 @@
 # TextArea
 
-Multi-line input that grows with its content from `rows` up to `maxRows`, then scrolls. Optional live counter.
+Multi-line input that grows with its content from `rows` up to `maxRows`, then scrolls. Optional counter, announced near `maxLength`.
 
 ```tsx
 <TextArea label="Notes" name="notes" rows={3} maxRows={10} maxLength={500} showCount />;
@@ -14,7 +14,7 @@ Multi-line input that grows with its content from `rows` up to `maxRows`, then s
 | `aria-labelledby` / `aria-describedby`       | –                | Named by other elements instead of the label (pair with `labelHidden`); your describing ids come before the field's own and the counter |
 | `value` / `defaultValue` / `onChange(value)` | –                | Controlled or uncontrolled                                                                                                              |
 | `rows` / `maxRows`                           | `3` / `12`       | Minimum rows and auto-grow cap                                                                                                          |
-| `maxLength` / `showCount`                    | – / `false`      | Counter is `aria-live="polite"` and linked via `aria-describedby`                                                                       |
+| `maxLength` / `showCount`                    | – / `false`      | Counter linked via `aria-describedby`; announced politely only near `maxLength` (the last tenth, at least 5 characters)                 |
 | `labels.count(n, max)`                       | `"n / max"`      | Override the counter text (`"n characters"` without `maxLength`)                                                                        |
 | `size` / `variant`                           | `md` / `outline` | `sm` · `md` · `lg`; `outline` · `soft`                                                                                                  |
 | `resizable`                                  | `true`           | Shows the corner grip for setting a height (see below)                                                                                  |

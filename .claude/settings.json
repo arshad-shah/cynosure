@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(pnpm check)",
+      "Bash(pnpm lint)",
+      "Bash(pnpm format)",
+      "Bash(pnpm typecheck)",
+      "Bash(pnpm test)",
+      "Bash(pnpm test:stories)",
+      "Bash(pnpm test:react18)",
+      "Bash(pnpm test:visual)",
+      "Bash(pnpm coverage)",
+      "Bash(pnpm css)",
+      "Bash(pnpm build)",
+      "Bash(pnpm build-storybook)",
+      "Bash(pnpm build:site)",
+      "Bash(pnpm size)",
+      "Bash(pnpm verify)",
+      "Bash(pnpm storybook)",
+      "Bash(pnpm cy progress)",
+      "Bash(pnpm cy check)",
+      "Bash(pnpm icons:optimize --check)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh run view:*)",
+      "Bash(gh run list:*)",
+      "Bash(pnpm --filter @arshad-shah/cynosure-site dev)",
+      "Bash(pnpm --filter @arshad-shah/cynosure-site build)",
+      "Bash(pnpm --filter @arshad-shah/cynosure-site check)",
+      "Bash(pnpm --filter @arshad-shah/cynosure-site links)",
+      "Bash(pnpm --filter @arshad-shah/cynosure-site preview)",
+      "Bash(pnpm --filter @arshad-shah/cynosure-site sweep)",
+      "Bash(git status)",
+      "Bash(git diff)",
+      "Bash(git log --oneline)"
+    ],
+    "deny": [
+      "Bash(git stash:*)",
+      "Bash(rm -rf:*)",
+      "Bash(npm publish:*)",
+      "Bash(git push --force:*)"
+    ]
+  },
+  "enabledMcpjsonServers": [
+    "storybook"
+  ],
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && node --import tsx tools/cli/index.ts progress 2>/dev/null || true",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/format.mjs\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

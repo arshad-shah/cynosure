@@ -181,7 +181,8 @@ export function DocumentViewport({
     setScrollLeft(el.scrollLeft);
   });
 
-  // In view: which pages, and how much of each.
+  // In view: which pages, and how much of each. scrollLeft is from the left edge because the scroller is always
+  // `direction: ltr` (its stylesheet), right-to-left pages included; the RightToLeft stories hold it to that.
   const { top, height } = win.view;
   const view = { left: scrollLeft, right: scrollLeft + win.view.width, top, bottom: top + height };
   const placed = win.indices.map((i) => {

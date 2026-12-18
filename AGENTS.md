@@ -22,7 +22,19 @@ Node 24 (`.nvmrc`), pnpm via `packageManager` (installs refuse versions younger 
 | `pnpm cy new token <component.token> --doc "…"`                                    | Add a component token                                                              |
 | `pnpm cy progress`                                                                 | Print the current task and next step                                               |
 
-While `pnpm storybook` runs, it is also an MCP server at http://localhost:6006/mcp (registered in `.mcp.json`): look components, props and stories up there, and run story tests with its `test-run` tool. See `docs/coding-agents.md`.
+## Agent setup (Claude Code)
+
+Shared in `.claude/`, so every machine and agent works the same way:
+
+- **Hooks** (`.claude/settings.json`):
+  - At session start, `cy progress` prints the current task and next step.
+  - After every Edit or Write, Biome formats the file (`.claude/hooks/format.mjs`).
+- **Permissions:** the gates (`pnpm check`, `lint`, `test`…) and read-only git and `gh` commands run without prompting. `git stash`, `rm -rf`, `npm publish` and force-push are denied.
+- **Skills** (`.claude/skills/`):
+  - `cynosure-component`: adding components, icons, tokens and props.
+  - `cynosure-bugfix`: failing test first, shared helper, changeset.
+  - `cynosure-ship`: branch, commit, push, pull request.
+- **Storybook MCP:** with `pnpm storybook` running, agents query components, props and stories, and run story tests, through the `storybook` MCP server at http://localhost:6006/mcp (registered in `.mcp.json`; its `test-run` tool runs story tests; `docs/coding-agents.md`).
 
 ## Non-negotiable rules
 

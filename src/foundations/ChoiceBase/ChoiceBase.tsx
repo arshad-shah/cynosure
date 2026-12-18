@@ -7,6 +7,11 @@ export interface ChoiceBaseProps extends Omit<InputHTMLAttributes<HTMLInputEleme
   type: "checkbox" | "radio";
   /** Checkbox only: the mixed state (aria-checked="mixed"). */
   indeterminate?: boolean;
+  /**
+   * The control cannot be changed (a click, a press on its label and Space do nothing) but stays focusable, is
+   * announced as read-only (`aria-readonly`) and is still submitted. Native checkboxes and radios ignore `readonly`.
+   */
+  readOnly?: boolean | undefined;
 }
 
 /**
@@ -14,7 +19,7 @@ export interface ChoiceBaseProps extends Omit<InputHTMLAttributes<HTMLInputEleme
  * form-associated (FormData, reset, required) for free.
  */
 export const ChoiceBase = forwardRef<HTMLInputElement, ChoiceBaseProps>(function ChoiceBase(
-  { indeterminate = false, className, onChange, ...rest },
+  { indeterminate = false, readOnly = false, className, onChange, onClick, ...rest },
   forwarded,
 ) {
   const inner = useRef<HTMLInputElement | null>(null);
@@ -27,8 +32,15 @@ export const ChoiceBase = forwardRef<HTMLInputElement, ChoiceBaseProps>(function
       ref={ref}
       className={`cy-choice-base${className ? ` ${className}` : ""}`}
       {...rest}
+      aria-readonly={readOnly || undefined}
+      onClick={(event) => {
+        // The click is what toggles the box (Space and a press on the label arrive as clicks): cancelled, it stays.
+        if (readOnly) event.preventDefault();
+        onClick?.(event);
+      }}
       onChange={(event: ChangeEvent<HTMLInputElement>) => {
-        onChange?.(event);
+        // React reports a checkbox's change from its click, even a cancelled one.
+        if (!readOnly) onChange?.(event);
         // A click clears the browser's mixed state; while the prop still says mixed, put it back.
         event.currentTarget.indeterminate = indeterminate;
       }}

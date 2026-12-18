@@ -9,8 +9,19 @@ export function deepActiveElement(doc: Document | null = typeof document === "un
 }
 
 /** Controls that can take focus. Not all are Tab stops (a roving item, an unchecked radio): see `tabStops`. */
-const FOCUSABLE =
-  'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]):not([aria-hidden="true"]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE = [
+  "button:not([disabled])",
+  "[href]",
+  'input:not([disabled]):not([type="hidden"]):not([aria-hidden="true"])',
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  '[contenteditable]:not([contenteditable="false"])',
+  "iframe",
+  "details > summary:first-of-type",
+  "audio[controls]",
+  "video[controls]",
+  '[tabindex]:not([tabindex="-1"])',
+].join(", ");
 
 /** The elements inside `root` that Tab lands on, in document order: where a Dialog or Popover puts focus, and traps it. */
 export function tabStops(root: ParentNode | null | undefined): HTMLElement[] {
@@ -19,11 +30,15 @@ export function tabStops(root: ParentNode | null | undefined): HTMLElement[] {
 
 /**
  * Whether Tab can land on `el`: a focusable element with no negative `tabIndex` (a roving item that is not the
- * current one), not inert, rendered, and not an unchecked radio of a group with a checked one (Tab enters a radio
- * group on its checked radio).
+ * current one), not disabled (itself or by a disabled fieldset), not inert, rendered, and not an unchecked radio of a
+ * group with a checked one (Tab enters a radio group on its checked radio).
  */
 export function isTabStop(el: HTMLElement) {
-  if (el.tabIndex < 0 || el.closest("[inert]") || !el.getClientRects().length) return false;
+  // An editable region or media with controls is a Tab stop although its `tabIndex` property reads -1 (the spec's
+  // default for elements outside its short list), so only a `tabindex` attribute decides a negative index.
+  const skipped = el.hasAttribute("tabindex") ? el.tabIndex < 0 : !el.matches(FOCUSABLE);
+  if (skipped || el.matches(":disabled") || el.closest("[inert]") || !el.getClientRects().length)
+    return false;
   if (!(el instanceof HTMLInputElement) || el.type !== "radio" || el.checked || !el.name) return true;
   const scope = (el.form ?? el.getRootNode()) as ParentNode;
   return ![...scope.querySelectorAll<HTMLInputElement>('input[type="radio"]')].some(

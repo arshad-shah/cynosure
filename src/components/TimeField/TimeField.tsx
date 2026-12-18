@@ -384,6 +384,13 @@ export function TimeField({
     input.current?.focus();
   };
 
+  // A column's scroll settles on a timer: it reads the columns and the value as they are then, not as they were when
+  // the scroll began (another column may have settled meanwhile).
+  const fresh = useRef({ columns, pick: (t: number) => take(fit(t)) });
+  useClientLayoutEffect(() => {
+    fresh.current = { columns, pick: (t: number) => take(fit(t)) };
+  });
+
   // Each column rolls so that its row sits in the lens: at once when the picker opens, gliding after that (the
   // stylesheet decides, and reduced motion turns it off). Runs after the Popover has shown the panel, and again
   // (`settled`) after a column was scrolled by hand.
@@ -395,7 +402,8 @@ export function TimeField({
     rests.split(",").forEach((rest, i) => {
       const list = lists.current[i];
       const row = list?.children[Number(rest)] as HTMLElement | undefined;
-      if (!list || !row) return;
+      // A column still being scrolled by hand is left alone until it settles.
+      if (!list || !row || byHand.current[i]) return;
       list.scrollTo({
         top: alignedScroll(0, list.clientHeight, row.offsetTop, row.offsetHeight, "center"),
         behavior: instant ? "instant" : "auto",
@@ -409,6 +417,7 @@ export function TimeField({
     timers.current[i] = setTimeout(() => {
       const list = lists.current[i];
       if (!byHand.current[i] || !list) return;
+      byHand.current[i] = false;
       const middle = list.scrollTop + list.clientHeight / 2;
       let near = 0;
       let gap = Number.POSITIVE_INFINITY;
@@ -416,8 +425,8 @@ export function TimeField({
         const d = Math.abs(row.offsetTop + row.offsetHeight / 2 - middle);
         if (d < gap) [near, gap] = [k, d];
       });
-      const row = columns[i]?.rows[near];
-      if (row) choose(row.time);
+      const row = fresh.current.columns[i]?.rows[near];
+      if (row) fresh.current.pick(row.time);
       setSettled((n) => n + 1);
     }, 120);
   };

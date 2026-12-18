@@ -93,6 +93,19 @@ export const PickFromTheCalendar = meta.story({
   },
 });
 
+/** Given a value that is not a real date, the calendar still opens on a day and its keys still work. */
+export const TheCalendarOpensOnANotRealValue = meta.story({
+  args: { value: "2026-02-30" },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Choose a date" }));
+    const dialog = await canvas.findByRole("dialog", { name: "Choose a date" });
+    await waitFor(() => expect(dialog).toBeVisible());
+    await waitFor(() => expect(focusedDate()).toBe("2026-11-10"));
+    await userEvent.keyboard("{ArrowRight}{Enter}");
+    await expect(args.onChange).toHaveBeenLastCalledWith("2026-11-11");
+  },
+});
+
 export const TheCalendarFollowsWhatIsTyped = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.type(canvas.getByRole("textbox", { name: "Due date" }), "2027-3-14");

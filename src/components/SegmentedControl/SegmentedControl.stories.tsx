@@ -1,9 +1,11 @@
+import type { CSSProperties } from "react";
 import { expect, fn, waitFor, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { code, moon, sun, tree } from "../../icons/index.js";
 import { contrast, textContrast } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { CynosureTheme } from "../../theme/index.js";
+import { createTheme } from "../../tokens/index.js";
 import { Button } from "../Button/Button.js";
 import { SegmentedControl } from "./SegmentedControl.js";
 
@@ -70,6 +72,33 @@ export const HomeAndEndJumpToTheEnds = meta.story({
     // Already there: no change is reported.
     await userEvent.keyboard("{Home}");
     await expect(args.onChange).toHaveBeenCalledTimes(2);
+  },
+});
+
+/** Any text is a value: quotes, spaces and brackets in values still label their segment and work with Home and End. */
+export const AnyTextIsAValue = meta.story({
+  args: {
+    defaultValue: 'say "hi"',
+    options: [
+      { value: 'say "hi"', label: "Quoted" },
+      { value: "a b", label: "Spaced" },
+      { value: "a_b", label: "Underscored" },
+      { value: "x]'\\", label: "Brackets" },
+    ],
+  },
+  play: async ({ canvas, args, userEvent }) => {
+    // Every segment is named by its label (the label's `for` finds its radio).
+    await userEvent.click(canvas.getByText("Spaced"));
+    await expect(canvas.getByRole("radio", { name: "Spaced" })).toBeChecked();
+    await userEvent.click(canvas.getByText("Underscored"));
+    await expect(canvas.getByRole("radio", { name: "Underscored" })).toBeChecked();
+    await expect(canvas.getByRole("radio", { name: "Spaced" })).not.toBeChecked();
+    await userEvent.keyboard("{End}");
+    await expect(canvas.getByRole("radio", { name: "Brackets" })).toHaveFocus();
+    await expect(args.onChange).toHaveBeenLastCalledWith("x]'\\");
+    await userEvent.keyboard("{Home}");
+    await expect(canvas.getByRole("radio", { name: "Quoted" })).toHaveFocus();
+    await expect(args.onChange).toHaveBeenLastCalledWith('say "hi"');
   },
 });
 
@@ -182,6 +211,46 @@ export const NameSubmitsTheValueWithItsForm = meta.story({
     await expect(sent()).toEqual(["raw"]);
     form.reset();
     await waitFor(() => expect(sent()).toEqual(["tree"]));
+  },
+});
+
+export const SelectedSegmentCornersFollowTheTrack = meta.story({
+  tags: ["visual"],
+  args: { defaultValue: "raw" },
+  render: (args) => (
+    <div style={{ display: "grid", gap: 12, justifyItems: "start" }}>
+      {(["xs", "sm", "md", "lg"] as const).map((size) => (
+        <SegmentedControl
+          key={size}
+          {...args}
+          name={`view-${size}`}
+          label={`View ${size}`}
+          size={size}
+          defaultValue={size === "md" ? "tree" : "raw"}
+        />
+      ))}
+      <div style={{ "--cy-segmented-control-radius": "16px" } as CSSProperties}>
+        <SegmentedControl {...args} name="view-custom" label="View custom" />
+      </div>
+      <CynosureTheme theme={createTheme({ radius: 2 })}>
+        <SegmentedControl {...args} name="view-round" label="View round" />
+      </CynosureTheme>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    // The selected pill sits inside the track's padding, so its corners must be the track's minus that padding: the
+    // two curves stay parallel at the first and the last segment, at every size, theme roundness and radius override.
+    const px = (value: string) => Number.parseFloat(value);
+    for (const group of canvasElement.querySelectorAll<HTMLElement>(".cy-segmented-control")) {
+      const track = getComputedStyle(group);
+      const segments = group.querySelectorAll<HTMLElement>(".cy-segmented-control-segment");
+      const expected = Math.max(0, px(track.borderTopLeftRadius) - px(track.paddingTop));
+      for (const segment of [segments[0], segments[segments.length - 1]] as HTMLElement[]) {
+        const style = getComputedStyle(segment);
+        await expect(px(style.borderTopLeftRadius)).toBeCloseTo(expected, 1);
+        await expect(px(style.borderBottomRightRadius)).toBeCloseTo(expected, 1);
+      }
+    }
   },
 });
 

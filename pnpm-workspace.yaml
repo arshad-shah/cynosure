@@ -12,4 +12,3 @@ minimumReleaseAgeExclude:
   - "@storybook/*"
 onlyBuiltDependencies:
   - esbuild
-  - simple-git-hooks

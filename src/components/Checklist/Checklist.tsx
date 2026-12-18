@@ -193,6 +193,7 @@ export const Checklist = forwardRef<HTMLDivElement, ChecklistProps>(function Che
           label={renaming ? <span className="cy-visually-hidden">{item.label}</span> : item.label}
           checked={item.done}
           disabled={disabled}
+          readOnly={readOnly}
           size={size}
           className="cy-checklist-check"
           onChange={(done) => {

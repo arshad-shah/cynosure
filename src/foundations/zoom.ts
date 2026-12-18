@@ -66,7 +66,9 @@ export function zoomScale(
 
 /**
  * The scroll position that keeps the point under `anchor` (viewport pixels from the top left) in place when the content
- * grows by `factor`.
+ * grows by `factor`. Positions are left to right (`scrollLeft` from 0 at the left edge): a right-to-left scroller runs
+ * from 0 down to negative values, so a caller keeps its scroller `direction: ltr` (DocumentViewport does; its pages
+ * set their own) or converts first.
  */
 export const anchoredScroll = (
   scroll: { left: number; top: number },

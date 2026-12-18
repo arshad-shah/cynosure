@@ -17,6 +17,7 @@ import { acceptsFile } from "../../foundations/accept-file.js";
 import { useDrag } from "../../foundations/drag.js";
 import { Icon } from "../../foundations/Icon/Icon.js";
 import { isComposing } from "../../foundations/keys.js";
+import { LiveRegion } from "../../foundations/LiveRegion/LiveRegion.js";
 import { useActiveOption } from "../../foundations/listbox.js";
 import { mergeRefs } from "../../foundations/refs.js";
 import { TextAreaBase } from "../../foundations/TextAreaBase/TextAreaBase.js";
@@ -130,6 +131,9 @@ export interface TextAreaProps extends NativeArea, FieldLayoutProps {
   /** Layout only. */
   style?: CSSProperties;
 }
+
+/** How close to `maxLength` (in characters) the counter starts being announced: a tenth of it, at least five. */
+const nearLimit = (max: number) => Math.max(5, Math.ceil(max / 10));
 
 const DEFAULT_LABELS: TextAreaLabels = {
   count: (n, max) => (max ? `${n} / ${max}` : `${n} characters`),
@@ -483,9 +487,17 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
               )}
             </div>
             {showCount && (
-              <span id={countId} className="cy-text-area-count" aria-live="polite">
-                {text.count(count, maxLength)}
-              </span>
+              <>
+                {/* Read with the field (it describes it); announced only near the limit, not on every key. */}
+                <span id={countId} className="cy-text-area-count">
+                  {text.count(count, maxLength)}
+                </span>
+                <LiveRegion>
+                  {maxLength !== undefined && maxLength - count <= nearLimit(maxLength)
+                    ? text.count(count, maxLength)
+                    : ""}
+                </LiveRegion>
+              </>
             )}
             {/* Named by the field's label, as Combobox's and TagInput's lists are. */}
             {mentions && (
