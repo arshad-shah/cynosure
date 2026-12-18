@@ -7,7 +7,7 @@ export {
   moveBy,
   resizeBy,
   resizeByKey,
-} from "./frame-math.js";
+} from "../../foundations/frame.js";
 export {
   SelectionFrame,
   type SelectionFrameLabels,
