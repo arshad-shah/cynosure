@@ -70,7 +70,7 @@ Where Verql positions things today, and who owns each:
 30. **Toast:** the swipe is hand-written pointer code instead of `useDrag` (rule 7; `Toast.tsx:363`); the exit wait reads only the first duration and no delay (`Toast.tsx:336`).
 31. **AppShell:** the drawer reopens after the shell widens and narrows again (`AppShell.tsx:119`).
 32. **React 18 SSR:** raw `useLayoutEffect` in CynosureTheme, Tree, Tabs, Tooltip, Combobox, TagInput and `use-anchored-position`; use `useClientLayoutEffect`.
-33. **DocumentViewport:** fit-width may flip as the scrollbar comes and goes; add `scrollbar-gutter: stable` (plausible, `DocumentViewport.tsx:148`). **Open:** headless Chromium hides scrollbars, so it could not be shown here; check in a headed browser. Also `sizesAt(scale)` builds a new array every render, which busts `useVirtualWindow`'s memo.
+33. **DocumentViewport:** fit-width may flip as the scrollbar comes and goes; add `scrollbar-gutter: stable` (plausible, `DocumentViewport.tsx:148`). **Done 2026-12-18:** confirmed in headed Chrome on Windows and fixed; the `scrollbars` test project covers it. Also `sizesAt(scale)` builds a new array every render, which busts `useVirtualWindow`'s memo.
 34. **Slider:** a controlled `value` outside `min`/`max` is not clamped, so the thumb and `aria-valuenow` go out of range.
 35. **TimeField:** arrow-key minute steps do not snap to the `step` grid.
 36. **TextArea:** auto-height is not recomputed when the width changes (no ResizeObserver).

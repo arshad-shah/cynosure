@@ -2,6 +2,14 @@
 
 ## Status
 
+**Now (2026-12-18, DocumentViewport scrollbar flip, branch `fix/document-viewport-scrollbar-flip`): Plan 10 item 33, the last of #166.**
+
+- **Confirmed** in headed Chrome 159 on Windows: under fit-width, a page that fits the height only beside a classic scrollbar changed size every frame. Fixed with `scrollbar-gutter: stable`; the page sizes are memoised, so `useVirtualWindow` keeps its offsets between renders.
+- **New `scrollbars` test project:** Chromium with scrollbars shown, for stories tagged `scrollbars` (`docs/testing.md`). No headed browser is needed to reproduce this.
+- **Pixels:** the room is kept on Linux Chromium too, so the DocumentViewport baselines need the `visual-baselines` workflow.
+- **Verification (Windows, installed Chrome):** the new story failed first; DocumentViewport and ZoomControls stories, unit and Preact tests, typecheck, lint and check pass. Firefox and WebKit: CI.
+- **Next:** Arshad sees the before and after, then merge and close #166.
+
 **Now (2026-12-18, later): audit, engineering framework and Notion tracker (branch `claude/project-thread-a0hk88`).** Arshad asked for a full audit, his engineering system imported, a Notion database for coverage, findings logged on GitHub and fixed with tests, and every new component, UI change or icon shown to him before merge.
 
 - **Framework:** the Ardkin framework is imported, pinned, into `.claude/engineering-framework/` (`import-manifest.json` holds the `agent-skills` commit) with the `engineering-*` skills; `CYNOSURE.md` is this repo's adapter (checks, approval gates, state of record). Re-import; never edit the framework files.

@@ -30,7 +30,7 @@ const emulateMedia: BrowserCommand<[media: EmulatedMedia]> = async ({ page }, me
 
 /**
  * Storybook's test panel (addon-vitest) starts Vitest with VITEST_STORYBOOK=true and renames every project that uses
- * its plugin to `storybook:<configDir>`, so the three story projects below would collide ("Project name … is not
+ * its plugin to `storybook:<configDir>`, so the story projects below would collide ("Project name … is not
  * unique"). Under the panel there is one story project instead: Chromium, every story but the touch ones (those are
  * hidden from Storybook's sidebar anyway). The CLI and CI keep the split projects.
  */
@@ -140,6 +140,25 @@ export default defineConfig({
                   enabled: true,
                   headless: true,
                   provider: playwright({ contextOptions: { hasTouch: true, isMobile: true } }),
+                  instances: [{ browser: "chromium" as const }],
+                  commands: { emulateMedia },
+                },
+              },
+            },
+            /*
+             * Playwright hides scrollbars in headless Chromium, so layout that shifts when a classic scrollbar takes
+             * its space (Windows, macOS with "Show scroll bars: Always") cannot fail there. Stories tagged "scrollbars"
+             * run again here with them shown.
+             */
+            {
+              plugins: [storybookTest({ configDir: ".storybook", tags: { include: ["scrollbars"] } })],
+              test: {
+                name: "scrollbars",
+                setupFiles: [".storybook/vitest.setup.ts"],
+                browser: {
+                  enabled: true,
+                  headless: true,
+                  provider: playwright({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } }),
                   instances: [{ browser: "chromium" as const }],
                   commands: { emulateMedia },
                 },
