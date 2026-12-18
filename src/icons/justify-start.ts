@@ -5,7 +5,8 @@ export const justifyStart: IconData = {
   category: "layout",
   body: [
     ["path", { d: "M4 4v16" }],
-    ["rect", { x: 7, y: 8, width: 3.5, height: 8, rx: 1 }],
-    ["rect", { x: 12.5, y: 8, width: 3.5, height: 8, rx: 1 }],
+    ["rect", { x: 7, y: 8, width: 3.5, height: 8, rx: 1, animate: true }],
+    ["rect", { x: 12.5, y: 8, width: 3.5, height: 8, rx: 1, animate: true }],
   ],
+  motion: "slide",
 };
