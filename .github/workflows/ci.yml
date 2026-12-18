@@ -92,6 +92,19 @@ jobs:
           path: "**/__screenshots__/**"
           if-no-files-found: ignore
 
+  # The built package in a real MV3 content script (tests/extension): a shadow root on a page with a strict CSP and
+  # hostile CSS. Chromium only: Chrome and Edge removed the side-loading flags, and Firefox has its manual checklist.
+  extension:
+    name: MV3 extension (Chromium)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+        with:
+          browsers: chromium
+      - run: pnpm build
+      - run: pnpm test:extension
+
   # The documentation site (site/), built once the way docs.arshadshah.com builds it: under /cynosure/, with Storybook
   # in site/dist/storybook. Its types need the library, which the build makes first.
   site:
@@ -115,7 +128,7 @@ jobs:
   # when jobs are added or renamed (a renamed job would otherwise make protection pass silently, or wait forever).
   gate:
     name: CI gate
-    needs: [checks, coverage, stories, visual, site]
+    needs: [checks, coverage, stories, visual, extension, site]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     steps:

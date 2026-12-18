@@ -656,8 +656,9 @@ None. Publishing waits for Arshad to merge to `main` and add the npm credential;
 - **Firefox and WebKit:** cannot be downloaded in the cloud container (`cdn.playwright.dev` is blocked); CI on `next` runs them. Runs 436 and 437 passed on all three engines; later runs were superseded by newer pushes before finishing. Check the run after the latest push (Next step 1).
 - **Published Storybook (GitHub Pages, before the move):** every story and docs page of a production build was loaded under `/cynosure/` in Chromium with no load or render errors; the stale-deploy reload was tested by swapping builds under an open tab.
 - **CI on `next`:** conventions, lint, types, unit, React 18, stories on all three engines plus touch, coverage, visual regression, build, publint, attw and size.
+- **MV3 content script (2026-12-18, #214):** in Chromium, `tests/extension` (15 checks, CI job `extension`): the built package in a content-script shadow root under a strict page CSP and hostile CSS. The constructed sheet adopts with no CSP violation; Popover, Tooltip, Select, Combobox, Menu, Dialog (`:modal`, above a z-index 2147483647 layer in a transformed body), Sheet and Toast open and close; focus returns and the modal holds Tab; `useHotkey` and CommandPalette's Ctrl+K are heard from the page and from inside the shadow root; the page still gets its own keys; Slider follows real touch and pen drags. No bug found. One headless quirk: after Tab leaves a modal for the browser's UI and comes back, the next Escape is sometimes ignored (CDP-driven runs only), so the Escape check opens fresh.
 - **Not verified:**
-  - real extension contexts (Prism and Aperture shadow roots under MV3 CSP)
+  - Firefox and Edge content scripts: the manual checklist in `tests/extension/AGENTS.md`
   - Safari and Edge outside the Playwright engines
 
 ## How to resume
