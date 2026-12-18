@@ -1,0 +1,9 @@
+{
+  "name": "cynosure-preact10-smoke",
+  "private": true,
+  "type": "module",
+  "description": "Runs Cynosure source on Preact 10 through preact/compat (Aperture CSS and Prism ship Preact 10). Installed separately: pnpm --dir tests/preact10 install.",
+  "dependencies": {
+    "preact": "10.29.8"
+  }
+}
