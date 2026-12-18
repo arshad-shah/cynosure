@@ -16,5 +16,7 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["src", "tests", "tools", ".storybook", "*.ts"]
+  "include": ["src", "tests", "tools", ".storybook", "*.ts"],
+  // Imports the built package (dist/), which does not exist yet where typecheck runs before the build.
+  "exclude": ["tests/extension/content.tsx"]
 }

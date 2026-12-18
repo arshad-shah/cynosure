@@ -1,0 +1,166 @@
+/*
+ * floating-panel: a fixed window at (--_x, --_y), sized --_w by --_h (viewport pixels, physical, so a right-to-left
+ * page moves it the same way), in the top layer unless `layer="page"`. A title bar to drag, a scrolling body, and
+ * resize strips that sit mostly outside the border so they never cover the bar's buttons; each is at least the hit
+ * size (44px on coarse pointers). Docked, it fills a side or the bottom, square, and only its inner edge resizes.
+ */
+.cy-floating-panel.cy-floating-panel {
+  --_hit: var(--cy-hit-min, 24px);
+  --_in: var(--cy-space-1);
+  box-sizing: border-box !important;
+  position: fixed;
+  inset: auto;
+  left: var(--_x);
+  top: var(--_y);
+  inline-size: var(--_w);
+  block-size: var(--_h);
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  border: var(--cy-border-width) solid var(--cy-color-line);
+  border-radius: var(--cy-floating-panel-radius, var(--cy-radius-lg));
+  background: var(--cy-floating-panel-background, var(--cy-color-surface-raised));
+  color: var(--cy-color-ink);
+  box-shadow: var(--cy-floating-panel-shadow, var(--cy-shadow-lg));
+  font-family: var(--cy-font-sans);
+  font-size: var(--cy-font-size-md);
+  line-height: var(--cy-font-line-height);
+  letter-spacing: normal;
+  text-transform: none;
+  overflow: visible;
+  &[data-layer="page"] {
+    z-index: var(--cy-floating-panel-z-index, var(--cy-z-dropdown));
+  }
+  &[popover]:not(:popover-open) {
+    display: none;
+  }
+  &[data-dock] {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  &[data-dock="left"] {
+    border-block-width: 0;
+    border-left-width: 0;
+  }
+  &[data-dock="right"] {
+    border-block-width: 0;
+    border-right-width: 0;
+  }
+  &[data-dock="bottom"] {
+    border-bottom-width: 0;
+    border-left-width: 0;
+    border-right-width: 0;
+  }
+  /* The edge a drag will dock to, marked along the panel's own side that will meet it. */
+  &[data-snap] {
+    --_snap: var(--cy-floating-panel-snap-color, var(--cy-color-accent));
+    outline: calc(2 * var(--cy-border-width)) solid var(--_snap);
+    outline-offset: calc(-2 * var(--cy-border-width));
+  }
+}
+@media (pointer: coarse) {
+  .cy-floating-panel.cy-floating-panel {
+    --_hit: var(--cy-hit-coarse, 44px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* A dock or a keyed step slides; a pointer drag follows the pointer exactly. */
+  .cy-floating-panel.cy-floating-panel:not([data-moving]) {
+    transition-property: left, top, inline-size, block-size;
+    transition-duration: var(--cy-motion-fast);
+    transition-timing-function: var(--cy-motion-ease);
+  }
+}
+.cy-floating-panel-bar.cy-floating-panel-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--cy-space-1);
+  padding: var(--cy-space-1);
+  border-block-end: var(--cy-border-width) solid var(--cy-color-line);
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  font-size: inherit;
+}
+.cy-floating-panel-title.cy-floating-panel-title {
+  flex: 1;
+  min-inline-size: 0;
+  margin: 0;
+  overflow: hidden;
+  color: inherit;
+  font-size: var(--cy-font-size-md);
+  font-weight: var(--cy-font-weight-medium);
+  line-height: var(--cy-font-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cy-floating-panel-actions.cy-floating-panel-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--cy-space-1);
+  cursor: auto;
+  font-size: inherit;
+}
+.cy-floating-panel-body.cy-floating-panel-body {
+  flex: 1;
+  min-block-size: 0;
+  padding: var(--cy-space-3);
+  overflow: auto;
+  font-size: inherit;
+}
+/* Resize strips: --_hit thick, all but --_in of it outside the border. Corners are --_hit squares. */
+.cy-floating-panel-edge.cy-floating-panel-edge {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  touch-action: none;
+  font-size: inherit;
+  --_out: calc(var(--_in) - var(--_hit));
+  &:is([data-edge="n"], [data-edge="s"]) {
+    left: calc(var(--_hit) + var(--_out));
+    right: calc(var(--_hit) + var(--_out));
+    block-size: var(--_hit);
+    cursor: ns-resize;
+  }
+  &:is([data-edge="e"], [data-edge="w"]) {
+    top: calc(var(--_hit) + var(--_out));
+    bottom: calc(var(--_hit) + var(--_out));
+    inline-size: var(--_hit);
+    cursor: ew-resize;
+  }
+  &:is([data-edge="nw"], [data-edge="ne"], [data-edge="se"], [data-edge="sw"]) {
+    inline-size: var(--_hit);
+    block-size: var(--_hit);
+  }
+  &:is([data-edge="nw"], [data-edge="se"]) {
+    cursor: nwse-resize;
+  }
+  &:is([data-edge="ne"], [data-edge="sw"]) {
+    cursor: nesw-resize;
+  }
+  &:is([data-edge="n"], [data-edge="nw"], [data-edge="ne"]) {
+    top: var(--_out);
+  }
+  &:is([data-edge="s"], [data-edge="sw"], [data-edge="se"]) {
+    bottom: var(--_out);
+  }
+  &:is([data-edge="w"], [data-edge="nw"], [data-edge="sw"]) {
+    left: var(--_out);
+  }
+  &:is([data-edge="e"], [data-edge="ne"], [data-edge="se"]) {
+    right: var(--_out);
+  }
+}
+/* The keyboard's resize button, in the bottom end corner over the body. */
+.cy-floating-panel-resize.cy-floating-panel-resize {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  margin: 0;
+}

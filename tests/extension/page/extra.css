@@ -1,0 +1,23 @@
+/* On top of src/test/hostile.ts (Tailwind preflight and aggressive globals), the page-level traps a content script
+   meets: a 10px root font, a transformed body (a containing block for fixed elements), a page layer on the highest
+   z-index, and !important globals that reach the shadow host. */
+html {
+  font-size: 10px !important;
+}
+body {
+  transform: translateZ(0) scale(1);
+  overflow: hidden;
+  filter: saturate(1);
+  min-height: 100vh;
+}
+* {
+  font-family: serif !important;
+  cursor: crosshair !important;
+}
+.page-layer {
+  position: fixed;
+  inset: auto 0 0 0;
+  height: 40vh;
+  z-index: 2147483647;
+  background: rgba(0, 0, 0, 0.05);
+}
