@@ -1,11 +1,11 @@
 import { type CSSProperties, forwardRef, type ReactNode } from "react";
 import type { RootAttributes } from "../../foundations/attributes.js";
+import { readColor } from "../../foundations/read-color.js";
 import { check } from "../../icons/check.js";
 import { xCircle } from "../../icons/x-circle.js";
 import { luminance, type Rgb } from "../../tokens/color.js";
 import type { Size } from "../../tokens/schema.js";
 import { Badge } from "../Badge/Badge.js";
-import { readColor } from "../ColorField/read-color.js";
 
 export interface ColorSampleTokens {
   /** Height of the surface at `size="md"` (`sm` is half of it, `lg` five thirds). */

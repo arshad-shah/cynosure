@@ -1,7 +1,7 @@
 import { renderToString } from "react-dom/server";
 import { afterEach, expect, it, vi } from "vitest";
 import { Calendar } from "../../src/components/Calendar/Calendar";
-import { firstDayOfWeek, weekendDays } from "../../src/components/Calendar/dates";
+import { firstDayOfWeek, weekendDays } from "../../src/foundations/dates";
 
 afterEach(() => vi.restoreAllMocks());
 

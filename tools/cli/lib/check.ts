@@ -255,6 +255,20 @@ function importRules(root: string, file: string, out: Violation[]) {
         line: lineOf(text, m.index ?? 0),
         message: `import "${m[1]}" needs a .js extension (or /index.js)`,
       });
+  // A component reaches another only through its own module (`../Badge/Badge.js`) or folder entry (`index.js`);
+  // code two components share lives in src/foundations.
+  const rel = posixRelative(root, file);
+  if (!rel.startsWith("src/components/")) return;
+  for (const m of text.matchAll(RELATIVE_IMPORT)) {
+    const other = (m[1] ?? "").match(/^\.\.\/([A-Z]\w*)\/([^/]+)$/);
+    if (other && !new RegExp(`^(${other[1]}\\.js|index\\.js)$`).test(other[2] as string))
+      out.push({
+        rule: "component-internals",
+        file: rel,
+        line: lineOf(text, m.index ?? 0),
+        message: `"${m[1]}" is ${other[1]}'s internal file: move what both need to src/foundations`,
+      });
+  }
 }
 
 function structureRules(root: string, out: Violation[]) {
