@@ -203,6 +203,35 @@ export const DragWithThePointer: Story = {
   },
 };
 
+export const DragLeavesTheHostPageAlone: Story = {
+  play: async ({ canvas }) => {
+    // Rule 4: the drag lock goes on the list, never on <body>.
+    const watcher = new MutationObserver(() => {});
+    watcher.observe(document.body, { attributes: true });
+    const handle = canvas.getByRole("button", { name: "Move Inbox" });
+    const box = handle.getBoundingClientRect();
+    const init = {
+      bubbles: true,
+      cancelable: true,
+      pointerId: 6,
+      pointerType: "mouse",
+      isPrimary: true,
+      button: 0,
+    };
+    const at = { clientX: box.left + 4, clientY: box.top + 4 };
+    handle.dispatchEvent(new PointerEvent("pointerdown", { ...init, ...at, buttons: 1 }));
+    handle.dispatchEvent(
+      new PointerEvent("pointermove", { ...init, ...at, clientY: at.clientY + 20, buttons: 1 }),
+    );
+    await waitFor(() => expect(canvas.getByRole("list")).toHaveAttribute("data-detent-dragging"));
+    await expect(document.body).not.toHaveAttribute("data-detent-dragging");
+    handle.dispatchEvent(new PointerEvent("pointerup", { ...init, ...at, buttons: 0 }));
+    await waitFor(() => expect(canvas.getByRole("list")).not.toHaveAttribute("data-detent-dragging"));
+    await expect(watcher.takeRecords()).toEqual([]);
+    watcher.disconnect();
+  },
+};
+
 export const TouchDrag: Story = {
   tags: ["touch", "!dev"],
   play: async ({ canvas, canvasElement }) => {

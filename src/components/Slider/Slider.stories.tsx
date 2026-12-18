@@ -471,6 +471,28 @@ export const TouchDragsWithoutScrolling: Story = {
   },
 };
 
+export const DragLeavesTheHostPageAlone: Story = {
+  play: async ({ canvas, canvasElement }) => {
+    const thumb = canvas.getByRole("slider", { name: "Volume" });
+    const track = trackOf(canvasElement);
+    // Rule 4: nothing is written to <body> during a drag, and the stylesheet's touch-action is never overwritten.
+    const watcher = new MutationObserver(() => {});
+    watcher.observe(document.body, { attributes: true });
+    await expect(track.style.touchAction).toBe("");
+    dragTrack(canvasElement, 0.1, 0.5, "mouse", false);
+    await waitFor(() => expect(thumb).toHaveAttribute("aria-valuenow", "50"));
+    await expect(document.body).not.toHaveAttribute("data-detent-dragging");
+    await expect(canvasElement.querySelector("[data-detent-dragging]")).not.toBeNull();
+    await expect(track.style.touchAction).toBe("");
+    track.dispatchEvent(
+      new PointerEvent("pointerup", { bubbles: true, pointerId: 7, pointerType: "mouse", isPrimary: true }),
+    );
+    await waitFor(() => expect(canvasElement.querySelector("[data-detent-dragging]")).toBeNull());
+    await expect(watcher.takeRecords()).toEqual([]);
+    watcher.disconnect();
+  },
+};
+
 export const IdAndNamedAndDescribedFromOutside: Story = {
   render: (args) => (
     <div>

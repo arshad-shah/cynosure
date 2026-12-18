@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@arshad-shah/detent':
-        specifier: ^0.3.2
-        version: 0.3.2
+        specifier: ^0.4.0
+        version: 0.4.0
     devDependencies:
       '@arethetypeswrong/cli':
         specifier: ^0.18.5
@@ -194,8 +194,8 @@ packages:
     resolution: {integrity: sha512-XVPP0UyQlWHBpkTNXG/w+IM2pgQb+HVVejxZ1AN2K9pvyDs1f2f1QQ5PLN2IvvNfdbEr88Iu7NnlI7clEYUomg==}
     engines: {node: '>=22.12.0'}
 
-  '@arshad-shah/detent@0.3.2':
-    resolution: {integrity: sha512-7eekPopsWh9qm4I+yUCSZpjdByOYRSJmY/8pwsUS4M1mx5FlOq3VmR+NuDTRYOhyonQxgtpBEAJqIM17u/Gh/Q==}
+  '@arshad-shah/detent@0.4.0':
+    resolution: {integrity: sha512-jM/51tmq70vadvUwKJ44AJHB7kbjWX6JtdDMpcU6iN0LTpL2KNwAqOdqTU2jb108sjoHSjqJXeYUG61qweSamw==}
 
   '@babel/code-frame@7.29.7':
     resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
@@ -2969,7 +2969,7 @@ snapshots:
 
   '@arshad-shah/clif@1.4.1': {}
 
-  '@arshad-shah/detent@0.3.2': {}
+  '@arshad-shah/detent@0.4.0': {}
 
   '@babel/code-frame@7.29.7':
     dependencies:
