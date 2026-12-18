@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from "react";
-import { useClientLayoutEffect } from "./client-layout-effect.js";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { isComposing } from "./keys.js";
 
 /** True on Apple platforms, where `mod` means Command; elsewhere it means Control. */
@@ -7,14 +6,14 @@ export const isApple = () =>
   typeof navigator !== "undefined" && /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent);
 
 /**
- * `isApple()` as a hook, decided after hydration so the server and the first client render agree (false until then).
- * Kbd, HotkeyField and Menu write shortcuts with it.
+ * `isApple()` as a hook. A client render knows it at once; hydration starts from the server's `false`, so both agree,
+ * then renders again with the real platform. Kbd, HotkeyField and Menu write shortcuts with it.
  */
 export function useApple() {
-  const [apple, setApple] = useState(false);
-  useClientLayoutEffect(() => setApple(isApple()), []);
-  return apple;
+  // The platform never changes: nothing to subscribe to. The server snapshot keeps hydration in step.
+  return useSyncExternalStore(noSubscription, isApple, () => false);
 }
+const noSubscription = () => () => {};
 
 /** The letter or digit printed on the physical key ("KeyK" is "k", "Digit1" is "1"), or "". */
 const codeKey = (code: string) => (/^(?:Key[A-Z]|Digit\d)$/.test(code) ? code.slice(-1).toLowerCase() : "");

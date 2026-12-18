@@ -1,6 +1,7 @@
 import type { RefObject } from "react";
 import { useClientLayoutEffect } from "../foundations/client-layout-effect.js";
 import { isRtl } from "../foundations/dir.js";
+import { clamp } from "../foundations/math.js";
 import { computePosition, type Placement } from "./position.js";
 
 /** Anything with a viewport rectangle: an element, or a point such as a right-click position. */
@@ -21,7 +22,6 @@ export function useAnchoredPosition(
   useClientLayoutEffect(() => {
     if (!open) return;
     let frame = 0;
-    let watch = 0;
     let last = "";
     // What the placement depends on besides the viewport: where the anchor is, and how big the floating element is.
     const measure = (r: DOMRect, f: HTMLElement) =>
@@ -54,21 +54,75 @@ export function useAnchoredPosition(
     };
     // Anchors also move without a scroll or resize (a list row reordered, content above growing), and the floating
     // element grows or shrinks with its content (a list filling in): follow both, flipping when it no longer fits.
-    const follow = () => {
+    // Observers tell us when either happens, so an open overlay that nothing moves reads no layout at all.
+    const changed = () => {
       const r = anchor.current?.getBoundingClientRect();
       const f = floating.current;
-      if (r && f && measure(r, f) !== last) update();
-      watch = requestAnimationFrame(follow);
+      if (r && f && measure(r, f) !== last) schedule();
     };
+    const a = anchor.current;
+    const sized = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(changed);
+    if (floating.current) sized?.observe(floating.current);
+    if (a instanceof Element) sized?.observe(a);
+    const stopMoves = a instanceof Element ? watchMoves(a, changed) : () => {};
     update();
-    watch = requestAnimationFrame(follow);
     window.addEventListener("scroll", schedule, true);
     window.addEventListener("resize", schedule);
     return () => {
       cancelAnimationFrame(frame);
-      cancelAnimationFrame(watch);
+      sized?.disconnect();
+      stopMoves();
       window.removeEventListener("scroll", schedule, true);
       window.removeEventListener("resize", schedule);
     };
   }, [anchor, floating, open, placement, offset, align, onPlace]);
+}
+
+/**
+ * Calls `onMove` when `el` moves or changes size in the viewport for any reason, without polling. An
+ * IntersectionObserver gets a root box exactly over the element's rectangle (the document as root: its own viewport,
+ * also in an iframe): any move changes how much of the element lies inside it, which wakes the observer; it then
+ * watches the new rectangle.
+ */
+function watchMoves(el: Element, onMove: () => void): () => void {
+  let observer: IntersectionObserver | undefined;
+  let timer = 0;
+  const watch = () => {
+    observer?.disconnect();
+    const doc = el.ownerDocument;
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height || typeof IntersectionObserver === "undefined") return;
+    const { clientWidth: w, clientHeight: h } = doc.documentElement;
+    const px = (n: number) => `${-Math.floor(n)}px`;
+    // How much of the element is on screen now: all of it, unless it is partly scrolled away.
+    const shown =
+      ((Math.min(r.right, w) - Math.max(r.left, 0)) * (Math.min(r.bottom, h) - Math.max(r.top, 0))) /
+      (r.width * r.height);
+    const threshold = clamp(shown) || 1;
+    let first = true;
+    observer = new IntersectionObserver(
+      ([entry]) => {
+        const again = () => {
+          onMove();
+          watch();
+        };
+        if (!first) return again();
+        first = false;
+        // The first report only confirms the box; if it already differs, the rectangle was stale: look again soon.
+        if (Math.abs((entry?.intersectionRatio ?? 0) - threshold) > 1e-3)
+          timer = window.setTimeout(again, 100);
+      },
+      {
+        root: doc,
+        rootMargin: `${px(r.top)} ${px(w - r.right)} ${px(h - r.bottom)} ${px(r.left)}`,
+        threshold,
+      },
+    );
+    observer.observe(el);
+  };
+  watch();
+  return () => {
+    clearTimeout(timer);
+    observer?.disconnect();
+  };
 }

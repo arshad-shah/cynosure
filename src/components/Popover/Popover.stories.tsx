@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, fn, waitFor } from "storybook/test";
+import { expect, fn, spyOn, waitFor } from "storybook/test";
 import { filter } from "../../icons/index.js";
 import { createStyleSheet } from "../../styles/inline.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
@@ -269,6 +269,52 @@ export const FlipsWhenItsContentGrows: Story = {
     await expect(dialog.getBoundingClientRect().bottom).toBeLessThanOrEqual(
       trigger.getBoundingClientRect().top,
     );
+  },
+};
+
+function Shifting(args: Parameters<typeof Popover>[0]) {
+  const [above, setAbove] = useState(0);
+  return (
+    <Stack gap="4">
+      <Button onClick={() => setAbove((h) => h + 60)}>Grow the space above</Button>
+      <div data-testid="spacer" style={{ blockSize: above }} />
+      <Popover {...args} closeOnFocusOut={false} />
+    </Stack>
+  );
+}
+
+const frames = (n: number) =>
+  new Promise<void>((done) => {
+    const step = (left: number) => (left ? requestAnimationFrame(() => step(left - 1)) : done());
+    step(n);
+  });
+
+export const IdleOpenPanelReadsNoLayout: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole("button", { name: "Filters" });
+    await userEvent.click(trigger);
+    await shownFully(await canvas.findByRole("dialog"));
+    // While nothing moves, an open panel costs nothing per frame: the trigger is not measured again.
+    const measure = spyOn(trigger, "getBoundingClientRect");
+    await frames(20);
+    await expect(measure).not.toHaveBeenCalled();
+    measure.mockRestore();
+  },
+};
+
+export const FollowsAnAnchorThatMoves: Story = {
+  render: (args) => <Shifting {...args} />,
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole("button", { name: "Filters" });
+    await userEvent.click(trigger);
+    const dialog = await canvas.findByRole("dialog");
+    await shownFully(dialog);
+    const gap = () => dialog.getBoundingClientRect().top - trigger.getBoundingClientRect().bottom;
+    const before = gap();
+    // Content above the trigger grows with no scroll or resize: the trigger moves down and the panel goes with it.
+    canvas.getByTestId("spacer").style.blockSize = "120px";
+    await waitFor(() => expect(Math.abs(gap() - before)).toBeLessThan(1));
+    await expect(trigger.getBoundingClientRect().top).toBeGreaterThan(100);
   },
 };
 

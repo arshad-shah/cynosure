@@ -1,7 +1,14 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render } from "@testing-library/react";
+import { Profiler } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ariaKeyShortcuts, matchesHotkey, shortcutKeys, useHotkey } from "../../src/foundations/hotkey";
+import {
+  ariaKeyShortcuts,
+  matchesHotkey,
+  shortcutKeys,
+  useApple,
+  useHotkey,
+} from "../../src/foundations/hotkey";
 
 afterEach(cleanup);
 
@@ -107,5 +114,26 @@ describe("shortcut key caps", () => {
   it("writes caps as aria-keyshortcuts", () => {
     expect(ariaKeyShortcuts(["Cmd", "Shift", "K"])).toBe("Meta+Shift+K");
     expect(ariaKeyShortcuts(["Option", "Up"])).toBe("Alt+ArrowUp");
+  });
+});
+
+describe("useApple", () => {
+  it("knows the platform on a client render's first commit, without a second render", () => {
+    vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
+    const seen: boolean[] = [];
+    const Probe = () => {
+      const apple = useApple();
+      seen.push(apple);
+      return <span>{apple ? "apple" : "other"}</span>;
+    };
+    const commits: string[] = [];
+    render(
+      <Profiler id="probe" onRender={(_, phase) => commits.push(phase)}>
+        <Probe />
+      </Profiler>,
+    );
+    expect(commits).toEqual(["mount"]);
+    expect(seen).toEqual([true]);
+    vi.restoreAllMocks();
   });
 });

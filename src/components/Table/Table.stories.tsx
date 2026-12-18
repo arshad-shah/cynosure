@@ -42,6 +42,8 @@ const COLUMNS: TableColumn<Member>[] = [
   { key: "seats", header: "Seats", sortable: true, align: "end", cell: (m) => m.seats ?? "–" },
 ];
 
+const sortValueCalls = fn();
+
 const meta = {
   title: "Components/Feedback and display/Table",
   component: Table<Member>,
@@ -172,6 +174,48 @@ export const ControlledSelectionSurvivesSorting: Story = {
     await userEvent.click(canvas.getByRole("checkbox", { name: "Select Grace" }));
     // Selection is reported in the rows' own order, whatever the sort.
     await expect(canvas.getByTestId("out")).toHaveTextContent("1,4");
+  },
+};
+
+export const SelectingDoesNotSortAgain: Story = {
+  args: { selectable: true, defaultSort: { key: "name", direction: "ascending" } },
+  render: (args) => {
+    // Columns written inline, as most callers do: a new array and a new sortValue on every render.
+    function Picker({ onSortValue }: { onSortValue: () => void }) {
+      const [selected, setSelected] = useState<string[]>([]);
+      return (
+        <Table
+          {...args}
+          columns={[
+            {
+              key: "name",
+              header: "Name",
+              sortable: true,
+              sortValue: (m: Member) => {
+                onSortValue();
+                return m.name.toLowerCase();
+              },
+            },
+          ]}
+          selected={selected}
+          onSelectionChange={setSelected}
+        />
+      );
+    }
+    return <Picker onSortValue={sortValueCalls} />;
+  },
+  play: async ({ canvas, userEvent }) => {
+    const names = () => canvas.getAllByRole("row").map((r) => r.textContent);
+    const before = names();
+    sortValueCalls.mockClear();
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Select Grace" }));
+    await expect(canvas.getByRole("checkbox", { name: "Select Grace" })).toBeChecked();
+    // Ticking a row changes nothing the order depends on: no row is read for sorting again.
+    await expect(sortValueCalls).not.toHaveBeenCalled();
+    await expect(names()).toEqual(before);
+    // Changing the sort still sorts.
+    await userEvent.click(canvas.getByRole("button", { name: "Name" }));
+    await expect(sortValueCalls).toHaveBeenCalled();
   },
 };
 
