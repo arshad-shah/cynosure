@@ -443,3 +443,39 @@ export const GapAsACalculation = meta.story({
     await expect(second.top - first.bottom).toBeCloseTo(rem + 4, 0);
   },
 });
+
+/**
+ * One page that fits the height only while a scrollbar narrows the view: fitted to the full width it is 405px tall in
+ * a 400px view, beside a scrollbar 393px.
+ */
+export const FitWidthSettlesWhereTheScrollbarWouldFlip = meta.story({
+  tags: ["scrollbars"],
+  render: () => {
+    function Borderline() {
+      const [scales, setScales] = useState<number[]>([]);
+      return (
+        <div style={{ inlineSize: 500, blockSize: 400 }}>
+          <DocumentViewport
+            label="Contract"
+            pages={[{ id: "only", width: 1000, height: 790 }]}
+            onScaleChange={(scale) => setScales((all) => [...all, scale])}
+            renderPage={() => <output data-testid="scales">{JSON.stringify(scales)}</output>}
+          />
+        </div>
+      );
+    }
+    return <Borderline />;
+  },
+  play: async ({ canvas }) => {
+    const scales = () => JSON.parse(canvas.getByTestId("scales").textContent as string) as number[];
+    const frames = async (n: number) => {
+      for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(r));
+    };
+    await frames(20);
+    await expect(scales().at(-1)).toBeLessThan(0.5);
+    // Settled: the scrollbar coming or going no longer changes the scale, which would bring it back, and so on.
+    const settled = scales();
+    await frames(30);
+    await expect(scales()).toEqual(settled);
+  },
+});

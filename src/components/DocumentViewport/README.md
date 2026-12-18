@@ -32,6 +32,7 @@ const [scale, setScale] = useState(1);
 - The viewport is a named region and a tab stop; each page is a group named "Page 3 of 12", focusable for go-to-page.
 - Zooming keeps the point under the pointer (or the centre, from keys and buttons) in place.
 - One finger scrolls; two fingers pinch. Give it a height: it fills its container, and its width never comes from the pages.
+- Room for a classic scrollbar is always kept, so a page fitted to the width does not resize as the scrollbar comes and goes. Overlay scrollbars take no room.
 - The layout is left to right whatever the page's direction; page content sets its own.
 
 ## Tokens

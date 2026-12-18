@@ -2,6 +2,14 @@
 
 ## Status
 
+**Now (2026-12-18, DocumentViewport scrollbar flip, branch `fix/document-viewport-scrollbar-flip`): Plan 10 item 33, the last of #166.**
+
+- **Confirmed** in headed Chrome 159 on Windows: under fit-width, a page that fits the height only beside a classic scrollbar changed size every frame. Fixed with `scrollbar-gutter: stable`; the page sizes are memoised, so `useVirtualWindow` keeps its offsets between renders.
+- **New `scrollbars` test project:** Chromium with scrollbars shown, for stories tagged `scrollbars` (`docs/testing.md`). No headed browser is needed to reproduce this.
+- **Pixels:** the room is kept on Linux Chromium too, so the DocumentViewport baselines were refreshed (`visual-baselines` workflow).
+- **Verification (Windows, installed Chrome):** the new story failed first; DocumentViewport and ZoomControls stories, unit and Preact tests, typecheck, lint and check pass; CI passed on all three engines.
+- **Next:** approved by Arshad (2026-12-18); merge and close #166.
+
 **Now (2026-12-18, Aperture gaps): FloatingPanel (#216), branch `feat/floating-panel`, approved by Arshad (2026-12-18) once the whole header drags, as Aperture's does.** A new Overlays component: drag by the title bar, resize from any edge, dock left/right/bottom, keyboard move and resize from the grip and the corner button, announced; top layer by default (`layer="page"` otherwise); works in shadow roots. The box geometry moved from SelectionFrame to `src/foundations/frame.ts` (per-side `minSize`, `maxSize`); the story drag helper moved to `src/test/drag.ts` (now `composed`, so it reaches detent from shadow roots). Verified: 21 FloatingPanel stories (Chromium + touch; two cover keyboard resizing while docked right and bottom, which keeps branch coverage above 95%), SelectionFrame stories, unit, lint, typecheck, check, size; the CI visual baseline for `ANonModalWindow` came from the `visual-baselines` workflow. Decided by Arshad: keep the name, keep it a non-modal dialog, leave Aperture's orb out (it has no title bar or resize, so it is `useDrag` on an IconButton in the product). Review sheet: `docs/component-reviews/2026-12-18-floating-panel.png`.
 
 **Now (2026-12-18, detent 0.4.0): Cynosure never writes to `<body>` while dragging (closes #149, branch `claude/project-thread-yznl1f`).** detent 0.4.0 (detent #101) adds `touchAction: false` and `lockTarget`. `useDrag` passes `touchAction: false` for `"css"` (no more clearing detent's inline value after binding) and `lockTarget: el`; SortableList and Tabs pass the list as `lockTarget`. The rule 4 exception for detent's body lock is gone. New play tests (Slider and SortableList `DragLeavesTheHostPageAlone`) check that no attribute on `<body>` changes during a drag. No visual change.

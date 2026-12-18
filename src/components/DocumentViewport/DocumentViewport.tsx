@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useClientLayoutEffect } from "../../foundations/client-layout-effect.js";
 import { useControllableState } from "../../foundations/controllable.js";
 import { LiveRegion } from "../../foundations/LiveRegion/LiveRegion.js";
@@ -144,9 +144,9 @@ export function DocumentViewport({
   });
 
   // The viewport's size feeds the fit modes; the windowing measures it.
-  const sizesAt = (scale: number) => pages.map((p) => p.height * scale);
   const [scale, setScale] = useState(1);
-  const win = useVirtualWindow(scroller, { count: pages.length, sizes: sizesAt(scale), gap, overscan: 1 });
+  const sizes = useMemo(() => pages.map((p) => p.height * scale), [pages, scale]);
+  const win = useVirtualWindow(scroller, { count: pages.length, sizes, gap, overscan: 1 });
   const next = zoomScale(setting, pages, win.view, gap);
   if (next !== scale) setScale(next);
   const percent = Math.round(scale * 100);

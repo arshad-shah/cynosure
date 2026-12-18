@@ -172,5 +172,24 @@ function storyProjects(): TestProjectInlineConfiguration[] {
         },
       },
     },
+    /*
+     * Playwright hides scrollbars in headless Chromium, so layout that shifts when a classic scrollbar takes its space
+     * (Windows, macOS with "Show scroll bars: Always") cannot fail there. Stories tagged "scrollbars" run again here
+     * with them shown.
+     */
+    {
+      plugins: [storybookTest({ configDir: ".storybook", tags: { include: ["scrollbars"] } })],
+      test: {
+        name: "scrollbars",
+        setupFiles: [".storybook/vitest.setup.ts"],
+        browser: {
+          enabled: true,
+          headless: true,
+          provider: playwright({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } }),
+          instances: [{ browser: "chromium" }],
+          commands: { emulateMedia },
+        },
+      },
+    },
   ];
 }

@@ -12,6 +12,9 @@
   margin: 0;
   padding: 0;
   overflow: auto;
+  /* Room for a classic scrollbar is kept whether or not it shows. Otherwise a page that fits only beside the scrollbar
+     flips for ever under fit-width: the bar goes, the page grows, the bar comes back. */
+  scrollbar-gutter: stable;
   overscroll-behavior: contain;
   /* Its width comes from where it is placed, never from the pages: otherwise, in a grid or flex layout, wide pages
      widen the viewport, and fit-width measures its own content. */
