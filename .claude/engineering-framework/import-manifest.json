@@ -1,0 +1,25 @@
+{
+  "adapter": "generic",
+  "files": {
+    ".claude/engineering-framework/ADAPTER.md": "ad8421e60b14d43ec9a48eb120adf36d4debf4616391fc419871f14f32dfeddd",
+    ".claude/engineering-framework/EVIDENCE.md": "c07f46c3b40c09bc8e876f67f9893bcb60da9b63173b88311568fbba0b6bed45",
+    ".claude/engineering-framework/IMPORT.md": "c82fce8a28a2d160d778dd104ca5679b29e13c987e724460fdd6aaa3fbf51320",
+    ".claude/engineering-framework/OPERATING.md": "e1a9f11c0dfd90b5a7425d5b9695333ece6ea32742c5a952472fa5f46cb6e85a",
+    ".claude/engineering-framework/README.md": "d34f561e1c7a60072bfae854f9fe3c429173ce8b9b50d1757888308b45334a0f",
+    ".claude/engineering-framework/templates/claim.md": "8155f7c9b42adf7188ba7620c835f46e30defbaef4ae2e696c3fafe404264c95",
+    ".claude/engineering-framework/templates/handoff.md": "074c9206f5fe83ef18eeac0d74621018edf081de81b7040b35add5242c32a0ea",
+    ".claude/engineering-framework/templates/issue.md": "ce5a50063d920b910f3cca2629ba34e83101f046387932e13dc666f9155ad354",
+    ".claude/engineering-framework/templates/pr.md": "1fbd22316c9a6309707c78179654ad8c94f2126dd1b0c4bd4a5f23a24fb944c1",
+    ".claude/engineering-framework/templates/release.md": "79b47f17c0cab5daa1d8fe718ba65eb9cbfb7bd42b427723ba81c2d3e0131e74",
+    ".claude/skills/engineering-architecture/SKILL.md": "e6f1115d4f6d4a65167e384fc2c9ee1cff011642d636980ef3f2e0227841aabe",
+    ".claude/skills/engineering-coordinate/SKILL.md": "86f48e6bf6dae0c901d2e5bab726d6eb5361030ec6e62476c845fdacec524798",
+    ".claude/skills/engineering-handoff/SKILL.md": "08c7bf74334f1a0a293e51dbad581aa83e0040ca5f88e95ec4ac25ac5f99d2bd",
+    ".claude/skills/engineering-hardware/SKILL.md": "926584e0c12673ada891b4eedfeb7351efbddd2241b125d0b5b9c3f5a578026b",
+    ".claude/skills/engineering-integration-review/SKILL.md": "e27a47db7eeaf9baa2c09a38d542b70370bbebe2600415baa7ed60a33b38e50a",
+    ".claude/skills/engineering-release/SKILL.md": "c60bf3640673685e08c313107d765bf633e2a24250d495ce03735a3182cd5e80",
+    ".claude/skills/engineering-security/SKILL.md": "4c45e53cb962e384bce8aaf2f563a2accae30f682294f8c7468f39144a66f58e",
+    ".claude/skills/engineering-validation/SKILL.md": "16a624360926fbac551acb19af9a11287326b2bf3a7301243c9469d79943e165"
+  },
+  "framework_commit": "6bd6a1246e8c021430b03715b0e052240d469596",
+  "schema": 1
+}

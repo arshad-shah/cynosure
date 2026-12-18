@@ -23,6 +23,7 @@ tsup.config.bundled_*.mjs
 !.claude/settings.json
 !.claude/hooks/
 !.claude/skills/
+!.claude/engineering-framework/
 
 # Superpowers brainstorm scratch — per-session mockups.
 .superpowers/
