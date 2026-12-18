@@ -215,6 +215,14 @@ export {
   type FileRejection,
 } from "./components/FileDrop/index.js";
 export {
+  FloatingPanel,
+  type FloatingPanelDock,
+  type FloatingPanelLabels,
+  type FloatingPanelProps,
+  type FloatingPanelRect,
+  type FloatingPanelTokens,
+} from "./components/FloatingPanel/index.js";
+export {
   type DockEdge,
   DockedToolbar,
   type DockedToolbarLabels,

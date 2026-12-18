@@ -2,6 +2,8 @@
 
 ## Status
 
+**Now (2026-12-18, Aperture gaps): FloatingPanel (#216), branch `feat/floating-panel`, shown to Arshad before merge.** A new Overlays component: drag by the title bar, resize from any edge, dock left/right/bottom, keyboard move and resize from the grip and the corner button, announced; top layer by default (`layer="page"` otherwise); works in shadow roots. The box geometry moved from SelectionFrame to `src/foundations/frame.ts` (per-side `minSize`, `maxSize`); the story drag helper moved to `src/test/drag.ts` (now `composed`, so it reaches detent from shadow roots). Verified: 19 FloatingPanel stories (Chromium + touch), SelectionFrame stories, unit, lint, typecheck, check, size. Open for Arshad: the name, `role="dialog"` (non-modal) versus a landmark, and whether Aperture's orb is a FloatingPanel mode (not built: it has no title bar or resize, so it is likely `useDrag` on an IconButton). Review sheet: `docs/component-reviews/2026-12-18-floating-panel.png`.
+
 **Now (2026-12-18, later): audit, engineering framework and Notion tracker (branch `claude/project-thread-a0hk88`).** Arshad asked for a full audit, his engineering system imported, a Notion database for coverage, findings logged on GitHub and fixed with tests, and every new component, UI change or icon shown to him before merge.
 
 - **Framework:** the Ardkin framework is imported, pinned, into `.claude/engineering-framework/` (`import-manifest.json` holds the `agent-skills` commit) with the `engineering-*` skills; `CYNOSURE.md` is this repo's adapter (checks, approval gates, state of record). Re-import; never edit the framework files.

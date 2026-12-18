@@ -1,8 +1,6 @@
 import type { DragSession } from "@arshad-shah/detent";
 import { type CSSProperties, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useDrag } from "../../foundations/drag.js";
-import { clamp } from "../../foundations/math.js";
-import { useMediaQuery } from "../../foundations/media-query.js";
 import {
   angleFrom,
   contain,
@@ -12,7 +10,9 @@ import {
   moveBy,
   resizeBy,
   resizeByKey,
-} from "./frame-math.js";
+} from "../../foundations/frame.js";
+import { clamp } from "../../foundations/math.js";
+import { useMediaQuery } from "../../foundations/media-query.js";
 
 export interface SelectionFrameTokens {
   /** Outline and handle colour. */

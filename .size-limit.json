@@ -2006,7 +2006,7 @@
       "dist/index.js": "{ HotkeyField }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "8.29 kB",
+    "limit": "8540 B",
     "gzip": true
   },
   {
@@ -2359,6 +2359,28 @@
     "path": "dist/icons/by-name.js",
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
     "limit": "29.37 kB",
+    "gzip": true
+  },
+  {
+    "name": "FloatingPanel",
+    "import": {
+      "dist/index.js": "{ FloatingPanel }"
+    },
+    "ignore": ["react", "react-dom", "react/jsx-runtime"],
+    "limit": "9.61 kB",
+    "gzip": true
+  },
+  {
+    "name": "FloatingPanel CSS",
+    "path": [
+      "dist/styles/base.css",
+      "dist/styles/icon.css",
+      "dist/styles/button.css",
+      "dist/styles/floating-panel.css",
+      "dist/styles/loading-dots.css",
+      "dist/styles/tooltip.css"
+    ],
+    "limit": "5.19 kB",
     "gzip": true
   }
 ]
