@@ -149,7 +149,7 @@ export const CustomFilterRanksAndMarksItsPositions: Story = {
     await expect(fuzzySpy).not.toHaveBeenCalled();
     await expect(canvas.getByRole("group", { name: "Edit" })).toBeInTheDocument();
     const labels = () =>
-      canvas.getAllByRole("option").map((o) => o.querySelector(".cy-command-palette-label")?.textContent);
+      canvas.getAllByRole("option").map((o) => o.querySelector(".cy-option-list-label")?.textContent);
     const marks = () =>
       canvas.getAllByRole("option").map((o) => [...o.querySelectorAll("mark")].map((m) => m.textContent));
     // Only the filter decides what matches: "pv" is a subsequence of "Toggle preview" alone, which the built-in
@@ -191,7 +191,7 @@ export const SearchResultsAreFlatWithCategoryTags: Story = {
     const badge = save.querySelector(".cy-badge") as HTMLElement;
     await expect(badge.getBoundingClientRect().height).toBeLessThan(save.getBoundingClientRect().height);
     await expect(badge.getBoundingClientRect().left).toBeGreaterThan(
-      (save.querySelector(".cy-command-palette-label") as HTMLElement).getBoundingClientRect().left,
+      (save.querySelector(".cy-option-list-label") as HTMLElement).getBoundingClientRect().left,
     );
     // Run one: it then shows under "Recent", a flat list of mixed groups, tagged too.
     await userEvent.keyboard("{Enter}");
@@ -374,8 +374,8 @@ export const StableUnderHostileHost: Story = {
     for (const selector of [
       ".cy-command-palette-panel",
       ".cy-command-palette-input",
-      ".cy-command-palette-item",
-      ".cy-command-palette-heading",
+      ".cy-option-list-option",
+      ".cy-option-list-group-label",
     ]) {
       const { clean, hostile } = computeUnderHostileHost(document, selector, [
         "display",

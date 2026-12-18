@@ -224,6 +224,25 @@ describe("cy check", () => {
     );
     expect(rules(root)).not.toContain("hand-clamp");
   });
+  it("flags a component importing another component's internal file", () => {
+    const root = sandbox();
+    write(root, "src/components/Badge/helper.ts", "export const h = 1;\n");
+    write(
+      root,
+      "src/components/Button/T.ts",
+      'import { h } from "../Badge/helper.js";\nexport const t = h;\n',
+    );
+    expect(rules(root)).toContain("component-internals");
+  });
+  it("allows importing another component's own module and a folder's own files", () => {
+    const root = sandbox();
+    write(
+      root,
+      "src/components/Button/T.ts",
+      'import { Badge } from "../Badge/Badge.js";\nimport "./button.css";\nexport const t = Badge;\n',
+    );
+    expect(rules(root)).not.toContain("component-internals");
+  });
   it("flags title= attributes", () => {
     const root = sandbox();
     write(root, "src/components/Button/T.tsx", 'export const T = () => <span title="Saved">x</span>;\n');

@@ -147,10 +147,11 @@ describe("untrusted-looking theme input", () => {
     expect(() => createTheme({ palettes: { light: { bg: "red;}" } } })).toThrow(CynosureThemeError);
     expect(createTheme({ palettes: { light: { bg: "rgb(10 20 30)" } } }).palettes.light.bg).toBe("#0a141e");
   });
-  it("resolves extreme chroma quickly instead of looping", () => {
-    const started = performance.now();
+  it("resolves extreme chroma with bounded work instead of looping", () => {
+    // Chroma is capped at 0.5 before the (24-step) gamut search, so any larger chroma does exactly the work of 0.5
+    // and gives the same theme. Checked by result, not by a wall-clock limit, which failed once on a busy CI runner.
     const { light } = createTheme({ accent: "oklch(0.5 1000000000 0)" }).palettes;
-    expect(performance.now() - started).toBeLessThan(50);
+    expect(light).toEqual(createTheme({ accent: "oklch(0.5 0.5 0)" }).palettes.light);
     expect(contrastRatio(light.onAccent, light.accent)).toBeGreaterThanOrEqual(4.5);
   });
 });

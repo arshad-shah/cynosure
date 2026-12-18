@@ -4,10 +4,10 @@ import { useDrag } from "../../foundations/drag.js";
 import { HiddenValue } from "../../foundations/HiddenValue/HiddenValue.js";
 import { isComposing, stepKey } from "../../foundations/keys.js";
 import { clamp } from "../../foundations/math.js";
+import { readColor } from "../../foundations/read-color.js";
 import { droplet } from "../../icons/droplet.js";
 import { type Rgb, rgbToOklch, toHex } from "../../tokens/color.js";
 import { type ColorSwatch, ColorSwatches } from "../ColorSwatches/ColorSwatches.js";
-import { readColor } from "./read-color.js";
 
 export { readColor };
 
