@@ -7,6 +7,8 @@
  */
 export const ICON_KEYWORDS = {
   // arrows
+  "chevrons-left-right": ["horizontal", "letter spacing", "tracking", "widen", "expand horizontally", "code"],
+  "move-diagonal": ["resize", "diagonal", "two way", "scale", "position relative", "maximize 2"],
   "arrow-up-down": ["two way", "vertical resize", "reorder", "height", "scroll"],
   "arrow-left-right": ["two way", "horizontal resize", "exchange", "request response", "width"],
   "chevrons-right": ["double right", "fast forward", "last", "forward fast", "expand right"],
@@ -43,6 +45,7 @@ export const ICON_KEYWORDS = {
   "more-vertical": ["ellipsis", "dots", "options", "overflow", "kebab"],
 
   // actions
+  "grip-horizontal": ["drag handle", "reorder", "move", "dots", "handle"],
   "filter-x": ["clear filters", "remove filter", "reset filters", "no filter"],
   "pin-off": ["unpin", "detach", "remove pin", "unstick"],
   bookmark: ["save", "favourite", "favorite", "read later", "mark"],
@@ -80,6 +83,9 @@ export const ICON_KEYWORDS = {
   "ocr-scan": ["ocr", "recognise text", "scan text", "text recognition", "extract text", "read"],
 
   // editing
+  "wrap-text": ["text wrap", "line wrap", "word wrap", "flow", "soft wrap"],
+  "text-cursor": ["caret", "i beam", "insertion point", "text input", "type here"],
+  "text-size": ["font size", "a large small", "scale text", "type size", "resize text"],
   "list-todo": ["checklist", "tasks", "to do list", "checkboxes", "done"],
   "delete-left": ["backspace", "erase", "delete", "remove character", "keyboard key", "clear"],
   "align-center": ["text", "centre", "middle", "paragraph"],
@@ -404,6 +410,17 @@ export const ICON_KEYWORDS = {
   "battery-warning": ["battery alert", "critical", "low power", "empty", "warning"],
 
   // design
+  "rectangle-horizontal": ["rectangle", "block", "landscape", "box", "display block"],
+  "square-dashed": ["dashed border", "outline", "selection", "placeholder", "box sizing", "display contents"],
+  "square-inset": ["inset", "padding", "box content", "nested", "inner shadow", "square square"],
+  "corner-radius": ["rounded corner", "border radius", "round", "square round corner", "radius"],
+  spline: ["curve", "bezier", "easing", "path", "timing function", "chart spline"],
+  droplets: ["saturate", "saturation", "ink", "liquid", "colour intensity", "drops"],
+  eclipse: ["invert", "inversion", "half moon", "phase", "negative"],
+  rainbow: ["gradient", "hue", "hue rotate", "spectrum", "colours", "arc"],
+  "swatch-book": ["swatches", "colour samples", "palette", "paint chips", "colour library"],
+  component: ["element", "module", "design system", "symbol", "instance", "building block"],
+  aperture: ["camera", "lens", "shutter", "iris", "exposure", "photography", "radial"],
   "aspect-ratio": ["ratio", "proportions", "resize", "crop ratio", "16:9", "frame size"],
   "axis-3d": ["three dimensions", "xyz", "coordinates", "space", "model"],
   blend: ["mix", "overlap", "merge", "opacity", "blend mode"],
@@ -439,6 +456,21 @@ export const ICON_KEYWORDS = {
   wand: ["magic", "auto", "enhance", "auto format", "magic wand"],
 
   // layout
+  "justify-start": ["flex start", "justify content", "pack start", "align left", "main axis"],
+  "justify-center": ["flex center", "justify content", "centre", "main axis"],
+  "justify-end": ["flex end", "justify content", "pack end", "align right", "main axis"],
+  "justify-evenly": ["space evenly", "distribute", "justify content", "even spacing"],
+  "justify-start-vertical": ["align start", "flex start", "align items", "top", "cross axis", "column"],
+  "justify-center-vertical": ["align center", "align middle", "centre", "cross axis", "column"],
+  "justify-end-vertical": ["align end", "flex end", "bottom", "cross axis", "column"],
+  "justify-between-vertical": ["space between", "align content", "distribute vertically", "column"],
+  "distribute-vertical": ["space around", "even spacing", "distribute objects", "arrange", "column"],
+  "justify-evenly-vertical": ["space evenly", "distribute vertically", "even spacing", "column"],
+  "stretch-horizontal": ["stretch", "fill width", "align stretch", "full width", "rows"],
+  "stretch-vertical": ["stretch", "fill height", "align stretch", "full height", "columns"],
+  "collapse-horizontal": ["fold", "no wrap", "nowrap", "shrink width", "squeeze", "fold horizontal"],
+  "grid-3x3": ["grid", "table", "cells", "inline grid", "nine"],
+  "columns-3": ["three columns", "layout", "flex", "grid columns", "split"],
   kanban: ["board", "columns", "tasks", "workflow", "sprint", "project"],
   collapse: ["shrink", "fold", "minimise", "minimize", "close", "less"],
   columns: ["layout", "split", "side by side", "two columns", "vertical"],
@@ -450,7 +482,7 @@ export const ICON_KEYWORDS = {
   minimize: ["exit fullscreen", "shrink", "reduce", "window", "smaller"],
   "panel-bottom": ["drawer", "bottom sheet", "dock", "console", "layout"],
   "panel-right": ["sidebar right", "inspector", "details panel", "drawer", "side panel", "layout"],
-  sidebar: ["panel", "navigation", "drawer", "side panel", "layout"],
+  sidebar: ["panel", "navigation", "drawer", "side panel", "layout", "panel left", "dock left"],
   "window-maximize": ["maximise", "app window", "fullscreen", "title bar", "zoom window"],
   "window-restore": ["restore down", "unmaximise", "unmaximize", "app window", "title bar", "overlap"],
   "layout-workspace": ["standard layout", "dashboard", "panels", "toolbar", "sidebars", "workspace"],
@@ -486,6 +518,7 @@ export const ICON_KEYWORDS = {
   "panel-bottom-open": ["expand console", "show drawer", "open panel", "split pane", "chevron", "layout"],
 
   // maths
+  subscript: ["below", "chemical formula", "index", "small text", "sub"],
   divide: ["division", "obelus", "over", "split"],
   equals: ["equal", "same", "result", "is"],
   exponent: ["power", "superscript", "squared", "to the power"],
@@ -617,6 +650,7 @@ export const ICON_KEYWORDS = {
   coffee: ["cup", "drink", "break", "cafe", "tea", "mug"],
 
   // social
+  "hand-grab": ["grab", "grabbing", "fist", "drag", "pan", "hold"],
   hand: ["palm", "stop", "wave", "raise hand", "gesture", "touch", "high five", "hello"],
   "thumbs-up": ["like", "approve", "agree", "good", "upvote", "yes"],
   "thumbs-down": ["dislike", "disapprove", "disagree", "bad", "downvote", "no"],
