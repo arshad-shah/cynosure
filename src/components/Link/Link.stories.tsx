@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { textContrast } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { Link, type LinkRenderProps } from "./Link.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/Link",
   component: Link,
   args: { href: "#docs", children: "Read the docs", tone: "accent", size: "md" },
@@ -15,11 +15,9 @@ const meta = {
     href: { control: "text" },
     children: { control: "text" },
   },
-} satisfies Meta<typeof Link>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const Activates: Story = {
+export const Activates = meta.story({
   tags: ["visual"],
   args: { onClick: fn((e: { preventDefault: () => void }) => e.preventDefault()) },
   play: async ({ canvas, args, userEvent }) => {
@@ -29,9 +27,9 @@ export const Activates: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(args.onClick).toHaveBeenCalledTimes(2);
   },
-};
+});
 
-export const ExternalAnnouncesNewTab: Story = {
+export const ExternalAnnouncesNewTab = meta.story({
   args: { href: "https://example.com", external: true },
   play: async ({ canvas }) => {
     const link = canvas.getByRole("link", { name: "Read the docs (opens in new tab)" });
@@ -39,25 +37,25 @@ export const ExternalAnnouncesNewTab: Story = {
     await expect(link).toHaveAttribute("rel", "noopener noreferrer");
     await expect(link.querySelector(".cy-icon")).toBeTruthy();
   },
-};
+});
 
-export const ExternalLabelOverride: Story = {
+export const ExternalLabelOverride = meta.story({
   args: { href: "https://example.com", external: true, labels: { external: "(nouvel onglet)" } },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: "Read the docs (nouvel onglet)" })).toBeInTheDocument();
   },
-};
+});
 
-export const FocusRingVisible: Story = {
+export const FocusRingVisible = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
     const style = getComputedStyle(canvas.getByRole("link"));
     await expect(style.outlineStyle).toBe("solid");
     await expect(Number.parseFloat(style.outlineWidth)).toBeGreaterThan(0);
   },
-};
+});
 
-export const TonesAreReadable: Story = {
+export const TonesAreReadable = meta.story({
   tags: ["visual"],
   render: () => (
     <p style={{ display: "flex", gap: 16 }}>
@@ -75,9 +73,9 @@ export const TonesAreReadable: Story = {
         readable: true,
       });
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const { clean, hostile } = computeUnderHostileHost(canvasElement, "a", [
       "color",
@@ -87,9 +85,9 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});
 
-export const UnderlineChoices: Story = {
+export const UnderlineChoices = meta.story({
   render: () => (
     <p>
       <Link href="#a">Always</Link>{" "}
@@ -116,7 +114,7 @@ export const UnderlineChoices: Story = {
     await userEvent.tab();
     await expect(getComputedStyle(canvas.getByRole("link", { name: "Never" })).outlineStyle).toBe("solid");
   },
-};
+});
 
 /** Stands in for a router's link component: it renders its own anchor and takes over the click. */
 const RouterLink = ({ to, ...props }: Omit<LinkRenderProps, "href"> & { to: string }) => (
@@ -131,7 +129,7 @@ const RouterLink = ({ to, ...props }: Omit<LinkRenderProps, "href"> & { to: stri
   />
 );
 
-export const RendersYourRoutersLink: Story = {
+export const RendersYourRoutersLink = meta.story({
   args: {
     href: "/docs",
     tone: "neutral",
@@ -156,9 +154,9 @@ export const RendersYourRoutersLink: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(args.onClick).toHaveBeenCalledTimes(2);
   },
-};
+});
 
-export const RouterLinkKeepsSafetyAndExternal: Story = {
+export const RouterLinkKeepsSafetyAndExternal = meta.story({
   args: {
     href: "javascript:alert(1)",
     renderLink: (props) => <RouterLink {...props} to={props.href ?? "#unsafe"} />,
@@ -179,4 +177,4 @@ export const RouterLinkKeepsSafetyAndExternal: Story = {
     await expect(out).toHaveAttribute("target", "_blank");
     await expect(out).toHaveAttribute("rel", "noopener noreferrer");
   },
-};
+});

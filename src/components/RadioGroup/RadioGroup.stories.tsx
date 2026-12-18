@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { settled } from "../../test/settle.js";
 import { RadioGroup } from "./RadioGroup.js";
@@ -12,7 +12,7 @@ const options = [
   { value: "monthly", label: "Monthly" },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/RadioGroup",
   component: RadioGroup,
   args: {
@@ -36,11 +36,9 @@ const meta = {
     required: { control: "boolean" },
     disabled: { control: "boolean" },
   },
-} satisfies Meta<typeof RadioGroup>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const ArrowKeysSelectAndWrapSkippingDisabled: Story = {
+export const ArrowKeysSelectAndWrapSkippingDisabled = meta.story({
   tags: ["visual"],
   args: { defaultValue: "weekly" },
   play: async ({ canvas, args, userEvent }) => {
@@ -54,9 +52,9 @@ export const ArrowKeysSelectAndWrapSkippingDisabled: Story = {
     await expect(args.onChange).toHaveBeenLastCalledWith("daily");
     await expect(canvas.getByRole("radio", { name: "Weekly" })).toHaveAccessibleDescription("Every Monday");
   },
-};
+});
 
-export const FormResetAndRequired: Story = {
+export const FormResetAndRequired = meta.story({
   render: (args) => (
     <form data-testid="form">
       <RadioGroup {...args} required defaultValue={undefined} />
@@ -70,10 +68,10 @@ export const FormResetAndRequired: Story = {
     form.reset();
     await expect(new FormData(form).get("digest")).toBeNull();
   },
-};
+});
 
 /** Without `name` nothing is submitted, as with every other field; required, reset and the arrows still work. */
-export const WithoutANameNothingIsSubmitted: Story = {
+export const WithoutANameNothingIsSubmitted = meta.story({
   render: ({ name: _, ...args }) => (
     <form data-testid="form">
       <RadioGroup {...args} required />
@@ -91,7 +89,7 @@ export const WithoutANameNothingIsSubmitted: Story = {
     form.reset();
     await expect(canvas.getByRole("radio", { name: /Weekly/ })).not.toBeChecked();
   },
-};
+});
 
 function Controlled() {
   const [value, setValue] = useState("daily");
@@ -103,22 +101,22 @@ function Controlled() {
   );
 }
 
-export const ControlledValue: Story = {
+export const ControlledValue = meta.story({
   render: () => <Controlled />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByText("Weekly"));
     await expect(canvas.getByTestId("out")).toHaveTextContent("weekly");
     await expect(canvas.getByRole("radio", { name: "Weekly" })).toBeChecked();
   },
-};
+});
 
-export const CoarsePointerRows: Story = {
+export const CoarsePointerRows = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvasElement }) => {
     for (const row of canvasElement.querySelectorAll(".cy-choice"))
       await expect(row.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
   },
-};
+});
 
 const sample = (font: string) => <span style={{ fontFamily: font, fontSize: "1.4rem" }}>Ada Lovelace</span>;
 const cards = [
@@ -138,7 +136,7 @@ const cards = [
 const cardOf = (radio: HTMLElement) => radio.closest(".cy-choice") as HTMLElement;
 
 /** `variant="card"`: each option is a card with a picture; its label (not the picture) names the radio. */
-export const CardsChooseByPicture: Story = {
+export const CardsChooseByPicture = meta.story({
   args: { label: "Signature style", variant: "card", columns: 3, options: cards, defaultValue: "serif" },
   render: (args) => (
     <div style={{ inlineSize: 600 }}>
@@ -165,10 +163,10 @@ export const CardsChooseByPicture: Story = {
       canvas.getByRole("radio", { name: "Sans" }).getBoundingClientRect().width,
     ).toBeLessThanOrEqual(1);
   },
-};
+});
 
 /** Arrows in a grid: Left/Right wrap through the cards (skipping disabled), Up/Down move a row and stay at the edges. */
-export const CardsMoveAsAGrid: Story = {
+export const CardsMoveAsAGrid = meta.story({
   args: { label: "Signature style", variant: "card", columns: 3, options: cards, defaultValue: "script" },
   render: (args) => (
     <div style={{ inlineSize: 600 }}>
@@ -200,10 +198,10 @@ export const CardsMoveAsAGrid: Story = {
     await expect(radio("Sans")).toHaveFocus();
     await expect(radio("Sans")).toBeChecked();
   },
-};
+});
 
 /** A narrow container wraps the grid so a card is never under its minimum width; Up/Down follow the columns shown. */
-export const CardsWrapOnANarrowContainer: Story = {
+export const CardsWrapOnANarrowContainer = meta.story({
   args: { label: "Signature style", variant: "card", columns: 3, options: cards, defaultValue: "script" },
   render: (args) => (
     <div style={{ inlineSize: 300 }}>
@@ -220,10 +218,10 @@ export const CardsWrapOnANarrowContainer: Story = {
     await userEvent.keyboard("{ArrowDown}");
     await expect(radio("Sans")).toHaveFocus();
   },
-};
+});
 
 /** Cards keep the native radios: a form submits the chosen value. */
-export const CardsSubmitWithAForm: Story = {
+export const CardsSubmitWithAForm = meta.story({
   args: { label: "Signature style", name: "style", variant: "card", options: cards, defaultValue: "mono" },
   render: (args) => (
     <form aria-label="Sign">
@@ -234,9 +232,9 @@ export const CardsSubmitWithAForm: Story = {
     const form = canvas.getByRole("form", { name: "Sign" }) as HTMLFormElement;
     await expect(new FormData(form).get("style")).toBe("mono");
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const { clean, hostile } = computeUnderHostileHost(canvasElement, ".cy-radio-group-radio", [
       "width",
@@ -246,9 +244,9 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});
 
-export const DescribedFromOutside: Story = {
+export const DescribedFromOutside = meta.story({
   args: { description: "Sent on Mondays" },
   render: (args) => (
     <div>
@@ -262,4 +260,4 @@ export const DescribedFromOutside: Story = {
       "You can change it later Sent on Mondays",
     );
   },
-};
+});

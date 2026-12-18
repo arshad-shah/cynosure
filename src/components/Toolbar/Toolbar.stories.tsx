@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { copy, download, edit, filter, link } from "../../icons/index.js";
 import { blockingStory } from "../../test/blocking.js";
 import { shownFully } from "../../test/settle.js";
@@ -11,7 +11,7 @@ import { SearchField } from "../SearchField/SearchField.js";
 import { SegmentedControl } from "../SegmentedControl/SegmentedControl.js";
 import { Toolbar } from "./Toolbar.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/Toolbar",
   component: Toolbar,
   args: { label: "Document actions", orientation: "horizontal", loop: true },
@@ -32,15 +32,13 @@ const meta = {
       <Button size="sm">After</Button>
     </>
   ),
-} satisfies Meta<typeof Toolbar>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const name = () =>
   (document.activeElement as HTMLElement | null)?.textContent ||
   document.activeElement?.getAttribute("aria-label");
 
-export const OneTabStopArrowsHomeEnd: Story = {
+export const OneTabStopArrowsHomeEnd = meta.story({
   tags: ["visual"],
   play: async ({ canvas, userEvent }) => {
     const toolbar = canvas.getByRole("toolbar", { name: "Document actions" });
@@ -68,9 +66,9 @@ export const OneTabStopArrowsHomeEnd: Story = {
     await userEvent.tab({ shift: true });
     await expect(name()).toBe("Edit");
   },
-};
+});
 
-export const StopsAtEndsWithoutLoop: Story = {
+export const StopsAtEndsWithoutLoop = meta.story({
   args: { loop: false },
   play: async ({ userEvent }) => {
     await userEvent.tab();
@@ -79,9 +77,9 @@ export const StopsAtEndsWithoutLoop: Story = {
     await userEvent.keyboard("{End}{ArrowRight}");
     await expect(name()).toBe("Link");
   },
-};
+});
 
-export const VerticalUsesUpAndDown: Story = {
+export const VerticalUsesUpAndDown = meta.story({
   args: { orientation: "vertical" },
   play: async ({ canvas, userEvent }) => {
     const toolbar = canvas.getByRole("toolbar");
@@ -100,9 +98,9 @@ export const VerticalUsesUpAndDown: Story = {
     await userEvent.keyboard("{ArrowUp}");
     await expect(name()).toBe("Bold");
   },
-};
+});
 
-export const ActivatesItems: Story = {
+export const ActivatesItems = meta.story({
   render: (args) => {
     const onBold = fn();
     (window as unknown as { onBold: typeof onBold }).onBold = onBold;
@@ -121,7 +119,7 @@ export const ActivatesItems: Story = {
     await userEvent.keyboard("{Enter} ");
     await expect(onBold).toHaveBeenCalledTimes(2);
   },
-};
+});
 
 function Mixed() {
   const [view, setView] = useState("list");
@@ -145,7 +143,7 @@ function Mixed() {
   );
 }
 
-export const RadiosMoveFocusAndSpaceChecks: Story = {
+export const RadiosMoveFocusAndSpaceChecks = meta.story({
   render: () => <Mixed />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
@@ -160,9 +158,9 @@ export const RadiosMoveFocusAndSpaceChecks: Story = {
     await userEvent.keyboard(" ");
     await waitFor(() => expect(canvas.getByTestId("view")).toHaveTextContent("grid"));
   },
-};
+});
 
-export const TextFieldsKeepTheirArrowKeys: Story = {
+export const TextFieldsKeepTheirArrowKeys = meta.story({
   render: () => <Mixed />,
   play: async ({ canvas, userEvent }) => {
     const box = canvas.getByRole("searchbox", { name: "Search" });
@@ -175,7 +173,7 @@ export const TextFieldsKeepTheirArrowKeys: Story = {
     await userEvent.tab();
     await expect(canvas.getByRole("toolbar").contains(document.activeElement)).toBe(false);
   },
-};
+});
 
 function Growing() {
   const [extra, setExtra] = useState(false);
@@ -189,7 +187,7 @@ function Growing() {
   );
 }
 
-export const ItemsAddedLaterJoinTheRovingGroup: Story = {
+export const ItemsAddedLaterJoinTheRovingGroup = meta.story({
   render: () => <Growing />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
@@ -199,9 +197,9 @@ export const ItemsAddedLaterJoinTheRovingGroup: Story = {
     await userEvent.keyboard("{ArrowRight}");
     await expect(added).toHaveFocus();
   },
-};
+});
 
-export const RightToLeftFlipsArrows: Story = {
+export const RightToLeftFlipsArrows = meta.story({
   render: (args) => (
     <div dir="rtl">
       <Toolbar {...args} className="host-toolbar">
@@ -216,9 +214,9 @@ export const RightToLeftFlipsArrows: Story = {
     await expect(name()).toBe("Italic");
     await expect(document.querySelector(".cy-toolbar.host-toolbar")).toBeTruthy();
   },
-};
+});
 
-export const NestedMenuKeepsItsKeysAndTheTabStop: Story = {
+export const NestedMenuKeepsItsKeysAndTheTabStop = meta.story({
   render: (args) => (
     <Toolbar {...args}>
       <Button size="sm">Bold</Button>
@@ -252,9 +250,9 @@ export const NestedMenuKeepsItsKeysAndTheTabStop: Story = {
     await expect(name()).toBe("Paste");
     await expect(more.tabIndex).toBe(0);
   },
-};
+});
 
-export const TouchTargets: Story = {
+export const TouchTargets = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas, userEvent }) => {
     const bold = canvas.getByRole("button", { name: "Bold" });
@@ -264,9 +262,9 @@ export const TouchTargets: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: canvas.getByRole("button", { name: "Edit" }) });
     await expect(canvas.getByRole("button", { name: "Edit" }).tabIndex).toBe(0);
   },
-};
+});
 
-export const FieldsSitLevelWithButtons: Story = {
+export const FieldsSitLevelWithButtons = meta.story({
   tags: ["visual"],
   render: () => <Mixed />,
   play: async ({ canvas }) => {
@@ -284,11 +282,13 @@ export const FieldsSitLevelWithButtons: Story = {
       (canvas.getByRole("searchbox").closest(".cy-text-field") as Element).getBoundingClientRect().height,
     ).toBe(canvas.getByRole("button", { name: "Filter" }).getBoundingClientRect().height);
   },
-};
+});
 
 /** `inert` blocks the region (no focus, no clicks); `disabled` also dims it; clearing them gives it back. */
-export const InertOrDisabledBlocksTheRegion: Story = blockingStory((p, inside) => (
-  <Toolbar data-testid="region" label="Tools" {...p}>
-    {inside}
-  </Toolbar>
-));
+export const InertOrDisabledBlocksTheRegion = meta.story(
+  blockingStory((p, inside) => (
+    <Toolbar data-testid="region" label="Tools" {...p}>
+      {inside}
+    </Toolbar>
+  )),
+);

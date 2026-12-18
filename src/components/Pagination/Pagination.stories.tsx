@@ -1,12 +1,12 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useRef, useState } from "react";
 import { expect, fn, waitFor, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { fakeRouter } from "../../test/router.js";
 import { Button } from "../Button/Button.js";
 import { Pagination, pageCount, pageRange } from "./Pagination.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/Pagination",
   component: Pagination,
   args: {
@@ -33,9 +33,7 @@ const meta = {
     getHref: { control: false },
     labels: { control: "object" },
   },
-} satisfies Meta<typeof Pagination>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** What the list shows, in order: page numbers and "gap". */
 const shown = (root: Element) =>
@@ -60,7 +58,7 @@ const lengthOf = (el: Element, value: string) => {
   return width;
 };
 
-export const LandmarkAndCurrentPage: Story = {
+export const LandmarkAndCurrentPage = meta.story({
   tags: ["visual"],
   args: { defaultPage: 5 },
   play: async ({ canvas, canvasElement }) => {
@@ -80,9 +78,9 @@ export const LandmarkAndCurrentPage: Story = {
     await expect(canvas.queryByRole("button", { name: "First page" })).toBeNull();
     await expect(canvas.queryByRole("button", { name: "Last page" })).toBeNull();
   },
-};
+});
 
-export const VisibleRange: Story = {
+export const VisibleRange = meta.story({
   args: { count: 10, defaultPage: 1 },
   play: async ({ canvasElement, canvas, userEvent }) => {
     const g = "gap";
@@ -286,16 +284,16 @@ export const VisibleRange: Story = {
       await expect(currentOf(canvasElement)[0]).toHaveAccessibleName(`Page ${page}`);
     }
   },
-};
+});
 
-export const SiblingsAndBoundaries: Story = {
+export const SiblingsAndBoundaries = meta.story({
   args: { count: 100, defaultPage: 50, siblings: 2, boundaries: 2 },
   play: async ({ canvasElement }) => {
     await expect(shown(canvasElement)).toEqual([1, 2, "gap", 48, 49, 50, 51, 52, "gap", 99, 100]);
   },
-};
+});
 
-export const UncontrolledPointerAndKeyboard: Story = {
+export const UncontrolledPointerAndKeyboard = meta.story({
   args: { defaultPage: 4 },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const page = (n: number) => canvas.getByRole("button", { name: `Page ${n}` });
@@ -330,9 +328,9 @@ export const UncontrolledPointerAndKeyboard: Story = {
     await userEvent.click(page(7));
     await expect(args.onChange).toHaveBeenCalledTimes(3);
   },
-};
+});
 
-export const ControlledStaysUntilTheParentMoves: Story = {
+export const ControlledStaysUntilTheParentMoves = meta.story({
   args: { page: 3 },
   render: (args) => {
     function Controlled() {
@@ -371,9 +369,9 @@ export const ControlledStaysUntilTheParentMoves: Story = {
     // Focus is left where the person put it.
     await expect(canvas.getByRole("button", { name: "Jump to 9" })).toHaveFocus();
   },
-};
+});
 
-export const OutOfRangeIsClamped: Story = {
+export const OutOfRangeIsClamped = meta.story({
   render: () => (
     <div style={{ display: "grid", gap: 12 }}>
       <Pagination count={5} defaultPage={99} labels={{ nav: "Too high" }} />
@@ -395,9 +393,9 @@ export const OutOfRangeIsClamped: Story = {
     await expect(currentOf(nav("Fractions"))[0]).toHaveAccessibleName("Page 3");
     await expect(shown(nav("Fractions"))).toEqual([1, 2, 3, 4, 5]);
   },
-};
+});
 
-export const OnePageRendersNothing: Story = {
+export const OnePageRendersNothing = meta.story({
   render: () => (
     <div data-testid="empty">
       <Pagination count={1} />
@@ -410,9 +408,9 @@ export const OnePageRendersNothing: Story = {
     await expect(canvas.getByTestId("empty")).toBeEmptyDOMElement();
     await expect(canvas.queryByRole("navigation")).toBeNull();
   },
-};
+});
 
-export const PreviousNextAndEdges: Story = {
+export const PreviousNextAndEdges = meta.story({
   args: { showEdges: true, defaultPage: 2 },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const control = (name: string) => canvas.getByRole("button", { name });
@@ -464,9 +462,9 @@ export const PreviousNextAndEdges: Story = {
     await expect(current()).toHaveAccessibleName("Page 10");
     await expect(current()).toHaveFocus();
   },
-};
+});
 
-export const EllipsesAreNotControls: Story = {
+export const EllipsesAreNotControls = meta.story({
   args: { count: 100, defaultPage: 50, showEdges: true },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const gaps = [...canvasElement.querySelectorAll(".cy-pagination-gap")];
@@ -499,9 +497,9 @@ export const EllipsesAreNotControls: Story = {
     await userEvent.tab();
     await expect(canvas.getByRole("navigation")).not.toContainElement(document.activeElement as HTMLElement);
   },
-};
+});
 
-export const LinksToEveryPage: Story = {
+export const LinksToEveryPage = meta.story({
   args: { getHref: (page) => `#page-${page}`, defaultPage: 1, showEdges: true },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     // The addresses are checked; following them would only move this test page.
@@ -552,10 +550,10 @@ export const LinksToEveryPage: Story = {
     await expect(args.onChange).toHaveBeenLastCalledWith(4, expect.anything());
     await expect(link("Next page")).toHaveFocus();
   },
-};
+});
 
 /** A client-side router: `onChange` stops the browser following the link and navigates itself. */
-export const RouterPreventsTheLinkAndNavigatesItself: Story = {
+export const RouterPreventsTheLinkAndNavigatesItself = meta.story({
   args: { getHref: (page) => `#router-page-${page}`, defaultPage: 2 },
   render: (args) => {
     function Routed() {
@@ -613,9 +611,9 @@ export const RouterPreventsTheLinkAndNavigatesItself: Story = {
       document.removeEventListener("click", watch);
     }
   },
-};
+});
 
-export const Compact: Story = {
+export const Compact = meta.story({
   tags: ["visual"],
   args: { variant: "compact", defaultPage: 3 },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
@@ -647,9 +645,9 @@ export const Compact: Story = {
     // Previous can no longer hold focus: it goes to the control that still works.
     await expect(canvas.getByRole("button", { name: "Next page" })).toHaveFocus();
   },
-};
+});
 
-export const CompactWithEdges: Story = {
+export const CompactWithEdges = meta.story({
   args: { variant: "compact", showEdges: true, defaultPage: 9 },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Last page" }));
@@ -658,9 +656,9 @@ export const CompactWithEdges: Story = {
     await expect(canvas.getByRole("button", { name: "Last page" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "First page" })).toHaveFocus();
   },
-};
+});
 
-export const LabelsOverride: Story = {
+export const LabelsOverride = meta.story({
   args: {
     showEdges: true,
     defaultPage: 3,
@@ -698,9 +696,9 @@ export const LabelsOverride: Story = {
     await expect(within(compact).getByRole("status")).toHaveTextContent("3 sur 10");
     await expect(canvas.queryByRole("button", { name: "Next page" })).toBeNull();
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true, defaultPage: 5, showEdges: true },
   render: (args) => (
     <div style={{ display: "grid", gap: 12 }}>
@@ -725,9 +723,9 @@ export const Disabled: Story = {
     for (const nav of canvas.getAllByRole("navigation"))
       await expect(nav).not.toContainElement(document.activeElement as HTMLElement);
   },
-};
+});
 
-export const FocusMovesOnWhenTheControlGoes: Story = {
+export const FocusMovesOnWhenTheControlGoes = meta.story({
   render: () => {
     function Shrinking() {
       const [count, setCount] = useState(3);
@@ -754,9 +752,9 @@ export const FocusMovesOnWhenTheControlGoes: Story = {
     await userEvent.click(within(canvas.getByTestId("shrinking")).getByRole("button", { name: "Page 3" }));
     await expect(canvas.getByTestId("shrinking")).toBeEmptyDOMElement();
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   args: { defaultPage: 5, showEdges: true },
   render: (args) => (
     <div style={{ display: "grid", gap: 12 }}>
@@ -786,9 +784,9 @@ export const RightToLeft: Story = {
       await expect(getComputedStyle(plain).scale).toBe("none");
     }
   },
-};
+});
 
-export const SizesFollowTokens: Story = {
+export const SizesFollowTokens = meta.story({
   render: (args) => (
     <div style={{ display: "grid", gap: 12 }}>
       <Pagination {...args} count={100} defaultPage={50} size="sm" labels={{ nav: "Small" }} />
@@ -885,9 +883,9 @@ export const SizesFollowTokens: Story = {
     const current = currentOf(themed)[0] as Element;
     await expect(getComputedStyle(current).backgroundColor).not.toBe(getComputedStyle(page).backgroundColor);
   },
-};
+});
 
-export const RefIsTheNav: Story = {
+export const RefIsTheNav = meta.story({
   render: (args) => {
     function WithRef() {
       const ref = useRef<HTMLElement>(null);
@@ -910,9 +908,9 @@ export const RefIsTheNav: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Read ref" }));
     await expect(canvas.getByTestId("tag")).toHaveTextContent("NAV:Pagination");
   },
-};
+});
 
-export const NoOverflowAt320: Story = {
+export const NoOverflowAt320 = meta.story({
   args: { count: 100, showEdges: true },
   render: (args) => (
     <div data-testid="phone" style={{ inlineSize: 320, display: "grid", gap: 12 }}>
@@ -941,9 +939,9 @@ export const NoOverflowAt320: Story = {
     const compact = within(canvas.getByRole("navigation", { name: "Compact" })).getAllByRole("button");
     await expect(new Set(compact.map((b) => Math.round(b.getBoundingClientRect().top))).size).toBe(1);
   },
-};
+});
 
-export const TouchHitAreas: Story = {
+export const TouchHitAreas = meta.story({
   tags: ["touch", "!dev"],
   args: { defaultPage: 5, showEdges: true, size: "sm" },
   render: (args) => (
@@ -994,7 +992,7 @@ export const TouchHitAreas: Story = {
     });
     await expect(currentOf(links)[0]).toHaveAccessibleName("Page 4");
   },
-};
+});
 
 const STABLE = [
   "display",
@@ -1012,7 +1010,7 @@ const STABLE = [
   "height",
 ];
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { count: 100, defaultPage: 50, showEdges: true },
   render: (args) => (
     <div style={{ display: "grid", gap: 12 }}>
@@ -1038,9 +1036,9 @@ export const StableUnderHostileHost: Story = {
     }
     await waitFor(() => expect(canvasElement.querySelector(".cy-pagination")).toBeVisible());
   },
-};
+});
 
-export const RendersYourRoutersLinks: Story = {
+export const RendersYourRoutersLinks = meta.story({
   args: { getHref: (page) => `/members?page=${page}`, defaultPage: 2 },
   render: (args) => {
     const router = fakeRouter();
@@ -1059,4 +1057,4 @@ export const RendersYourRoutersLinks: Story = {
     await expect(args.onChange).toHaveBeenLastCalledWith(3, expect.anything());
     await expect(canvas.getByRole("link", { name: "Page 3" })).toHaveAttribute("aria-current", "page");
   },
-};
+});

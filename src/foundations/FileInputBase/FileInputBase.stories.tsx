@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useRef } from "react";
 import { expect, fn } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { Button } from "../../components/Button/Button.js";
 import { FileInputBase, setInputFiles } from "./FileInputBase.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Foundations/FileInputBase",
   component: FileInputBase,
   args: { "aria-label": "Attachment", name: "attachment", onFiles: fn() },
@@ -13,13 +13,11 @@ const meta = {
       <FileInputBase {...args} />
     </form>
   ),
-} satisfies Meta<typeof FileInputBase>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const file = (name: string, type = "text/plain") => new File(["hello"], name, { type });
 
-export const PickingCallsOnFiles: Story = {
+export const PickingCallsOnFiles = meta.story({
   args: { multiple: true, accept: ".txt,image/*" },
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByLabelText("Attachment") as HTMLInputElement;
@@ -31,9 +29,9 @@ export const PickingCallsOnFiles: Story = {
     // Form submission of real file lists is covered by DroppedFilesReachTheForm: the test library's upload only fakes
     // the input's files property, which FormData does not read.
   },
-};
+});
 
-export const DroppedFilesReachTheForm: Story = {
+export const DroppedFilesReachTheForm = meta.story({
   render: (args) => {
     function Dropper() {
       const ref = useRef<HTMLInputElement>(null);
@@ -55,9 +53,9 @@ export const DroppedFilesReachTheForm: Story = {
       "dropped.txt",
     ]);
   },
-};
+});
 
-export const WorksWithoutOnFiles: Story = {
+export const WorksWithoutOnFiles = meta.story({
   render: ({ onFiles: _onFiles, ...args }) => <FileInputBase {...args} />,
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByLabelText("Attachment") as HTMLInputElement;
@@ -65,9 +63,9 @@ export const WorksWithoutOnFiles: Story = {
     await userEvent.upload(input, file("a.txt"));
     await expect(input.files?.[0]?.name).toBe("a.txt");
   },
-};
+});
 
-export const DisabledPicksNothing: Story = {
+export const DisabledPicksNothing = meta.story({
   args: { disabled: true },
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByLabelText("Attachment");
@@ -75,4 +73,4 @@ export const DisabledPicksNothing: Story = {
     await userEvent.upload(input, file("a.txt"));
     await expect(args.onFiles).not.toHaveBeenCalled();
   },
-};
+});

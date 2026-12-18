@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { folder } from "../../icons/index.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { Button } from "../Button/Button.js";
@@ -11,7 +11,7 @@ import { PathField } from "./PathField.js";
 const pickerOf = (answer: string | null, ms = 30) =>
   fn(() => new Promise<string | null>((resolve) => setTimeout(() => resolve(answer), ms)));
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/PathField",
   component: PathField,
   args: {
@@ -33,9 +33,7 @@ const meta = {
     required: { control: "boolean" },
   },
   decorators: [(Story) => <div style={{ maxWidth: 420 }}>{Story()}</div>],
-} satisfies Meta<typeof PathField>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** A picker the story answers itself, so a second press is sure to land while it is still open. */
 let answer: (path: string | null) => void = () => {};
@@ -47,7 +45,7 @@ const heldPicker = () =>
       }),
   );
 
-export const BrowseFillsThePath: Story = {
+export const BrowseFillsThePath = meta.story({
   tags: ["visual"],
   args: { onPick: heldPicker() },
   play: async ({ args, canvas, userEvent }) => {
@@ -71,9 +69,9 @@ export const BrowseFillsThePath: Story = {
     await expect(args.onChange).toHaveBeenLastCalledWith("/home/me/data/app.db");
     await expect(browse).not.toHaveAttribute("aria-busy");
   },
-};
+});
 
-export const CancellingChangesNothing: Story = {
+export const CancellingChangesNothing = meta.story({
   args: { defaultValue: "/srv/old.db", onPick: pickerOf(null) },
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole("textbox", { name: "Database file" });
@@ -84,11 +82,11 @@ export const CancellingChangesNothing: Story = {
     await expect(input).toHaveValue("/srv/old.db");
     await expect(args.onChange).not.toHaveBeenCalled();
   },
-};
+});
 
 /** A picker the story makes fail itself, once the busy state has been checked. */
 let fail: (reason: Error) => void = () => {};
-export const AFailingPickerChangesNothing: Story = {
+export const AFailingPickerChangesNothing = meta.story({
   args: {
     defaultValue: "/srv/old.db",
     onPick: fn(
@@ -119,9 +117,9 @@ export const AFailingPickerChangesNothing: Story = {
       window.removeEventListener("unhandledrejection", listen);
     }
   },
-};
+});
 
-export const TypeClearAndKeyboard: Story = {
+export const TypeClearAndKeyboard = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole("textbox", { name: "Database file" });
     // A path can be typed too.
@@ -143,9 +141,9 @@ export const TypeClearAndKeyboard: Story = {
     await expect(input).toHaveFocus();
     await expect(canvas.queryByRole("button", { name: "Clear" })).toBeNull();
   },
-};
+});
 
-export const ControlledValue: Story = {
+export const ControlledValue = meta.story({
   render: (args) => {
     function Controlled() {
       const [path, setPath] = useState("/etc/app.conf");
@@ -168,9 +166,9 @@ export const ControlledValue: Story = {
     await waitFor(() => expect(canvas.getByTestId("path")).toHaveTextContent("/home/me/data/app.db"));
     await expect(input).toHaveValue("/home/me/data/app.db");
   },
-};
+});
 
-export const InAForm: Story = {
+export const InAForm = meta.story({
   args: { name: "db", defaultValue: "/srv/a.db", required: true },
   render: (args) => (
     <form data-testid="form">
@@ -188,10 +186,10 @@ export const InAForm: Story = {
     // Browse never submits the form.
     await expect(canvas.getByRole("button", { name: "Browse…" })).toHaveAttribute("type", "button");
   },
-};
+});
 
 /** A form reset puts back `defaultValue`, typed or picked, in the field and in what the form submits. */
-export const FormResetRestoresTheDefault: Story = {
+export const FormResetRestoresTheDefault = meta.story({
   args: { name: "db", defaultValue: "/srv/a.db" },
   render: (args) => (
     <form data-testid="form">
@@ -210,9 +208,9 @@ export const FormResetRestoresTheDefault: Story = {
     form.reset();
     await waitFor(() => expect(field).toHaveValue("/srv/a.db"));
   },
-};
+});
 
-export const InAFormByItsId: Story = {
+export const InAFormByItsId = meta.story({
   args: { name: "db", defaultValue: "/srv/a.db", form: "path-form" },
   render: (args) => (
     <>
@@ -227,9 +225,9 @@ export const InAFormByItsId: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Browse…" }));
     await waitFor(() => expect(new FormData(form).get("db")).toBe("/home/me/data/app.db"));
   },
-};
+});
 
-export const DisabledAndLabels: Story = {
+export const DisabledAndLabels = meta.story({
   render: (args) => (
     <Stack gap="4">
       <PathField {...args} disabled defaultValue="/srv/a.db" />
@@ -255,9 +253,9 @@ export const DisabledAndLabels: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Durchsuchen" }));
     await expect(args.onPick).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const SizesFitTheButton: Story = {
+export const SizesFitTheButton = meta.story({
   render: (args) => (
     <Stack gap="4">
       {(["xs", "sm", "md", "lg"] as const).map((size) => (
@@ -281,9 +279,9 @@ export const SizesFitTheButton: Story = {
       last = inner.height;
     }
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   args: { defaultValue: "/srv/a.db" },
   render: (args) => (
     <div dir="rtl">
@@ -298,9 +296,9 @@ export const RightToLeft: Story = {
       input.getBoundingClientRect().left + 1,
     );
   },
-};
+});
 
-export const TouchBrowse: Story = {
+export const TouchBrowse = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ args, canvas, userEvent }) => {
     const browse = canvas.getByRole("button", { name: "Browse…" });
@@ -308,9 +306,9 @@ export const TouchBrowse: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: browse });
     await expect(args.onPick).toHaveBeenCalled();
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { defaultValue: "/srv/a.db" },
   play: async ({ canvasElement }) => {
     for (const selector of [".cy-path-field", ".cy-path-field-browse"]) {
@@ -324,9 +322,9 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});
 
-export const DefaultsSoftAndClassName: Story = {
+export const DefaultsSoftAndClassName = meta.story({
   render: () => (
     <Stack gap="4">
       <PathField label="Plain" onPick={pickerOf(null)} className="host-path" />
@@ -344,4 +342,4 @@ export const DefaultsSoftAndClassName: Story = {
     await expect(soft).toHaveAttribute("data-variant", "soft");
     await expect(plain).toHaveValue("");
   },
-};
+});

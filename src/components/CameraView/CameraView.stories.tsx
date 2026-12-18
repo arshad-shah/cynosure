@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useRef } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { Button } from "../Button/Button.js";
 import { CameraView, type CameraViewHandle } from "./CameraView.js";
@@ -82,7 +82,7 @@ function withCameras({
   };
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/CameraView",
   component: CameraView,
   args: { label: "Camera", onActiveChange: fn(), onError: fn(), onDeviceChange: fn() },
@@ -93,13 +93,11 @@ const meta = {
   },
   beforeEach: withCameras(),
   decorators: [(Story) => <div style={{ inlineSize: 360 }}>{Story()}</div>],
-} satisfies Meta<typeof CameraView>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const videoOf = (el: Element) => el.querySelector("video") as HTMLVideoElement;
 
-export const StartAndStop: Story = {
+export const StartAndStop = meta.story({
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     // Off at first: a message where the picture will be, and a Start button.
     await expect(canvas.getByText("The camera is off.")).toBeVisible();
@@ -122,9 +120,9 @@ export const StartAndStop: Story = {
     await expect(video.srcObject).toBeNull();
     await expect(canvas.getByRole("button", { name: "Start camera" })).toHaveFocus();
   },
-};
+});
 
-export const ChooseACamera: Story = {
+export const ChooseACamera = meta.story({
   args: { defaultActive: true },
   play: async ({ args, canvas, userEvent }) => {
     // Once the camera is on, the cameras are listed by name, the one in use chosen.
@@ -143,18 +141,18 @@ export const ChooseACamera: Story = {
     await waitFor(() => expect(fakes.streams[0]?.getVideoTracks()[0]?.readyState).toBe("ended"));
     await waitFor(() => expect(select).toHaveTextContent("Front camera"));
   },
-};
+});
 
-export const OneCameraNoChoice: Story = {
+export const OneCameraNoChoice = meta.story({
   args: { defaultActive: true },
   beforeEach: withCameras({ devices: [{ deviceId: "back", label: "Back camera" }] }),
   play: async ({ canvas, canvasElement }) => {
     await waitFor(() => expect(videoOf(canvasElement).srcObject).not.toBeNull());
     await expect(canvas.queryByRole("combobox", { name: "Camera" })).toBeNull();
   },
-};
+});
 
-export const TorchWhereTheCameraHasOne: Story = {
+export const TorchWhereTheCameraHasOne = meta.story({
   args: { defaultActive: true, onTorchChange: fn() },
   play: async ({ args, canvas, userEvent }) => {
     // The back camera has a torch: a switch turns it on and off.
@@ -169,9 +167,9 @@ export const TorchWhereTheCameraHasOne: Story = {
     await userEvent.click(await canvas.findByRole("option", { name: "Front camera" }));
     await waitFor(() => expect(canvas.queryByRole("switch", { name: "Torch" })).toBeNull());
   },
-};
+});
 
-export const PermissionRefused: Story = {
+export const PermissionRefused = meta.story({
   beforeEach: withCameras({ fail: "NotAllowedError" }),
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Start camera" }));
@@ -184,9 +182,9 @@ export const PermissionRefused: Story = {
     await expect(args.onActiveChange).toHaveBeenLastCalledWith(false);
     await expect(canvas.getByRole("button", { name: "Start camera" })).toBeEnabled();
   },
-};
+});
 
-export const CameraLostWhileRunning: Story = {
+export const CameraLostWhileRunning = meta.story({
   args: { defaultActive: true },
   play: async ({ args, canvas, canvasElement }) => {
     // The stream on screen now (read again each time: the story may have mounted more than once).
@@ -205,9 +203,9 @@ export const CameraLostWhileRunning: Story = {
     await waitFor(() => expect(video.srcObject).toBeNull());
     await expect(canvas.getByRole("button", { name: "Start camera" })).toBeEnabled();
   },
-};
+});
 
-export const StoppingLeavesThePagesAnimationFrames: Story = {
+export const StoppingLeavesThePagesAnimationFrames = meta.story({
   args: { defaultActive: true, onFrame: fn() },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const video = videoOf(canvasElement);
@@ -229,9 +227,9 @@ export const StoppingLeavesThePagesAnimationFrames: Story = {
     if ("requestVideoFrameCallback" in video) await expect(cancelled).toEqual([]);
     else await expect(cancelled).toHaveLength(1);
   },
-};
+});
 
-export const EveryFailureHasItsWords: Story = {
+export const EveryFailureHasItsWords = meta.story({
   render: (args) => <CameraView {...args} />,
   beforeEach: withCameras({ fail: "NotReadableError" }),
   play: async ({ args, canvas, userEvent }) => {
@@ -239,26 +237,26 @@ export const EveryFailureHasItsWords: Story = {
     await expect(await canvas.findByRole("alert")).toHaveTextContent("The camera is in use by another app.");
     await expect(args.onError).toHaveBeenLastCalledWith(expect.objectContaining({ kind: "in-use" }));
   },
-};
+});
 
-export const NoCameraFound: Story = {
+export const NoCameraFound = meta.story({
   beforeEach: withCameras({ fail: "NotFoundError" }),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Start camera" }));
     await expect(await canvas.findByRole("alert")).toHaveTextContent("No camera was found.");
   },
-};
+});
 
-export const NoCameraSupport: Story = {
+export const NoCameraSupport = meta.story({
   beforeEach: withCameras({ missing: true }),
   play: async ({ canvas }) => {
     // Without camera support (or on an insecure page) Start is disabled and the reason shown.
     await expect(await canvas.findByText("This browser cannot use a camera here.")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Start camera" })).toBeDisabled();
   },
-};
+});
 
-export const FramesAndCapture: Story = {
+export const FramesAndCapture = meta.story({
   render: (args) => {
     function Scanner() {
       const camera = useRef<CameraViewHandle>(null);
@@ -308,9 +306,9 @@ export const FramesAndCapture: Story = {
     await new Promise((r) => setTimeout(r, 300));
     await expect((args.onFrame as ReturnType<typeof fn>).mock.calls.length).toBe(count);
   },
-};
+});
 
-export const MirroredForAFrontCamera: Story = {
+export const MirroredForAFrontCamera = meta.story({
   args: { defaultActive: true, facingMode: "user" },
   play: async ({ canvasElement }) => {
     await expect(fakes.getUserMedia).toHaveBeenCalledWith({
@@ -320,9 +318,9 @@ export const MirroredForAFrontCamera: Story = {
     // A selfie camera is shown as a mirror, as people expect.
     await expect(getComputedStyle(videoOf(canvasElement)).scale).toBe("-1 1");
   },
-};
+});
 
-export const Labels: Story = {
+export const Labels = meta.story({
   args: {
     labels: {
       start: "Kamera starten",
@@ -339,17 +337,17 @@ export const Labels: Story = {
     await expect(await canvas.findByRole("switch", { name: "Licht" })).toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: "Kamera stoppen" })).toBeVisible();
   },
-};
+});
 
-export const TouchTargets: Story = {
+export const TouchTargets = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas }) => {
     const start = canvas.getByRole("button", { name: "Start camera" });
     await expect(Number.parseFloat(getComputedStyle(start, "::before").height)).toBeGreaterThanOrEqual(44);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { defaultActive: true },
   play: async ({ canvasElement }) => {
     await waitFor(() => expect(videoOf(canvasElement).srcObject).not.toBeNull());
@@ -365,4 +363,4 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});

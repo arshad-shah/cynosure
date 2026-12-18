@@ -17,6 +17,7 @@ import { useDismiss } from "../../overlay/dismiss.js";
 import { Badge } from "../Badge/Badge.js";
 import { HighlightedText } from "../HighlightedText/HighlightedText.js";
 import { Kbd } from "../Kbd/Kbd.js";
+import { OptionList, OptionListGroup, OptionListItem, OptionListNote } from "../OptionList/OptionList.js";
 
 export interface CommandPaletteTokens {
   width: string;
@@ -328,84 +329,58 @@ export function CommandPalette({
             onKeyDown={onKeyDown}
           />
         </div>
-        <div
+        <OptionList
           ref={list}
           id={`${id}-list`}
-          role="listbox"
-          aria-label={text.title}
-          className="cy-command-palette-list cy-reset"
+          label={text.title}
+          inline
+          className="cy-command-palette-list"
         >
-          {rows.length === 0 && (
-            // A listbox may only hold options: the empty message is a disabled one.
-            <div
-              role="option"
-              aria-disabled="true"
-              aria-selected="false"
-              tabIndex={-1}
-              className="cy-command-palette-empty cy-reset"
-            >
-              {text.empty}
-            </div>
-          )}
-          {sections.map((section, s) => (
-            // biome-ignore lint/a11y/useSemanticElements: a listbox may only hold options and role="group" (no fieldset)
-            <div
-              key={`${s}-${section.name}`}
-              role="group"
-              aria-labelledby={section.name ? `${id}-g${s}` : undefined}
-              className="cy-command-palette-group cy-reset"
-            >
-              {section.name && (
-                <div id={`${id}-g${s}`} className="cy-command-palette-heading cy-reset" role="presentation">
-                  {section.name}
-                </div>
-              )}
-              {section.items.map((command) => {
-                index++;
-                const i = index;
-                const reason = command.disabled ? command.disabledReason : undefined;
-                return (
-                  <Fragment key={`${section.name}-${command.id}`}>
-                    <div
-                      id={optionId(i)}
-                      role="option"
-                      tabIndex={-1}
-                      aria-selected={i === active}
-                      aria-disabled={command.disabled || undefined}
-                      aria-describedby={reason ? `${optionId(i)}-why` : undefined}
-                      data-active={i === active || undefined}
-                      className="cy-command-palette-item cy-reset"
-                      onPointerMove={() => (!command.disabled || reason) && setActive(i)}
-                      onPointerDown={(e) => e.preventDefault()}
-                      onClick={() => run(command)}
-                      onKeyDown={() => {}}
-                    >
-                      {command.icon && <Icon icon={command.icon} className="cy-command-palette-icon" />}
-                      <span className="cy-command-palette-label cy-reset">
-                        <HighlightedText
-                          text={command.label}
-                          query={words}
-                          positions={positions?.get(command.id)}
-                        />
-                      </span>
-                      {reason && (
-                        <span id={`${optionId(i)}-why`} className="cy-command-palette-reason cy-reset">
-                          {reason}
-                        </span>
-                      )}
-                      {section.tagged && command.group && (
-                        <Badge size="sm" className="cy-command-palette-tag">
-                          {command.group}
-                        </Badge>
-                      )}
-                      {command.shortcut && <Kbd keys={command.shortcut} size="sm" />}
-                    </div>
-                  </Fragment>
-                );
-              })}
-            </div>
-          ))}
-        </div>
+          {rows.length === 0 && <OptionListNote>{text.empty}</OptionListNote>}
+          {sections.map((section, s) => {
+            const items = section.items.map((command) => {
+              index++;
+              const i = index;
+              const reason = command.disabled ? command.disabledReason : undefined;
+              const tag = section.tagged && command.group;
+              return (
+                <OptionListItem
+                  key={`${section.name}-${command.id}`}
+                  id={optionId(i)}
+                  label={
+                    <HighlightedText
+                      text={command.label}
+                      query={words}
+                      positions={positions?.get(command.id)}
+                    />
+                  }
+                  description={reason && <span id={`${optionId(i)}-why`}>{reason}</span>}
+                  aria-describedby={reason ? `${optionId(i)}-why` : undefined}
+                  icon={command.icon && <Icon icon={command.icon} className="cy-command-palette-icon" />}
+                  trailing={
+                    (tag || command.shortcut) && (
+                      <>
+                        {tag && <Badge size="sm">{command.group}</Badge>}
+                        {command.shortcut && <Kbd keys={command.shortcut} size="sm" />}
+                      </>
+                    )
+                  }
+                  active={i === active}
+                  disabled={command.disabled}
+                  onPointerMove={() => (!command.disabled || reason) && setActive(i)}
+                  onClick={() => run(command)}
+                />
+              );
+            });
+            return section.name ? (
+              <OptionListGroup key={`${s}-${section.name}`} id={`${id}-g${s}`} label={section.name}>
+                {items}
+              </OptionListGroup>
+            ) : (
+              <Fragment key={`${s}-all`}>{items}</Fragment>
+            );
+          })}
+        </OptionList>
         <LiveRegion {...said} />
       </div>
     </DialogBase>

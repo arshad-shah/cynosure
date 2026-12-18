@@ -149,17 +149,13 @@ const css = (
 }
 `;
 
-const stories = (
-  Name: string,
-  k: string,
-  group: string,
-) => `import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
+const stories = (Name: string, k: string, group: string) => `import { expect } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { TONES } from "../../tokens/schema.js";
 import { ${Name} } from "./${Name}.js";
 
-const meta = {
+const meta = preview.meta({
   title: "${group}/${Name}",
   component: ${Name},
   args: { children: "${Name}", size: "md", tone: "neutral" },
@@ -167,24 +163,22 @@ const meta = {
     size: { control: "inline-radio", options: ["sm", "md", "lg"] },
     tone: { control: "select", options: TONES },
   },
-} satisfies Meta<typeof ${Name}>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const Default: Story = {
+export const Default = meta.story({
   tags: ["visual"],
   play: async ({ canvas }) => {
     // TODO(cy): replace with behaviour tests (pointer, keyboard, touch, focus, values, disabled).
     await expect(canvas.getByText("${Name}")).toBeVisible();
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const { clean, hostile } = computeUnderHostileHost(canvasElement, ".cy-${k}", ["display", "gap", "font-size", "box-sizing"]);
     await expect(hostile).toEqual(clean);
   },
-};
+});
 `;
 
 const readme = (

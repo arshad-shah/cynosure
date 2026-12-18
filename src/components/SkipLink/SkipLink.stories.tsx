@@ -1,14 +1,14 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { expect, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { createStyleSheet } from "../../styles/inline.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { Button } from "../Button/Button.js";
 import { SkipLink } from "./SkipLink.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/SkipLink",
   component: SkipLink,
   args: { href: "#main" },
@@ -28,14 +28,12 @@ const meta = {
       </main>
     </div>
   ),
-} satisfies Meta<typeof SkipLink>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const box = (el: Element) => el.getBoundingClientRect();
 const shown = (el: Element) => box(el).width > 20 && box(el).height > 20;
 
-export const RevealsOnTabAndMovesFocus: Story = {
+export const RevealsOnTabAndMovesFocus = meta.story({
   play: async ({ canvas, userEvent }) => {
     const skip = canvas.getByRole("link", { name: "Skip to content" });
     // In the accessibility tree from the start, but out of sight.
@@ -62,18 +60,18 @@ export const RevealsOnTabAndMovesFocus: Story = {
     await userEvent.tab();
     await expect(canvas.getByRole("button", { name: "First action" })).toHaveFocus();
   },
-};
+});
 
-export const ClickMovesFocusToo: Story = {
+export const ClickMovesFocusToo = meta.story({
   play: async ({ canvas, userEvent }) => {
     const skip = canvas.getByRole("link", { name: "Skip to content" });
     skip.focus();
     await userEvent.click(skip);
     await expect(canvas.getByTestId("main")).toHaveFocus();
   },
-};
+});
 
-export const HidesAgainWhenFocusLeaves: Story = {
+export const HidesAgainWhenFocusLeaves = meta.story({
   play: async ({ canvas, userEvent }) => {
     const skip = canvas.getByRole("link", { name: "Skip to content" });
     await userEvent.tab();
@@ -82,9 +80,9 @@ export const HidesAgainWhenFocusLeaves: Story = {
     await expect(canvas.getByRole("button", { name: "Site menu" })).toHaveFocus();
     await expect(shown(skip)).toBe(false);
   },
-};
+});
 
-export const FocusableTargetKeepsItsTabOrder: Story = {
+export const FocusableTargetKeepsItsTabOrder = meta.story({
   args: { href: "#start" },
   render: (args) => (
     <div>
@@ -101,9 +99,9 @@ export const FocusableTargetKeepsItsTabOrder: Story = {
     // Already focusable: no tabindex is added.
     await expect(target).not.toHaveAttribute("tabindex");
   },
-};
+});
 
-export const WorksWithoutJavaScript: Story = {
+export const WorksWithoutJavaScript = meta.story({
   args: { href: "#nowhere" },
   play: async ({ canvas, canvasElement, userEvent }) => {
     // The server markup is a plain in-page link, which the browser follows before any script runs.
@@ -123,9 +121,9 @@ export const WorksWithoutJavaScript: Story = {
     canvasElement.removeEventListener("click", listen);
     await expect(followed).toBe(true);
   },
-};
+});
 
-export const CustomTargetAndLabels: Story = {
+export const CustomTargetAndLabels = meta.story({
   args: { href: "#inhalt", labels: { skip: "Zum Inhalt springen" } },
   render: (args) => (
     <div>
@@ -142,9 +140,9 @@ export const CustomTargetAndLabels: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(canvas.getByTestId("target")).toHaveFocus();
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   render: (args) => (
     <div dir="rtl">
       <SkipLink {...args} />
@@ -160,7 +158,7 @@ export const RightToLeft: Story = {
     await expect(right).toBeGreaterThan(0);
     await expect(right).toBeLessThan(40);
   },
-};
+});
 
 function ShadowPage() {
   const host = useRef<HTMLDivElement>(null);
@@ -181,7 +179,7 @@ function ShadowPage() {
   return <div data-testid="host" ref={host} />;
 }
 
-export const InsideShadowRoot: Story = {
+export const InsideShadowRoot = meta.story({
   render: () => <ShadowPage />,
   play: async ({ canvas }) => {
     const host = await canvas.findByTestId("host");
@@ -194,9 +192,9 @@ export const InsideShadowRoot: Story = {
     skip.click();
     await expect(root.activeElement).toBe(root.getElementById("shadow-main"));
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvas, canvasElement }) => {
     canvas.getByRole("link", { name: "Skip to content" }).focus();
     const { clean, hostile } = computeUnderHostileHost(canvasElement, ".cy-skip-link", [
@@ -214,9 +212,9 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});
 
-export const TouchHitArea: Story = {
+export const TouchHitArea = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas }) => {
     await expect(matchMedia("(pointer: coarse)").matches).toBe(true);
@@ -224,9 +222,9 @@ export const TouchHitArea: Story = {
     skip.focus();
     await expect(box(skip).height).toBeGreaterThanOrEqual(44);
   },
-};
+});
 
-export const ContainedInAFrame: Story = {
+export const ContainedInAFrame = meta.story({
   args: { contained: true },
   render: (args) => (
     <div data-testid="frame" style={{ position: "relative", marginBlockStart: 120, marginInlineStart: 160 }}>
@@ -246,4 +244,4 @@ export const ContainedInAFrame: Story = {
     await expect(box(skip).left - frame.left).toBeLessThan(40);
     await expect(box(skip).left).toBeGreaterThan(140);
   },
-};
+});

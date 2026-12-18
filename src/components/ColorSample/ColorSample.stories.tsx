@@ -1,11 +1,11 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { contrast, rgb } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { ROOT_ATTRIBUTES, rootAttributesStory } from "../../test/root-attributes.js";
 import { ColorSample } from "./ColorSample.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Feedback and display/ColorSample",
   component: ColorSample,
   args: { color: "#3366ff", size: "md" },
@@ -18,16 +18,14 @@ const meta = {
     label: { control: "text" },
     children: { control: "text" },
   },
-} satisfies Meta<typeof ColorSample>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const surfaceOf = (el: Element) => el.querySelector(".cy-color-sample-surface") as HTMLElement;
 const same = (a: string, b: string) => rgb(a).join() === rgb(b).join();
 /** The colour a surface is painted with: the first layer of its background. */
 const paint = (el: Element) => /rgba?\([^)]*\)/.exec(getComputedStyle(el).backgroundImage)?.[0] ?? "";
 
-export const AColourAsASurface: Story = {
+export const AColourAsASurface = meta.story({
   args: { color: "rgb(51 102 255)", label: "Brand blue" },
   play: async ({ canvas, canvasElement }) => {
     // It is an image of the colour, named by its label, with no text and no contrast line.
@@ -45,16 +43,16 @@ export const AColourAsASurface: Story = {
       ),
     ).toBeLessThan(1);
   },
-};
+});
 
-export const NamedByTheColourWithoutALabel: Story = {
+export const NamedByTheColourWithoutALabel = meta.story({
   args: { color: "teal" },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("img", { name: "teal" })).toBeVisible();
   },
-};
+});
 
-export const TextOnAColourWithItsContrast: Story = {
+export const TextOnAColourWithItsContrast = meta.story({
   args: { color: "#ffffff", ink: "#767676", children: "The quick brown fox" },
   play: async ({ canvas, canvasElement }) => {
     // The text is drawn in the ink on the colour.
@@ -72,9 +70,9 @@ export const TextOnAColourWithItsContrast: Story = {
     // The group is named by the pair.
     await expect(canvas.getByRole("group", { name: "#767676 on #ffffff" })).toBeVisible();
   },
-};
+});
 
-export const JustBelowAAFails: Story = {
+export const JustBelowAAFails = meta.story({
   args: { color: "white", ink: "#777777" },
   play: async ({ canvas }) => {
     // 4.478:1 is shown as 4.47, and fails AA: a ratio is never rounded up into a pass.
@@ -83,9 +81,9 @@ export const JustBelowAAFails: Story = {
     // The default sample text.
     await expect(canvas.getByText("Aa")).toBeVisible();
   },
-};
+});
 
-export const LargeTextThresholds: Story = {
+export const LargeTextThresholds = meta.story({
   args: { color: "white", ink: "#949494", largeText: true },
   play: async ({ canvas }) => {
     // About 3:1: large text passes AA at 3 and AAA at 4.5.
@@ -93,25 +91,25 @@ export const LargeTextThresholds: Story = {
     await expect(canvas.getByText("AA pass")).toBeInTheDocument();
     await expect(canvas.getByText("AAA fail")).toBeInTheDocument();
   },
-};
+});
 
-export const TranslucentInkIsBlended: Story = {
+export const TranslucentInkIsBlended = meta.story({
   args: { color: "white", ink: "rgb(0 0 0 / 0.5)" },
   play: async ({ canvas }) => {
     // Half black on white is #808080 as seen: about 3.95:1.
     await expect(canvas.getByText("Contrast 3.94:1")).toBeVisible();
   },
-};
+});
 
-export const WithoutTheContrastLine: Story = {
+export const WithoutTheContrastLine = meta.story({
   args: { color: "navy", ink: "white", contrast: false, children: "Preview" },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Preview")).toBeVisible();
     await expect(canvas.queryByText(/Contrast/)).toBeNull();
   },
-};
+});
 
-export const Labels: Story = {
+export const Labels = meta.story({
   args: {
     color: "white",
     ink: "black",
@@ -129,9 +127,9 @@ export const Labels: Story = {
     await expect(canvas.getByText("Beispiel")).toBeVisible();
     await expect(canvas.getByRole("group", { name: "black auf white" })).toBeVisible();
   },
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => (
     <div style={{ display: "grid", gap: 8 }}>
       <ColorSample color="red" size="sm" label="small" />
@@ -144,9 +142,9 @@ export const Sizes: Story = {
     await expect(h("small")).toBeLessThan(h("medium"));
     await expect(h("medium")).toBeLessThan(h("large"));
   },
-};
+});
 
-export const ThemedThroughTokens: Story = {
+export const ThemedThroughTokens = meta.story({
   args: { color: "gold", label: "Gold" },
   render: (args) => (
     <div
@@ -163,9 +161,9 @@ export const ThemedThroughTokens: Story = {
     await expect(s.getBoundingClientRect().height).toBeCloseTo(123, 0);
     await expect(getComputedStyle(s).borderTopLeftRadius).toBe("0px");
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { color: "white", ink: "black" },
   play: async ({ canvasElement }) => {
     for (const selector of [".cy-color-sample", ".cy-color-sample-surface", ".cy-color-sample-text"]) {
@@ -180,9 +178,11 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});
 
-export const PassesIdDataAndRef: Story = rootAttributesStory<HTMLDivElement>(
-  (ref) => <ColorSample ref={ref} color="red" {...ROOT_ATTRIBUTES} />,
-  "cy-color-sample",
+export const PassesIdDataAndRef = meta.story(
+  rootAttributesStory<HTMLDivElement>(
+    (ref) => <ColorSample ref={ref} color="red" {...ROOT_ATTRIBUTES} />,
+    "cy-color-sample",
+  ),
 );

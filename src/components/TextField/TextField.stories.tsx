@@ -1,13 +1,13 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type CSSProperties, useState } from "react";
 import { expect, fn } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { mail, search } from "../../icons/index.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { Button } from "../Button/Button.js";
 import { SegmentedControl } from "../SegmentedControl/SegmentedControl.js";
 import { TextField } from "./TextField.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/TextField",
   component: TextField,
   args: { label: "Email", placeholder: "you@example.com", onChange: fn(), size: "md", variant: "outline" },
@@ -24,11 +24,9 @@ const meta = {
     readOnly: { control: "boolean" },
     required: { control: "boolean" },
   },
-} satisfies Meta<typeof TextField>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const Uncontrolled: Story = {
+export const Uncontrolled = meta.story({
   tags: ["visual"],
   args: { description: "We never share it.", iconStart: mail },
   play: async ({ canvas, args, userEvent }) => {
@@ -37,7 +35,7 @@ export const Uncontrolled: Story = {
     await expect(input).toHaveValue("ada@lovelace.dev");
     await expect(args.onChange).toHaveBeenLastCalledWith("ada@lovelace.dev");
   },
-};
+});
 
 function ControlledField() {
   const [value, setValue] = useState("start");
@@ -49,7 +47,7 @@ function ControlledField() {
   );
 }
 
-export const Controlled: Story = {
+export const Controlled = meta.story({
   render: () => <ControlledField />,
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole("textbox", { name: "Name" });
@@ -58,9 +56,9 @@ export const Controlled: Story = {
     await expect(input).toHaveValue("ADA");
     await expect(canvas.getByTestId("mirror")).toHaveTextContent("ADA");
   },
-};
+});
 
-export const ClearButton: Story = {
+export const ClearButton = meta.story({
   args: { clearable: true, defaultValue: "draft", labels: { clear: "Empty field" } },
   play: async ({ canvas, args, userEvent }) => {
     const input = canvas.getByRole("textbox", { name: "Email" });
@@ -70,9 +68,9 @@ export const ClearButton: Story = {
     await expect(args.onChange).toHaveBeenLastCalledWith("");
     await expect(canvas.queryByRole("button", { name: "Empty field" })).toBeNull();
   },
-};
+});
 
-export const ReadOnlyHasNoClearButton: Story = {
+export const ReadOnlyHasNoClearButton = meta.story({
   args: { clearable: true, defaultValue: "locked", readOnly: true },
   play: async ({ canvas }) => {
     const input = canvas.getByRole("textbox", { name: "Email" });
@@ -81,9 +79,9 @@ export const ReadOnlyHasNoClearButton: Story = {
     await expect(canvas.queryByRole("button", { name: "Clear" })).toBeNull();
     await expect(input).toHaveValue("locked");
   },
-};
+});
 
-export const AriaRequiredMarksWithoutTheNativeCheck: Story = {
+export const AriaRequiredMarksWithoutTheNativeCheck = meta.story({
   args: { "aria-required": true, defaultValue: "" },
   play: async ({ canvas, canvasElement }) => {
     const input = canvas.getByRole("textbox", { name: /Email/ }) as HTMLInputElement;
@@ -93,9 +91,9 @@ export const AriaRequiredMarksWithoutTheNativeCheck: Story = {
     await expect(input.checkValidity()).toBe(true);
     await expect(canvasElement.querySelector("[data-required]")).not.toBeNull();
   },
-};
+});
 
-export const FormResetAndRequired: Story = {
+export const FormResetAndRequired = meta.story({
   render: () => (
     <form data-testid="form">
       <TextField label="Title" name="title" defaultValue="Draft" required clearable />
@@ -112,9 +110,9 @@ export const FormResetAndRequired: Story = {
     await expect(input).toHaveValue("Draft");
     await expect(canvas.getByRole("button", { name: "Clear" })).toBeVisible();
   },
-};
+});
 
-export const ErrorAndDisabled: Story = {
+export const ErrorAndDisabled = meta.story({
   tags: ["visual"],
   render: () => (
     <div style={{ display: "grid", gap: 16, maxWidth: 320 }}>
@@ -128,17 +126,17 @@ export const ErrorAndDisabled: Story = {
     await userEvent.type(locked, "x");
     await expect(locked).toHaveValue("read only");
   },
-};
+});
 
-export const TouchFocusesInput: Story = {
+export const TouchFocusesInput = meta.story({
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByRole("textbox", { name: "Email" });
     await userEvent.pointer({ keys: "[TouchA]", target: input });
     await expect(input).toHaveFocus();
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   args: { iconStart: search, label: "بحث" },
   render: (args) => (
     <div dir="rtl" style={{ maxWidth: 320 }}>
@@ -150,9 +148,9 @@ export const RightToLeft: Story = {
     const input = canvasElement.querySelector("input") as Element;
     await expect(icon.getBoundingClientRect().left).toBeGreaterThan(input.getBoundingClientRect().left);
   },
-};
+});
 
-export const RevealASecret: Story = {
+export const RevealASecret = meta.story({
   args: { label: "API key", type: "password", revealable: true, defaultValue: "sk-123" },
   play: async ({ canvas, userEvent }) => {
     const field = canvas.getByLabelText("API key");
@@ -166,11 +164,11 @@ export const RevealASecret: Story = {
     await expect(field).toHaveAttribute("type", "password");
     await expect(field).toHaveValue("sk-123");
   },
-};
+});
 
 const shellOf = (input: HTMLElement) => input.closest(".cy-text-field") as HTMLElement;
 
-export const ExtraSmallForDenseChrome: Story = {
+export const ExtraSmallForDenseChrome = meta.story({
   args: { size: "xs", label: "Filter", iconStart: search, clearable: true, defaultValue: "orders" },
   render: (args) => (
     <div style={{ display: "grid", gap: 16, maxWidth: 280 }}>
@@ -214,9 +212,9 @@ export const ExtraSmallForDenseChrome: Story = {
     await userEvent.click(show);
     await expect(token).toHaveAttribute("type", "text");
   },
-};
+});
 
-export const IconsMatchAButtonOfTheSameSize: Story = {
+export const IconsMatchAButtonOfTheSameSize = meta.story({
   render: () => (
     <div style={{ display: "grid", gap: 8, maxWidth: 360 }}>
       {(["xs", "sm", "md", "lg"] as const).map((size) => (
@@ -245,9 +243,9 @@ export const IconsMatchAButtonOfTheSameSize: Story = {
       await expect(icon(segmented)).toBe(icon(button));
     }
   },
-};
+});
 
-export const ExtraSmallCoarsePointer: Story = {
+export const ExtraSmallCoarsePointer = meta.story({
   tags: ["touch", "!dev"],
   args: { size: "xs" },
   play: async ({ canvas, userEvent }) => {
@@ -258,9 +256,9 @@ export const ExtraSmallCoarsePointer: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: input });
     await expect(input).toHaveFocus();
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { iconStart: mail },
   play: async ({ canvasElement }) => {
     const shell = computeUnderHostileHost(canvasElement, ".cy-text-field", [
@@ -278,9 +276,9 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(input.hostile).toEqual(input.clean);
   },
-};
+});
 
-export const HiddenLabelStillNamesTheControl: Story = {
+export const HiddenLabelStillNamesTheControl = meta.story({
   args: { label: "Email", labelHidden: true, description: undefined },
   play: async ({ canvas, canvasElement }) => {
     const input = canvas.getByRole("textbox", { name: "Email" });
@@ -292,9 +290,9 @@ export const HiddenLabelStillNamesTheControl: Story = {
       Math.abs(control.getBoundingClientRect().top - field.getBoundingClientRect().top),
     ).toBeLessThan(1);
   },
-};
+});
 
-export const AddonsAndNumericDigits: Story = {
+export const AddonsAndNumericDigits = meta.story({
   render: () => (
     <div style={{ display: "grid", gap: 16, maxWidth: 320 }}>
       <TextField label="Plain" defaultValue="1111" clearable />
@@ -321,9 +319,9 @@ export const AddonsAndNumericDigits: Story = {
     const clear = canvas.getByRole("button", { name: "Clear" });
     await expect(Number.parseFloat(getComputedStyle(clear).marginInlineEnd)).toBeLessThan(0);
   },
-};
+});
 
-export const SplitSettingsRow: Story = {
+export const SplitSettingsRow = meta.story({
   render: (args) => (
     <div style={{ display: "grid", gap: 12, inlineSize: 560 }}>
       <TextField {...args} label="Font" description="Used in the editor." layout="split" width="md" />
@@ -354,9 +352,9 @@ export const SplitSettingsRow: Story = {
     await userEvent.keyboard("Inter");
     await expect(font).toHaveValue("Inter");
   },
-};
+});
 
-export const NamedAndDescribedFromOutside: Story = {
+export const NamedAndDescribedFromOutside = meta.story({
   render: (args) => (
     <div>
       <span id="tf-heading">Work email</span>
@@ -380,7 +378,7 @@ export const NamedAndDescribedFromOutside: Story = {
       "Used for invoices We never share it. Not an email address",
     );
   },
-};
+});
 
 // Browsers serialise font lists differently (WebKit drops the quotes), so compare names only.
 const fontList = (value: string) => value.replace(/["'\s]/g, "");
@@ -388,7 +386,7 @@ const monoFont = () =>
   fontList(getComputedStyle(document.documentElement).getPropertyValue("--cy-font-mono"));
 const family = (el: Element) => fontList(getComputedStyle(el).fontFamily);
 
-export const MonospaceForKeysAndIds: Story = {
+export const MonospaceForKeysAndIds = meta.story({
   args: { label: "Key id", placeholder: undefined, monospace: true, defaultValue: "kid-0f3a" },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const input = canvas.getByRole("textbox", { name: "Key id" });
@@ -398,10 +396,10 @@ export const MonospaceForKeysAndIds: Story = {
     const shell = computeUnderHostileHost(canvasElement, ".cy-text-field-input", ["font-family"]);
     await expect(shell.hostile).toEqual(shell.clean);
   },
-};
+});
 
-export const ProportionalByDefault: Story = {
+export const ProportionalByDefault = meta.story({
   play: async ({ canvas }) => {
     await expect(family(canvas.getByRole("textbox", { name: "Email" }))).not.toBe(monoFont());
   },
-};
+});
