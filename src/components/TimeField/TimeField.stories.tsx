@@ -415,6 +415,30 @@ export const ScrollingAColumnChooses: Story = {
   },
 };
 
+export const TwoColumnsScrolledTogetherKeepBoth: Story = {
+  args: { picker: true, defaultValue: "09:30" },
+  play: async ({ args, canvas, userEvent }) => {
+    const picker = await openPicker(canvas, userEvent);
+    const hours = picker.getByRole("listbox", { name: "Hours" });
+    const minutes = picker.getByRole("listbox", { name: "Minutes" });
+    await waitFor(() => expect(offLens(hours)).toBeLessThan(2));
+    await waitFor(() => expect(offLens(minutes)).toBeLessThan(2));
+    const row = (within(hours).getByRole("option", { name: "09" }) as HTMLElement).offsetHeight;
+    // Two fingers (or a quick wheel on each) roll both columns; they come to rest a moment apart.
+    hours.dispatchEvent(new WheelEvent("wheel", { bubbles: true, deltaY: row * 3 }));
+    hours.scrollTo({ top: hours.scrollTop + row * 3, behavior: "instant" });
+    await new Promise((r) => setTimeout(r, 60));
+    minutes.dispatchEvent(new WheelEvent("wheel", { bubbles: true, deltaY: row * 2 }));
+    minutes.scrollTo({ top: minutes.scrollTop + row * 2, behavior: "instant" });
+    // Each keeps its own choice: the minutes settling second do not put the hour back.
+    await waitFor(() => expect(args.onChange).toHaveBeenLastCalledWith("12:32"));
+    await new Promise((r) => setTimeout(r, 300));
+    await expect(args.onChange).toHaveBeenLastCalledWith("12:32");
+    await waitFor(() => expect(chosen(hours)).toBe("12"));
+    await waitFor(() => expect(chosen(minutes)).toBe("32"));
+  },
+};
+
 export const TwelveHour: Story = {
   args: { picker: true, hourCycle: 12, defaultValue: "21:30", name: "start", step: 5 },
   render: (args) => (

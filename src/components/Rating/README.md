@@ -1,6 +1,6 @@
 # Rating
 
-Stars for a score. Read-only, it draws any value exactly (4.3 fills 30% of the fifth star) and reads as one image ("Rated 4.3 out of 5"). Interactive, it is a slider: arrows by `step`, Page Up/Down by a whole star, Home and End; a hover previews the value under the pointer and a press or tap sets it.
+Stars for a score. Read-only, it draws any value exactly (4.3 fills 30% of the fifth star) and reads as one image ("Rated 4.3 out of 5"). Interactive, it is a slider: arrows by `step`, Page Up/Down by a whole star, Home and End; a hover previews the value under the pointer, a mouse or pen press sets it, and a tap sets it when the finger lifts where it landed (a scroll that starts on the stars sets nothing). A form reset brings back `defaultValue`, with or without `name`.
 
 ```tsx
 <Rating value={4.3} showValue />

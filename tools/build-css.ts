@@ -28,7 +28,7 @@ export function cssSources(root = "src"): string[] {
               .map((f) => join(root, dir, name, f)),
           )
       : [];
-  const base = ["styles/base.css", "theme/theme.css"].map((f) => join(root, f)).filter(existsSync);
+  const base = [join(root, "styles/base.css")].filter(existsSync);
   return [...base, ...group("foundations"), ...group("components")];
 }
 
@@ -62,7 +62,11 @@ export function buildCss(root = "src", out = "dist"): string {
   writeFileSync(join(out, "styles", "tokens.css"), tokens);
   const all = tokens + parts.join("");
   writeFileSync(join(out, "styles.css"), all);
-  writeFileSync(join(root, "styles", "generated-css.ts"), `export default ${JSON.stringify(all)};\n`);
+  // Typed as `string`, not inferred: an inferred literal would put the whole stylesheet into the shipped .d.ts.
+  writeFileSync(
+    join(root, "styles", "generated-css.ts"),
+    `const css: string = ${JSON.stringify(all)};\nexport default css;\n`,
+  );
   return all;
 }
 

@@ -35,10 +35,11 @@ import { VirtualList } from "@arshad-shah/cynosure";
 | `onMove`                              | –        | `(keys, to)`: rows moved and where the first lands; `moveItems` applies it                                                      |
 | `labels`                              | –        | `{ moved(count, position, total) }`: "Moved 3 rows to position 5 of 120"                                                        |
 | `isDisabled`                          | –        | Disabled rows are skipped by the keys and cannot be chosen                                                                      |
+| `getText`                             | –        | A row's text for type-ahead: typing letters focuses the next usable row starting with them (none without it)                    |
 | `empty`                               | –        | Shown when there are no items                                                                                                   |
 | `size`                                | `md`     | `sm` · `md`                                                                                                                     |
 | `className` / `style`                 | –        | Layout only (`style={{ blockSize: … }}` sets the height)                                                                        |
-- Keys: arrows move, Page Up/Down move a screenful, Home and End jump, Space chooses, Enter acts (or chooses). With `multiple`, Shift+arrows extend and Ctrl/Cmd+A chooses all.
+- Keys: arrows move, Page Up/Down move a screenful, Home and End jump, letters jump to a row starting with them (with `getText`), Space chooses, Enter acts (or chooses). With `multiple`, Shift+arrows extend and Ctrl/Cmd+A chooses all.
 - With `onMove`, Alt+Up/Down moves the selection (or the focused row) one place, and a mouse or pen drags it; a line shows where it will land, the list scrolls near its edges, and Escape cancels. Chosen rows move together and close up. A finger scrolls the list as usual. Moves are announced.
 - The focused row is always rendered, so focus survives scrolling it far out of view; each row carries `aria-posinset` and `aria-setsize`.
 - Row height comes from CSS (the `rowHeight` token, and 44px on touch screens) and is measured, never passed in. With `wrap`, every row is measured, and rows not yet seen are guessed at one line, so the scrollbar settles as you scroll.
@@ -46,7 +47,7 @@ import { VirtualList } from "@arshad-shah/cynosure";
 - `onRangeChange(start, end)` reports the rows in view whenever they change (mount, scroll, resize), never twice for the same rows: fetch rows held in a worker or on a server by position and render a placeholder until they arrive.
 - A row that expands (details shown under its line) needs `wrap`: its height is measured again whenever it changes, and the rows after it move.
 - `onAtBottomChange` and `overlay` make a "3 new" pill: count what arrives while `atBottom` is false, show it in `overlay`, and call `handle.scrollToEnd()` from it. Following is shared with ScrollArea (`useFollow` in `src/foundations/use-follow.ts`). The list always sits in an [OverlayFrame](../OverlayFrame/README.md) as wide as its parent, so the overlay can come and go without remounting the list.
-- `isHeader` rows are announced as dimmed options, in reading order, and the keys step over them. A copy of the current heading is pinned at the top (hidden from screen readers, which already have the real one).
+- `isHeader` rows are not options: they are read as text between the options, in reading order, and leave the options' `aria-posinset` and `aria-setsize` (which count only the options); the keys step over them. A copy of the current heading is pinned at the top (hidden from screen readers, which already have the real one).
 
 ## Tokens
 

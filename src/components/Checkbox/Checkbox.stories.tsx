@@ -58,6 +58,29 @@ export const DoubleClickAndHeldSpace: Story = {
   },
 };
 
+export const ReadOnlyIsReadButNotChanged: Story = {
+  render: (args) => (
+    <form data-testid="form">
+      <Checkbox {...args} name="news" value="yes" defaultChecked readOnly />
+    </form>
+  ),
+  play: async ({ canvas, args, userEvent }) => {
+    const box = canvas.getByRole("checkbox", { name: "Email me updates" });
+    // Reached and read as read-only; a click, a press on its label or Space leaves it as it is.
+    await expect(box).toHaveAttribute("aria-readonly", "true");
+    await expect(box).toBeEnabled();
+    await userEvent.click(box);
+    await userEvent.click(canvas.getByText("Email me updates"));
+    await expect(box).toHaveFocus();
+    await userEvent.keyboard(" ");
+    await expect(box).toBeChecked();
+    await expect(args.onChange).not.toHaveBeenCalled();
+    // Unlike disabled, its value is still submitted.
+    const form = canvas.getByTestId("form") as HTMLFormElement;
+    await expect(new FormData(form).get("news")).toBe("yes");
+  },
+};
+
 export const IndeterminateIsMixed: Story = {
   tags: ["visual"],
   args: { indeterminate: true, label: "Select all" },

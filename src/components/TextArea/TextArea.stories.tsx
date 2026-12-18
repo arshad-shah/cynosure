@@ -81,11 +81,32 @@ export const CounterAndMaxLength: Story = {
     await userEvent.type(area, "hello");
     const counter = canvasElementCounter(area);
     await expect(counter).toHaveTextContent("5 / 20");
-    await expect(counter).toHaveAttribute("aria-live", "polite");
     await expect(area.getAttribute("aria-describedby")).toContain(counter.id);
     await userEvent.type(area, " world, this is far too long");
     await expect((area as HTMLTextAreaElement).value).toHaveLength(20);
     await expect(args.onChange).toHaveBeenLastCalledWith((area as HTMLTextAreaElement).value);
+  },
+};
+
+export const CounterIsAnnouncedOnlyNearTheLimit: Story = {
+  args: { maxLength: 20, showCount: true },
+  play: async ({ canvas, userEvent }) => {
+    const area = canvas.getByRole("textbox", { name: "Notes" });
+    const counter = canvasElementCounter(area);
+    const status = area.closest(".cy-field")?.querySelector('[role="status"]') as HTMLElement;
+    // The visible count is read with the field (its description), not on every key.
+    await expect(counter).not.toHaveAttribute("aria-live");
+    await userEvent.type(area, "a quick note");
+    await expect(counter).toHaveTextContent("12 / 20");
+    await expect(status).toHaveTextContent(/^$/);
+    // Five characters from the limit, each count is announced, up to the limit itself.
+    await userEvent.type(area, " ab");
+    await expect(status).toHaveTextContent("15 / 20");
+    await userEvent.type(area, "cdefg");
+    await expect(status).toHaveTextContent("20 / 20");
+    // Back well under the limit, it goes quiet.
+    await userEvent.clear(area);
+    await expect(status).toHaveTextContent(/^$/);
   },
 };
 

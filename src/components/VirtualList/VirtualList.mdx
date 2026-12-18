@@ -84,7 +84,7 @@ const log = useRef<VirtualListHandle>(null);
 
 <Canvas of={Stories.AtBottomChangeAndOverlay} />
 
-`isHeader` marks rows that head a section (a date, a folder). They cannot be focused or chosen, and the current section's heading stays pinned at the top while its rows scroll under it.
+`isHeader` marks rows that head a section (a date, a folder). They are not options (the options' positions and count leave them out), cannot be focused or chosen, and the current section's heading stays pinned at the top while its rows scroll under it.
 
 <Canvas of={Stories.SectionHeadingsStayPinned} />
 
@@ -114,6 +114,7 @@ With `wrap`, every row is measured as it renders and again whenever its height c
 | Arrow Up / Down | Move (skipping disabled rows) |
 | Page Up / Down | Move a screenful |
 | Home / End | First / last row |
+| Letters | The next row starting with them (with `getText`; a word typed quickly, the same letter again cycles) |
 | Space | Choose (toggle with `multiple`) |
 | Enter | `onAction`, or choose |
 | Shift+arrows | Extend the selection (`multiple`) |

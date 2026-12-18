@@ -1,4 +1,6 @@
-import type { CSSProperties } from "react";
+import { type CSSProperties, useEffect, useRef } from "react";
+import { LiveRegion, useLiveMessage } from "../../foundations/LiveRegion/LiveRegion.js";
+import { clamp } from "../../foundations/math.js";
 import { Button } from "../Button/Button.js";
 import { Dialog } from "../Dialog/Dialog.js";
 import { ProgressBar } from "../ProgressBar/ProgressBar.js";
@@ -21,7 +23,10 @@ export interface ProgressOverlayProps {
   value?: number | undefined;
   /** The value that means complete. Default 100. */
   max?: number | undefined;
-  /** A line under the bar ("Page 3: images"). Default: the count, or "Working…". Read out politely as it changes. */
+  /**
+   * A line under the bar ("Page 3: images"). Default: the count, or "Working…". Read out politely at each quarter of
+   * the way and at the end (once while the amount is unknown), not at every step.
+   */
   status?: string | undefined;
   /** Cancels the work: the Cancel button and Escape. Without it the overlay cannot be closed. */
   onCancel?: (() => void) | undefined;
@@ -56,7 +61,21 @@ export function ProgressOverlay({
 }: ProgressOverlayProps) {
   const text = { ...DEFAULT_LABELS, ...labels };
   const known = value !== undefined;
-  const line = status ?? (known ? text.count(Math.min(Math.max(value, 0), max), max) : text.working);
+  const line = status ?? (known ? text.count(clamp(value, 0, max), max) : text.working);
+  // Which quarter of the way it has reached (4 is done; -1 while the amount is unknown): the line is announced when
+  // this changes, so a long job is heard at milestones and at its end, not at every step.
+  const mark = !known ? -1 : value >= max ? 4 : Math.floor(clamp(value / max, 0, 1) * 4);
+  const [message, say] = useLiveMessage();
+  const said = useRef<number | null>(null);
+  useEffect(() => {
+    if (!open) {
+      said.current = null;
+      return;
+    }
+    if (said.current === mark) return;
+    said.current = mark;
+    say(line);
+  }, [open, mark, line, say]);
   return (
     <Dialog
       open={open}
@@ -76,9 +95,8 @@ export function ProgressOverlay({
         indeterminate={!known}
         labels={{ value: text.count }}
       />
-      <p className="cy-progress-overlay-status cy-reset" aria-live="polite">
-        {line}
-      </p>
+      <p className="cy-progress-overlay-status cy-reset">{line}</p>
+      <LiveRegion {...message} />
     </Dialog>
   );
 }

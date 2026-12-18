@@ -12,7 +12,7 @@ import { useClientLayoutEffect } from "../../foundations/client-layout-effect.js
 import { useControllableState } from "../../foundations/controllable.js";
 import { useDrag } from "../../foundations/drag.js";
 import { LiveRegion, useLiveMessage } from "../../foundations/LiveRegion/LiveRegion.js";
-import { seekEnabled } from "../../foundations/listbox.js";
+import { isTypeaheadKey, seekEnabled, useTypeahead } from "../../foundations/listbox.js";
 import { clamp } from "../../foundations/math.js";
 import { moveItems } from "../../foundations/reorder.js";
 import type { ScrollAlign } from "../../foundations/scroll-align.js";
@@ -94,6 +94,11 @@ export interface VirtualListProps<T> {
    * until they arrive. Not called again while the same rows stay in view.
    */
   onRangeChange?: ((start: number, end: number) => void) | undefined;
+  /**
+   * The text of a row, for type-ahead: typing letters moves focus to the next usable row whose text starts with them
+   * (WAI-ARIA APG listbox), scrolling to it. Rows draw anything, so without it typing does nothing.
+   */
+  getText?: (item: T) => string;
   /** Return true for rows that cannot be selected; the arrow keys skip them. */
   isDisabled?: (item: T) => boolean;
   /** "none" (a list to act on), "single" (default) or "multiple". */
@@ -151,6 +156,7 @@ export function VirtualList<T>({
   getKey,
   renderItem,
   isDisabled,
+  getText,
   selectionMode = "single",
   selected,
   defaultSelected,
@@ -181,6 +187,7 @@ export function VirtualList<T>({
   const [focusKey, setFocusKey] = useState<string | null>(null);
   const moveFocus = useRef(false);
   const anchor = useRef<number | null>(null);
+  const typeTo = useTypeahead();
   const text = { ...DEFAULT_LABELS, ...labels };
   const [said, setSaid] = useLiveMessage();
   /** While dragging: the rows moved and the gap they would drop into (0 to the row count). */
@@ -201,6 +208,17 @@ export function VirtualList<T>({
   const pickedSet = useMemo(() => new Set(picked), [picked]);
   const header = (i: number) => !!isHeader?.(items[i] as T);
   const off = (i: number) => !!isDisabled?.(items[i] as T) || header(i);
+  // The options' places and count leave the section headings out (they are not options).
+  const positions = useMemo(() => {
+    if (!isHeader) return { at: null, count: items.length };
+    const at: number[] = [];
+    let count = 0;
+    items.forEach((item, i) => {
+      if (!isHeader(item)) count += 1;
+      at[i] = count;
+    });
+    return { at, count };
+  }, [items, isHeader]);
   const { firstEnabled, pickedIndex } = useMemo(() => {
     const usable = (i: number) => !isDisabled?.(items[i] as T) && !isHeader?.(items[i] as T);
     return {
@@ -440,13 +458,24 @@ export function VirtualList<T>({
         if (onAction) onAction(items[stop] as T, stop);
         else toggle(stop);
         return;
-      case "a":
-        if (multi && (event.ctrlKey || event.metaKey)) {
+      default:
+        // Caps Lock (or Shift) makes the key "A".
+        if (multi && event.key.toLowerCase() === "a" && (event.ctrlKey || event.metaKey)) {
           event.preventDefault();
           choose(keys.filter((_, i) => !off(i)));
+          return;
         }
-        return;
-      default:
+        if (!getText || !isTypeaheadKey(event)) return;
+        event.preventDefault();
+        target = typeTo(
+          event.key,
+          items.map((item, i) => (off(i) ? null : getText(item))),
+          stop,
+        );
+        if (target < 0) return;
+        // A jump moves focus only: it neither chooses nor extends the selection.
+        anchor.current = target;
+        go(target);
         return;
     }
     event.preventDefault();
@@ -519,6 +548,20 @@ export function VirtualList<T>({
           )}
           {win.indices.map((i) => {
             const key = keys[i] as string;
+            // A section heading is not an option (it would count in the options' positions): it is text between them.
+            if (header(i))
+              return (
+                <div
+                  key={key}
+                  role="presentation"
+                  data-index={i}
+                  className="cy-virtual-list-row cy-reset"
+                  data-header=""
+                  style={{ insetBlockStart: win.offsetOf(i) }}
+                >
+                  {renderItem(items[i] as T, { index: i, selected: false, disabled: true })}
+                </div>
+              );
             const disabled = off(i);
             const selected = selectionMode !== "none" && pickedSet.has(key);
             return (
@@ -529,12 +572,11 @@ export function VirtualList<T>({
                 data-index={i}
                 aria-selected={selectionMode === "none" ? undefined : selected}
                 aria-disabled={disabled || undefined}
-                aria-posinset={i + 1}
-                aria-setsize={items.length}
+                aria-posinset={positions.at ? positions.at[i] : i + 1}
+                aria-setsize={positions.count}
                 tabIndex={i === stop ? 0 : -1}
                 className="cy-virtual-list-row cy-reset"
                 data-moving={dragging?.has(key) ? "" : undefined}
-                data-header={header(i) ? "" : undefined}
                 style={{ insetBlockStart: win.offsetOf(i) }}
                 onClick={() => onRowClick(i)}
                 // Focus can arrive without our keys (a screen reader, a script): keys then act from here.

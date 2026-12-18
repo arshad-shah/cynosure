@@ -48,6 +48,11 @@ export interface ChoiceControlProps {
   required?: boolean | undefined;
   /** It cannot be changed and is not submitted with a form. */
   disabled?: boolean | undefined;
+  /**
+   * It cannot be changed, but is still focusable, announced as read-only (`aria-readonly`) and submitted with a form.
+   * Default false.
+   */
+  readOnly?: boolean | undefined;
   /** Size of the control and its text. Default "md". */
   size?: Size | undefined;
   /** Fill colour when on. Default "accent". */
@@ -79,6 +84,7 @@ export interface ChoiceInput {
   value?: string | undefined;
   required?: boolean | undefined;
   disabled?: boolean | undefined;
+  readOnly?: boolean | undefined;
   checked?: boolean | undefined;
   defaultChecked?: boolean | undefined;
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;

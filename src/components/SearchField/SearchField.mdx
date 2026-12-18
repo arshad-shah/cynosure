@@ -31,7 +31,7 @@ import { SearchField } from "@arshad-shah/cynosure";
 
 `onSubmit(value)` runs on Enter. It is ignored while an IME composition is active, so confirming a candidate never submits early. The clear button shows while the field has a value; set `clearable={false}` to remove it.
 
-<Canvas of={Stories.EscapeClearsThenBlurs} />
+<Canvas of={Stories.EscapeClearsThenPassesOn} />
 
 ## Match count
 
@@ -54,7 +54,7 @@ SearchField takes every [TextField](?path=/docs/components-controls-textfield--d
 | Input | Result |
 | --- | --- |
 | <kbd>Enter</kbd> | Calls `onSubmit` with the current value (not during IME composition) |
-| <kbd>Escape</kbd> | Clears the field if it has a value; when empty, blurs it |
+| <kbd>Escape</kbd> | Clears the field if it has a value; when it is empty or read-only, Escape is left to the container, so a Popover or Dialog around it closes |
 
 - **Role:** it is a native `type="search"` input, exposed as a search box.
 - **Label:** a visible label is preferred. `labelHidden` hides it visually but it still names the field.

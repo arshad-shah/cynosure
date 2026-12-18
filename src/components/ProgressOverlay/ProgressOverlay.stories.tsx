@@ -64,10 +64,45 @@ export const RunsAndClosesWhenDone: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Export" }));
     const dialog = await canvas.findByRole("dialog", { name: "Exporting pages" });
     await waitFor(() => expect(dialog).toHaveTextContent("2 of 4"));
-    // The status line is a polite live region.
-    await expect(dialog.querySelector('[aria-live="polite"]')).toHaveTextContent(/\d of 4/);
+    // Its progress is announced politely.
+    await expect(dialog.querySelector('[role="status"]')).toHaveTextContent(/\d of 4/);
     await waitFor(() => expect(canvas.getByTestId("done")).toHaveTextContent("4"));
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
+  },
+};
+
+/** A job of twenty quick steps that stays open when it is done. */
+function ManySteps() {
+  const [done, setDone] = useState(0);
+  useEffect(() => {
+    if (done >= 20) return;
+    const timer = setTimeout(() => setDone(done + 1), 20);
+    return () => clearTimeout(timer);
+  }, [done]);
+  return <ProgressOverlay open title="Converting" value={done} max={20} />;
+}
+
+export const AnnouncesMilestonesNotEveryStep: Story = {
+  render: () => <ManySteps />,
+  play: async ({ canvas }) => {
+    const dialog = await canvas.findByRole("dialog", { name: "Converting" });
+    const status = dialog.querySelector('[role="status"]') as HTMLElement;
+    const said: string[] = [status.textContent ?? ""];
+    const watch = new MutationObserver(() => said.push(status.textContent ?? ""));
+    watch.observe(status, { childList: true, subtree: true, characterData: true });
+    await waitFor(() => expect(dialog).toHaveTextContent("20 of 20"));
+    await new Promise((r) => setTimeout(r, 50));
+    watch.disconnect();
+    // Every quarter and the end, not each of the twenty steps.
+    await expect([...new Set(said.filter(Boolean))]).toEqual([
+      "0 of 20",
+      "5 of 20",
+      "10 of 20",
+      "15 of 20",
+      "20 of 20",
+    ]);
+    // The visible line still follows every step, but is not itself live.
+    await expect(dialog.querySelector(".cy-progress-overlay-status")).not.toHaveAttribute("aria-live");
   },
 };
 

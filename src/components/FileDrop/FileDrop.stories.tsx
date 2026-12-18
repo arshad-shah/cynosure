@@ -231,6 +231,34 @@ export const ControlledListOfChosenFiles: Story = {
   },
 };
 
+/** The app may keep an item it was asked to remove: focus is then left alone, then and later. */
+function KeepsItsItems(args: Parameters<typeof FileDrop>[0]) {
+  const [items, setItems] = useState<(File | string)[]>(["/home/me/report.pdf", "/home/me/notes.txt"]);
+  return (
+    <FileDrop
+      {...args}
+      value={items}
+      onFiles={(files) => setItems((all) => [...all, ...files])}
+      onRemove={() => {}}
+    />
+  );
+}
+
+export const RemoveTheAppRefusesMovesNoFocusLater: Story = {
+  render: (args) => <KeepsItsItems {...args} />,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Remove /home/me/report.pdf" }));
+    await expect(shown(canvasElement)).toHaveLength(2);
+    // Later, with focus elsewhere, a drop adds a file: focus stays where the person put it.
+    const chooser = canvas.getByRole("button", { name: "Choose files" });
+    chooser.focus();
+    drag(zone(canvasElement), [file("drop.png", "image/png")])();
+    await waitFor(() => expect(shown(canvasElement)).toHaveLength(3));
+    await new Promise((r) => setTimeout(r, 50));
+    await expect(chooser).toHaveFocus();
+  },
+};
+
 export const ChosenFilesWithoutRemoveOrDisabled: Story = {
   render: (args) => (
     <Stack gap="4">
@@ -302,6 +330,34 @@ export const DraggingAwayOrNonFiles: Story = {
   },
 };
 
+/** Fires one drag event of `data` at `el`. */
+const fireDrag = (type: string, el: Element, data: DataTransfer) =>
+  el.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data }));
+const textDrag = () => {
+  const data = new DataTransfer();
+  data.setData("text/plain", "hello");
+  return data;
+};
+
+export const OnlyFileDragsAreCountedOut: Story = {
+  play: async ({ canvas, canvasElement }) => {
+    const target = zone(canvasElement);
+    const button = canvas.getByRole("button", { name: "Choose files" });
+    const files = new DataTransfer();
+    files.items.add(file("a.png", "image/png"));
+    // Files cross from the zone onto its button.
+    fireDrag("dragenter", target, files);
+    fireDrag("dragenter", button, files);
+    // A leave that is not of files was never counted in, so it is not counted out.
+    fireDrag("dragleave", button, textDrag());
+    fireDrag("dragleave", target, files);
+    await new Promise((r) => setTimeout(r, 50));
+    await expect(target).toHaveAttribute("data-over");
+    fireDrag("dragleave", button, files);
+    await waitFor(() => expect(target).not.toHaveAttribute("data-over"));
+  },
+};
+
 const overlayOf = (el: Element) => el.querySelector(".cy-file-drop-overlay") as HTMLElement;
 
 export const WholeWindowTarget: Story = {
@@ -358,6 +414,27 @@ export const WholeWindowLeaveAndNonFiles: Story = {
   },
 };
 
+export const WholeWindowOnlyFileDragsAreCountedOut: Story = {
+  args: { target: "window" },
+  play: async ({ canvasElement }) => {
+    const overlay = overlayOf(canvasElement);
+    const page = canvasElement.ownerDocument.documentElement;
+    const body = canvasElement.ownerDocument.body;
+    const files = new DataTransfer();
+    files.items.add(file("a.png", "image/png"));
+    fireDrag("dragenter", page, files);
+    fireDrag("dragenter", body, files);
+    await waitFor(() => expect(overlay).toBeVisible());
+    fireDrag("dragleave", body, textDrag());
+    fireDrag("dragleave", page, files);
+    await new Promise((r) => setTimeout(r, 50));
+    await expect(zone(canvasElement)).toHaveAttribute("data-over");
+    fireDrag("dragleave", body, files);
+    await waitFor(() => expect(zone(canvasElement)).not.toHaveAttribute("data-over"));
+    await waitFor(() => expect(overlay).not.toBeVisible());
+  },
+};
+
 export const WholeWindowDisabled: Story = {
   args: { target: "window", disabled: true },
   play: async ({ args, canvasElement }) => {
@@ -389,6 +466,22 @@ export const ChecksTypeSizeAndCount: Story = {
     await expect(alert).toHaveTextContent("three.png: too many files");
     await expect(zone(canvasElement)).toHaveAttribute("data-invalid");
     await expect(submitted(canvasElement)).toEqual(["one.png", "two.pdf"]);
+  },
+};
+
+export const SameRefusalTwiceIsListedTwice: Story = {
+  args: { accept: ".png" },
+  play: async ({ canvas, canvasElement }) => {
+    const items = () => [...canvas.getByRole("alert").querySelectorAll("li")].map((li) => li.textContent);
+    drag(zone(canvasElement), [file("a.txt", "text/plain"), file("a.txt", "text/plain")])();
+    await waitFor(() => expect(items()).toHaveLength(2));
+    drag(zone(canvasElement), [file("b.txt", "text/plain"), file("a.txt", "text/plain")])();
+    await waitFor(() =>
+      expect(items()).toEqual([
+        "b.txt: this type of file is not accepted",
+        "a.txt: this type of file is not accepted",
+      ]),
+    );
   },
 };
 

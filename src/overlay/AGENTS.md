@@ -7,7 +7,7 @@ Shared machinery for everything that floats: Tooltip, Select, Popover, Menu, Dia
 - `dismiss.ts`: `useDismiss({ open, onClose, inside, returnFocus, outside })`. One layer stack for the whole page:
   - Escape closes only the topmost layer: the most recently opened one with no other open layer nested in it.
   - A component that handles Escape itself (an open Select list) calls `preventDefault`, and the stack leaves it alone.
-  - A pointer down outside every `inside` element closes the layer (shadow DOM aware via `composedPath`).
+  - A pointer down outside every `inside` element closes the layer (shadow DOM aware via `composedPath`). Closed shadow roots too: the page sees a press inside one on its host, so the layer also listens on each shadow root it lives in (capture) and on their hosts (bubble), and a press whose path starts at such a host is decided by the listener nearest the real target, `outside` functions included (`tests/unit/dismiss.test.tsx`, Popover's `WorksInsideAClosedShadowRoot`).
   - `outside` can be a function instead (Dialog: "the pointer went down on the backdrop"); then the layer closes only if it is the topmost, so a backdrop click with a Menu open inside closes just the Menu. Listeners run in the order layers opened, so an outer layer decides before its nested ones close.
   - Focus returns to `returnFocus` only when it was inside the layer or lost to the body.
 

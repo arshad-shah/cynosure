@@ -138,6 +138,11 @@ export const MultipleSelection: Story = {
     await expect(args.onSelectionChange).toHaveBeenLastCalledWith(["c", "d", "e"]);
     await userEvent.keyboard("{Control>}a{/Control}");
     await expect(args.onSelectionChange).toHaveBeenLastCalledWith(["a", "c", "d", "e"]);
+    // With Caps Lock on the key is "A": it still chooses every row.
+    await userEvent.click(canvas.getByRole("option", { name: "Alpha" }));
+    await expect(args.onSelectionChange).toHaveBeenLastCalledWith(["c", "d", "e"]);
+    await userEvent.keyboard("{Control>}A{/Control}");
+    await expect(args.onSelectionChange).toHaveBeenLastCalledWith(["a", "c", "d", "e"]);
   },
 };
 
@@ -155,6 +160,84 @@ export const DisabledRowsAreSkipped: Story = {
     await userEvent.keyboard("{ArrowDown}");
     await expect(canvas.getByRole("option", { name: "Charlie" })).toHaveFocus();
     await userEvent.keyboard("{ArrowUp}{ArrowUp}");
+    await expect(canvas.getByRole("option", { name: "Alpha" })).toHaveFocus();
+  },
+};
+
+/** FEW, then 2,000 more rows with one "Omega" far below what is rendered, and an "Echo 2" after it. */
+const WORDS: Entry[] = [
+  ...FEW,
+  ...Array.from({ length: 2000 }, (_, i) =>
+    i === 1500
+      ? { id: "omega", name: "Omega" }
+      : i === 1800
+        ? { id: "echo2", name: "Echo 2" }
+        : { id: `z${i}`, name: `Zulu ${i}` },
+  ),
+];
+
+export const TypingJumpsToARow: Story = {
+  render: (args) => (
+    <Files {...(args as Partial<VirtualListProps<Entry>>)} items={WORDS} getText={(e) => e.name} />
+  ),
+  play: async ({ args, canvas, canvasElement, userEvent }) => {
+    await userEvent.tab();
+    await expect(canvas.getByRole("option", { name: "Alpha" })).toHaveFocus();
+    // A letter moves focus to the next row starting with it, without choosing it.
+    await userEvent.keyboard("c");
+    await expect(canvas.getByRole("option", { name: "Charlie" })).toHaveFocus();
+    await expect(args.onSelectionChange).not.toHaveBeenCalled();
+    // A row far below, not yet rendered, is scrolled to and focused.
+    await expect(canvas.queryByRole("option", { name: "Omega" })).toBeNull();
+    await userEvent.keyboard("o");
+    await waitFor(() => expect(canvas.getByRole("option", { name: "Omega" })).toHaveFocus());
+    await expect(list(canvasElement).scrollTop).toBeGreaterThan(0);
+    // The same letter again cycles through the rows it begins: Echo, then Echo 2, then Echo again.
+    await new Promise((r) => setTimeout(r, 600));
+    await userEvent.keyboard("e");
+    await waitFor(() => expect(canvas.getByRole("option", { name: "Echo 2" })).toHaveFocus());
+    await new Promise((r) => setTimeout(r, 600));
+    await userEvent.keyboard("e");
+    await waitFor(() => expect(canvas.getByRole("option", { name: "Echo" })).toHaveFocus());
+    // Letters typed quickly make a word; a disabled row (Bravo) is never a match.
+    await new Promise((r) => setTimeout(r, 600));
+    await userEvent.keyboard("de");
+    await expect(canvas.getByRole("option", { name: "Delta" })).toHaveFocus();
+    await new Promise((r) => setTimeout(r, 600));
+    await userEvent.keyboard("b");
+    await expect(canvas.getByRole("option", { name: "Delta" })).toHaveFocus();
+    // Space still chooses (it is not a type-ahead key), and Ctrl+A is not one either.
+    await userEvent.keyboard(" ");
+    await expect(args.onSelectionChange).toHaveBeenLastCalledWith(["d"]);
+  },
+};
+
+export const MultipleSelectionTypesAheadOnA: Story = {
+  render: (args) => (
+    <Files
+      {...(args as Partial<VirtualListProps<Entry>>)}
+      items={[...FEW, { id: "f", name: "Apple" }]}
+      selectionMode="multiple"
+      getText={(e) => e.name}
+    />
+  ),
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.tab();
+    // In a multiple list, plain "a" types ahead, and Ctrl+A still chooses every usable row.
+    await userEvent.keyboard("a");
+    await expect(canvas.getByRole("option", { name: "Apple" })).toHaveFocus();
+    await expect(args.onSelectionChange).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Control>}a{/Control}");
+    await expect(args.onSelectionChange).toHaveBeenLastCalledWith(["a", "c", "d", "e", "f"]);
+  },
+};
+
+export const WithoutTextNoTypeAhead: Story = {
+  render: (args) => <Files {...(args as Partial<VirtualListProps<Entry>>)} items={FEW} />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    // Rows draw anything, so without `getText` there is no text to match: typing leaves focus where it is.
+    await userEvent.keyboard("c");
     await expect(canvas.getByRole("option", { name: "Alpha" })).toHaveFocus();
   },
 };
@@ -859,11 +942,22 @@ export const SectionHeadingsStayPinned: Story = {
     await expect(canvas.getByRole("option", { name: "Today: file 1" })).toHaveFocus();
     await userEvent.keyboard("{Home}");
     await expect(canvas.getByRole("option", { name: "Today: file 1" })).toHaveFocus();
-    await expect(canvas.getByRole("option", { name: "Today" })).toHaveAttribute("aria-disabled", "true");
+    // A heading is not an option: the options count only the files, 60 in all, each section's numbered on.
+    await expect(canvas.queryByRole("option", { name: "Today" })).toBeNull();
+    const heading = rowAt(canvasElement, 0) as HTMLElement;
+    await expect(heading).toHaveTextContent("Today");
+    await expect(heading).not.toHaveAttribute("tabindex");
+    const first = canvas.getByRole("option", { name: "Today: file 1" });
+    await expect(first).toHaveAttribute("aria-posinset", "1");
+    await expect(first).toHaveAttribute("aria-setsize", "60");
     // Arrows step over a heading.
     el.scrollTop = 0;
     for (let i = 0; i < 20; i++) await userEvent.keyboard("{ArrowDown}");
     await expect(canvas.getByRole("option", { name: "Yesterday: file 1" })).toHaveFocus();
+    await expect(canvas.getByRole("option", { name: "Yesterday: file 1" })).toHaveAttribute(
+      "aria-posinset",
+      "21",
+    );
     // Scrolled into a section, its heading stays at the top (a copy, hidden from screen readers).
     const pinned = () => canvasElement.querySelector(".cy-virtual-list-pinned") as HTMLElement | null;
     el.scrollTop = (rowAt(canvasElement, 21) as HTMLElement).offsetTop + 60;

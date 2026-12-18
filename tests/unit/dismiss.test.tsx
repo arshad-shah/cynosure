@@ -77,6 +77,16 @@ describe("useDismiss", () => {
     expect(close).not.toHaveBeenCalled();
   });
 
+  it("leaves an Escape that ends an input method's composition alone, Safari's keyCode 229 included", () => {
+    const close = vi.fn();
+    const { getByText } = render(<Layer name="one" onClose={close} />);
+    fireEvent.keyDown(getByText("one inner"), { key: "Escape", isComposing: true });
+    fireEvent.keyDown(getByText("one inner"), { key: "Escape", keyCode: 229 });
+    expect(close).not.toHaveBeenCalled();
+    fireEvent.keyDown(getByText("one inner"), { key: "Escape" });
+    expect(close).toHaveBeenCalledWith("escape");
+  });
+
   it("closes on a pointer down outside, not inside or on the trigger", () => {
     const close = vi.fn();
     const { getByText } = render(
@@ -124,6 +134,70 @@ describe("useDismiss", () => {
     );
     fireEvent.pointerDown(getByText("backdrop"));
     expect(outer).toHaveBeenCalledWith("outside");
+  });
+
+  describe.each(["closed", "open"] as const)("in a %s shadow root", (mode) => {
+    /** A host with a shadow root of `mode` (and padding of its own to press), the layer rendered inside. */
+    function inShadow(ui: React.ReactElement, nested = false) {
+      const host = document.createElement("div");
+      document.body.append(host);
+      let root = host.attachShadow({ mode });
+      if (nested) {
+        const inner = document.createElement("div");
+        root.append(inner);
+        root = inner.attachShadow({ mode });
+      }
+      const container = document.createElement("div");
+      const elsewhere = document.createElement("span");
+      elsewhere.textContent = "shadow elsewhere";
+      root.append(container, elsewhere);
+      const view = render(ui, { container });
+      const get = (text: string) =>
+        [...root.querySelectorAll<HTMLElement>("*")].find((el) => el.textContent === text) as HTMLElement;
+      const unmount = () => {
+        view.unmount();
+        host.remove();
+      };
+      return { host, get, unmount };
+    }
+
+    it.each([false, true])("a press inside the layer keeps it open (nested roots: %s)", (nested) => {
+      const close = vi.fn();
+      const { get, unmount } = inShadow(<Layer name="one" onClose={close} />, nested);
+      fireEvent.pointerDown(get("one inner"));
+      fireEvent.pointerDown(get("one trigger"));
+      expect(close).not.toHaveBeenCalled();
+      unmount();
+    });
+
+    it("a press elsewhere in the shadow root, on its host or in the page closes it", () => {
+      for (const where of ["shadow", "host", "page"] as const) {
+        const close = vi.fn();
+        const { get, host, unmount } = inShadow(<Layer name="one" onClose={close} />);
+        fireEvent.pointerDown(
+          where === "shadow" ? get("shadow elsewhere") : where === "host" ? host : document.body,
+        );
+        expect(close, where).toHaveBeenCalledTimes(1);
+        expect(close, where).toHaveBeenCalledWith("outside");
+        unmount();
+      }
+    });
+
+    it("an outside rule sees the real target inside the root (a dialog's backdrop)", () => {
+      const close = vi.fn();
+      const onBackdrop = (event: PointerEvent) =>
+        (event.composedPath()[0] as HTMLElement).dataset?.backdrop === "";
+      const { get, unmount } = inShadow(
+        <Layer name="one" onClose={close} outside={onBackdrop}>
+          <span data-backdrop="">backdrop</span>
+        </Layer>,
+      );
+      fireEvent.pointerDown(get("one inner"));
+      expect(close).not.toHaveBeenCalled();
+      fireEvent.pointerDown(get("backdrop"));
+      expect(close).toHaveBeenCalledWith("outside");
+      unmount();
+    });
   });
 
   it("outside={false} ignores pointer downs", () => {

@@ -111,6 +111,38 @@ export const TapSets: Story = {
   },
 };
 
+/** A finger that lands on the stars and moves (a page scroll) sets nothing; neither does a touch the browser cancels. */
+export const TouchScrollDoesNotSet: Story = {
+  args: { defaultValue: 1 },
+  play: async ({ args, canvas, canvasElement, userEvent }) => {
+    const slider = canvas.getByRole("slider");
+    const { x, y } = point(canvasElement, 3, 0.75);
+    await userEvent.pointer([
+      { keys: "[TouchA>]", target: slider, coords: { clientX: x, clientY: y } },
+      { pointerName: "TouchA", target: slider, coords: { clientX: x, clientY: y - 40 } },
+      { keys: "[/TouchA]", target: slider, coords: { clientX: x, clientY: y - 40 } },
+    ]);
+    await expect(args.onChange).not.toHaveBeenCalled();
+    await expect(fills(canvasElement)).toEqual([1, 0, 0, 0, 0]);
+    // The browser took the touch for a scroll: no value either.
+    const init = {
+      pointerType: "touch",
+      pointerId: 7,
+      clientX: x,
+      clientY: y,
+      bubbles: true,
+      isPrimary: true,
+    };
+    slider.dispatchEvent(new PointerEvent("pointerdown", init));
+    slider.dispatchEvent(new PointerEvent("pointercancel", init));
+    slider.dispatchEvent(new PointerEvent("pointerup", init));
+    await expect(args.onChange).not.toHaveBeenCalled();
+    // A pen still sets on the press.
+    slider.dispatchEvent(new PointerEvent("pointerdown", { ...init, pointerType: "pen", pointerId: 8 }));
+    await expect(args.onChange).toHaveBeenLastCalledWith(4);
+  },
+};
+
 /** Disabled: no focus stop, no change on keys, hover or click. */
 export const DisabledIgnoresInput: Story = {
   args: { disabled: true, defaultValue: 2 },
@@ -189,6 +221,27 @@ export const FormResetAndDisabled: Story = {
     await waitFor(() => expect(new FormData(form).get("stars")).toBe("2"));
     await expect(canvas.getByRole("slider", { name: "Your rating" })).toHaveAttribute("aria-valuenow", "2");
     await expect(args.onChange).toHaveBeenCalledTimes(1);
+  },
+};
+
+/** Without `name` a form reset still puts back `defaultValue`. */
+export const FormResetWithoutName: Story = {
+  args: { defaultValue: 2 },
+  render: (args) => (
+    <form aria-label="Review">
+      <Rating {...args} />
+    </form>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const form = canvas.getByRole("form", { name: "Review" }) as HTMLFormElement;
+    const slider = canvas.getByRole("slider", { name: "Your rating" });
+    slider.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(slider).toHaveAttribute("aria-valuenow", "3");
+    form.reset();
+    await waitFor(() => expect(slider).toHaveAttribute("aria-valuenow", "2"));
+    // Nothing is submitted without a name.
+    await expect([...new FormData(form).keys()]).toEqual([]);
   },
 };
 

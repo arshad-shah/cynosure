@@ -282,12 +282,16 @@ export const ControlledAndContentWithoutControls: Story = {
   },
 };
 
-function ShadowPopover({ modal = false }: { modal?: boolean }) {
+/** Each host's shadow root, closed ones included (`shadowRoot` is null for a closed root). */
+const shadowOf = new WeakMap<Element, ShadowRoot>();
+
+function ShadowPopover({ modal = false, mode = "open" }: { modal?: boolean; mode?: ShadowRootMode }) {
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = host.current;
-    if (!el || el.shadowRoot) return;
-    const root = el.attachShadow({ mode: "open" });
+    if (!el || shadowOf.has(el)) return;
+    const root = el.attachShadow({ mode });
+    shadowOf.set(el, root);
     root.adoptedStyleSheets = [createStyleSheet()];
     const mount = document.createElement("div");
     root.append(mount);
@@ -297,9 +301,32 @@ function ShadowPopover({ modal = false }: { modal?: boolean }) {
         <Button>Second</Button>
       </Popover>,
     );
-  }, [modal]);
+  }, [modal, mode]);
   return <div data-testid="host" ref={host} style={{ paddingBlockEnd: 160 }} />;
 }
+
+export const WorksInsideAClosedShadowRoot: Story = {
+  render: () => <ShadowPopover mode="closed" />,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const host = await canvas.findByTestId("host");
+    await waitFor(() => expect(shadowOf.get(host)?.querySelector("button")).toBeTruthy());
+    const root = shadowOf.get(host) as ShadowRoot;
+    const trigger = root.querySelector("button") as HTMLElement;
+    await userEvent.click(trigger);
+    const dialog = root.querySelector('[role="dialog"]') as HTMLElement;
+    await shownFully(dialog);
+    // The page sees every press inside a closed root on its host, yet a press inside the panel is still inside.
+    for (const button of dialog.querySelectorAll("button")) await userEvent.click(button);
+    await expect(isOpen(dialog)).toBe(true);
+    // The host's own area, outside the panel, is outside; so is the page around it.
+    await userEvent.pointer({ keys: "[MouseLeft]", target: host });
+    await settledClosed(dialog);
+    await userEvent.click(trigger);
+    await shownFully(dialog);
+    await userEvent.click(canvasElement);
+    await settledClosed(dialog);
+  },
+};
 
 export const WorksInsideAShadowRoot: Story = {
   render: () => <ShadowPopover />,

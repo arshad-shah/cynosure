@@ -10,7 +10,7 @@ import { validateIcon } from "../../../src/icons/validate";
 import { kebab as tokenName } from "../../../src/tokens/to-css";
 import { COMPONENT_GROUPS, type ComponentGroup } from "../../component-groups";
 import { sameDrawing } from "../../icon-drawing";
-import { optimizeIcon } from "../../icon-optimize";
+import { optimizeIcon } from "../../icon-svgo";
 import { kebabName as kebab } from "./check";
 
 /** `IconButton` → `icon-button`, `QRCode` → `qr-code` (the same names `cy check` expects). */
@@ -388,7 +388,7 @@ const literal = (v: unknown): string =>
 
 /** `cy new icon <name> --from file.svg` */
 export function scaffoldIcon(root: string, name: string, svg: string, category: IconCategory): string {
-  // Stored as small as it draws identically (svgo's path pass; tools/icon-optimize.ts).
+  // Stored as small as it draws identically (svgo's path pass; tools/icon-svgo.ts).
   const icon = optimizeIcon(svgToIcon(name, svg, category));
   const errors = validateIcon(icon);
   if (errors.length) throw new Error(`Icon "${name}" is not a valid Facet icon:\n- ${errors.join("\n- ")}`);

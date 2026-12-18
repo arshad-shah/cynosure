@@ -166,17 +166,18 @@ export function FileDrop({
   const [problems, setProblems] = useState<string[]>([]);
   const chooser = useRef<HTMLButtonElement>(null);
   const chosen = useRef<HTMLUListElement>(null);
-  // After a remove, the index whose button takes focus once `value` has changed.
-  const refocus = useRef<number | null>(null);
+  // After a remove press, the item and its index. At the next `value` it is forgotten; if the app took the item out,
+  // the button now at that index (or the one before, or the chooser) takes focus.
+  const refocus = useRef<{ index: number; item: File | string } | null>(null);
   const items = value ?? [];
   const count = items.length;
   useEffect(() => {
-    const at = refocus.current;
-    if (at === null) return;
+    const asked = refocus.current;
     refocus.current = null;
+    if (!asked || (value ?? [])[asked.index] === asked.item) return;
     const buttons = chosen.current?.querySelectorAll<HTMLButtonElement>("button") ?? [];
-    (buttons[Math.min(at, buttons.length - 1)] ?? (chooser.current as HTMLButtonElement)).focus();
-  }, [count]);
+    (buttons[Math.min(asked.index, buttons.length - 1)] ?? (chooser.current as HTMLButtonElement)).focus();
+  }, [value]);
 
   const take = (files: File[], fromDrop: boolean) => {
     const accepted: File[] = [];
@@ -244,9 +245,11 @@ export function FileDrop({
       event.preventDefault();
       event.dataTransfer.dropEffect = "copy";
     };
-    const leave = () => {
-      depth.current -= 1;
-      if (depth.current <= 0) reset();
+    // Only file drags were counted in, so only they are counted out; the count never goes below none.
+    const leave = (event: globalThis.DragEvent) => {
+      if (!dragging(event)) return;
+      depth.current = Math.max(0, depth.current - 1);
+      if (depth.current === 0) reset();
     };
     const drop = (event: globalThis.DragEvent) => {
       if (!dragging(event) || !event.dataTransfer) return;
@@ -289,10 +292,11 @@ export function FileDrop({
         event.preventDefault();
         event.dataTransfer.dropEffect = "copy";
       }}
-      onDragLeave={() => {
-        if (!local) return;
-        depth.current -= 1;
-        if (depth.current <= 0) reset();
+      onDragLeave={(event) => {
+        // Counted out only as it was counted in: file drags, on an enabled zone.
+        if (!local || disabled || !dragging(event)) return;
+        depth.current = Math.max(0, depth.current - 1);
+        if (depth.current === 0) reset();
       }}
       onDrop={(event) => {
         if (!local || disabled) return;
@@ -343,7 +347,7 @@ export function FileDrop({
                   variant="ghost"
                   size="sm"
                   onClick={() => {
-                    refocus.current = index;
+                    refocus.current = { index, item };
                     setStatus(text.removed(nameOf(item)));
                     onRemove(item, index);
                   }}
@@ -356,8 +360,9 @@ export function FileDrop({
       <div className="cy-file-drop-alert cy-reset" role="alert">
         {problems.length > 0 && (
           <ul className="cy-file-drop-problems cy-reset">
-            {problems.map((p) => (
-              <li key={p} className="cy-reset">
+            {problems.map((p, i) => (
+              // The same refusal can be listed twice (two files of one name): keyed by place, not by text.
+              <li key={i} className="cy-reset">
                 {p}
               </li>
             ))}
