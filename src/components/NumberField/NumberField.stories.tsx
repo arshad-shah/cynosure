@@ -518,3 +518,131 @@ export const FocusableStepperAtItsLimitHandsFocusBack: Story = {
     await expect(canvas.getByRole("spinbutton", { name: "Seats" })).toHaveFocus();
   },
 };
+
+/** CSS lengths: a unit picked from `units` (typed after the number, or chosen in the list), read with the value. */
+export const UnitsTypedOrChosen: Story = {
+  args: {
+    label: "Width",
+    min: undefined,
+    max: undefined,
+    defaultValue: 12,
+    step: 0.5,
+    units: ["px", "rem", "%"],
+    onUnitChange: fn(),
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const input = canvas.getByRole("spinbutton", { name: "Width" });
+    const unit = canvas.getByRole("combobox", { name: "Unit" });
+    // The first unit by default; the number stays a plain number and the unit is read with it.
+    await expect(unit).toHaveTextContent("px");
+    await expect(input).toHaveAttribute("aria-valuetext", "12 px");
+    // Typing a unit after the number switches it (any case), and the number keeps only the number.
+    await userEvent.clear(input);
+    await userEvent.type(input, "1.5REM{Enter}");
+    await expect(input).toHaveValue("1.5");
+    await expect(args.onChange).toHaveBeenLastCalledWith(1.5);
+    await expect(args.onUnitChange).toHaveBeenLastCalledWith("rem");
+    await expect(unit).toHaveTextContent("rem");
+    await expect(input).toHaveAttribute("aria-valuetext", "1.5 rem");
+    // Or choose it in the list: the number stays.
+    await userEvent.click(unit);
+    await userEvent.click(canvas.getByRole("option", { name: "%" }));
+    await expect(args.onUnitChange).toHaveBeenLastCalledWith("%");
+    await expect(input).toHaveValue("1.5");
+    // An unknown unit is unreadable text: the last good value comes back.
+    await userEvent.clear(input);
+    await userEvent.type(input, "3vmax{Enter}");
+    await expect(input).toHaveValue("1.5");
+    await expect(unit).toHaveTextContent("%");
+    // Stepping keeps the unit.
+    await userEvent.keyboard("{ArrowUp}");
+    await expect(input).toHaveAttribute("aria-valuetext", "2 %");
+  },
+};
+
+/** CSS keywords (`auto`, `none`) in place of a number; a step or a typed number goes back to numbers. */
+export const KeywordsInsteadOfANumber: Story = {
+  args: {
+    label: "Height",
+    min: 0,
+    max: undefined,
+    defaultValue: 12,
+    units: ["px", "%"],
+    keywords: ["auto", "fit-content"],
+    onKeywordChange: fn(),
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const input = canvas.getByRole("spinbutton", { name: "Height" });
+    await userEvent.clear(input);
+    await userEvent.type(input, "Auto{Enter}");
+    await expect(input).toHaveValue("auto");
+    await expect(args.onKeywordChange).toHaveBeenLastCalledWith("auto");
+    // A keyword is not a number: no aria-valuenow, and it is read as itself.
+    await expect(input).not.toHaveAttribute("aria-valuenow");
+    await expect(input).toHaveAttribute("aria-valuetext", "auto");
+    // The number is kept: a step resumes from it and leaves the keyword.
+    await userEvent.keyboard("{ArrowUp}");
+    await expect(input).toHaveValue("13");
+    await expect(args.onKeywordChange).toHaveBeenLastCalledWith(null);
+    await expect(args.onChange).toHaveBeenLastCalledWith(13);
+    // A keyword with its own hyphen is read whole, and typing a number leaves it.
+    await userEvent.clear(input);
+    await userEvent.type(input, "fit-content{Enter}");
+    await expect(input).toHaveValue("fit-content");
+    await userEvent.clear(input);
+    await userEvent.type(input, "40%{Enter}");
+    await expect(input).toHaveValue("40");
+    await expect(input).toHaveAttribute("aria-valuetext", "40 %");
+    await expect(args.onKeywordChange).toHaveBeenLastCalledWith(null);
+  },
+};
+
+/** With `units` or `keywords`, a form gets the CSS value ("12px", "auto"); reset brings back the defaults. */
+export const FormsGetTheCssValue: Story = {
+  render: () => (
+    <form data-testid="form">
+      <Stack gap="4">
+        <NumberField
+          label="Width"
+          name="width"
+          defaultValue={12}
+          units={["px", "rem"]}
+          keywords={["auto"]}
+          locale="en-US"
+        />
+        <Button type="reset">Reset</Button>
+      </Stack>
+    </form>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const form = canvas.getByTestId("form") as HTMLFormElement;
+    const input = canvas.getByRole("spinbutton", { name: "Width" });
+    await expect(new FormData(form).get("width")).toBe("12px");
+    await userEvent.clear(input);
+    await userEvent.type(input, "2rem{Enter}");
+    await expect(new FormData(form).get("width")).toBe("2rem");
+    await userEvent.clear(input);
+    await userEvent.type(input, "auto{Enter}");
+    await expect(new FormData(form).get("width")).toBe("auto");
+    await userEvent.click(canvas.getByRole("button", { name: "Reset" }));
+    await waitFor(() => expect(input).toHaveValue("12"));
+    await expect(canvas.getByRole("combobox", { name: "Unit" })).toHaveTextContent("px");
+    await expect(new FormData(form).get("width")).toBe("12px");
+  },
+};
+
+/** The unit list is disabled with the field, and a read-only field keeps its unit. */
+export const UnitsFollowDisabledAndReadOnly: Story = {
+  render: () => (
+    <Stack gap="4">
+      <NumberField label="Gap" defaultValue={4} units={["px", "rem"]} disabled />
+      <NumberField label="Inset" defaultValue={2} units={["px", "rem"]} defaultUnit="rem" readOnly />
+    </Stack>
+  ),
+  play: async ({ canvas }) => {
+    const [gapUnit, insetUnit] = canvas.getAllByRole("combobox", { name: "Unit" });
+    await expect(gapUnit).toBeDisabled();
+    await expect(insetUnit).toBeDisabled();
+    await expect(insetUnit).toHaveTextContent("rem");
+  },
+};
