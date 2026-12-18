@@ -9,6 +9,7 @@ import {
   useContext,
   useId,
   useMemo,
+  useRef,
 } from "react";
 import type { RootAttributes } from "../../foundations/attributes.js";
 import { useControllableState } from "../../foundations/controllable.js";
@@ -235,13 +236,23 @@ function DataTable<Row>({
   const chosen = new Set(chosenIds);
   const headerColumn = columns.find((c) => c.rowHeader) ?? columns[0];
 
+  // Sorting depends on the rows, the sort and whether its column exists, not on the identity of `columns` or of its
+  // `sortValue` (usually written inline, new on every render): those are read through a ref, so a parent render (a
+  // selection change) does not sort every row again.
+  const sortKey = manualSort || !currentSort ? null : currentSort.key;
+  const sortDirection = currentSort?.direction;
+  const sortColumn = sortKey === null ? undefined : columns.find((c) => c.key === sortKey);
+  const sortColumnRef = useRef(sortColumn);
+  sortColumnRef.current = sortColumn;
+  const hasSortColumn = !!sortColumn;
   const shown = useMemo(() => {
-    if (manualSort || !currentSort) return rows;
-    const column = columns.find((c) => c.key === currentSort.key);
-    if (!column) return rows;
-    const get = (row: Row) => (column.sortValue ? column.sortValue(row) : cellValue(row, column.key));
-    return sortRows(rows, get, currentSort.direction);
-  }, [rows, columns, currentSort, manualSort]);
+    if (sortKey === null || !hasSortColumn || !sortDirection) return rows;
+    const get = (row: Row) => {
+      const column = sortColumnRef.current as TableColumn<Row>;
+      return column.sortValue ? column.sortValue(row) : cellValue(row, column.key);
+    };
+    return sortRows(rows, get, sortDirection);
+  }, [rows, hasSortColumn, sortKey, sortDirection]);
 
   const cycle = (key: string) => setSort(nextSort(currentSort, key));
   const allIds = rows.map(getRowId);

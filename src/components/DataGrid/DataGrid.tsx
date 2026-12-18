@@ -572,12 +572,21 @@ export function DataGrid<Row>({
     overscan: 2,
     axis: "x",
   });
+  // The header's height, measured when it changes size (wrapping, a font loading), never per render: the grid renders
+  // on every scroll step.
   useClientLayoutEffect(() => {
-    const h = (head.current as HTMLDivElement).offsetHeight;
-    if (h !== headerSize) setHeaderSize(h);
-    // A row's own height (the panels' rows are measured without them), for placing rows when panels are open.
+    const el = head.current as HTMLDivElement;
+    const measure = () => setHeaderSize(el.offsetHeight);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  // A row's own height (the panels' rows are measured without them), for placing rows when panels are open.
+  useClientLayoutEffect(() => {
     if (details && rowsWin.rowSize !== rowBase && !sizes) setRowBase(rowsWin.rowSize);
-  });
+  }, [details, rowsWin.rowSize, rowBase, sizes]);
   // Each open panel is measured as it renders and again when it changes size.
   const panelObserver = useRef<ResizeObserver | null>(null);
   useClientLayoutEffect(() => {

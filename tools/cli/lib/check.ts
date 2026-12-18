@@ -571,6 +571,34 @@ function csfNextRules(rel: string, text: string, out: Violation[]): { metaTags: 
   };
 }
 
+/** `Math.min(Math.max(v, lo), hi)` and its mirror: a clamp written by hand. `clamp` in foundations/math.ts is the one. */
+function clampRules(root: string, file: string, out: Violation[]) {
+  const rel = posixRelative(root, file);
+  if (rel === "src/foundations/math.ts") return;
+  const text = readFileSync(file, "utf8");
+  if (!/Math\.(min|max)/.test(text)) return;
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const mathCall = (node: ts.Node, name: "min" | "max"): node is ts.CallExpression =>
+    ts.isCallExpression(node) &&
+    node.expression.getText(source) === `Math.${name}` &&
+    node.arguments.length === 2;
+  const visit = (node: ts.Node) => {
+    for (const [outer, inner] of [
+      ["min", "max"],
+      ["max", "min"],
+    ] as const)
+      if (mathCall(node, outer) && node.arguments.some((a) => mathCall(a, inner)))
+        out.push({
+          rule: "hand-clamp",
+          file: rel,
+          line: source.getLineAndCharacterOfPosition(node.getStart()).line + 1,
+          message: `Math.${outer}(Math.${inner}(…)) is a hand-written clamp: use clamp from src/foundations/math.ts`,
+        });
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+}
+
 export function check(root: string): Violation[] {
   const out: Violation[] = [];
   const fonts = fontClasses(root);
@@ -591,6 +619,7 @@ export function check(root: string): Violation[] {
       !rel.startsWith("src/test/")
     )
       importRules(root, file, out);
+    if (/\.tsx?$/.test(file) && !isStory(file) && rel.startsWith("src/")) clampRules(root, file, out);
     if (
       (rel.startsWith("src/components/") || rel.startsWith("src/foundations/")) &&
       (file.endsWith(".css") || (file.endsWith(".tsx") && !isStory(file)))

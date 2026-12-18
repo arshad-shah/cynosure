@@ -1,6 +1,7 @@
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Calendar } from "../../src/components/Calendar/Calendar";
+import { Kbd } from "../../src/components/Kbd/Kbd";
 import { ThemeToggle } from "../../src/components/ThemeToggle/ThemeToggle";
 import { CynosureTheme } from "../../src/theme/CynosureTheme";
 import { useCynosureTheme } from "../../src/theme/use-cynosure-theme";
@@ -80,5 +81,11 @@ describe("Calendar on the server", () => {
     expect(html).toMatch(
       /aria-current="date"[^>]*data-date="2026-11-10"|data-date="2026-11-10"[^>]*aria-current="date"/,
     );
+  });
+});
+
+describe("Kbd on the server", () => {
+  it("writes the non-Apple form, which hydration starts from", () => {
+    expect(renderToString(<Kbd keys="mod+k" />)).toContain("Ctrl");
   });
 });

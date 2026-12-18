@@ -16,6 +16,7 @@ The rules in `AGENTS.md` are enforced by `pnpm check`:
 | `own-classes`       | a component putting another component's class in `className` (render that component)                                                                                              |
 | `hidden-text`       | a hand-written visually-hidden rule (`clip-path: inset(50%)`); use `.cy-visually-hidden`                                                                                          |
 | `foundation-use`    | a composite using a foundation part not listed in `FOUNDATION_USERS` (`tools/cli/lib/check.ts`)                                                                                   |
+| `hand-clamp`        | `Math.min(Math.max(…))` or `Math.max(Math.min(…))` anywhere in `src/` but `src/foundations/math.ts`; use `clamp` from there                                                       |
 | `live-region`       | `role="status"`, `"alert"`, `"log"` or `aria-live` on `.cy-visually-hidden` text outside foundations; render `LiveRegion`                                                         |
 | `docs`              | a component or foundation without a hand-written `<Name>.mdx` using `<Meta of={Stories} />`                                                                                       |
 | `touch-hidden`      | a story tagged `touch` without `!dev` (it would fail on the published Storybook)                                                                                                  |

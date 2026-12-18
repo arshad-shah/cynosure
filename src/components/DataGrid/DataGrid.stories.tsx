@@ -97,6 +97,40 @@ export const AHundredThousandRowsByFiftyColumns = meta.story({
   },
 });
 
+export const ScrollingDoesNotMeasureTheHeader = meta.story({
+  play: async ({ canvas, canvasElement }) => {
+    const g = canvas.getByRole("grid", { name: "Results" });
+    const headRow = canvasElement.querySelector(".cy-data-grid-head") as HTMLElement;
+    // Count layout reads of the header while the rows scroll: its height cannot change by scrolling.
+    const own = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetHeight") as PropertyDescriptor;
+    let reads = 0;
+    Object.defineProperty(headRow, "offsetHeight", {
+      configurable: true,
+      get() {
+        reads++;
+        return own.get?.call(this);
+      },
+    });
+    try {
+      for (let i = 1; i <= 10; i++) {
+        g.scrollTop = i * 400;
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      }
+      // The window moved (the grid rendered again), and the header was never measured for it.
+      const deepest = () =>
+        Math.max(
+          ...[...canvasElement.querySelectorAll('[role="gridcell"]')].map((c) =>
+            Number(c.textContent?.match(/^R(\d+)/)?.[1] ?? 0),
+          ),
+        );
+      await waitFor(() => expect(deepest()).toBeGreaterThan(100));
+      await expect(reads).toBe(0);
+    } finally {
+      delete (headRow as { offsetHeight?: number }).offsetHeight;
+    }
+  },
+});
+
 export const KeyboardMovesFocusAndRevealsIt = meta.story({
   play: async ({ canvasElement, userEvent }) => {
     // One tab stop: the first cell.

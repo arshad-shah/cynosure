@@ -1,6 +1,7 @@
 import { bindPointer } from "@arshad-shah/detent";
 import { type CSSProperties, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useDrag } from "../../foundations/drag.js";
+import { clamp } from "../../foundations/math.js";
 import { useMediaQuery } from "../../foundations/media-query.js";
 import {
   angleFrom,
@@ -178,7 +179,7 @@ export function SelectionFrame({
     const b = limitsRef.current.bounds;
     const x = (point.x - r.left) / k;
     const y = (point.y - r.top) / k;
-    return b ? { x: Math.min(Math.max(x, 0), b.width), y: Math.min(Math.max(y, 0), b.height) } : { x, y };
+    return b ? { x: clamp(x, 0, b.width), y: clamp(y, 0, b.height) } : { x, y };
   };
   useDrag(surface, {
     distance: 3,
