@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useEffect, useRef, useState } from "react";
+import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, fn, spyOn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { filter } from "../../icons/index.js";
 import { createStyleSheet } from "../../styles/inline.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
@@ -14,7 +14,7 @@ import { Stack } from "../Stack/Stack.js";
 import { TextField } from "../TextField/TextField.js";
 import { Popover, type PopoverTriggerProps } from "./Popover.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Overlays/Popover",
   component: Popover,
   args: {
@@ -40,9 +40,7 @@ const meta = {
     initialFocus: { control: "inline-radio", options: ["first", "panel", "none"] },
     width: { control: "inline-radio", options: ["content", "trigger", "fixed"] },
   },
-} satisfies Meta<typeof Popover>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const isOpen = (el: Element | null) => !!el?.matches(":popover-open");
 /** Closed and finished fading out (so later checks, such as the accessibility scan, see the final state). */
@@ -52,7 +50,7 @@ const settledClosed = (el: Element) =>
     expect(getComputedStyle(el).display).toBe("none");
   });
 
-export const OpensFocusesAndReturnsFocus: Story = {
+export const OpensFocusesAndReturnsFocus = meta.story({
   tags: ["visual"],
   play: async ({ args, canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "Filters" });
@@ -72,9 +70,9 @@ export const OpensFocusesAndReturnsFocus: Story = {
     await expect(trigger).toHaveFocus();
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
   },
-};
+});
 
-export const OutsideClickCloses: Story = {
+export const OutsideClickCloses = meta.story({
   render: (args) => (
     <>
       <Popover {...args} />
@@ -94,9 +92,9 @@ export const OutsideClickCloses: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
     await settledClosed(dialog);
   },
-};
+});
 
-export const NestedCloseOneAtATime: Story = {
+export const NestedCloseOneAtATime = meta.story({
   render: (args) => (
     <Popover {...args} label="Outer" trigger={(p) => <Button {...p}>Outer</Button>}>
       <Popover label="Inner" placement="end" trigger={(p) => <Button {...p}>Inner</Button>}>
@@ -121,9 +119,9 @@ export const NestedCloseOneAtATime: Story = {
     await settledClosed(outer);
     await expect(canvas.getByRole("button", { name: "Outer" })).toHaveFocus();
   },
-};
+});
 
-export const TooltipInsideClosesFirst: Story = {
+export const TooltipInsideClosesFirst = meta.story({
   render: (args) => (
     <Popover {...args} label="Tools" trigger={(p) => <Button {...p}>Tools</Button>}>
       <IconButton icon={filter} label="Filter rows" />
@@ -143,13 +141,13 @@ export const TooltipInsideClosesFirst: Story = {
     await userEvent.keyboard("{Escape}");
     await settledClosed(dialog);
   },
-};
+});
 
 /**
  * Opened from the keyboard, the popover moves focus to its first control, an IconButton: focus a script moved shows no
  * tooltip, so one Escape closes the popover. Tab onto it later shows the tip.
  */
-export const FocusMovedInOpensNoTooltip: Story = {
+export const FocusMovedInOpensNoTooltip = meta.story({
   render: (args) => (
     <Popover {...args} label="Tools" trigger={(p) => <Button {...p}>Tools</Button>}>
       <IconButton icon={filter} label="Filter rows" />
@@ -169,9 +167,9 @@ export const FocusMovedInOpensNoTooltip: Story = {
     await settledClosed(dialog);
     await expect(trigger).toHaveFocus();
   },
-};
+});
 
-export const ModalKeepsTabInside: Story = {
+export const ModalKeepsTabInside = meta.story({
   args: { modal: true },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
@@ -184,16 +182,16 @@ export const ModalKeepsTabInside: Story = {
     await userEvent.tab({ shift: true });
     await expect(canvas.getByRole("button", { name: "Apply" })).toHaveFocus();
   },
-};
+});
 
-const withNextButton: NonNullable<Story["render"]> = (args) => (
+const withNextButton = (args: ComponentProps<typeof Popover>) => (
   <>
     <Popover {...args} />
     <Button>Next on the page</Button>
   </>
 );
 
-export const ModalTrapSkipsControlsThatAreNoTabStop: Story = {
+export const ModalTrapSkipsControlsThatAreNoTabStop = meta.story({
   args: {
     modal: true,
     children: (
@@ -223,9 +221,9 @@ export const ModalTrapSkipsControlsThatAreNoTabStop: Story = {
     await userEvent.tab({ shift: true });
     await expect(canvas.getByRole("radio", { name: "Daily" })).toHaveFocus();
   },
-};
+});
 
-export const FlipsAtTheViewportEdge: Story = {
+export const FlipsAtTheViewportEdge = meta.story({
   render: (args) => (
     <div style={{ position: "fixed", insetBlockEnd: 8, insetInlineStart: 24 }}>
       <Popover {...args} />
@@ -240,7 +238,7 @@ export const FlipsAtTheViewportEdge: Story = {
     );
     await expect(dialog).toHaveAttribute("data-placement", "top");
   },
-};
+});
 
 function Growing(args: Parameters<typeof Popover>[0]) {
   const [more, setMore] = useState(false);
@@ -254,7 +252,7 @@ function Growing(args: Parameters<typeof Popover>[0]) {
   );
 }
 
-export const FlipsWhenItsContentGrows: Story = {
+export const FlipsWhenItsContentGrows = meta.story({
   render: (args) => <Growing {...args} />,
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "Filters" });
@@ -270,7 +268,7 @@ export const FlipsWhenItsContentGrows: Story = {
       trigger.getBoundingClientRect().top,
     );
   },
-};
+});
 
 function Shifting(args: Parameters<typeof Popover>[0]) {
   const [above, setAbove] = useState(0);
@@ -289,7 +287,7 @@ const frames = (n: number) =>
     step(n);
   });
 
-export const IdleOpenPanelReadsNoLayout: Story = {
+export const IdleOpenPanelReadsNoLayout = meta.story({
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "Filters" });
     await userEvent.click(trigger);
@@ -300,9 +298,9 @@ export const IdleOpenPanelReadsNoLayout: Story = {
     await expect(measure).not.toHaveBeenCalled();
     measure.mockRestore();
   },
-};
+});
 
-export const FollowsAnAnchorThatMoves: Story = {
+export const FollowsAnAnchorThatMoves = meta.story({
   render: (args) => <Shifting {...args} />,
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "Filters" });
@@ -316,9 +314,9 @@ export const FollowsAnAnchorThatMoves: Story = {
     await waitFor(() => expect(Math.abs(gap() - before)).toBeLessThan(1));
     await expect(trigger.getBoundingClientRect().top).toBeGreaterThan(100);
   },
-};
+});
 
-export const ControlledAndContentWithoutControls: Story = {
+export const ControlledAndContentWithoutControls = meta.story({
   args: { open: true, children: "Saved 2 minutes ago." },
   play: async ({ canvas }) => {
     const dialog = await canvas.findByRole("dialog");
@@ -326,7 +324,7 @@ export const ControlledAndContentWithoutControls: Story = {
     // Nothing focusable inside: the panel itself takes focus so screen readers land in it.
     await waitFor(() => expect(dialog).toHaveFocus());
   },
-};
+});
 
 /** Each host's shadow root, closed ones included (`shadowRoot` is null for a closed root). */
 const shadowOf = new WeakMap<Element, ShadowRoot>();
@@ -351,7 +349,7 @@ function ShadowPopover({ modal = false, mode = "open" }: { modal?: boolean; mode
   return <div data-testid="host" ref={host} style={{ paddingBlockEnd: 160 }} />;
 }
 
-export const WorksInsideAClosedShadowRoot: Story = {
+export const WorksInsideAClosedShadowRoot = meta.story({
   render: () => <ShadowPopover mode="closed" />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const host = await canvas.findByTestId("host");
@@ -372,9 +370,9 @@ export const WorksInsideAClosedShadowRoot: Story = {
     await userEvent.click(canvasElement);
     await settledClosed(dialog);
   },
-};
+});
 
-export const WorksInsideAShadowRoot: Story = {
+export const WorksInsideAShadowRoot = meta.story({
   render: () => <ShadowPopover />,
   play: async ({ canvas, userEvent }) => {
     const host = await canvas.findByTestId("host");
@@ -390,9 +388,9 @@ export const WorksInsideAShadowRoot: Story = {
     await userEvent.keyboard("{Escape}");
     await settledClosed(dialog);
   },
-};
+});
 
-export const ShadowRootKeepsTheTabTrapAndReturnsFocus: Story = {
+export const ShadowRootKeepsTheTabTrapAndReturnsFocus = meta.story({
   render: () => <ShadowPopover modal />,
   play: async ({ canvas, userEvent }) => {
     const host = await canvas.findByTestId("host");
@@ -425,9 +423,9 @@ export const ShadowRootKeepsTheTabTrapAndReturnsFocus: Story = {
     await settledClosed(dialog);
     await expect(root.activeElement).toBe(trigger);
   },
-};
+});
 
-export const AnchoredToAnElement: Story = {
+export const AnchoredToAnElement = meta.story({
   render: () => {
     function Beside() {
       const [target, setTarget] = useState<HTMLElement | null>(null);
@@ -453,9 +451,9 @@ export const AnchoredToAnElement: Story = {
       canvas.getByTestId("target").getBoundingClientRect().right,
     );
   },
-};
+});
 
-export const OpenAtAPoint: Story = {
+export const OpenAtAPoint = meta.story({
   render: () => {
     function Canvas() {
       const [at, setAt] = useState<{ x: number; y: number } | null>(null);
@@ -501,9 +499,9 @@ export const OpenAtAPoint: Story = {
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
     await expect(area).toHaveFocus();
   },
-};
+});
 
-export const InitialFocusOnThePanel: Story = {
+export const InitialFocusOnThePanel = meta.story({
   args: { initialFocus: "panel" },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
@@ -517,9 +515,9 @@ export const InitialFocusOnThePanel: Story = {
     await settledClosed(dialog);
     await expect(canvas.getByRole("button", { name: "Filters" })).toHaveFocus();
   },
-};
+});
 
-export const InitialFocusNoneLeavesFocusOnTheTrigger: Story = {
+export const InitialFocusNoneLeavesFocusOnTheTrigger = meta.story({
   args: { initialFocus: "none" },
   render: (args) => (
     <>
@@ -546,7 +544,7 @@ export const InitialFocusNoneLeavesFocusOnTheTrigger: Story = {
     await userEvent.click(canvas.getByTestId("outside"));
     await settledClosed(dialog);
   },
-};
+});
 
 function TypingHint(args: Parameters<typeof Popover>[0]) {
   const [text, setText] = useState("");
@@ -580,7 +578,7 @@ function TypingHint(args: Parameters<typeof Popover>[0]) {
   );
 }
 
-export const InitialFocusNoneKeepsTheCaretWhileTyping: Story = {
+export const InitialFocusNoneKeepsTheCaretWhileTyping = meta.story({
   render: (args) => <TypingHint {...args} />,
   play: async ({ canvas, userEvent }) => {
     const field = canvas.getByRole("textbox", { name: "Query" });
@@ -609,9 +607,9 @@ export const InitialFocusNoneKeepsTheCaretWhileTyping: Story = {
     await userEvent.click(canvas.getByTestId("outside"));
     await settledClosed(dialog);
   },
-};
+});
 
-export const WidthMatchesTheTrigger: Story = {
+export const WidthMatchesTheTrigger = meta.story({
   args: {
     width: "trigger",
     children: "Short.",
@@ -632,9 +630,9 @@ export const WidthMatchesTheTrigger: Story = {
     await waitFor(() => expect(Math.abs(dialog.getBoundingClientRect().width - t.width)).toBeLessThan(1));
     await expect(Math.abs(dialog.getBoundingClientRect().left - t.left)).toBeLessThan(1);
   },
-};
+});
 
-export const WidthMatchesTheTriggerInRtl: Story = {
+export const WidthMatchesTheTriggerInRtl = meta.story({
   args: {
     width: "trigger",
     children: "Short.",
@@ -655,9 +653,9 @@ export const WidthMatchesTheTriggerInRtl: Story = {
     // Starts at the trigger's start edge, which is its right edge in right-to-left text.
     await expect(Math.abs(dialog.getBoundingClientRect().right - t.right)).toBeLessThan(1);
   },
-};
+});
 
-export const WidthGrowsPastANarrowTrigger: Story = {
+export const WidthGrowsPastANarrowTrigger = meta.story({
   args: {
     width: "trigger",
     size: "sm",
@@ -673,9 +671,9 @@ export const WidthGrowsPastANarrowTrigger: Story = {
     await expect(w).toBeGreaterThan(trigger.getBoundingClientRect().width);
     await expect(w).toBeLessThanOrEqual(241);
   },
-};
+});
 
-export const WidthFixedUsesTheSizeToken: Story = {
+export const WidthFixedUsesTheSizeToken = meta.story({
   args: { width: "fixed", size: "sm", children: "Short." },
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
@@ -689,7 +687,7 @@ export const WidthFixedUsesTheSizeToken: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});
 
 function ShadowNone() {
   const host = useRef<HTMLDivElement>(null);
@@ -718,7 +716,7 @@ function ShadowNone() {
   return <div data-testid="host" ref={host} style={{ paddingBlockEnd: 160 }} />;
 }
 
-export const InitialFocusNoneInsideAShadowRoot: Story = {
+export const InitialFocusNoneInsideAShadowRoot = meta.story({
   render: () => <ShadowNone />,
   play: async ({ canvas, userEvent }) => {
     const host = await canvas.findByTestId("host");
@@ -735,9 +733,9 @@ export const InitialFocusNoneInsideAShadowRoot: Story = {
     await settledClosed(dialog);
     await expect(root.activeElement).toBe(trigger);
   },
-};
+});
 
-export const TouchOpensWithoutTakingFocus: Story = {
+export const TouchOpensWithoutTakingFocus = meta.story({
   tags: ["touch", "!dev"],
   args: { initialFocus: "none" },
   play: async ({ canvas, userEvent }) => {
@@ -751,7 +749,7 @@ export const TouchOpensWithoutTakingFocus: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: box });
     await expect(box).toBeChecked();
   },
-};
+});
 
 /** A wide trigger, so the three alignments land in different places. */
 const wideTrigger = (props: PopoverTriggerProps) => (
@@ -760,7 +758,7 @@ const wideTrigger = (props: PopoverTriggerProps) => (
   </Button>
 );
 
-export const AlignLinesThePanelUpWithTheTrigger: Story = {
+export const AlignLinesThePanelUpWithTheTrigger = meta.story({
   args: { trigger: wideTrigger, size: "sm", width: "fixed", align: "end" },
   argTypes: { align: { control: "inline-radio", options: ["start", "center", "end"] } },
   play: async ({ canvas, userEvent }) => {
@@ -774,9 +772,9 @@ export const AlignLinesThePanelUpWithTheTrigger: Story = {
     await userEvent.keyboard("{Escape}");
     await settledClosed(dialog);
   },
-};
+});
 
-export const AlignCenterAndStartInRtl: Story = {
+export const AlignCenterAndStartInRtl = meta.story({
   args: { trigger: wideTrigger, size: "sm", width: "fixed" },
   render: (args) => (
     <div dir="rtl">
@@ -815,9 +813,9 @@ export const AlignCenterAndStartInRtl: Story = {
       ),
     );
   },
-};
+});
 
-export const OffsetSetsTheGap: Story = {
+export const OffsetSetsTheGap = meta.story({
   args: { offset: 20 },
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "Filters" });
@@ -828,9 +826,9 @@ export const OffsetSetsTheGap: Story = {
       expect(dialog.getBoundingClientRect().top - trigger.getBoundingClientRect().bottom).toBeCloseTo(20, 0),
     );
   },
-};
+});
 
-export const TabOutOfTheLastControlCloses: Story = {
+export const TabOutOfTheLastControlCloses = meta.story({
   render: withNextButton,
   play: async ({ args, canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "Filters" });
@@ -852,9 +850,9 @@ export const TabOutOfTheLastControlCloses: Story = {
     await expect(canvas.getByRole("button", { name: "Next on the page" })).toHaveFocus();
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
   },
-};
+});
 
-export const CloseOnFocusOutFalseStaysOpen: Story = {
+export const CloseOnFocusOutFalseStaysOpen = meta.story({
   args: { closeOnFocusOut: false },
   render: withNextButton,
   play: async ({ canvas, userEvent }) => {
@@ -866,4 +864,4 @@ export const CloseOnFocusOutFalseStaysOpen: Story = {
     await expect(canvas.getByRole("button", { name: "Next on the page" })).toHaveFocus();
     await expect(isOpen(dialog)).toBe(true);
   },
-};
+});

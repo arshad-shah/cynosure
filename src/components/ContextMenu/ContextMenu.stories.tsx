@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
-import { type Ref, useState } from "react";
+import { type ComponentProps, type Ref, useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { copy } from "../../icons/copy.js";
 import { flag } from "../../icons/flag.js";
 import { tag } from "../../icons/tag.js";
@@ -19,7 +19,7 @@ const ITEMS: MenuEntry[] = [
   { value: "delete", label: "Delete", icon: trash, tone: "danger" },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Overlays/ContextMenu",
   component: ContextMenu,
   args: {
@@ -55,14 +55,12 @@ const meta = {
       )}
     </ContextMenu>
   ),
-} satisfies Meta<typeof ContextMenu>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const menu = () => document.querySelector('[role="menu"]') as HTMLElement;
 const isOpen = () => menu().matches(":popover-open");
 
-export const RightClickOpensWhereYouPoint: Story = {
+export const RightClickOpensWhereYouPoint = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     const target = canvas.getByTestId("target");
     const box = target.getBoundingClientRect();
@@ -77,9 +75,9 @@ export const RightClickOpensWhereYouPoint: Story = {
     await expect(document.activeElement).toHaveTextContent("Open");
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(true);
   },
-};
+});
 
-export const ChoosingRunsTheCommandAndCloses: Story = {
+export const ChoosingRunsTheCommandAndCloses = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     const target = canvas.getByTestId("target");
     target.focus();
@@ -96,9 +94,9 @@ export const ChoosingRunsTheCommandAndCloses: Story = {
     await expect(target).toHaveFocus();
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
   },
-};
+});
 
-export const KeyboardOpensAtTheTarget: Story = {
+export const KeyboardOpensAtTheTarget = meta.story({
   play: async ({ canvas, userEvent }) => {
     const target = canvas.getByTestId("target");
     await expect(target).toHaveAttribute("aria-keyshortcuts", "Shift+F10");
@@ -117,7 +115,7 @@ export const KeyboardOpensAtTheTarget: Story = {
     await waitFor(() => expect(isOpen()).toBe(true));
     await userEvent.keyboard("{Escape}");
   },
-};
+});
 
 const WITH_SUBMENU: MenuEntry[] = [
   { value: "open", label: "Open" },
@@ -132,7 +130,7 @@ const WITH_SUBMENU: MenuEntry[] = [
   { items: [{ value: "delete", label: "Delete", icon: trash, tone: "danger" }] },
 ];
 
-export const SubmenusOpenBesideTheirItem: Story = {
+export const SubmenusOpenBesideTheirItem = meta.story({
   args: { items: WITH_SUBMENU },
   play: async ({ args, canvas, userEvent }) => {
     const target = canvas.getByTestId("target");
@@ -165,9 +163,9 @@ export const SubmenusOpenBesideTheirItem: Story = {
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
     await settled(menu());
   },
-};
+});
 
-export const ClickingElsewhereCloses: Story = {
+export const ClickingElsewhereCloses = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     const target = canvas.getByTestId("target");
     await userEvent.pointer({ keys: "[MouseRight]", target });
@@ -175,9 +173,9 @@ export const ClickingElsewhereCloses: Story = {
     await userEvent.click(canvasElement);
     await waitFor(() => expect(isOpen()).toBe(false));
   },
-};
+});
 
-export const StaysOnScreenNearTheEdge: Story = {
+export const StaysOnScreenNearTheEdge = meta.story({
   play: async ({ canvas, userEvent }) => {
     const target = canvas.getByTestId("target");
     const box = target.getBoundingClientRect();
@@ -195,9 +193,9 @@ export const StaysOnScreenNearTheEdge: Story = {
     await expect(panel.top).toBeGreaterThanOrEqual(0);
     await userEvent.keyboard("{Escape}");
   },
-};
+});
 
-export const DisabledLeavesTheBrowserMenu: Story = {
+export const DisabledLeavesTheBrowserMenu = meta.story({
   args: { disabled: true },
   play: async ({ args, canvas, userEvent }) => {
     const target = canvas.getByTestId("target");
@@ -214,9 +212,9 @@ export const DisabledLeavesTheBrowserMenu: Story = {
     await expect(isOpen()).toBe(false);
     await expect(args.onOpenChange).not.toHaveBeenCalled();
   },
-};
+});
 
-export const LongPressOpensOnTouch: Story = {
+export const LongPressOpensOnTouch = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas, userEvent }) => {
     const target = canvas.getByTestId("target");
@@ -245,9 +243,9 @@ export const LongPressOpensOnTouch: Story = {
       await expect(Math.round(item.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
     }
   },
-};
+});
 
-export const MouseMovesAndCallbacksAreOptional: Story = {
+export const MouseMovesAndCallbacksAreOptional = meta.story({
   render: ({ onOpenChange: _onOpenChange, ...args }) => (
     <ContextMenu {...args}>
       {(props) => (
@@ -274,9 +272,9 @@ export const MouseMovesAndCallbacksAreOptional: Story = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(isOpen()).toBe(false));
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.pointer({ keys: "[MouseRight]", target: canvas.getByTestId("target") });
     await shownFully(menu());
@@ -294,7 +292,7 @@ export const StableUnderHostileHost: Story = {
     }
     await userEvent.keyboard("{Escape}");
   },
-};
+});
 
 /** A colour token as painted sRGB, resolved next to `near` (so it follows that element's theme). */
 function token(near: Element, name: string) {
@@ -318,7 +316,7 @@ const coloured: MenuEntry[] = [
 const iconOf = (item: HTMLElement) => item.querySelector(".cy-menu-icon") as SVGElement;
 const colourOf = (el: Element) => rgb(getComputedStyle(el).color);
 
-export const ItemIconsKeepTheirColour: Story = {
+export const ItemIconsKeepTheirColour = meta.story({
   args: { label: "Task", items: coloured },
   play: async ({ canvas, userEvent }) => {
     const target = canvas.getByTestId("target");
@@ -343,9 +341,9 @@ export const ItemIconsKeepTheirColour: Story = {
     );
     await expect(ratio).toBeGreaterThanOrEqual(3);
   },
-};
+});
 
-export const ItemIconColourIsStableUnderHostileHost: Story = {
+export const ItemIconColourIsStableUnderHostileHost = meta.story({
   args: { label: "Task", items: coloured },
   play: async ({ canvasElement }) => {
     for (const selector of [
@@ -357,7 +355,7 @@ export const ItemIconColourIsStableUnderHostileHost: Story = {
       await expect({ selector, ...icon.hostile }).toEqual({ selector, ...icon.clean });
     }
   },
-};
+});
 
 const FILES = ["report.pdf", "notes.md", "photo.png"];
 const many = { select: fn(), change: fn() };
@@ -394,7 +392,7 @@ function ManyTargets({ disabled = false }: { disabled?: boolean }) {
   );
 }
 
-export const OneMenuForManyTargets: Story = {
+export const OneMenuForManyTargets = meta.story({
   render: () => <ManyTargets />,
   play: async ({ canvas, userEvent }) => {
     many.select.mockClear();
@@ -428,9 +426,9 @@ export const OneMenuForManyTargets: Story = {
     await userEvent.keyboard("{ContextMenu}{ArrowDown}{Enter}");
     await expect(many.select).toHaveBeenLastCalledWith("delete", "photo.png");
   },
-};
+});
 
-export const ManyTargetsLongPressOnTouch: Story = {
+export const ManyTargetsLongPressOnTouch = meta.story({
   tags: ["touch", "!dev"],
   render: () => <ManyTargets />,
   play: async ({ canvas, userEvent }) => {
@@ -444,9 +442,9 @@ export const ManyTargetsLongPressOnTouch: Story = {
     await userEvent.pointer({ keys: "[/TouchA]", target: report });
     await expect(menu()).toHaveAccessibleName("report.pdf actions");
   },
-};
+});
 
-export const ManyTargetsDisabled: Story = {
+export const ManyTargetsDisabled = meta.story({
   render: () => <ManyTargets disabled />,
   play: async ({ canvas, userEvent }) => {
     const notes = canvas.getByTestId("notes.md");
@@ -457,7 +455,7 @@ export const ManyTargetsDisabled: Story = {
     await expect(isOpen()).toBe(false);
     await expect(notes).toHaveFocus();
   },
-};
+});
 
 /** Shapes drawn on one canvas: no element per shape, so the app finds the one under the pointer itself. */
 const SHAPES = [
@@ -543,11 +541,14 @@ function ShapeCanvas({
   );
 }
 
-const shapeCanvas: NonNullable<Story["render"]> = (args) => (
-  <ShapeCanvas onSelect={args.onSelect} onOpenChange={args.onOpenChange as (o: boolean) => void} />
+const shapeCanvas = (args: ComponentProps<typeof ContextMenu>) => (
+  <ShapeCanvas
+    onSelect={args.onSelect as (v: string) => void}
+    onOpenChange={args.onOpenChange as (o: boolean) => void}
+  />
 );
 
-export const OpenedByTheAppAtAPoint: Story = {
+export const OpenedByTheAppAtAPoint = meta.story({
   render: shapeCanvas,
   play: async ({ args, canvas, userEvent }) => {
     const area = canvas.getByTestId("canvas");
@@ -569,9 +570,9 @@ export const OpenedByTheAppAtAPoint: Story = {
     // Focus goes back to what had it: the canvas.
     await expect(area).toHaveFocus();
   },
-};
+});
 
-export const OpenedByTheAppFromTheKeyboard: Story = {
+export const OpenedByTheAppFromTheKeyboard = meta.story({
   render: shapeCanvas,
   play: async ({ args, canvas, userEvent }) => {
     const area = canvas.getByTestId("canvas");
@@ -592,9 +593,9 @@ export const OpenedByTheAppFromTheKeyboard: Story = {
     await userEvent.click(document.body);
     await waitFor(() => expect(isOpen()).toBe(false));
   },
-};
+});
 
-export const ControlledWithATarget: Story = {
+export const ControlledWithATarget = meta.story({
   render: (args) => {
     function Controlled() {
       const [open, setOpen] = useState(false);
@@ -644,4 +645,4 @@ export const ControlledWithATarget: Story = {
     await waitFor(() => expect(isOpen()).toBe(false));
     await expect(canvas.getByTestId("target")).toHaveFocus();
   },
-};
+});

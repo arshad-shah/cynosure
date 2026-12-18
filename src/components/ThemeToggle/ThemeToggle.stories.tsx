@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { CynosureTheme } from "../../theme/CynosureTheme.js";
 import { useColorMode } from "../../theme/use-color-mode.js";
 import { ThemeToggle } from "./ThemeToggle.js";
@@ -13,18 +13,16 @@ const memory = () => {
   };
 };
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/ThemeToggle",
   component: ThemeToggle,
   args: { onChange: fn(), size: "md" },
   argTypes: { size: { control: "inline-radio", options: ["sm", "md", "lg"] } },
-} satisfies Meta<typeof ThemeToggle>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const shared = memory();
 
-export const SelectsAndPersists: Story = {
+export const SelectsAndPersists = meta.story({
   tags: ["visual"],
   args: { storage: shared.storage },
   play: async ({ canvas, args, userEvent }) => {
@@ -34,9 +32,9 @@ export const SelectsAndPersists: Story = {
     await expect(args.onChange).toHaveBeenCalledWith("dark");
     await expect(shared.data.get("cy-color-mode")).toBe("dark");
   },
-};
+});
 
-export const KeyboardAndLabels: Story = {
+export const KeyboardAndLabels = meta.story({
   args: { value: "light", labels: { label: "Thème", light: "Clair", dark: "Sombre", system: "Système" } },
   play: async ({ canvas, args, userEvent }) => {
     await expect(canvas.getByRole("radiogroup", { name: "Thème" })).toBeInTheDocument();
@@ -45,7 +43,7 @@ export const KeyboardAndLabels: Story = {
     await expect(args.onChange).toHaveBeenCalledWith("dark");
     await expect(canvas.getByRole("radio", { name: "Sombre" })).toBeInTheDocument();
   },
-};
+});
 
 const pageStore = memory();
 
@@ -61,7 +59,7 @@ function Page() {
   );
 }
 
-export const CycleLabels: Story = {
+export const CycleLabels = meta.story({
   args: {
     variant: "cycle",
     value: "dark",
@@ -75,9 +73,9 @@ export const CycleLabels: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: "Modus Dunkel, weiter zu System" })).toBeVisible();
   },
-};
+});
 
-export const OneButtonCycle: Story = {
+export const OneButtonCycle = meta.story({
   args: { variant: "cycle" },
   render: (args) => {
     function Cycle() {
@@ -101,9 +99,9 @@ export const OneButtonCycle: Story = {
     await userEvent.click(canvas.getByRole("button"));
     await expect(canvas.getByRole("button", { name: "Colour mode: Light. Switch to Dark" })).toBeVisible();
   },
-};
+});
 
-export const UncontrolledToggleDrivesThePage: Story = {
+export const UncontrolledToggleDrivesThePage = meta.story({
   render: () => <Page />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("radio", { name: "Dark" }));
@@ -111,11 +109,11 @@ export const UncontrolledToggleDrivesThePage: Story = {
     await userEvent.click(canvas.getByRole("radio", { name: "Light" }));
     await waitFor(() => expect(canvas.getByTestId("page")).toHaveAttribute("data-mode", "light"));
   },
-};
+});
 
 const keyed = memory();
 
-export const OwnStorageKey: Story = {
+export const OwnStorageKey = meta.story({
   args: { storage: keyed.storage, storageKey: "nimaz-mode" },
   play: async ({ canvas, userEvent }) => {
     // Two products on one origin keep their own choice: the mode is saved under the key given.
@@ -124,19 +122,19 @@ export const OwnStorageKey: Story = {
     await expect(keyed.data.get("nimaz-mode")).toBe("dark");
     await expect(keyed.data.get("cy-color-mode")).toBe("light");
   },
-};
+});
 
 const saved = memory();
 saved.data.set("site-mode", "dark");
 
-export const ReadsItsOwnKey: Story = {
+export const ReadsItsOwnKey = meta.story({
   args: { storage: saved.storage, storageKey: "site-mode" },
   play: async ({ canvas }) => {
     await waitFor(() => expect(canvas.getByRole("radio", { name: "Dark" })).toBeChecked());
   },
-};
+});
 
-export const FollowsAnotherTab: Story = {
+export const FollowsAnotherTab = meta.story({
   args: { storageKey: "cy-story-tab-mode" },
   play: async ({ canvas }) => {
     // Another tab saves a mode under the same key: this toggle follows, through localStorage's storage event.
@@ -149,4 +147,4 @@ export const FollowsAnotherTab: Story = {
     fromAnotherTab("light");
     await waitFor(() => expect(canvas.getByRole("radio", { name: "Light" })).toBeChecked());
   },
-};
+});

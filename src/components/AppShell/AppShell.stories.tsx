@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { expect, fn, waitFor, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { home } from "../../icons/home.js";
 import { inbox } from "../../icons/inbox.js";
 import { plus } from "../../icons/plus.js";
@@ -59,14 +59,12 @@ function Demo({
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/AppShell",
   component: AppShell,
   args: { collapseBelow: 768 },
   render: (args) => <Demo {...args} />,
-} satisfies Meta<typeof AppShell>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const box = (el: Element) => el.getBoundingClientRect();
 const frame = (el: Element) => el.querySelector(".frame") as HTMLElement;
@@ -74,7 +72,7 @@ const frame = (el: Element) => el.querySelector(".frame") as HTMLElement;
 const RESIZE = { timeout: 3000 };
 const sheet = () => document.querySelector("dialog.cy-dialog") as HTMLDialogElement | null;
 
-export const NavigationBesideTheContent: Story = {
+export const NavigationBesideTheContent = meta.story({
   tags: ["visual"],
   play: async ({ canvas }) => {
     const nav = canvas.getByRole("navigation", { name: "Main" });
@@ -85,9 +83,9 @@ export const NavigationBesideTheContent: Story = {
     await expect(box(nav).top).toBeGreaterThanOrEqual(box(canvas.getByRole("banner")).bottom - 1);
     await expect(canvas.queryByRole("button", { name: "Open navigation" })).toBeNull();
   },
-};
+});
 
-export const SkipLinkJumpsToTheContent: Story = {
+export const SkipLinkJumpsToTheContent = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
     const skip = canvas.getByRole("link", { name: "Skip to content" });
@@ -102,9 +100,9 @@ export const SkipLinkJumpsToTheContent: Story = {
     await userEvent.tab();
     await expect(canvas.getByRole("button", { name: "Action" })).toHaveFocus();
   },
-};
+});
 
-export const NarrowMovesTheNavigationIntoADrawer: Story = {
+export const NarrowMovesTheNavigationIntoADrawer = meta.story({
   args: {},
   render: (args) => <Demo {...args} width={420} />,
   play: async ({ canvas, userEvent }) => {
@@ -130,9 +128,9 @@ export const NarrowMovesTheNavigationIntoADrawer: Story = {
     await expect(canvas.getByRole("heading", { name: "inbox" })).toBeVisible();
     await waitFor(() => expect(open).toHaveFocus());
   },
-};
+});
 
-export const TabBarOnPhones: Story = {
+export const TabBarOnPhones = meta.story({
   tags: ["visual"],
   render: (args) => <Demo {...args} width={390} withTabs />,
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -159,11 +157,11 @@ export const TabBarOnPhones: Story = {
     // The drawer is still there for the full navigation.
     await expect(canvas.getByRole("button", { name: "Open navigation" })).toBeVisible();
   },
-};
+});
 
 const add = fn();
 
-export const TabBarWithAPrimaryAction: Story = {
+export const TabBarWithAPrimaryAction = meta.story({
   render: (args) => {
     const items: NavEntry[] = [
       { id: "home", label: "Home", icon: home },
@@ -204,9 +202,9 @@ export const TabBarWithAPrimaryAction: Story = {
     await expect(add).toHaveBeenCalledTimes(2);
     await waitFor(() => expect(dialog.open).toBe(false));
   },
-};
+});
 
-export const TabBarOnlyWhenNarrow: Story = {
+export const TabBarOnlyWhenNarrow = meta.story({
   render: (args) => <Demo {...args} withTabs />,
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("navigation", { name: "Main" })).toBeVisible();
@@ -214,9 +212,9 @@ export const TabBarOnlyWhenNarrow: Story = {
     frame(canvasElement).style.inlineSize = "390px";
     await canvas.findByRole("navigation", { name: "Sections" }, RESIZE);
   },
-};
+});
 
-export const FollowsItsOwnWidth: Story = {
+export const FollowsItsOwnWidth = meta.story({
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("navigation", { name: "Main" })).toBeVisible();
     frame(canvasElement).style.inlineSize = "600px";
@@ -228,9 +226,9 @@ export const FollowsItsOwnWidth: Story = {
     frame(canvasElement).style.inlineSize = "900px";
     await waitFor(() => expect(canvas.getByRole("navigation", { name: "Main" })).toBeVisible(), RESIZE);
   },
-};
+});
 
-export const WideningClosesTheDrawer: Story = {
+export const WideningClosesTheDrawer = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     frame(canvasElement).style.inlineSize = "600px";
     await waitFor(
@@ -269,9 +267,9 @@ export const WideningClosesTheDrawer: Story = {
       "false",
     );
   },
-};
+});
 
-export const CustomBreakpointAndLabels: Story = {
+export const CustomBreakpointAndLabels = meta.story({
   args: {
     collapseBelow: 1000,
     labels: { openNav: "Menü öffnen", nav: "Navigation öffnen", skip: "Zum Inhalt" },
@@ -281,9 +279,9 @@ export const CustomBreakpointAndLabels: Story = {
     await waitFor(() => expect(canvas.getByRole("button", { name: "Menü öffnen" })).toBeVisible(), RESIZE);
     await expect(canvas.getByRole("link", { name: "Zum Inhalt" })).toBeInTheDocument();
   },
-};
+});
 
-export const WithoutNavigation: Story = {
+export const WithoutNavigation = meta.story({
   render: () => (
     <div className="frame" style={{ inlineSize: 420, blockSize: 300 }}>
       <AppShell header={<strong>Acme</strong>}>
@@ -295,9 +293,9 @@ export const WithoutNavigation: Story = {
     await expect(canvas.queryByRole("button", { name: "Open navigation" })).toBeNull();
     await expect(box(canvas.getByRole("main")).width).toBeCloseTo(box(frame(canvasElement)).width, 0);
   },
-};
+});
 
-export const ContentScrollsOnItsOwn: Story = {
+export const ContentScrollsOnItsOwn = meta.story({
   render: () => (
     <div className="frame" style={{ inlineSize: 900, blockSize: 300 }}>
       <AppShell header={<strong>Acme</strong>} nav={<SideNav label="Main" items={ITEMS} />}>
@@ -316,9 +314,9 @@ export const ContentScrollsOnItsOwn: Story = {
     await expect(main.scrollTop).toBeGreaterThan(0);
     await expect(box(banner).top).toBeCloseTo(box(frame(canvasElement)).top, 0);
   },
-};
+});
 
-export const HiddenTextStaysInsideTheScrollingAreas: Story = {
+export const HiddenTextStaysInsideTheScrollingAreas = meta.story({
   render: () => (
     <div className="frame" style={{ inlineSize: 900, blockSize: 300 }}>
       <AppShell
@@ -355,9 +353,9 @@ export const HiddenTextStaysInsideTheScrollingAreas: Story = {
     const shell = canvasElement.querySelector(".cy-app-shell") as HTMLElement;
     await expect(shell.scrollHeight).toBe(shell.clientHeight);
   },
-};
+});
 
-export const TouchMenuButton: Story = {
+export const TouchMenuButton = meta.story({
   tags: ["touch", "!dev"],
   render: (args) => <Demo {...args} width={420} />,
   play: async ({ canvas, userEvent }) => {
@@ -370,7 +368,7 @@ export const TouchMenuButton: Story = {
     await waitFor(() => expect(sheet()?.open).toBe(true));
     await userEvent.keyboard("{Escape}");
   },
-};
+});
 
 /** Shows what `useAppShell()` returns where it is rendered, and records every value it rendered with. */
 function Probe({ name, seen }: { name: string; seen?: boolean[] }) {
@@ -394,7 +392,7 @@ function ProbedShell({ width = 900, ...props }: { width?: number } & Parameters<
   );
 }
 
-export const ChildrenReadTheNarrowState: Story = {
+export const ChildrenReadTheNarrowState = meta.story({
   args: { onNarrowChange: fn() },
   render: (args) => <ProbedShell {...args} />,
   play: async ({ args, canvas, canvasElement, userEvent }) => {
@@ -429,9 +427,9 @@ export const ChildrenReadTheNarrowState: Story = {
     await waitFor(() => expect(args.onNarrowChange).toHaveBeenCalledTimes(2));
     await expect(args.onNarrowChange).toHaveBeenLastCalledWith(false);
   },
-};
+});
 
-export const NarrowStateHonoursCollapseBelow: Story = {
+export const NarrowStateHonoursCollapseBelow = meta.story({
   args: { collapseBelow: 500, onNarrowChange: fn() },
   render: (args) => <ProbedShell {...args} width={600} />,
   play: async ({ args, canvas, canvasElement }) => {
@@ -449,11 +447,11 @@ export const NarrowStateHonoursCollapseBelow: Story = {
     await waitFor(() => expect(args.onNarrowChange).toHaveBeenCalledTimes(2));
     await expect(args.onNarrowChange).toHaveBeenLastCalledWith(false);
   },
-};
+});
 
 const SEEN: boolean[] = [];
 
-export const MountingNarrowStartsWide: Story = {
+export const MountingNarrowStartsWide = meta.story({
   args: { onNarrowChange: fn() },
   render: (args) => {
     function Outside() {
@@ -492,9 +490,9 @@ export const MountingNarrowStartsWide: Story = {
     await expect(args.onNarrowChange).toHaveBeenCalledTimes(1);
     await expect(args.onNarrowChange).toHaveBeenCalledWith(true);
   },
-};
+});
 
-export const OutsideAShellTheHookSaysWide: Story = {
+export const OutsideAShellTheHookSaysWide = meta.story({
   render: () => (
     <div style={{ inlineSize: 200 }}>
       <Probe name="outside" />
@@ -504,9 +502,9 @@ export const OutsideAShellTheHookSaysWide: Story = {
     // No shell: no error, and the default is "not narrow", however small the space.
     await expect(canvas.getByTestId("outside")).toHaveTextContent("wide");
   },
-};
+});
 
-export const ServerMarkupHydratesWithoutMismatch: Story = {
+export const ServerMarkupHydratesWithoutMismatch = meta.story({
   render: () => <div className="host" />,
   play: async ({ canvasElement }) => {
     const host = canvasElement.querySelector(".host") as HTMLElement;
@@ -537,9 +535,9 @@ export const ServerMarkupHydratesWithoutMismatch: Story = {
       root.unmount();
     }
   },
-};
+});
 
-export const FollowsTheTextDirection: Story = {
+export const FollowsTheTextDirection = meta.story({
   render: (args) => (
     <div dir="rtl">
       <Demo {...args} />
@@ -549,9 +547,9 @@ export const FollowsTheTextDirection: Story = {
     const nav = canvas.getByRole("navigation", { name: "Main" });
     await expect(box(nav).left).toBeGreaterThanOrEqual(box(canvas.getByRole("main")).right - 1);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const props = [
       "display",
@@ -571,12 +569,12 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});
 
 const navOf = (canvas: { getByRole: (r: "navigation", o: { name: string }) => HTMLElement }) =>
   canvas.getByRole("navigation", { name: "Main" });
 
-export const BrandAboveTheNavigation: Story = {
+export const BrandAboveTheNavigation = meta.story({
   args: { brand: <strong data-testid="brand">Acme Tools</strong> },
   play: async ({ canvas, canvasElement }) => {
     const brand = canvas.getByTestId("brand");
@@ -599,9 +597,9 @@ export const BrandAboveTheNavigation: Story = {
       box(canvas.getByRole("button", { name: "Open navigation" })).right,
     );
   },
-};
+});
 
-export const CollapsesTheNavigationToARail: Story = {
+export const CollapsesTheNavigationToARail = meta.story({
   args: { navToggle: true, onNavCollapsedChange: fn() },
   play: async ({ args, canvas, userEvent }) => {
     const nav = navOf(canvas);
@@ -626,9 +624,9 @@ export const CollapsesTheNavigationToARail: Story = {
     await userEvent.click(within(navOf(canvas)).getByRole("button", { name: "Team" }));
     await waitFor(() => expect(navOf(canvas)).not.toHaveAttribute("data-collapsed"));
   },
-};
+});
 
-export const ARailTheAppHolds: Story = {
+export const ARailTheAppHolds = meta.story({
   args: { navToggle: true, navCollapsed: true, onNavCollapsedChange: fn() },
   play: async ({ args, canvas, userEvent }) => {
     await expect(navOf(canvas)).toHaveAttribute("data-collapsed");
@@ -637,11 +635,11 @@ export const ARailTheAppHolds: Story = {
     // Controlled: it stays as the app says.
     await expect(navOf(canvas)).toHaveAttribute("data-collapsed");
   },
-};
+});
 
 const RAIL_KEY = "cy-story-nav-rail";
 
-export const TheRailIsRememberedUnderAKey: Story = {
+export const TheRailIsRememberedUnderAKey = meta.story({
   beforeEach: () => {
     localStorage.setItem(RAIL_KEY, "true");
     return () => localStorage.removeItem(RAIL_KEY);
@@ -653,9 +651,9 @@ export const TheRailIsRememberedUnderAKey: Story = {
     await waitFor(() => expect(navOf(canvas)).not.toHaveAttribute("data-collapsed"));
     await expect(localStorage.getItem(RAIL_KEY)).toBe("false");
   },
-};
+});
 
-export const NarrowShowsTheMenuNotTheRailToggle: Story = {
+export const NarrowShowsTheMenuNotTheRailToggle = meta.story({
   args: { navToggle: true, defaultNavCollapsed: true },
   render: (args) => <Demo {...args} width={420} />,
   play: async ({ canvas, userEvent }) => {
@@ -670,9 +668,9 @@ export const NarrowShowsTheMenuNotTheRailToggle: Story = {
     );
     await userEvent.keyboard("{Escape}");
   },
-};
+});
 
-export const RailToggleLabelsOverride: Story = {
+export const RailToggleLabelsOverride = meta.story({
   args: {
     navToggle: true,
     labels: { collapseNav: "Réduire la navigation", expandNav: "Agrandir la navigation" },
@@ -681,9 +679,9 @@ export const RailToggleLabelsOverride: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Réduire la navigation" }));
     await expect(await canvas.findByRole("button", { name: "Agrandir la navigation" })).toBeVisible();
   },
-};
+});
 
-export const TouchRailToggle: Story = {
+export const TouchRailToggle = meta.story({
   tags: ["touch", "!dev"],
   args: { navToggle: true },
   play: async ({ canvas, userEvent }) => {
@@ -693,9 +691,9 @@ export const TouchRailToggle: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: toggle });
     await waitFor(() => expect(navOf(canvas)).toHaveAttribute("data-collapsed"));
   },
-};
+});
 
-export const BrandAndRailUnderHostileHost: Story = {
+export const BrandAndRailUnderHostileHost = meta.story({
   args: { navToggle: true, brand: <strong>Acme Tools</strong> },
   play: async ({ canvasElement }) => {
     const { clean, hostile } = computeUnderHostileHost(canvasElement, ".cy-app-shell-brand", [
@@ -706,4 +704,4 @@ export const BrandAndRailUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});

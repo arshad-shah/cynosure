@@ -1,14 +1,14 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { download } from "../../icons/index.js";
 import { createStyleSheet } from "../../styles/inline.js";
 import { shownFully } from "../../test/settle.js";
 import { Button } from "../Button/Button.js";
 import { Tooltip } from "./Tooltip.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Overlays/Tooltip",
   component: Tooltip,
   args: {
@@ -29,15 +29,13 @@ const meta = {
     disabled: { control: "boolean" },
   },
   parameters: { layout: "centered" },
-} satisfies Meta<typeof Tooltip>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const tooltip = (root: HTMLElement) => root.ownerDocument.querySelector(".cy-tooltip") as HTMLElement;
 const isOpen = (el: HTMLElement) => el.matches(":popover-open");
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export const HoverShowsAfterDelay: Story = {
+export const HoverShowsAfterDelay = meta.story({
   tags: ["visual"],
   play: async ({ canvas, canvasElement, userEvent }) => {
     const trigger = canvas.getByTestId("trigger");
@@ -49,9 +47,9 @@ export const HoverShowsAfterDelay: Story = {
     await userEvent.unhover(trigger);
     await waitFor(() => expect(isOpen(tooltip(canvasElement))).toBe(false));
   },
-};
+});
 
-export const FocusShowsAndEscapeHides: Story = {
+export const FocusShowsAndEscapeHides = meta.story({
   play: async ({ canvasElement, userEvent }) => {
     await userEvent.tab();
     await waitFor(() => expect(isOpen(tooltip(canvasElement))).toBe(true));
@@ -60,9 +58,9 @@ export const FocusShowsAndEscapeHides: Story = {
     await userEvent.tab();
     await waitFor(() => expect(isOpen(tooltip(canvasElement))).toBe(false));
   },
-};
+});
 
-export const IsHoverable: Story = {
+export const IsHoverable = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.hover(canvas.getByTestId("trigger"));
     await waitFor(() => expect(isOpen(tooltip(canvasElement))).toBe(true));
@@ -72,17 +70,17 @@ export const IsHoverable: Story = {
     await userEvent.unhover(tooltip(canvasElement));
     await waitFor(() => expect(isOpen(tooltip(canvasElement))).toBe(false));
   },
-};
+});
 
-export const TouchDoesNotOpen: Story = {
+export const TouchDoesNotOpen = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.pointer({ keys: "[TouchA]", target: canvas.getByTestId("trigger") });
     await pause(250);
     await expect(isOpen(tooltip(canvasElement))).toBe(false);
   },
-};
+});
 
-export const DisabledNeverOpens: Story = {
+export const DisabledNeverOpens = meta.story({
   args: { disabled: true },
   play: async ({ args, canvas, canvasElement, userEvent, step }) => {
     const trigger = canvas.getByTestId("trigger");
@@ -99,9 +97,9 @@ export const DisabledNeverOpens: Story = {
     });
     await expect(args.disabled).toBe(true);
   },
-};
+});
 
-export const FlipsNearTheViewportEdge: Story = {
+export const FlipsNearTheViewportEdge = meta.story({
   args: { placement: "bottom" },
   render: (args) => (
     <div style={{ position: "fixed", insetInline: 0, bottom: 4, display: "flex", justifyContent: "center" }}>
@@ -116,9 +114,9 @@ export const FlipsNearTheViewportEdge: Story = {
       trigger.getBoundingClientRect().top,
     );
   },
-};
+});
 
-export const FollowsTriggerOnScroll: Story = {
+export const FollowsTriggerOnScroll = meta.story({
   render: (args) => (
     <div
       data-testid="scroller"
@@ -138,7 +136,7 @@ export const FollowsTriggerOnScroll: Story = {
       expect(tooltip(canvasElement).getBoundingClientRect().top).toBeCloseTo(before - 40, 0),
     );
   },
-};
+});
 
 function ShadowTooltip() {
   const host = useRef<HTMLDivElement>(null);
@@ -158,7 +156,7 @@ function ShadowTooltip() {
   return <div data-testid="host" ref={host} style={{ paddingTop: 120 }} />;
 }
 
-export const WorksInsideAShadowRoot: Story = {
+export const WorksInsideAShadowRoot = meta.story({
   render: () => <ShadowTooltip />,
   play: async ({ canvas, userEvent }) => {
     const host = await canvas.findByTestId("host");
@@ -171,9 +169,9 @@ export const WorksInsideAShadowRoot: Story = {
     // Let the fade-in finish so the accessibility scan measures the final colours.
     await waitFor(() => expect(getComputedStyle(tip).opacity).toBe("1"));
   },
-};
+});
 
-export const AnchorTakesALayoutClass: Story = {
+export const AnchorTakesALayoutClass = meta.story({
   args: { className: "pushed" },
   render: (args) => (
     <div style={{ display: "flex" }}>
@@ -186,9 +184,9 @@ export const AnchorTakesALayoutClass: Story = {
     await expect(anchor).toHaveClass("cy-tooltip-anchor", "pushed");
     await expect(getComputedStyle(anchor).marginInlineStart).toBe("24px");
   },
-};
+});
 
-export const RepeatedTextShowsWithoutDescribing: Story = {
+export const RepeatedTextShowsWithoutDescribing = meta.story({
   args: { describe: false, content: "Export" },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const trigger = canvas.getByTestId("trigger");
@@ -202,9 +200,9 @@ export const RepeatedTextShowsWithoutDescribing: Story = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(isOpen(tooltip(canvasElement))).toBe(false));
   },
-};
+});
 
-export const DisabledNeverShowsOrDescribes: Story = {
+export const DisabledNeverShowsOrDescribes = meta.story({
   args: { disabled: true, delay: 0 },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const trigger = canvas.getByTestId("trigger");
@@ -219,11 +217,11 @@ export const DisabledNeverShowsOrDescribes: Story = {
     // The anchor is still there, so turning the tooltip on or off never remounts the trigger.
     await expect(trigger.parentElement).toHaveClass("cy-tooltip-anchor");
   },
-};
+});
 
 const LONG_LABEL = "quarterly-revenue-by-region-and-channel.csv";
 
-export const OnlyWhileTheTextIsCutShort: Story = {
+export const OnlyWhileTheTextIsCutShort = meta.story({
   args: {
     content: LONG_LABEL,
     delay: 0,
@@ -273,9 +271,9 @@ export const OnlyWhileTheTextIsCutShort: Story = {
     await userEvent.tab();
     await waitFor(() => expect(isOpen(tooltip(canvasElement))).toBe(true));
   },
-};
+});
 
-export const WhenTruncatedMeasuresTheTrigger: Story = {
+export const WhenTruncatedMeasuresTheTrigger = meta.story({
   args: { content: "Export everything", delay: 0, whenTruncated: true },
   play: async ({ canvasElement, userEvent }) => {
     // `true` measures the trigger itself, which fits: no tip at all.
@@ -283,9 +281,9 @@ export const WhenTruncatedMeasuresTheTrigger: Story = {
     await pause(50);
     await expect(canvasElement.ownerDocument.querySelector(".cy-tooltip")).toBeNull();
   },
-};
+});
 
-export const NeighboursOpenAtOnceOnceOneIsShown: Story = {
+export const NeighboursOpenAtOnceOnceOneIsShown = meta.story({
   render: () => (
     <div style={{ display: "flex", gap: 8 }}>
       <Tooltip content="Bold" delay={400}>
@@ -320,4 +318,4 @@ export const NeighboursOpenAtOnceOnceOneIsShown: Story = {
     await userEvent.unhover(canvas.getByTestId("a"));
     await waitFor(() => expect(isOpen(bold as HTMLElement)).toBe(false));
   },
-};
+});

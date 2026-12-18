@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type CSSProperties, createRef } from "react";
 import { expect, userEvent } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { textContrast } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { ROOT_ATTRIBUTES, rootAttributesStory } from "../../test/root-attributes.js";
@@ -21,7 +21,7 @@ const TONES = ["inherit", "neutral", "muted", "accent", "success", "warning", "d
 const LONG =
   "The export keeps every layer, guide and comment, and writes one file per page into the folder you pick, so nothing is lost on the way.";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Feedback and display/Text",
   component: Text,
   args: { children: "Last saved 2 minutes ago" },
@@ -37,9 +37,7 @@ const meta = {
     numeric: { control: "boolean" },
     children: { control: "text" },
   },
-} satisfies Meta<typeof Text>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** The computed value `property` has on `el` when it is set to `value` (a token), read on the element itself. */
 function resolved(el: Element, property: string, value: string): string {
@@ -66,7 +64,7 @@ function inkRect(el: Element): DOMRect {
 
 const column: CSSProperties = { display: "grid", gap: 12, justifyItems: "start" };
 
-export const Variants: Story = {
+export const Variants = meta.story({
   tags: ["visual"],
   render: () => (
     <div style={column}>
@@ -131,9 +129,9 @@ export const Variants: Story = {
     // The muted presets stay readable.
     for (const el of texts) await expect(textContrast(el)).toBeGreaterThanOrEqual(4.5);
   },
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => (
     <div style={column}>
       {SIZES.map((size) => (
@@ -154,9 +152,9 @@ export const Sizes: Story = {
     await expect(seen).toEqual([...new Set(seen)].sort((a, b) => a - b));
     await expect(new Set(seen).size).toBe(SIZES.length);
   },
-};
+});
 
-export const DisplaySizesForACountdown: Story = {
+export const DisplaySizesForACountdown = meta.story({
   render: () => (
     <div style={column}>
       {DISPLAY_SIZES.map((size) => (
@@ -198,9 +196,9 @@ export const DisplaySizesForACountdown: Story = {
     // The tight line height keeps the box close to the digits.
     await expect(clock.getBoundingClientRect().height).toBeLessThan((seen[2] ?? 0) * 1.2);
   },
-};
+});
 
-export const DisplaySizesThemedThroughTokens: Story = {
+export const DisplaySizesThemedThroughTokens = meta.story({
   render: () => (
     <div
       style={{
@@ -217,9 +215,9 @@ export const DisplaySizesThemedThroughTokens: Story = {
     await expect(css(el, "font-size")).toBe("50px");
     await expect(css(el, "line-height")).toBe("50px");
   },
-};
+});
 
-export const Weights: Story = {
+export const Weights = meta.story({
   render: () => (
     <div style={column}>
       {WEIGHTS.map((weight) => (
@@ -246,7 +244,7 @@ export const Weights: Story = {
       "font-weight": "var(--cy-font-weight-regular)",
     });
   },
-};
+});
 
 const TONE_TOKENS: Record<(typeof TONES)[number], string> = {
   inherit: "rgb(120, 40, 160)",
@@ -259,7 +257,7 @@ const TONE_TOKENS: Record<(typeof TONES)[number], string> = {
   info: "var(--cy-color-info-text)",
 };
 
-export const Tones: Story = {
+export const Tones = meta.story({
   tags: ["visual"],
   render: () => (
     <div style={{ ...column, color: TONE_TOKENS.inherit }}>
@@ -283,9 +281,9 @@ export const Tones: Story = {
     // Without a tone, body text takes the surrounding colour.
     await expect(css(canvas.getByText("No tone given"), "color")).toBe(colours[0]);
   },
-};
+});
 
-export const ExplicitPropsBeatThePreset: Story = {
+export const ExplicitPropsBeatThePreset = meta.story({
   render: () => (
     <div style={column}>
       <Text variant="eyebrow" size="lg" weight="regular" tone="accent">
@@ -333,11 +331,11 @@ export const ExplicitPropsBeatThePreset: Story = {
       color: "var(--cy-color-muted)",
     });
   },
-};
+});
 
 const refs = Object.fromEntries(ELEMENTS.map((as) => [as, createRef<HTMLElement>()]));
 
-export const Elements: Story = {
+export const Elements = meta.story({
   render: () => (
     <div style={{ inlineSize: 320 }}>
       {ELEMENTS.map((as) => (
@@ -382,9 +380,9 @@ export const Elements: Story = {
     await userEvent.click(canvas.getByText("Element label"));
     await expect(canvasElement.querySelector("#el-field")).toHaveFocus();
   },
-};
+});
 
-export const TruncateOneLine: Story = {
+export const TruncateOneLine = meta.story({
   args: { truncate: true },
   render: () => (
     <div style={{ inlineSize: 220 }}>
@@ -422,9 +420,9 @@ export const TruncateOneLine: Story = {
     // Without truncate the same text wraps.
     await expect(get("t-wrap").getClientRects().length).toBeGreaterThan(1);
   },
-};
+});
 
-export const TruncateToLines: Story = {
+export const TruncateToLines = meta.story({
   render: () => (
     <div style={{ inlineSize: 220, display: "grid", gap: 12 }}>
       <Text truncate={2} id="l-two">
@@ -462,12 +460,12 @@ export const TruncateToLines: Story = {
     // The caller's layout style is kept beside the line count.
     await expect(get("l-three").getBoundingClientRect().width).toBe(200);
   },
-};
+});
 
 const ID = "c0a8f3e241d74b8e9f2a7d3c5b1e6a900f4c2d8b9e1a7c3f5d6b";
 const SQL = "select id,\n       name\n  from users";
 
-export const WrapKeepsLinesOrBreaksLongStrings: Story = {
+export const WrapKeepsLinesOrBreaksLongStrings = meta.story({
   render: () => (
     <div style={{ inlineSize: 160 }}>
       <Text as="div" wrap="pre" id="w-pre">
@@ -519,7 +517,7 @@ export const WrapKeepsLinesOrBreaksLongStrings: Story = {
       await expect(hostile).toEqual(clean);
     }
   },
-};
+});
 
 const ALIGNS = ["start", "center", "end"] as const;
 
@@ -538,7 +536,7 @@ function Aligned({ dir }: { dir: "ltr" | "rtl" }) {
   );
 }
 
-export const AlignFollowsReadingDirection: Story = {
+export const AlignFollowsReadingDirection = meta.story({
   render: () => (
     <div style={{ display: "grid", gap: 16 }}>
       <Aligned dir="ltr" />
@@ -567,10 +565,10 @@ export const AlignFollowsReadingDirection: Story = {
       await expect(Math.abs(middle - (edge.left + edge.right) / 2)).toBeLessThan(1);
     }
   },
-};
+});
 type Ink = { el: Element; ink: DOMRect };
 
-export const NumericValuesLineUp: Story = {
+export const NumericValuesLineUp = meta.story({
   args: { numeric: true },
   render: () => (
     <div style={column}>
@@ -592,9 +590,9 @@ export const NumericValuesLineUp: Story = {
     // Different digits take the same width, so columns of values line up.
     await expect(Math.abs(inkRect(get("n-ones")).width - inkRect(get("n-eights")).width)).toBeLessThan(0.5);
   },
-};
+});
 
-export const NestedTextKeepsTheOuterType: Story = {
+export const NestedTextKeepsTheOuterType = meta.story({
   render: () => (
     <div style={column}>
       <Text variant="lead" id="outer-lead">
@@ -641,9 +639,9 @@ export const NestedTextKeepsTheOuterType: Story = {
     await expect(css(estimated, "font-size")).toBe(css(bold, "font-size"));
     await expectTokens(estimated, { color: "var(--cy-color-muted)" });
   },
-};
+});
 
-export const ThemedThroughTokens: Story = {
+export const ThemedThroughTokens = meta.story({
   render: () => (
     <div
       style={
@@ -679,7 +677,7 @@ export const ThemedThroughTokens: Story = {
     ]);
     await expect(read("Themed muted", ["color", "line-height"])).toEqual(["rgb(0, 90, 120)", "26px"]);
   },
-};
+});
 
 const HOSTILE_PROPS = [
   "display",
@@ -696,7 +694,7 @@ const HOSTILE_PROPS = [
   "height",
 ];
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   render: () => (
     // The host colours everything red; an inline colour stands in for a themed surface around the text.
     <div style={{ color: "rgb(20, 60, 100)", inlineSize: 240 }}>
@@ -755,19 +753,21 @@ export const StableUnderHostileHost: Story = {
     await expect(hostile).not.toEqual(clean);
     await expect(hostile).toEqual({ "text-transform": "uppercase", "font-weight": "900" });
   },
-};
+});
 
-export const PassesIdDataAndRef: Story = rootAttributesStory<HTMLElement>(
-  (ref) => (
-    <Text ref={ref} {...ROOT_ATTRIBUTES}>
-      Body copy
-    </Text>
+export const PassesIdDataAndRef = meta.story(
+  rootAttributesStory<HTMLElement>(
+    (ref) => (
+      <Text ref={ref} {...ROOT_ATTRIBUTES}>
+        Body copy
+      </Text>
+    ),
+    "cy-text",
   ),
-  "cy-text",
 );
 
 /** `role` and every `aria-*` attribute reach the element, so status text can be a live region. */
-export const PassesRoleAndAria: Story = {
+export const PassesRoleAndAria = meta.story({
   render: () => (
     <>
       <Text role="status" aria-live="polite" aria-atomic aria-label="Upload" id="live">
@@ -788,4 +788,4 @@ export const PassesRoleAndAria: Story = {
     await expect(hidden).toHaveAttribute("aria-hidden", "true");
     await expect(hidden).toHaveAttribute("aria-describedby", "live");
   },
-};
+});

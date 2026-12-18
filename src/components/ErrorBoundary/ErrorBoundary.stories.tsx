@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ErrorInfo, useState } from "react";
 import { expect, fn, waitFor, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { Button } from "../Button/Button.js";
 import { Inline } from "../Inline/Inline.js";
@@ -33,7 +33,7 @@ function Breakable(props: {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Feedback and display/ErrorBoundary",
   component: ErrorBoundary,
   args: { label: "Query results" },
@@ -43,11 +43,9 @@ const meta = {
     labels: { control: "object" },
   },
   render: (args) => <Breakable label={args.label} />,
-} satisfies Meta<typeof ErrorBoundary>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const Default: Story = {
+export const Default = meta.story({
   tags: ["visual"],
   play: async ({ canvas }) => {
     // A crash shows the fallback where the panel was, announced as an alert naming the part that failed.
@@ -58,9 +56,9 @@ export const Default: Story = {
     // The rest of the page keeps working.
     await expect(canvas.getByRole("button", { name: "Fix" })).toBeEnabled();
   },
-};
+});
 
-export const RetryRecovers: Story = {
+export const RetryRecovers = meta.story({
   play: async ({ canvas, userEvent }) => {
     const retry = await canvas.findByRole("button", { name: "Try again" });
     // Still broken: trying again shows the fallback again.
@@ -73,9 +71,9 @@ export const RetryRecovers: Story = {
     await expect(await canvas.findByText("Results loaded")).toBeVisible();
     await expect(canvas.queryByRole("alert")).toBeNull();
   },
-};
+});
 
-export const KeyboardRetry: Story = {
+export const KeyboardRetry = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Fix" }));
     // Tab from the page's buttons reaches the fallback's button, and Enter retries.
@@ -85,7 +83,7 @@ export const KeyboardRetry: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(await canvas.findByText("Results loaded")).toBeVisible();
   },
-};
+});
 
 /** Throws on the pages listed in `bad`; the boundary resets when the page changes. */
 function Pages({ onError }: { onError?: (error: Error, info: ErrorInfo) => void }) {
@@ -106,7 +104,7 @@ function Pages({ onError }: { onError?: (error: Error, info: ErrorInfo) => void 
   );
 }
 
-export const ResetKeyResets: Story = {
+export const ResetKeyResets = meta.story({
   render: () => <Pages />,
   play: async ({ canvas, userEvent }) => {
     await expect(await canvas.findByRole("alert")).toHaveTextContent("Page 1 could not read the rows");
@@ -121,11 +119,11 @@ export const ResetKeyResets: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Page 1" }));
     await expect(await canvas.findByRole("alert")).toHaveTextContent("Page could not be shown");
   },
-};
+});
 
 const reported = fn();
 
-export const OnErrorReports: Story = {
+export const OnErrorReports = meta.story({
   render: () => <Pages onError={reported} />,
   play: async ({ canvas }) => {
     await canvas.findByRole("alert");
@@ -139,12 +137,12 @@ export const OnErrorReports: Story = {
   beforeEach: () => {
     reported.mockClear();
   },
-};
+});
 
 const outerError = fn();
 const innerError = fn();
 
-export const NestedBoundariesCatchLocally: Story = {
+export const NestedBoundariesCatchLocally = meta.story({
   render: () => (
     <ErrorBoundary label="Window" onError={outerError}>
       <Stack gap="3">
@@ -170,9 +168,9 @@ export const NestedBoundariesCatchLocally: Story = {
     await expect(innerError).toHaveBeenCalledTimes(1);
     await expect(outerError).not.toHaveBeenCalled();
   },
-};
+});
 
-export const CustomFallback: Story = {
+export const CustomFallback = meta.story({
   render: () => {
     function Custom() {
       const [broken, setBroken] = useState(true);
@@ -202,14 +200,14 @@ export const CustomFallback: Story = {
     await userEvent.click(reload);
     await expect(await canvas.findByText("Results loaded")).toBeVisible();
   },
-};
+});
 
 /** Throws something that is not an Error, as some libraries do. */
 function ThrowsString(): never {
   throw "connection reset";
 }
 
-export const NonErrorThrown: Story = {
+export const NonErrorThrown = meta.story({
   render: () => (
     <ErrorBoundary fallback={(error) => <p>{`${error instanceof Error} ${error.message}`}</p>}>
       <ThrowsString />
@@ -219,9 +217,9 @@ export const NonErrorThrown: Story = {
     // Whatever was thrown, the fallback gets an Error with its text.
     await expect(await canvas.findByText("true connection reset")).toBeVisible();
   },
-};
+});
 
-export const LabelsOverride: Story = {
+export const LabelsOverride = meta.story({
   render: () => (
     <Breakable label="Résultats" labels={{ title: (label) => `${label}: erreur`, retry: "Réessayer" }} />
   ),
@@ -229,9 +227,9 @@ export const LabelsOverride: Story = {
     await expect(await canvas.findByRole("alert")).toHaveTextContent("Résultats: erreur");
     await expect(canvas.getByRole("button", { name: "Réessayer" })).toBeVisible();
   },
-};
+});
 
-export const WithoutALabel: Story = {
+export const WithoutALabel = meta.story({
   render: () => <Breakable className="panel-fallback" />,
   play: async ({ canvas }) => {
     const alert = await canvas.findByRole("alert");
@@ -239,9 +237,9 @@ export const WithoutALabel: Story = {
     // className goes on the default fallback's root, for layout.
     await expect(alert.closest(".cy-error-boundary")).toHaveClass("panel-fallback");
   },
-};
+});
 
-export const RendersChildrenAsTheyAre: Story = {
+export const RendersChildrenAsTheyAre = meta.story({
   render: () => (
     <div data-testid="host">
       <ErrorBoundary label="Chart">
@@ -255,9 +253,9 @@ export const RendersChildrenAsTheyAre: Story = {
     await expect(host.children).toHaveLength(1);
     await expect(host.firstElementChild?.tagName).toBe("P");
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   render: () => (
     <div dir="rtl">
       <Breakable label="Query results" />
@@ -270,9 +268,9 @@ export const RightToLeft: Story = {
     const text = within(alert).getByText("Query results could not be shown");
     await expect(retry.getBoundingClientRect().right).toBeLessThan(text.getBoundingClientRect().left + 1);
   },
-};
+});
 
-export const TouchTargets: Story = {
+export const TouchTargets = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas, userEvent }) => {
     const retry = await canvas.findByRole("button", { name: "Try again" });
@@ -283,9 +281,9 @@ export const TouchTargets: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: retry });
     await expect(await canvas.findByText("Results loaded")).toBeVisible();
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement, canvas }) => {
     await canvas.findByRole("alert");
     const { clean, hostile } = computeUnderHostileHost(canvasElement, ".cy-error-boundary", [
@@ -296,4 +294,4 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});

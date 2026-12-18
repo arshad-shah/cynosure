@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { Button } from "../Button/Button.js";
 import { NumberField } from "../NumberField/NumberField.js";
@@ -8,7 +8,7 @@ import { TextArea } from "../TextArea/TextArea.js";
 import { TextField } from "../TextField/TextField.js";
 import { Form } from "./Form.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/Form",
   component: Form,
   args: { label: "Unlock the document", onSubmit: fn(), gap: "4" },
@@ -23,9 +23,7 @@ const meta = {
       <Button type="submit">Unlock</Button>
     </Form>
   ),
-} satisfies Meta<typeof Form>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** The values a submit reported, as a plain object. */
 const sent = (spy: unknown) => {
@@ -34,7 +32,7 @@ const sent = (spy: unknown) => {
   return Object.fromEntries(values.entries());
 };
 
-export const EnterSubmitsTheValues: Story = {
+export const EnterSubmitsTheValues = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     await expect(canvas.getByRole("form", { name: "Unlock the document" })).toBeInTheDocument();
     await userEvent.type(canvas.getByLabelText("Password"), "hunter2{Enter}");
@@ -43,18 +41,18 @@ export const EnterSubmitsTheValues: Story = {
     await expect(sent(args.onSubmit)).toEqual({ password: "hunter2" });
     await expect(window.location.href).not.toContain("password=");
   },
-};
+});
 
-export const TheSubmitButtonSubmitsToo: Story = {
+export const TheSubmitButtonSubmitsToo = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.type(canvas.getByLabelText("Password"), "x");
     await userEvent.click(canvas.getByRole("button", { name: "Unlock" }));
     await expect(args.onSubmit).toHaveBeenCalledTimes(1);
     await expect(sent(args.onSubmit)).toEqual({ password: "x" });
   },
-};
+});
 
-export const InvalidFieldsBlockTheSubmit: Story = {
+export const InvalidFieldsBlockTheSubmit = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByLabelText("Password");
     await userEvent.type(field, "{Enter}");
@@ -63,18 +61,18 @@ export const InvalidFieldsBlockTheSubmit: Story = {
     await expect(field).toHaveFocus();
     await expect((field as HTMLInputElement).validity.valueMissing).toBe(true);
   },
-};
+});
 
-export const NoValidateSubmitsAnyway: Story = {
+export const NoValidateSubmitsAnyway = meta.story({
   args: { noValidate: true },
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.type(canvas.getByLabelText("Password"), "{Enter}");
     await expect(args.onSubmit).toHaveBeenCalledTimes(1);
   },
-};
+});
 
 /** Two fields and no submit button: a browser would not submit on Enter; Form does. */
-export const EnterSubmitsAGroupWithoutAButton: Story = {
+export const EnterSubmitsAGroupWithoutAButton = meta.story({
   args: { label: "Verify the signature" },
   render: (args) => (
     <Form {...args}>
@@ -93,9 +91,9 @@ export const EnterSubmitsAGroupWithoutAButton: Story = {
     await expect(canvas.getByLabelText("Notes")).toHaveValue("one\ntwo");
     await expect(args.onSubmit).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const FieldsThatUseEnterKeepIt: Story = {
+export const FieldsThatUseEnterKeepIt = meta.story({
   args: { label: "Tags" },
   render: (args) => (
     <Form {...args}>
@@ -111,9 +109,9 @@ export const FieldsThatUseEnterKeepIt: Story = {
     await userEvent.type(canvas.getByLabelText("Title"), "Fix{Enter}");
     await expect(args.onSubmit).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const EnterWhileComposingDoesNotSubmit: Story = {
+export const EnterWhileComposingDoesNotSubmit = meta.story({
   args: { label: "Search" },
   render: (args) => (
     <Form {...args}>
@@ -128,10 +126,10 @@ export const EnterWhileComposingDoesNotSubmit: Story = {
     field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, isComposing: true }));
     await expect(args.onSubmit).not.toHaveBeenCalled();
   },
-};
+});
 
 /** A field that commits its text on Enter (NumberField) submits the committed value, not the one before it. */
-export const EnterSubmitsTheValueAFieldJustCommitted: Story = {
+export const EnterSubmitsTheValueAFieldJustCommitted = meta.story({
   args: { label: "Copies" },
   render: (args) => (
     <Form {...args}>
@@ -146,9 +144,9 @@ export const EnterSubmitsTheValueAFieldJustCommitted: Story = {
     await expect(args.onSubmit).toHaveBeenCalledTimes(1);
     await expect(sent(args.onSubmit)).toEqual({ count: "42", note: "" });
   },
-};
+});
 
-export const WithoutOnSubmitItIsAPlainForm: Story = {
+export const WithoutOnSubmitItIsAPlainForm = meta.story({
   render: () => (
     <Form data-testid="form">
       <TextField label="Name" name="name" defaultValue="Ada" />
@@ -163,9 +161,9 @@ export const WithoutOnSubmitItIsAPlainForm: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Reset" }));
     await waitFor(() => expect(field).toHaveValue("Ada"));
   },
-};
+});
 
-export const GapBetweenFields: Story = {
+export const GapBetweenFields = meta.story({
   args: { gap: "6" },
   play: async ({ canvas }) => {
     const field = canvas.getByLabelText("Password").closest(".cy-field") as HTMLElement;
@@ -176,9 +174,9 @@ export const GapBetweenFields: Story = {
     );
     await expect(Math.round(between)).toBe(Math.round(six));
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const { clean, hostile } = computeUnderHostileHost(canvasElement, ".cy-form", [
       "display",
@@ -189,4 +187,4 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});

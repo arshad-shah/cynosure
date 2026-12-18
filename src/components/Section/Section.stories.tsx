@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { expect } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { blockingStory } from "../../test/blocking.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { Button } from "../Button/Button.js";
@@ -13,7 +13,7 @@ import { Section } from "./Section.js";
 const SPACES = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
 const VARIANTS = ["plain", "surface", "soft", "accent"] as const;
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/Section",
   component: Section,
   args: { variant: "soft", contained: true, size: "lg", as: "section" },
@@ -37,15 +37,13 @@ const meta = {
       </Stack>
     </Section>
   ),
-} satisfies Meta<typeof Section>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const box = (el: Element) => el.getBoundingClientRect();
 const px = (value: string) => Number.parseFloat(value);
 const room = (width: number): CSSProperties => ({ inlineSize: width });
 
-export const LandingPageBands: Story = {
+export const LandingPageBands = meta.story({
   tags: ["visual"],
   render: () => (
     <div style={room(1200)}>
@@ -96,9 +94,9 @@ export const LandingPageBands: Story = {
     await expect(a.width).toBeCloseTo(1200, 0);
     await expect(b.top).toBeCloseTo(a.bottom, 0);
   },
-};
+});
 
-export const VariantsReadTheirTokens: Story = {
+export const VariantsReadTheirTokens = meta.story({
   render: () => (
     <div
       style={
@@ -127,9 +125,9 @@ export const VariantsReadTheirTokens: Story = {
       await expect(style(variant).paddingBottom).toBe("10px");
     }
   },
-};
+});
 
-export const PaddingUsesSpaceTokens: Story = {
+export const PaddingUsesSpaceTokens = meta.story({
   render: () => (
     <>
       <Section data-testid="default">Default</Section>
@@ -153,9 +151,9 @@ export const PaddingUsesSpaceTokens: Story = {
     // Never padding at the sides: the inner Container's gutters do that.
     await expect(px(style("default").paddingLeft)).toBe(0);
   },
-};
+});
 
-export const ContentInThePageColumn: Story = {
+export const ContentInThePageColumn = meta.story({
   render: () => (
     <div style={room(1400)}>
       <Section data-testid="lg">
@@ -179,9 +177,9 @@ export const ContentInThePageColumn: Story = {
     // contained={false}: no column, the content fills the band.
     await expect(b("free-content").width).toBeCloseTo(1400, 0);
   },
-};
+});
 
-export const ElementAndAriaAreForwarded: Story = {
+export const ElementAndAriaAreForwarded = meta.story({
   render: () => (
     <div>
       <Section as="aside" aria-label="Related reading" data-testid="aside">
@@ -201,9 +199,9 @@ export const ElementAndAriaAreForwarded: Story = {
     await expect(canvas.getByTestId("anonymous").tagName).toBe("SECTION");
     await expect(canvas.queryByRole("region")).toBeNull();
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const { clean, hostile } = computeUnderHostileHost(canvasElement, ".cy-section", [
       "display",
@@ -221,9 +219,9 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});
 
-export const PassesHandlersDataAndRef: Story = {
+export const PassesHandlersDataAndRef = meta.story({
   render: () => {
     function Zone() {
       const ref = useRef<HTMLElement>(null);
@@ -269,11 +267,13 @@ export const PassesHandlersDataAndRef: Story = {
     await expect(canvas.getByTestId("log")).toHaveTextContent("enter-pointer,click,enter");
     await expect(zone).toHaveAttribute("data-state", "used");
   },
-};
+});
 
 /** `inert` blocks the region (no focus, no clicks); `disabled` also dims it; clearing them gives it back. */
-export const InertOrDisabledBlocksTheRegion: Story = blockingStory((p, inside) => (
-  <Section data-testid="region" aria-label="Job" {...p}>
-    {inside}
-  </Section>
-));
+export const InertOrDisabledBlocksTheRegion = meta.story(
+  blockingStory((p, inside) => (
+    <Section data-testid="region" aria-label="Job" {...p}>
+      {inside}
+    </Section>
+  )),
+);

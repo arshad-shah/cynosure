@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, waitFor, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { contrast, textContrast } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { CynosureTheme } from "../../theme/CynosureTheme.js";
@@ -11,7 +11,7 @@ import { ProgressBar } from "./ProgressBar.js";
 
 const TONES = ["accent", "success", "warning", "danger", "info", "neutral"] as const;
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Feedback and display/ProgressBar",
   component: ProgressBar,
   args: { label: "Uploading 3 files", value: 40, max: 100, size: "md", tone: "accent", showValue: true },
@@ -27,9 +27,7 @@ const meta = {
     labelHidden: { control: "boolean" },
   },
   decorators: [(Story) => <div style={{ maxWidth: 420 }}>{Story()}</div>],
-} satisfies Meta<typeof ProgressBar>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const bar = (canvasElement: HTMLElement) =>
   canvasElement.querySelector(".cy-progress-bar-track") as HTMLElement;
@@ -39,7 +37,7 @@ const fillRatio = (canvasElement: HTMLElement) => {
   return fill.width / track.width;
 };
 
-export const ReportsItsValue: Story = {
+export const ReportsItsValue = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const progress = canvas.getByRole("progressbar", { name: "Uploading 3 files" });
     await expect(progress).toHaveAttribute("aria-valuenow", "40");
@@ -49,9 +47,9 @@ export const ReportsItsValue: Story = {
     await expect(canvas.getByText("40%")).toBeVisible();
     await waitFor(() => expect(fillRatio(canvasElement)).toBeCloseTo(0.4, 2));
   },
-};
+});
 
-export const UpdatesAndClamps: Story = {
+export const UpdatesAndClamps = meta.story({
   render: (args) => {
     function Uploader() {
       const [value, setValue] = useState(20);
@@ -80,9 +78,9 @@ export const UpdatesAndClamps: Story = {
     await expect(progress).toHaveAttribute("aria-valuenow", "0");
     await waitFor(() => expect(fillRatio(canvasElement)).toBeCloseTo(0, 2));
   },
-};
+});
 
-export const Indeterminate: Story = {
+export const Indeterminate = meta.story({
   args: { value: undefined, label: "Preparing export" },
   play: async ({ canvas, canvasElement }) => {
     const progress = canvas.getByRole("progressbar", { name: "Preparing export" });
@@ -94,9 +92,9 @@ export const Indeterminate: Story = {
     const fill = canvasElement.querySelector(".cy-progress-bar-fill") as HTMLElement;
     await expect(fill.getAnimations().length).toBeGreaterThan(0);
   },
-};
+});
 
-export const IndeterminateStaysStillUnderReducedMotion: Story = {
+export const IndeterminateStaysStillUnderReducedMotion = meta.story({
   render: (args) => (
     <CynosureTheme theme={createTheme({ motion: "reduced" })}>
       <ProgressBar {...args} indeterminate label="Preparing export" />
@@ -112,9 +110,9 @@ export const IndeterminateStaysStillUnderReducedMotion: Story = {
     await expect(box.left).toBeGreaterThan(track.left);
     await expect(box.right).toBeLessThan(track.right);
   },
-};
+});
 
-export const LabelsAndHiddenLabel: Story = {
+export const LabelsAndHiddenLabel = meta.story({
   args: {
     value: 3,
     max: 12,
@@ -129,9 +127,9 @@ export const LabelsAndHiddenLabel: Story = {
     // The label is not shown, only announced.
     await expect(canvas.queryByText("Steps completed")).toBeNull();
   },
-};
+});
 
-export const VisibleInEveryToneAndMode: Story = {
+export const VisibleInEveryToneAndMode = meta.story({
   render: (args) => (
     <Stack gap="6">
       {(["light", "dark"] as const).map((mode) => (
@@ -156,7 +154,7 @@ export const VisibleInEveryToneAndMode: Story = {
       await expect({ name, visible: contrast(fill, track) >= 3 }).toEqual({ name, visible: true });
     }
   },
-};
+});
 
 function CostRow({ dir }: { dir: "ltr" | "rtl" }) {
   return (
@@ -172,7 +170,7 @@ function CostRow({ dir }: { dir: "ltr" | "rtl" }) {
   );
 }
 
-export const SlimInlineBarInARow: Story = {
+export const SlimInlineBarInARow = meta.story({
   tags: ["visual"],
   render: () => (
     <Stack gap="4">
@@ -217,9 +215,9 @@ export const SlimInlineBarInARow: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});
 
-export const FillsFromTheStartInRightToLeft: Story = {
+export const FillsFromTheStartInRightToLeft = meta.story({
   render: (args) => (
     <div dir="rtl">
       <ProgressBar {...args} value={25} />
@@ -232,9 +230,9 @@ export const FillsFromTheStartInRightToLeft: Story = {
     ).getBoundingClientRect();
     await waitFor(() => expect(Math.round(fill.right)).toBe(Math.round(track.right)));
   },
-};
+});
 
-export const SizesChangeThickness: Story = {
+export const SizesChangeThickness = meta.story({
   render: (args) => (
     <Stack gap="4">
       {(["sm", "md", "lg"] as const).map((size) => (
@@ -249,9 +247,9 @@ export const SizesChangeThickness: Story = {
     await expect(heights[0]).toBeLessThan(heights[1] as number);
     await expect(heights[1]).toBeLessThan(heights[2] as number);
   },
-};
+});
 
-export const ExtraSmallForDenseChrome: Story = {
+export const ExtraSmallForDenseChrome = meta.story({
   args: { label: "Indexing", value: 60 },
   render: (args) => (
     <Stack gap="4">
@@ -280,9 +278,9 @@ export const ExtraSmallForDenseChrome: Story = {
       "60",
     );
   },
-};
+});
 
-export const SegmentsForTimings: Story = {
+export const SegmentsForTimings = meta.story({
   args: {
     label: "Request timing",
     labelHidden: true,
@@ -323,23 +321,23 @@ export const SegmentsForTimings: Story = {
       marker.getBoundingClientRect().left + marker.getBoundingClientRect().width / 2 - track.left,
     ).toBeCloseTo(track.width * 0.75, 0);
   },
-};
+});
 
-export const AMarkerOnAPlainBar: Story = {
+export const AMarkerOnAPlainBar = meta.story({
   args: { label: "Upload", value: 40, marker: 75 },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "40%, marker at 75%");
   },
-};
+});
 
-export const SegmentsTakeTheBarsTone: Story = {
+export const SegmentsTakeTheBarsTone = meta.story({
   args: { label: "Steps", tone: "success", max: 10, segments: [{ value: 4, label: "Done" }] },
   play: async ({ canvas, canvasElement }) => {
     const part = canvasElement.querySelector(".cy-progress-bar-segment") as HTMLElement;
     await expect(part).toHaveAttribute("data-tone", "success");
     await expect(canvas.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "Done 4");
   },
-};
+});
 
 const pills = (canvasElement: HTMLElement) => [
   ...canvasElement.querySelectorAll<HTMLElement>(".cy-progress-bar-step"),
@@ -347,7 +345,7 @@ const pills = (canvasElement: HTMLElement) => [
 const lit = (canvasElement: HTMLElement) => pills(canvasElement).filter((p) => p.hasAttribute("data-on"));
 
 /** `meter`: a measurement (password strength, entropy), read as what it means, not a task's progress. */
-export const MeterIsAMeasurement: Story = {
+export const MeterIsAMeasurement = meta.story({
   args: { label: "Password strength", meter: true, value: 3, max: 4, valueText: "Good", tone: "success" },
   play: async ({ canvas }) => {
     const meter = canvas.getByRole("meter", { name: "Password strength" });
@@ -360,10 +358,10 @@ export const MeterIsAMeasurement: Story = {
     await expect(canvas.getByText("Good")).toBeVisible();
     await expect(canvas.queryByText("75%")).toBeNull();
   },
-};
+});
 
 /** A meter always has a value: without one it reads 0 and never sweeps. */
-export const MeterIsNeverIndeterminate: Story = {
+export const MeterIsNeverIndeterminate = meta.story({
   args: { label: "Strength", meter: true, value: undefined, indeterminate: true, showValue: false },
   play: async ({ canvas, canvasElement }) => {
     const meter = canvas.getByRole("meter", { name: "Strength" });
@@ -371,10 +369,10 @@ export const MeterIsNeverIndeterminate: Story = {
     await expect(meter).not.toHaveAttribute("aria-busy");
     await expect(canvasElement.querySelector("[data-indeterminate]")).toBeNull();
   },
-};
+});
 
 /** `steps`: separate pills, lit up to round(value / max × steps), in the tone; the rest in the track colour. */
-export const StepsLightUpToTheValue: Story = {
+export const StepsLightUpToTheValue = meta.story({
   args: {
     label: "Password strength",
     meter: true,
@@ -422,10 +420,10 @@ export const StepsLightUpToTheValue: Story = {
     await expect(canvas.getByRole("meter")).toHaveAttribute("aria-valuenow", "4");
     await expect(canvas.getByRole("meter")).toHaveAttribute("aria-valuetext", "Strong");
   },
-};
+});
 
 /** Steps also work on a progress bar (step 2 of 5), which keeps role="progressbar" and its own value text. */
-export const StepsOnAProgressBar: Story = {
+export const StepsOnAProgressBar = meta.story({
   args: { label: "Setting up", value: 2, max: 5, steps: 5, valueText: "Step 2 of 5" },
   play: async ({ canvas, canvasElement }) => {
     const bar = canvas.getByRole("progressbar", { name: "Setting up" });
@@ -435,10 +433,10 @@ export const StepsOnAProgressBar: Story = {
     await expect(lit(canvasElement)).toHaveLength(2);
     await expect(canvasElement.querySelector(".cy-progress-bar-fill")).toBeNull();
   },
-};
+});
 
 /** Lit steps start at the inline start: the right-hand end in right-to-left text. */
-export const StepsFillFromTheStartInRightToLeft: Story = {
+export const StepsFillFromTheStartInRightToLeft = meta.story({
   args: { label: "Strength", meter: true, value: 1, max: 4, steps: 4, valueText: "Weak", tone: "danger" },
   render: (args) => (
     <div dir="rtl">
@@ -450,9 +448,9 @@ export const StepsFillFromTheStartInRightToLeft: Story = {
     const right = Math.max(...pills(canvasElement).map((p) => p.getBoundingClientRect().right));
     await expect(Math.round(first.getBoundingClientRect().right)).toBe(Math.round(right));
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     for (const selector of [".cy-progress-bar", ".cy-progress-bar-label", ".cy-progress-bar-track"]) {
       const { clean, hostile } = computeUnderHostileHost(canvasElement, selector, [
@@ -467,9 +465,9 @@ export const StableUnderHostileHost: Story = {
       await expect(hostile).toEqual(clean);
     }
   },
-};
+});
 
-export const DefaultsAndBadInput: Story = {
+export const DefaultsAndBadInput = meta.story({
   render: () => (
     <Stack gap="4">
       <ProgressBar label="Plain" value={30} className="host-progress" />
@@ -493,4 +491,4 @@ export const DefaultsAndBadInput: Story = {
     await expect(nan).not.toHaveAttribute("aria-valuenow");
     await expect(nan.closest(".cy-progress-bar")?.querySelector(".cy-progress-bar-head")).toBeNull();
   },
-};
+});

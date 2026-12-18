@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { useHotkey } from "../../foundations/hotkey.js";
 import { createStyleSheet } from "../../styles/inline.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
@@ -10,7 +10,7 @@ import { Button } from "../Button/Button.js";
 import { TextField } from "../TextField/TextField.js";
 import { HotkeyField } from "./HotkeyField.js";
 
-const meta = {
+const meta = preview.meta({
   tags: ["serial"],
   title: "Components/Controls/HotkeyField",
   component: HotkeyField,
@@ -36,14 +36,12 @@ const meta = {
     size: { control: "inline-radio", options: ["sm", "md", "lg"] },
     labels: { control: "object" },
   },
-} satisfies Meta<typeof HotkeyField>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const field = (el: HTMLElement) => el.querySelector(".cy-hotkey-field") as HTMLElement;
 const box = (el: ParentNode) => el.querySelector(".cy-hotkey-field-box") as HTMLElement;
 
-export const Default: Story = {
+export const Default = meta.story({
   tags: ["visual"],
   play: async ({ canvas, canvasElement }) => {
     // The group is named by its label; the shortcut shows as key caps (Ctrl off Apple platforms).
@@ -55,9 +53,9 @@ export const Default: Story = {
     await expect(record).toHaveAccessibleDescription(/(Control|Command) plus Shift plus P/);
     await expect(canvas.getByRole("button", { name: "Clear shortcut" })).toBeVisible();
   },
-};
+});
 
-export const RecordsAChordFromTheKeyboard: Story = {
+export const RecordsAChordFromTheKeyboard = meta.story({
   render: (args) => (
     <form aria-label="Keys" data-testid="form">
       <HotkeyField {...args} name="palette" />
@@ -86,7 +84,7 @@ export const RecordsAChordFromTheKeyboard: Story = {
     const data = new FormData(canvas.getByTestId("form") as HTMLFormElement);
     await expect(data.get("palette")).toBe("mod+alt+k");
   },
-};
+});
 
 /** An app with its own shortcut, to prove recording keeps keys from it. */
 function App(
@@ -119,7 +117,7 @@ function Spied() {
   );
 }
 
-export const KeepsKeysFromTheApp: Story = {
+export const KeepsKeysFromTheApp = meta.story({
   render: () => <Spied />,
   play: async ({ canvas, userEvent }) => {
     const record = canvas.getByRole("button", { name: "Record shortcut" });
@@ -138,9 +136,9 @@ export const KeepsKeysFromTheApp: Story = {
     await expect(canvas.getByTestId("seen")).toHaveTextContent(String(seenAtStart));
     await expect(canvas.getByRole("group", { name: "Search" })).toHaveTextContent(/CtrlK/);
   },
-};
+});
 
-export const IgnoresBareKeysUntilAModifierArrives: Story = {
+export const IgnoresBareKeysUntilAModifierArrives = meta.story({
   args: { defaultValue: "" },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     await expect(box(canvasElement)).toHaveTextContent("Not set");
@@ -156,9 +154,9 @@ export const IgnoresBareKeysUntilAModifierArrives: Story = {
     await expect(args.onChange).toHaveBeenCalledWith("f2");
     await expect(box(canvasElement)).toHaveTextContent("F2");
   },
-};
+});
 
-export const AllowBareRecordsPlainKeys: Story = {
+export const AllowBareRecordsPlainKeys = meta.story({
   args: { defaultValue: "", allowBare: true },
   play: async ({ args, canvas, userEvent }) => {
     canvas.getByRole("button", { name: "Record shortcut" }).focus();
@@ -166,9 +164,9 @@ export const AllowBareRecordsPlainKeys: Story = {
     await userEvent.keyboard("{Shift>}/{/Shift}");
     await expect(args.onChange).toHaveBeenCalledWith("shift+/");
   },
-};
+});
 
-export const EscapeCancelsUnlessModified: Story = {
+export const EscapeCancelsUnlessModified = meta.story({
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const record = canvas.getByRole("button", { name: "Record shortcut" });
     record.focus();
@@ -191,9 +189,9 @@ export const EscapeCancelsUnlessModified: Story = {
     await userEvent.keyboard("{Control>}{Escape}{/Control}");
     await expect(args.onChange).toHaveBeenCalledWith("mod+escape");
   },
-};
+});
 
-export const RecordsTheLetterUnderOption: Story = {
+export const RecordsTheLetterUnderOption = meta.story({
   args: { defaultValue: "" },
   play: async ({ args, canvas, userEvent }) => {
     const record = canvas.getByRole("button", { name: "Record shortcut" });
@@ -205,9 +203,9 @@ export const RecordsTheLetterUnderOption: Story = {
     );
     await expect(args.onChange).toHaveBeenCalledWith("alt+k");
   },
-};
+});
 
-export const PointerRecordsStopsAndClears: Story = {
+export const PointerRecordsStopsAndClears = meta.story({
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const record = canvas.getByRole("button", { name: "Record shortcut" });
     await userEvent.click(record);
@@ -231,9 +229,9 @@ export const PointerRecordsStopsAndClears: Story = {
     await expect(record).toHaveFocus();
     await waitFor(() => expect(canvas.getByRole("status")).toHaveTextContent("Shortcut cleared"));
   },
-};
+});
 
-export const LeavingTheFieldCancels: Story = {
+export const LeavingTheFieldCancels = meta.story({
   render: (args) => (
     <div>
       <HotkeyField {...args} />
@@ -252,7 +250,7 @@ export const LeavingTheFieldCancels: Story = {
     await userEvent.keyboard("{Control>}j{/Control}");
     await expect(args.onChange).not.toHaveBeenCalled();
   },
-};
+});
 
 function OneAtATime() {
   const [editing, setEditing] = useState<string | null>(null);
@@ -274,7 +272,7 @@ function OneAtATime() {
   );
 }
 
-export const ControlledRecording: Story = {
+export const ControlledRecording = meta.story({
   render: () => <OneAtATime />,
   play: async ({ canvas, userEvent }) => {
     const [palette, search] = canvas.getAllByRole("button", { name: "Record shortcut" }) as [
@@ -294,9 +292,9 @@ export const ControlledRecording: Story = {
     await expect(palette).toHaveAttribute("aria-pressed", "true");
     await expect(search).toHaveAttribute("aria-pressed", "false");
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true, name: "palette" },
   render: (args) => (
     <form aria-label="Keys" data-testid="form">
@@ -312,9 +310,9 @@ export const Disabled: Story = {
     // Not submitted, like a disabled native control.
     await expect(new FormData(canvas.getByTestId("form") as HTMLFormElement).has("palette")).toBe(false);
   },
-};
+});
 
-export const DisabledWhileRecordingStops: Story = {
+export const DisabledWhileRecordingStops = meta.story({
   args: { recording: true },
   render: function Render(args) {
     const [disabled, setDisabled] = useState(false);
@@ -332,9 +330,9 @@ export const DisabledWhileRecordingStops: Story = {
     await expect(record).toHaveAttribute("aria-pressed", "false");
     await expect(box(canvasElement)).not.toHaveTextContent("Press a shortcut");
   },
-};
+});
 
-export const FormResetRestoresTheDefault: Story = {
+export const FormResetRestoresTheDefault = meta.story({
   render: (args) => (
     <form aria-label="Keys" data-testid="form">
       <HotkeyField {...args} name="palette" />
@@ -352,9 +350,9 @@ export const FormResetRestoresTheDefault: Story = {
     // A reset is not a change the person made.
     await expect(args.onChange).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const LabelsAndDescription: Story = {
+export const LabelsAndDescription = meta.story({
   args: {
     labelHidden: true,
     description: "Opens the list of commands",
@@ -387,9 +385,9 @@ export const LabelsAndDescription: Story = {
     await expect(box(canvasElement)).toHaveTextContent("Aucun");
     await waitFor(() => expect(canvas.getByRole("status")).toHaveTextContent("Effacé"));
   },
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: (args) => (
     <div>
       <HotkeyField {...args} size="sm" label="Small" />
@@ -406,9 +404,9 @@ export const Sizes: Story = {
       Number.parseFloat(getComputedStyle(lg).fontSize),
     );
   },
-};
+});
 
-export const SharesTheFieldSkinWithTextField: Story = {
+export const SharesTheFieldSkinWithTextField = meta.story({
   render: (args) => (
     <div
       style={
@@ -448,9 +446,9 @@ export const SharesTheFieldSkinWithTextField: Story = {
     await expect(getComputedStyle(disabledBox as HTMLElement).backgroundColor).toBe("rgb(210, 230, 250)");
     await expect(getComputedStyle(shell("Read only")).backgroundColor).toBe("rgb(210, 230, 250)");
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   render: (args) => (
     <div dir="rtl">
       <HotkeyField {...args} />
@@ -464,9 +462,9 @@ export const RightToLeft: Story = {
     await expect(record.right).toBeLessThanOrEqual(shown.left);
     await expect(clear.right).toBeLessThanOrEqual(record.left);
   },
-};
+});
 
-export const RecordingLightRestsUnderReducedMotion: Story = {
+export const RecordingLightRestsUnderReducedMotion = meta.story({
   tags: ["!dev"],
   args: { defaultRecording: true },
   play: async ({ canvasElement }) => {
@@ -480,9 +478,9 @@ export const RecordingLightRestsUnderReducedMotion: Story = {
       await emulateMedia({ reducedMotion: null });
     }
   },
-};
+});
 
-export const TouchTapsRecordAndClear: Story = {
+export const TouchTapsRecordAndClear = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ args, canvas, userEvent }) => {
     const record = canvas.getByRole("button", { name: "Record shortcut" });
@@ -496,9 +494,9 @@ export const TouchTapsRecordAndClear: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: record });
     await expect(record).toHaveAttribute("aria-pressed", "true");
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     for (const selector of [".cy-hotkey-field", ".cy-hotkey-field-box", ".cy-hotkey-field-row"]) {
       const { clean, hostile } = computeUnderHostileHost(canvasElement, selector, [
@@ -515,7 +513,7 @@ export const StableUnderHostileHost: Story = {
     }
     await expect(field(canvasElement)).toBeVisible();
   },
-};
+});
 
 function ShadowField({ onDocument }: { onDocument: () => void }) {
   const host = useRef<HTMLDivElement>(null);
@@ -535,7 +533,7 @@ function ShadowField({ onDocument }: { onDocument: () => void }) {
   return <div data-testid="host" ref={host} />;
 }
 
-export const WorksInsideAShadowRoot: Story = {
+export const WorksInsideAShadowRoot = meta.story({
   render: () => <ShadowField onDocument={documentKeys} />,
   play: async ({ canvas, userEvent }) => {
     const host = await canvas.findByTestId("host");
@@ -551,10 +549,10 @@ export const WorksInsideAShadowRoot: Story = {
     await expect(documentKeys).not.toHaveBeenCalled();
     await expect(getComputedStyle(box(root)).display).toBe("flex");
   },
-};
+});
 const documentKeys = fn();
 
-export const LayoutHooks: Story = {
+export const LayoutHooks = meta.story({
   render: function Render(args) {
     const ref = useRef<HTMLDivElement>(null);
     const [tag, setTag] = useState("");
@@ -571,9 +569,9 @@ export const LayoutHooks: Story = {
     await waitFor(() => expect(canvas.getByTestId("ref")).toHaveTextContent("cy-hotkey-field host-keys"));
     await expect(field(canvasElement).style.maxInlineSize).toBe("320px");
   },
-};
+});
 
-export const DescribedFromOutside: Story = {
+export const DescribedFromOutside = meta.story({
   args: { description: "Works in every window" },
   render: (args) => (
     <div>
@@ -586,4 +584,4 @@ export const DescribedFromOutside: Story = {
       "Avoid shortcuts the browser uses Works in every window",
     );
   },
-};
+});

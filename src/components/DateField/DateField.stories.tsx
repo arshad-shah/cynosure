@@ -1,26 +1,24 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { createStyleSheet } from "../../styles/inline.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { shownFully } from "../../test/settle.js";
 import { Button } from "../Button/Button.js";
 import { DateField } from "./DateField.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/DateField",
   component: DateField,
   args: { label: "Due date", today: "2026-11-10", weekStartsOn: 1, locale: "en-GB", onChange: fn() },
   argTypes: { size: { control: "inline-radio", options: ["sm", "md", "lg"] } },
   decorators: [(Story) => <div style={{ maxInlineSize: 320 }}>{Story()}</div>],
-} satisfies Meta<typeof DateField>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const focusedDate = () => (document.activeElement as HTMLElement | null)?.dataset.date;
 
-export const TypeADate: Story = {
+export const TypeADate = meta.story({
   tags: ["visual"],
   play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByRole("textbox", { name: "Due date" });
@@ -40,9 +38,9 @@ export const TypeADate: Story = {
     await userEvent.tab();
     await expect(args.onChange).toHaveBeenLastCalledWith(null);
   },
-};
+});
 
-export const ExplainsWhatItCannotTake: Story = {
+export const ExplainsWhatItCannotTake = meta.story({
   args: { min: "2026-11-01", isDateDisabled: (d: string) => d === "2026-11-15" },
   play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByRole("textbox", { name: "Due date" });
@@ -69,9 +67,9 @@ export const ExplainsWhatItCannotTake: Story = {
     await expect(args.onChange).toHaveBeenLastCalledWith("2026-11-16");
     await expect(field).not.toHaveAttribute("aria-invalid", "true");
   },
-};
+});
 
-export const PickFromTheCalendar: Story = {
+export const PickFromTheCalendar = meta.story({
   args: { defaultValue: "2026-11-20" },
   play: async ({ args, canvas, userEvent }) => {
     const button = canvas.getByRole("button", { name: "Choose a date" });
@@ -93,10 +91,10 @@ export const PickFromTheCalendar: Story = {
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
     await expect(args.onChange).toHaveBeenCalledTimes(1);
   },
-};
+});
 
 /** Given a value that is not a real date, the calendar still opens on a day and its keys still work. */
-export const TheCalendarOpensOnANotRealValue: Story = {
+export const TheCalendarOpensOnANotRealValue = meta.story({
   args: { value: "2026-02-30" },
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Choose a date" }));
@@ -106,9 +104,9 @@ export const TheCalendarOpensOnANotRealValue: Story = {
     await userEvent.keyboard("{ArrowRight}{Enter}");
     await expect(args.onChange).toHaveBeenLastCalledWith("2026-11-11");
   },
-};
+});
 
-export const TheCalendarFollowsWhatIsTyped: Story = {
+export const TheCalendarFollowsWhatIsTyped = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.type(canvas.getByRole("textbox", { name: "Due date" }), "2027-3-14");
     await userEvent.click(canvas.getByRole("button", { name: "Choose a date" }));
@@ -116,9 +114,9 @@ export const TheCalendarFollowsWhatIsTyped: Story = {
     await waitFor(() => expect(canvas.getByRole("grid", { name: "March 2027" })).toBeVisible());
     await waitFor(() => expect(focusedDate()).toBe("2027-03-14"));
   },
-};
+});
 
-export const ArrowsStepTheDate: Story = {
+export const ArrowsStepTheDate = meta.story({
   args: { defaultValue: "2026-11-10", max: "2026-12-01" },
   play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByRole("textbox", { name: "Due date" });
@@ -138,10 +136,10 @@ export const ArrowsStepTheDate: Story = {
     await userEvent.type(field, "soon{ArrowDown}");
     await expect(field).toHaveValue("soon");
   },
-};
+});
 
 /** Weekends are unavailable: the arrows skip over them, and stop when nothing available is left before a limit. */
-export const ArrowsSkipUnavailableDates: Story = {
+export const ArrowsSkipUnavailableDates = meta.story({
   args: {
     defaultValue: "2026-11-13",
     max: "2026-11-15",
@@ -159,10 +157,10 @@ export const ArrowsSkipUnavailableDates: Story = {
     await userEvent.type(field, "2026-11-16{ArrowDown}");
     await expect(field).toHaveValue("2026-11-13");
   },
-};
+});
 
 /** Keys that belong to an input method's composition are not the field's. */
-export const KeysWhileComposingAreTheInputMethods: Story = {
+export const KeysWhileComposingAreTheInputMethods = meta.story({
   args: { defaultValue: "2026-11-10" },
   play: async ({ args, canvas, userEvent }) => {
     const field = canvas.getByRole("textbox", { name: "Due date" });
@@ -178,9 +176,9 @@ export const KeysWhileComposingAreTheInputMethods: Story = {
     await expect(field).not.toHaveAttribute("aria-invalid", "true");
     await expect(args.onChange).not.toHaveBeenCalled();
   },
-};
+});
 
-export const FormsAndReadOnly: Story = {
+export const FormsAndReadOnly = meta.story({
   render: (args) => (
     <form data-testid="form">
       <DateField {...args} name="due" defaultValue="2026-11-10" />
@@ -195,9 +193,9 @@ export const FormsAndReadOnly: Story = {
     await expect(canvas.getAllByRole("button", { name: "Choose a date" })).toHaveLength(2);
     await expect(canvas.getAllByRole("button", { name: "Choose a date" })[1]).toBeDisabled();
   },
-};
+});
 
-export const FormsSubmitTheDateNotTheDraft: Story = {
+export const FormsSubmitTheDateNotTheDraft = meta.story({
   args: { min: "2026-11-01" },
   render: (args) => (
     <form data-testid="form" onSubmit={(event) => event.preventDefault()}>
@@ -239,9 +237,9 @@ export const FormsSubmitTheDateNotTheDraft: Story = {
     await expect(new FormData(form).getAll("due")).toEqual(["2026-11-10"]);
     await expect(args.onChange).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const LabelsOverride: Story = {
+export const LabelsOverride = meta.story({
   args: {
     label: "Échéance",
     labels: { open: "Choisir une date", invalid: "Date au format AAAA-MM-JJ" },
@@ -256,9 +254,9 @@ export const LabelsOverride: Story = {
     const grid = await canvas.findByRole("grid", { name: "novembre 2026" });
     await waitFor(() => expect(grid).toBeVisible());
   },
-};
+});
 
-export const HiddenLabelDescriptionAndOwnError: Story = {
+export const HiddenLabelDescriptionAndOwnError = meta.story({
   args: {
     labelHidden: true,
     description: "Shown under the field",
@@ -278,9 +276,9 @@ export const HiddenLabelDescriptionAndOwnError: Story = {
     await expect(field).not.toHaveAccessibleDescription(/Enter a/);
     await expect(canvasElement.querySelector(".mine")).not.toBeNull();
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const { clean, hostile } = computeUnderHostileHost(canvasElement, ".cy-text-field-input", [
       "height",
@@ -292,7 +290,7 @@ export const StableUnderHostileHost: Story = {
     // Digits line up as they are typed (TextField's --cy-text-field-numeric, set by this field).
     await expect(clean["font-variant-numeric"]).toBe("tabular-nums");
   },
-};
+});
 
 function ShadowDateField() {
   const host = useRef<HTMLDivElement>(null);
@@ -310,7 +308,7 @@ function ShadowDateField() {
   return <div data-testid="host" ref={host} style={{ paddingBlockEnd: 360 }} />;
 }
 
-export const OpensOnTheChosenDayInsideAShadowRoot: Story = {
+export const OpensOnTheChosenDayInsideAShadowRoot = meta.story({
   render: () => <ShadowDateField />,
   play: async ({ canvas, userEvent }) => {
     const host = await canvas.findByTestId("host");
@@ -322,4 +320,4 @@ export const OpensOnTheChosenDayInsideAShadowRoot: Story = {
     // Let the panel finish fading in before the page is checked for contrast.
     await shownFully(root.querySelector('[role="dialog"]') as HTMLElement);
   },
-};
+});
