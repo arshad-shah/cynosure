@@ -19,6 +19,7 @@ import { Icon } from "../../foundations/Icon/Icon.js";
 import { isComposing } from "../../foundations/keys.js";
 import { LiveRegion } from "../../foundations/LiveRegion/LiveRegion.js";
 import { useActiveOption } from "../../foundations/listbox.js";
+import { clamp } from "../../foundations/math.js";
 import { mergeRefs } from "../../foundations/refs.js";
 import { TextAreaBase } from "../../foundations/TextAreaBase/TextAreaBase.js";
 import { textMatches } from "../../foundations/text-match.js";
@@ -255,7 +256,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
     area.style.height = "auto";
     const wanted =
       area.scrollHeight + Number.parseFloat(cs.borderTopWidth) + Number.parseFloat(cs.borderBottomWidth);
-    const height = Math.min(Math.max(wanted, min), max);
+    const height = clamp(wanted, min, max);
     area.style.height = `${height}px`;
     area.style.overflowY = wanted > max ? "auto" : "hidden";
   }, [rows, maxRows]);

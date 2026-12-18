@@ -5,6 +5,8 @@
  * adds `qrToPng` and `qrContrast` for saving a code.
  */
 
+import { clamp } from "./math.js";
+
 /** Error correction level: how much of the code can be damaged or covered and still scan (L 7%, M 15%, Q 25%, H 30%). */
 export type QrLevel = "L" | "M" | "Q" | "H";
 
@@ -390,7 +392,7 @@ export function qrLayout(value: string, options: QrOptions & { logo?: QrLogo | u
   const matrix = qrMatrix(value, logo ? { ...rest, level: "H" } : rest);
   if (!logo) return { matrix, spot: null };
   const n = matrix.length;
-  const side = Math.ceil(n * Math.min(0.3, Math.max(0, logo.size ?? 0.2)));
+  const side = Math.ceil(n * clamp(logo.size ?? 0.2, 0, 0.3));
   const from = Math.floor((n - side) / 2);
   const inside = (i: number) => i >= from && i < from + side;
   return {

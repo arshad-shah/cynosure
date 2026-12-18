@@ -1,6 +1,8 @@
+import { clamp } from "../foundations/math.js";
+
 /** Two hex digits for a 0–255 channel. */
 const hex2 = (v: number) =>
-  Math.round(Math.min(255, Math.max(0, v)))
+  Math.round(clamp(v, 0, 255))
     .toString(16)
     .padStart(2, "0");
 

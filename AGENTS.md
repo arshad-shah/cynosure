@@ -34,6 +34,7 @@ Shared in `.claude/`, so every machine and agent works the same way:
   - `cynosure-component`: adding components, icons, tokens and props.
   - `cynosure-bugfix`: failing test first, shared helper, changeset.
   - `cynosure-ship`: branch, commit, push, pull request.
+- **Engineering framework** (`.claude/engineering-framework/`): the version-pinned Ardkin framework. Read its `OPERATING.md` and Cynosure's adapter, `CYNOSURE.md`, for audits, findings and multi-agent work; its `engineering-*` skills cover coordination, validation, review, release and handoff. GitHub issues and pull requests are the state of record; the Notion tracker only indexes them. Re-import from `arshad-shah/agent-skills` rather than editing the framework files.
 - **Storybook MCP:** with `pnpm storybook` running, agents query components, props and stories, and run story tests, through the `storybook` MCP server (`docs/coding-agents.md`).
 
 ## Non-negotiable rules
