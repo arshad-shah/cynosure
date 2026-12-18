@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useRef, useState } from "react";
 import { expect, userEvent } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { check } from "../../icons/index.js";
 import { textContrast } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
@@ -9,7 +9,7 @@ import { Badge } from "./Badge.js";
 const TONES = ["accent", "neutral", "danger", "success", "warning", "info"] as const;
 const VARIANTS = ["soft", "solid", "outline"] as const;
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Feedback and display/Badge",
   component: Badge,
   args: { children: "Object", tone: "accent", variant: "soft", size: "md" },
@@ -19,11 +19,9 @@ const meta = {
     size: { control: "inline-radio", options: ["sm", "md", "lg"] },
     children: { control: "text" },
   },
-} satisfies Meta<typeof Badge>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const EveryToneAndVariantIsReadable: Story = {
+export const EveryToneAndVariantIsReadable = meta.story({
   tags: ["visual"],
   render: () => (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(3, max-content)", gap: 10 }}>
@@ -50,9 +48,9 @@ export const EveryToneAndVariantIsReadable: Story = {
         readable: true,
       });
   },
-};
+});
 
-export const CategoryColours: Story = {
+export const CategoryColours = meta.story({
   render: () => (
     <div style={{ display: "flex", gap: 8 }}>
       <Badge color="rgb(47 125 74)">GET</Badge>
@@ -72,9 +70,9 @@ export const CategoryColours: Story = {
     await expect(getComputedStyle(canvas.getByText("DELETE")).backgroundColor).toBe("rgb(194, 65, 12)");
     await expect(get).not.toHaveAttribute("data-tone");
   },
-};
+});
 
-export const LiveAndSteadyDots: Story = {
+export const LiveAndSteadyDots = meta.story({
   render: () => (
     <div style={{ display: "flex", gap: 8 }}>
       <Badge tone="danger" dot="live">
@@ -96,9 +94,9 @@ export const LiveAndSteadyDots: Story = {
       getComputedStyle(canvas.getByText("Recording")).color,
     );
   },
-};
+});
 
-export const DotWithoutText: Story = {
+export const DotWithoutText = meta.story({
   render: () => (
     <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
       <Badge tone="success" dot label="Connected" />
@@ -140,9 +138,9 @@ export const DotWithoutText: Story = {
     const live = recording.querySelector(".cy-badge-dot") as HTMLElement;
     await expect(getComputedStyle(live).animationName).toBe("cy-badge-live");
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const { clean, hostile } = computeUnderHostileHost(canvasElement, ".cy-badge", [
       "font-size",
@@ -154,9 +152,9 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});
 
-export const PassesIdDataAndRef: Story = {
+export const PassesIdDataAndRef = meta.story({
   render: (args) => {
     function WithRef() {
       const ref = useRef<HTMLSpanElement>(null);
@@ -181,7 +179,7 @@ export const PassesIdDataAndRef: Story = {
     await expect(root).toHaveAttribute("data-row", "3");
     await expect(canvas.getByTestId("ref")).toHaveTextContent("ready");
   },
-};
+});
 
 function Filters({ initial = ["GET", "Errors", "Last hour"] }: { initial?: string[] }) {
   const [filters, setFilters] = useState(initial);
@@ -198,7 +196,7 @@ function Filters({ initial = ["GET", "Errors", "Last hour"] }: { initial?: strin
 }
 
 /** `onRemove` adds a remove IconButton named "Remove <text>": a removable chip (an active filter). */
-export const RemovableChip: Story = {
+export const RemovableChip = meta.story({
   render: () => <Filters />,
   play: async ({ canvas }) => {
     const left = canvas.getByTestId("left");
@@ -213,10 +211,10 @@ export const RemovableChip: Story = {
     await userEvent.keyboard(" ");
     await expect(left).toBeEmptyDOMElement();
   },
-};
+});
 
 /** The remove button reads on every tone and variant, and its name can be replaced through `labels`. */
-export const RemovableLabelsAndTones: Story = {
+export const RemovableLabelsAndTones = meta.story({
   render: () => (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(3, max-content)", gap: 10 }}>
       {TONES.flatMap((tone) =>
@@ -251,10 +249,10 @@ export const RemovableLabelsAndTones: Story = {
     const control = Number.parseFloat(getComputedStyle(canvas.getAllByRole("button")[0] as Element).height);
     await expect(badge.getBoundingClientRect().height).toBeLessThanOrEqual(control + 2);
   },
-};
+});
 
 /** A finger presses the remove button through a 44px hit area. */
-export const TouchRemovesAChip: Story = {
+export const TouchRemovesAChip = meta.story({
   tags: ["touch", "!dev"],
   render: () => <Filters initial={["GET"]} />,
   play: async ({ canvas }) => {
@@ -263,4 +261,4 @@ export const TouchRemovesAChip: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: remove });
     await expect(canvas.getByTestId("left")).toBeEmptyDOMElement();
   },
-};
+});

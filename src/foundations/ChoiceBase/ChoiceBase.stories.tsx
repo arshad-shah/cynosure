@@ -1,16 +1,14 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { ChoiceBase } from "./ChoiceBase.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Foundations/ChoiceBase",
   component: ChoiceBase,
   args: { type: "checkbox" },
-} satisfies Meta<typeof ChoiceBase>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const FocusableAndSubmits: Story = {
+export const FocusableAndSubmits = meta.story({
   render: () => (
     <form data-testid="form">
       <ChoiceBase id="agree" type="checkbox" name="agree" value="yes" />
@@ -25,17 +23,17 @@ export const FocusableAndSubmits: Story = {
     await expect(box).toBeChecked();
     await expect(new FormData(canvas.getByTestId("form") as HTMLFormElement).get("agree")).toBe("yes");
   },
-};
+});
 
-export const Indeterminate: Story = {
+export const Indeterminate = meta.story({
   args: { indeterminate: true, "aria-label": "Select all" },
   play: async ({ canvas }) => {
     const box = canvas.getByRole("checkbox", { name: "Select all" }) as HTMLInputElement;
     await expect(box.indeterminate).toBe(true);
   },
-};
+});
 
-export const IndeterminateSurvivesAClick: Story = {
+export const IndeterminateSurvivesAClick = meta.story({
   args: { indeterminate: true, "aria-label": "Select all", onChange: fn() },
   play: async ({ args, canvas, userEvent }) => {
     const box = canvas.getByRole("checkbox", { name: "Select all" }) as HTMLInputElement;
@@ -46,4 +44,4 @@ export const IndeterminateSurvivesAClick: Story = {
     await userEvent.keyboard(" ");
     await expect(box.indeterminate).toBe(true);
   },
-};
+});

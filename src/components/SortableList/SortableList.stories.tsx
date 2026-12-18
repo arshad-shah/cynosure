@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { type ComponentProps, useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { Badge } from "../Badge/Badge.js";
 import { Button } from "../Button/Button.js";
@@ -22,19 +22,17 @@ const ITEMS: SortableItem[] = [
   { id: "archive", label: "Archive" },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/SortableList",
   component: SortableList,
   args: { label: "Sidebar order", defaultItems: ITEMS, onReorder: fn() },
   argTypes: { size: { control: "inline-radio", options: ["sm", "md", "lg"] } },
   decorators: [(Story) => <div style={{ maxWidth: 360 }}>{Story()}</div>],
-} satisfies Meta<typeof SortableList>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const order = (el: HTMLElement) => [...el.querySelectorAll("li")].map((li) => li.dataset.id);
 
-export const ARowPerItemWithAHandle: Story = {
+export const ARowPerItemWithAHandle = meta.story({
   tags: ["visual"],
   play: async ({ canvas }) => {
     const list = canvas.getByRole("list", { name: "Sidebar order" });
@@ -45,9 +43,9 @@ export const ARowPerItemWithAHandle: Story = {
     );
     await expect(handle).toHaveAttribute("aria-pressed", "false");
   },
-};
+});
 
-export const KeyboardPicksUpMovesAndDrops: Story = {
+export const KeyboardPicksUpMovesAndDrops = meta.story({
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const status = canvas.getByRole("status");
     // Reached with Tab, so its tooltip shows (focus a script moves shows none).
@@ -86,9 +84,9 @@ export const KeyboardPicksUpMovesAndDrops: Story = {
     await userEvent.keyboard("{Enter}{Home}{Enter}");
     await expect(order(canvasElement)).toEqual(["inbox", "docs", "drafts", "archive"]);
   },
-};
+});
 
-export const EscapeCancels: Story = {
+export const EscapeCancels = meta.story({
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     canvas.getByRole("button", { name: "Move Drafts" }).focus();
     await userEvent.keyboard(" {ArrowUp}{ArrowUp}");
@@ -107,9 +105,9 @@ export const EscapeCancels: Story = {
     await userEvent.keyboard("{ArrowDown}");
     await expect(order(canvasElement)).toEqual(["inbox", "docs", "drafts", "archive"]);
   },
-};
+});
 
-export const TabDropsWhereItIs: Story = {
+export const TabDropsWhereItIs = meta.story({
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     canvas.getByRole("button", { name: "Move Archive" }).focus();
     await userEvent.keyboard(" {ArrowUp}");
@@ -117,9 +115,9 @@ export const TabDropsWhereItIs: Story = {
     await expect(order(canvasElement)).toEqual(["inbox", "docs", "archive", "drafts"]);
     await expect(args.onReorder).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const LeavingCancelsAKeyboardMove: Story = {
+export const LeavingCancelsAKeyboardMove = meta.story({
   render: (args) => (
     <>
       <SortableList {...args} />
@@ -141,12 +139,12 @@ export const LeavingCancelsAKeyboardMove: Story = {
     await userEvent.keyboard("{ArrowDown}");
     await expect(order(canvasElement)).toEqual(["inbox", "docs", "drafts", "archive"]);
   },
-};
+});
 
 /** Set by the story below: adds an item from outside, as a sync from another device would. */
 let arrive: (() => void) | null = null;
 
-export const ItemsArrivingDuringAMoveAreKept: Story = {
+export const ItemsArrivingDuringAMoveAreKept = meta.story({
   render: (args) => {
     function Synced() {
       const [items, setItems] = useState(ITEMS);
@@ -164,7 +162,7 @@ export const ItemsArrivingDuringAMoveAreKept: Story = {
     await userEvent.keyboard(" ");
     await expect(order(canvasElement)).toEqual(["docs", "inbox", "drafts", "archive", "spam"]);
   },
-};
+});
 
 /** Presses a handle, moves the pointer to the vertical middle of row `to` (index), and releases. */
 function dragRow(canvasElement: HTMLElement, handleName: string, to: number, pointerType = "mouse") {
@@ -193,7 +191,7 @@ function dragRow(canvasElement: HTMLElement, handleName: string, to: number, poi
   );
 }
 
-export const DragWithThePointer: Story = {
+export const DragWithThePointer = meta.story({
   play: async ({ args, canvasElement }) => {
     dragRow(canvasElement, "Move Inbox", 2);
     await waitFor(() => expect(order(canvasElement)).toEqual(["docs", "drafts", "inbox", "archive"]));
@@ -201,9 +199,9 @@ export const DragWithThePointer: Story = {
     dragRow(canvasElement, "Move Archive", 0);
     await waitFor(() => expect(order(canvasElement)).toEqual(["archive", "docs", "drafts", "inbox"]));
   },
-};
+});
 
-export const TouchDrag: Story = {
+export const TouchDrag = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas, canvasElement }) => {
     const handle = canvas.getByRole("button", { name: "Move Inbox" });
@@ -213,17 +211,17 @@ export const TouchDrag: Story = {
     dragRow(canvasElement, "Move Inbox", 3, "touch");
     await waitFor(() => expect(order(canvasElement)).toEqual(["docs", "drafts", "archive", "inbox"]));
   },
-};
+});
 
-export const EmptyAndStyled: Story = {
+export const EmptyAndStyled = meta.story({
   render: () => <SortableList label="Nothing yet" className="host-sortable" />,
   play: async ({ canvas, canvasElement }) => {
     await expect(canvasElement.querySelector(".host-sortable")).not.toBeNull();
     await expect(canvas.getByRole("list", { name: "Nothing yet" }).children).toHaveLength(0);
   },
-};
+});
 
-export const PointerEdges: Story = {
+export const PointerEdges = meta.story({
   play: async ({ args, canvas, canvasElement }) => {
     const handle = canvas.getByRole("button", { name: "Move Docs" });
     const box = handle.getBoundingClientRect();
@@ -255,9 +253,9 @@ export const PointerEdges: Story = {
     await expect(order(canvasElement)).toEqual(["inbox", "drafts", "archive", "docs"]);
     await expect(canvas.getByRole("status")).toHaveTextContent("Docs dropped at position 4 of 4.");
   },
-};
+});
 
-export const KeyEdges: Story = {
+export const KeyEdges = meta.story({
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     // While one row is moving by keyboard, Space on another handle does nothing (keys sent there without moving
     // focus, a script or an assistive tool: moving focus would cancel the move).
@@ -274,9 +272,9 @@ export const KeyEdges: Story = {
     await userEvent.keyboard(" {ArrowUp} ");
     await expect(args.onReorder).not.toHaveBeenCalled();
   },
-};
+});
 
-export const Controlled: Story = {
+export const Controlled = meta.story({
   render: (args) => {
     function Ordered() {
       const [items, setItems] = useState(ITEMS);
@@ -296,9 +294,9 @@ export const Controlled: Story = {
     await userEvent.keyboard(" {ArrowUp} ");
     await expect(order(canvasElement)).toEqual(["archive", "drafts", "inbox", "docs"]);
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true },
   play: async ({ args, canvas, canvasElement }) => {
     await expect(canvas.getByRole("button", { name: "Move Inbox" })).toBeDisabled();
@@ -306,9 +304,9 @@ export const Disabled: Story = {
     await expect(order(canvasElement)).toEqual(["inbox", "docs", "drafts", "archive"]);
     await expect(args.onReorder).not.toHaveBeenCalled();
   },
-};
+});
 
-export const LabelsOverride: Story = {
+export const LabelsOverride = meta.story({
   args: {
     labels: {
       handle: (l) => `${l} verschieben`,
@@ -324,7 +322,7 @@ export const LabelsOverride: Story = {
     await expect(canvas.getByRole("status")).toHaveTextContent("Docs aufgenommen");
     await userEvent.keyboard("{Escape}");
   },
-};
+});
 
 const FILES: SortableItem[] = ["a", "b", "c", "d", "e", "f", "g"].map((id) => ({
   id,
@@ -336,7 +334,7 @@ const FILES: SortableItem[] = ["a", "b", "c", "d", "e", "f", "g"].map((id) => ({
   ),
 }));
 const gridOf = (dir?: "rtl") =>
-  function Grid(args: Story["args"]) {
+  function Grid(args: Partial<ComponentProps<typeof SortableList>>) {
     return (
       <div dir={dir} style={{ inlineSize: 520 }}>
         <SortableList
@@ -354,7 +352,7 @@ const columnsOf = (el: HTMLElement) => {
   return tiles.filter((t) => t.offsetTop === (tiles[0] as HTMLElement).offsetTop).length;
 };
 
-export const AGridOfTiles: Story = {
+export const AGridOfTiles = meta.story({
   tags: ["visual"],
   decorators: [(Story) => <>{Story()}</>],
   render: (args) => gridOf()(args),
@@ -363,9 +361,9 @@ export const AGridOfTiles: Story = {
     // Tiles wrap into as many columns as fit.
     await expect(columnsOf(canvasElement)).toBeGreaterThanOrEqual(3);
   },
-};
+});
 
-export const GridKeysMoveAcrossAndBetweenRows: Story = {
+export const GridKeysMoveAcrossAndBetweenRows = meta.story({
   decorators: [(Story) => <>{Story()}</>],
   render: (args) => gridOf()(args),
   play: async ({ args, canvas, canvasElement, userEvent }) => {
@@ -383,9 +381,9 @@ export const GridKeysMoveAcrossAndBetweenRows: Story = {
     await expect(order(canvasElement).at(-1)).toBe("a");
     await expect(args.onReorder).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const GridFollowsTheReadingDirection: Story = {
+export const GridFollowsTheReadingDirection = meta.story({
   decorators: [(Story) => <>{Story()}</>],
   render: (args) => gridOf("rtl")(args),
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -394,9 +392,9 @@ export const GridFollowsTheReadingDirection: Story = {
     await userEvent.keyboard(" {ArrowLeft} ");
     await expect(order(canvasElement).slice(0, 3)).toEqual(["a", "c", "b"]);
   },
-};
+});
 
-export const GridDragWithThePointer: Story = {
+export const GridDragWithThePointer = meta.story({
   decorators: [(Story) => <>{Story()}</>],
   render: (args) => gridOf()(args),
   play: async ({ args, canvasElement }) => {
@@ -429,9 +427,9 @@ export const GridDragWithThePointer: Story = {
     await waitFor(() => expect(order(canvasElement).slice(0, 3)).toEqual(["b", "c", "a"]));
     await expect(args.onReorder).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const props = [
       "display",
@@ -447,4 +445,4 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});

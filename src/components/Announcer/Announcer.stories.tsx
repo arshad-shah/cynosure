@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, spyOn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { Button } from "../Button/Button.js";
 import { Inline } from "../Inline/Inline.js";
@@ -20,7 +20,7 @@ function SaveButtons() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Feedback and display/Announcer",
   component: Announcer,
   args: { clearAfter: 5000 },
@@ -29,11 +29,9 @@ const meta = {
       <SaveButtons />
     </Announcer>
   ),
-} satisfies Meta<typeof Announcer>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const AnnouncesPolitely: Story = {
+export const AnnouncesPolitely = meta.story({
   play: async ({ canvas, userEvent }) => {
     const status = canvas.getByRole("status");
     await expect(status).toHaveAttribute("aria-live", "polite");
@@ -43,9 +41,9 @@ export const AnnouncesPolitely: Story = {
     // The assertive region stays quiet.
     await expect(canvas.getByRole("alert")).toHaveTextContent("");
   },
-};
+});
 
-export const AnnouncesErrorsAssertively: Story = {
+export const AnnouncesErrorsAssertively = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Fail" }));
     const alert = canvas.getByRole("alert");
@@ -53,9 +51,9 @@ export const AnnouncesErrorsAssertively: Story = {
     await expect(alert).toHaveTextContent("Could not save: you are offline");
     await expect(canvas.getByRole("status")).toHaveTextContent("");
   },
-};
+});
 
-export const RepeatsAreAnnouncedAgain: Story = {
+export const RepeatsAreAnnouncedAgain = meta.story({
   play: async ({ canvas, userEvent }) => {
     const save = canvas.getByRole("button", { name: "Save" });
     const status = canvas.getByRole("status");
@@ -67,9 +65,9 @@ export const RepeatsAreAnnouncedAgain: Story = {
     await expect(status.firstElementChild).not.toBe(first);
     await expect(status.children).toHaveLength(1);
   },
-};
+});
 
-export const ClearsAfterAWhile: Story = {
+export const ClearsAfterAWhile = meta.story({
   args: { clearAfter: 100 },
   play: async ({ canvas, userEvent }) => {
     const status = canvas.getByRole("status");
@@ -78,9 +76,9 @@ export const ClearsAfterAWhile: Story = {
     // Old messages do not linger for someone reading the page later.
     await waitFor(() => expect(status).toHaveTextContent(""), { timeout: 2000 });
   },
-};
+});
 
-export const HiddenButNotFromScreenReaders: Story = {
+export const HiddenButNotFromScreenReaders = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     const root = canvasElement.querySelector(".cy-announcer") as HTMLElement;
@@ -92,9 +90,9 @@ export const HiddenButNotFromScreenReaders: Story = {
     await expect(getComputedStyle(root).display).not.toBe("none");
     await expect(root.closest("[aria-hidden]")).toBeNull();
   },
-};
+});
 
-export const StaysInsideTheApp: Story = {
+export const StaysInsideTheApp = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     const before = document.body.children.length;
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
@@ -102,9 +100,9 @@ export const StaysInsideTheApp: Story = {
     await expect(document.body.children.length).toBe(before);
     await expect(canvasElement.contains(canvas.getByRole("status"))).toBe(true);
   },
-};
+});
 
-export const NearestAnnouncerSpeaks: Story = {
+export const NearestAnnouncerSpeaks = meta.story({
   render: (args) => (
     <Announcer {...args}>
       <div className="outer">
@@ -123,9 +121,9 @@ export const NearestAnnouncerSpeaks: Story = {
     await expect(inner).toHaveTextContent("Draft saved");
     await expect(outer).toHaveTextContent("");
   },
-};
+});
 
-export const WarnsWithoutAnAnnouncer: Story = {
+export const WarnsWithoutAnAnnouncer = meta.story({
   render: () => <SaveButtons />,
   play: async ({ canvas, userEvent }) => {
     const warn = spyOn(console, "warn").mockImplementation(() => {});
@@ -140,9 +138,9 @@ export const WarnsWithoutAnAnnouncer: Story = {
       warn.mockRestore();
     }
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const { clean, hostile } = computeUnderHostileHost(canvasElement, ".cy-announcer", [
       "position",
@@ -154,4 +152,4 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});

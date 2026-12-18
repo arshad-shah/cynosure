@@ -1,10 +1,11 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { copy, edit, folder, save, search, trash } from "../../icons/index.js";
 import { createStyleSheet } from "../../styles/inline.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
+import { pressKey } from "../../test/keys.js";
 import { shownFully } from "../../test/settle.js";
 import { Button } from "../Button/Button.js";
 import { Menubar, type MenubarMenu } from "./Menubar.js";
@@ -35,17 +36,17 @@ const menus: MenubarMenu[] = [
   },
 ];
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Overlays/Menubar",
   component: Menubar,
+  // Real Tab keys (pressKey) act on the whole page: the file runs in the serial project.
+  tags: ["serial"],
   args: { label: "Application", menus, onSelect: fn(), size: "md" },
   argTypes: {
     size: { control: "inline-radio", options: ["sm", "md", "lg"] },
     menus: { control: "object" },
   },
-} satisfies Meta<typeof Menubar>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const isOpen = (el: Element | null) => !!el?.matches(":popover-open");
 const settledClosed = (el: Element) =>
@@ -56,7 +57,7 @@ const settledClosed = (el: Element) =>
 /** The open menus (only one may be open at a time). */
 const openMenus = (root: ParentNode) => [...root.querySelectorAll('[role="menu"]')].filter(isOpen);
 
-export const GapFromTheTitleIsMenusToken: Story = {
+export const GapFromTheTitleIsMenusToken = meta.story({
   render: (args) => (
     <div style={{ "--cy-menu-offset": "12px" } as React.CSSProperties}>
       <Menubar {...args} />
@@ -73,9 +74,9 @@ export const GapFromTheTitleIsMenusToken: Story = {
     await userEvent.keyboard("{Escape}");
     await settledClosed(menu);
   },
-};
+});
 
-export const KeyboardMovesBetweenMenus: Story = {
+export const KeyboardMovesBetweenMenus = meta.story({
   tags: ["visual"],
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const bar = canvas.getByRole("menubar", { name: "Application" });
@@ -127,9 +128,9 @@ export const KeyboardMovesBetweenMenus: Story = {
     await settledClosed(fileMenu);
     await expect(file).toHaveFocus();
   },
-};
+});
 
-export const EnterSpaceAndUpOpen: Story = {
+export const EnterSpaceAndUpOpen = meta.story({
   play: async ({ canvas, userEvent }) => {
     const edit = canvas.getByRole("menuitem", { name: "Edit" });
     edit.focus();
@@ -154,9 +155,9 @@ export const EnterSpaceAndUpOpen: Story = {
     await userEvent.keyboard("{End}");
     await expect(canvas.getByRole("menuitem", { name: "View" })).toHaveFocus();
   },
-};
+});
 
-export const EscapeReturnsFocusAndTabLeaves: Story = {
+export const EscapeReturnsFocusAndTabLeaves = meta.story({
   render: (args) => (
     <>
       <Button>Before</Button>
@@ -176,7 +177,9 @@ export const EscapeReturnsFocusAndTabLeaves: Story = {
     // Tab from inside an open menu closes it and leaves the menubar.
     await userEvent.keyboard("{ArrowDown}");
     await waitFor(() => expect(isOpen(menu)).toBe(true));
-    await userEvent.tab();
+    // A real Tab key: user-event's emulated one aims at the closed menu's hidden items (src/test/keys.ts). Where
+    // nothing presses real keys (the published Storybook), stop.
+    if (!(await pressKey("Tab"))) return;
     await settledClosed(menu);
     await expect(canvas.getByRole("button", { name: "After" })).toHaveFocus();
     // Coming back, the menubar is one tab stop: the title last used.
@@ -184,13 +187,13 @@ export const EscapeReturnsFocusAndTabLeaves: Story = {
     await expect(view).toHaveFocus();
     await userEvent.keyboard("{ArrowDown}");
     await waitFor(() => expect(isOpen(menu)).toBe(true));
-    await userEvent.tab({ shift: true });
+    await pressKey("Tab", { shift: true });
     await settledClosed(menu);
     await expect(canvas.getByRole("button", { name: "Before" })).toHaveFocus();
   },
-};
+});
 
-export const PointerHoverSwitchesWhileOpen: Story = {
+export const PointerHoverSwitchesWhileOpen = meta.story({
   render: (args) => (
     <>
       <Menubar {...args} />
@@ -230,7 +233,7 @@ export const PointerHoverSwitchesWhileOpen: Story = {
     await userEvent.click(canvas.getByTestId("outside"));
     await settledClosed(fileMenu);
   },
-};
+});
 
 function Checkable() {
   const [wrap, setWrap] = useState(true);
@@ -245,7 +248,7 @@ function Checkable() {
   );
 }
 
-export const ItemsAreMenuItems: Story = {
+export const ItemsAreMenuItems = meta.story({
   render: () => <Checkable />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("menuitem", { name: "View" }));
@@ -257,9 +260,9 @@ export const ItemsAreMenuItems: Story = {
     await expect(wrap).toHaveAttribute("aria-checked", "false");
     await expect(isOpen(menu)).toBe(true);
   },
-};
+});
 
-export const ShortcutsAndSections: Story = {
+export const ShortcutsAndSections = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("menuitem", { name: "File" }));
     await canvas.findByRole("menu", { name: "File" });
@@ -274,9 +277,9 @@ export const ShortcutsAndSections: Story = {
       canvas.getByRole("menuitem", { name: "Close all" }),
     );
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   render: (args) => (
     <div dir="rtl">
       <Menubar {...args} />
@@ -300,7 +303,7 @@ export const RightToLeft: Story = {
     await userEvent.keyboard("{ArrowRight}");
     await waitFor(() => expect(canvas.getByRole("menuitem", { name: /New query/ })).toHaveFocus());
   },
-};
+});
 
 const withSubmenus: MenubarMenu[] = [
   {
@@ -321,7 +324,7 @@ const withSubmenus: MenubarMenu[] = [
   ...menus.slice(1),
 ];
 
-export const SubmenusFollowTheMenubarRules: Story = {
+export const SubmenusFollowTheMenubarRules = meta.story({
   args: { menus: withSubmenus },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const file = canvas.getByRole("menuitem", { name: "File" });
@@ -374,9 +377,9 @@ export const SubmenusFollowTheMenubarRules: Story = {
     await expect(isOpen(sub)).toBe(false);
     await expect(file).toHaveFocus();
   },
-};
+});
 
-export const SubmenusInRightToLeft: Story = {
+export const SubmenusInRightToLeft = meta.story({
   args: { menus: withSubmenus },
   render: (args) => (
     <div dir="rtl">
@@ -404,9 +407,9 @@ export const SubmenusInRightToLeft: Story = {
     await waitFor(() => expect(canvas.getByRole("menuitemcheckbox", { name: "Word wrap" })).toHaveFocus());
     await settledClosed(fileMenu);
   },
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: (args) => (
     <>
       <Menubar {...args} label="Small" size="sm" />
@@ -430,9 +433,9 @@ export const Sizes: Story = {
     await expect(Number.parseFloat(hit.height)).toBeGreaterThanOrEqual(24);
     await expect(Number.parseFloat(hit.width)).toBeGreaterThanOrEqual(24);
   },
-};
+});
 
-export const TouchTap: Story = {
+export const TouchTap = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ args, canvas, userEvent }) => {
     const file = canvas.getByRole("menuitem", { name: "File" });
@@ -454,9 +457,9 @@ export const TouchTap: Story = {
     await expect(args.onSelect).toHaveBeenCalledWith("open");
     await settledClosed(menu);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const props = ["display", "gap", "font-size", "box-sizing", "padding-inline-start", "background-color"];
     const bar = computeUnderHostileHost(canvasElement, ".cy-menubar", props);
@@ -471,7 +474,7 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(title.hostile).toEqual(title.clean);
   },
-};
+});
 
 function ShadowMenubar() {
   const host = useRef<HTMLDivElement>(null);
@@ -487,7 +490,7 @@ function ShadowMenubar() {
   return <div data-testid="host" ref={host} style={{ paddingBlockEnd: 200 }} />;
 }
 
-export const WorksInsideAShadowRoot: Story = {
+export const WorksInsideAShadowRoot = meta.story({
   render: () => <ShadowMenubar />,
   play: async ({ canvas, userEvent }) => {
     const host = await canvas.findByTestId("host");
@@ -509,4 +512,4 @@ export const WorksInsideAShadowRoot: Story = {
     await settledClosed(fileMenu);
     await expect(root.activeElement).toBe(file);
   },
-};
+});

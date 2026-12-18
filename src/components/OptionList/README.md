@@ -31,6 +31,7 @@ useListboxLayer({ anchor: field, list, open, onClose: () => setOpen(false) });
 | `OptionList` `label` / `aria-labelledby`          | –       | Accessible name: a string, or the id of the visible label                    |
 | `OptionList` `busy`                               | `false` | `aria-busy` while options load                                               |
 | `OptionList` `footer`                             | –       | An action option pinned under the options (see below)                        |
+| `OptionList` `inline`                             | –       | Draw the list in place, without popover, border or shadow (CommandPalette)   |
 | `OptionListItem` `id`, `label`                    | –       | The `aria-activedescendant` target and its text                              |
 | `OptionListItem` `description`, `icon`            | –       | A muted second line; a node drawn before the text                            |
 | `OptionListItem` `selected`, `active`, `disabled` | `false` | `aria-selected` (accent, bolder), highlighted, `aria-disabled` (faded)       |
