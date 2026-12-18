@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import type { FrameBox } from "./frame-math.js";
 import { SelectionFrame, type SelectionFrameProps } from "./SelectionFrame.js";
@@ -51,14 +51,12 @@ function Editor({
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/SelectionFrame",
   component: SelectionFrame,
   args: { label: "Text box: Hello", box: { x: 0, y: 0, width: 1, height: 1 }, onCommit: fn() },
   render: () => <Editor resizable rotatable />,
-} satisfies Meta<typeof SelectionFrame>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const frame = (el: Element) => el.querySelector(".cy-selection-frame") as HTMLElement;
 const state = (el: Element) =>
@@ -109,7 +107,7 @@ async function drag(
     );
 }
 
-export const ASelectedObject: Story = {
+export const ASelectedObject = meta.story({
   tags: ["visual"],
   play: async ({ canvas }) => {
     const group = canvas.getByRole("group", { name: "Text box: Hello" });
@@ -118,9 +116,9 @@ export const ASelectedObject: Story = {
     // It sits exactly over the object.
     await expect(group.getBoundingClientRect().width).toBeCloseTo(120, 0);
   },
-};
+});
 
-export const KeysMoveResizeAndRotate: Story = {
+export const KeysMoveResizeAndRotate = meta.story({
   render: () => {
     const spy = fn();
     (window as unknown as { commits: typeof spy }).commits = spy;
@@ -146,9 +144,9 @@ export const KeysMoveResizeAndRotate: Story = {
     await expect(state(canvasElement).rotate).toBe(-15);
     await expect(commits).toHaveBeenCalledTimes(7);
   },
-};
+});
 
-export const EscapeCancelsAHeldKey: Story = {
+export const EscapeCancelsAHeldKey = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     canvas.getByRole("group").focus();
     // Hold Right (repeats), then Escape before letting go: back to the start.
@@ -157,9 +155,9 @@ export const EscapeCancelsAHeldKey: Story = {
     await userEvent.keyboard("{Escape}{/ArrowRight}");
     await expect(state(canvasElement).x).toBe(40);
   },
-};
+});
 
-export const OnlyWhatIsAllowed: Story = {
+export const OnlyWhatIsAllowed = meta.story({
   render: () => <Editor />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     // Not resizable or rotatable: no handles, and Alt+arrows and [ ] do nothing.
@@ -168,9 +166,9 @@ export const OnlyWhatIsAllowed: Story = {
     await userEvent.keyboard("{Alt>}{ArrowRight}{/Alt}]");
     await expect(state(canvasElement)).toMatchObject({ x: 40, width: 120, rotate: 0 });
   },
-};
+});
 
-export const DragToMove: Story = {
+export const DragToMove = meta.story({
   render: () => <Editor resizable scale={2} />,
   play: async ({ canvasElement }) => {
     await drag(frame(canvasElement), 40, 20);
@@ -178,7 +176,7 @@ export const DragToMove: Story = {
     await waitFor(() => expect(state(canvasElement)).toMatchObject({ x: 60, y: 70 }));
     await expect(frame(canvasElement)).toHaveFocus();
   },
-};
+});
 
 /** The frame's own element at a viewport point, or the handle there. */
 const hitAt = (x: number, y: number) => {
@@ -193,7 +191,7 @@ function bodyPoints(el: Element) {
   return xs.flatMap((x) => ys.map((y) => ({ x, y })));
 }
 
-export const SmallObjectsKeepTheirBodyFree: Story = {
+export const SmallObjectsKeepTheirBodyFree = meta.story({
   render: () => (
     <>
       <Editor resizable rotatable start={{ x: 60, y: 60, width: 20, height: 16 }} label="Tick" />
@@ -234,18 +232,18 @@ export const SmallObjectsKeepTheirBodyFree: Story = {
     const nw = (large.querySelector('[data-handle="nw"]') as HTMLElement).getBoundingClientRect();
     await expect(nw.left + nw.width / 2).toBeCloseTo(l.left, 0);
   },
-};
+});
 
-export const CompactBelowASizeOfYourOwn: Story = {
+export const CompactBelowASizeOfYourOwn = meta.story({
   render: () => <Editor resizable compactBelow={200} />,
   play: async ({ canvasElement }) => {
     // 120 by 60 is under 200 on both sides: the edge handles hide.
     const n = canvasElement.querySelector('[data-handle="n"]') as HTMLElement;
     await expect(n.checkVisibility()).toBe(false);
   },
-};
+});
 
-export const DragHandlesToResizeAndRotate: Story = {
+export const DragHandlesToResizeAndRotate = meta.story({
   play: async ({ canvasElement }) => {
     const handle = (name: string) => canvasElement.querySelector(`[data-handle="${name}"]`) as HTMLElement;
     await drag(handle("se"), 30, 20);
@@ -263,9 +261,9 @@ export const DragHandlesToResizeAndRotate: Story = {
     );
     await waitFor(() => expect(state(canvasElement).rotate).toBe(90));
   },
-};
+});
 
-export const StaysInBoundsAndEscapeCancelsADrag: Story = {
+export const StaysInBoundsAndEscapeCancelsADrag = meta.story({
   render: () => <Editor resizable bounds={{ width: 500, height: 320 }} />,
   play: async ({ canvasElement }) => {
     await drag(frame(canvasElement), -200, -200);
@@ -276,7 +274,7 @@ export const StaysInBoundsAndEscapeCancelsADrag: Story = {
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
     await waitFor(() => expect(state(canvasElement)).toMatchObject({ x: 0, y: 0 }));
   },
-};
+});
 
 /** A region select, as a screenshot tool wires it: no box until one is drawn. */
 function Region(props: { start?: FrameBox; minSize?: number }) {
@@ -334,7 +332,7 @@ async function stroke(target: Element, from: [number, number], to: [number, numb
   if (end) target.dispatchEvent(new PointerEvent("pointerup", { ...init, buttons: 0, ...at(1) }));
 }
 
-export const DrawANewBox: Story = {
+export const DrawANewBox = meta.story({
   render: () => <Region />,
   play: async ({ canvas, canvasElement }) => {
     // Before anything is drawn, the area itself is the control.
@@ -358,9 +356,9 @@ export const DrawANewBox: Story = {
     await stroke(surfaceOf(canvasElement), [20, 20], [-50, 350]);
     await waitFor(() => expect(regionOf(canvasElement)).toEqual({ x: 0, y: 20, width: 20, height: 280 }));
   },
-};
+});
 
-export const EscapeOrASlipDrawsNothing: Story = {
+export const EscapeOrASlipDrawsNothing = meta.story({
   render: () => <Region start={{ x: 10, y: 10, width: 50, height: 50 }} minSize={8} />,
   play: async ({ canvasElement }) => {
     const preview = () => (canvasElement.querySelector('[data-testid="preview"]') as HTMLElement).textContent;
@@ -375,9 +373,9 @@ export const EscapeOrASlipDrawsNothing: Story = {
     await new Promise((res) => setTimeout(res, 50));
     await expect(regionOf(canvasElement)).toEqual({ x: 10, y: 10, width: 50, height: 50 });
   },
-};
+});
 
-export const EnterPlacesABox: Story = {
+export const EnterPlacesABox = meta.story({
   render: () => <Region />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.tab();
@@ -389,9 +387,9 @@ export const EnterPlacesABox: Story = {
     await userEvent.keyboard("{ArrowRight}");
     await waitFor(() => expect(regionOf(canvasElement)?.x).toBe(101));
   },
-};
+});
 
-export const TouchHandlesAndDrag: Story = {
+export const TouchHandlesAndDrag = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvasElement }) => {
     const handle = canvasElement.querySelector('[data-handle="se"]') as HTMLElement;
@@ -400,9 +398,9 @@ export const TouchHandlesAndDrag: Story = {
     await drag(frame(canvasElement), 30, 0, "touch", 260);
     await waitFor(() => expect(state(canvasElement).x).toBe(70));
   },
-};
+});
 
-export const TouchSmallObjectsKeepTheirBodyFree: Story = {
+export const TouchSmallObjectsKeepTheirBodyFree = meta.story({
   tags: ["touch", "!dev"],
   render: () => <Editor resizable start={{ x: 100, y: 100, width: 60, height: 60 }} />,
   play: async ({ canvasElement }) => {
@@ -412,9 +410,9 @@ export const TouchSmallObjectsKeepTheirBodyFree: Story = {
     await drag(el, 30, 0, "touch", 260);
     await waitFor(() => expect(state(canvasElement).x).toBe(130));
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const props = ["position", "width", "height", "outline-width", "box-sizing", "background-color"];
     for (const selector of [".cy-selection-frame", ".cy-selection-frame-handle"]) {
@@ -422,4 +420,4 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});

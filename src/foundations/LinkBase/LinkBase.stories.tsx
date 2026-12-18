@@ -1,32 +1,30 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { LinkBase } from "./LinkBase.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Foundations/LinkBase",
   component: LinkBase,
   args: { children: "Docs", href: "https://example.com" },
-} satisfies Meta<typeof LinkBase>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const OpensExternalLinksSafely: Story = {
+export const OpensExternalLinksSafely = meta.story({
   args: { target: "_blank" },
   play: async ({ canvas }) => {
     const link = canvas.getByRole("link", { name: "Docs" });
     await expect(link).toHaveAttribute("rel", "noopener noreferrer");
   },
-};
+});
 
-export const DropsJavascriptHrefs: Story = {
+export const DropsJavascriptHrefs = meta.story({
   args: { href: " JavaScript:alert(1)" },
   play: async ({ canvasElement }) => {
     const anchor = canvasElement.querySelector("a") as HTMLAnchorElement;
     await expect(anchor.hasAttribute("href")).toBe(false);
   },
-};
+});
 
-export const AllowsOnlySafeSchemes: Story = {
+export const AllowsOnlySafeSchemes = meta.story({
   render: () => (
     <div>
       {[
@@ -53,4 +51,4 @@ export const AllowsOnlySafeSchemes: Story = {
     for (const id of ["relative", "hash", "https", "mailto", "tel"])
       await expect(canvas.getByTestId(id).hasAttribute("href")).toBe(true);
   },
-};
+});

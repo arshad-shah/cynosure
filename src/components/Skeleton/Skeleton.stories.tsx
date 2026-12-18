@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { contrast } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { CynosureTheme } from "../../theme/CynosureTheme.js";
@@ -9,7 +9,7 @@ import { Button } from "../Button/Button.js";
 import { Stack } from "../Stack/Stack.js";
 import { Skeleton } from "./Skeleton.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Feedback and display/Skeleton",
   component: Skeleton,
   args: { shape: "text", lines: 3, size: "md" },
@@ -21,14 +21,12 @@ const meta = {
     height: { control: "text" },
   },
   decorators: [(Story) => <div style={{ maxWidth: 420 }}>{Story()}</div>],
-} satisfies Meta<typeof Skeleton>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const bones = (el: Element) => [...el.querySelectorAll(".cy-skeleton-bone")] as HTMLElement[];
 const box = (el: Element) => el.getBoundingClientRect();
 
-export const HiddenFromAssistiveTechnology: Story = {
+export const HiddenFromAssistiveTechnology = meta.story({
   tags: ["visual"],
   play: async ({ canvasElement }) => {
     const root = canvasElement.querySelector(".cy-skeleton") as HTMLElement;
@@ -37,9 +35,9 @@ export const HiddenFromAssistiveTechnology: Story = {
     await expect(root.textContent).toBe("");
     await expect(bones(root)).toHaveLength(3);
   },
-};
+});
 
-export const TextTakesTheHeightOfItsText: Story = {
+export const TextTakesTheHeightOfItsText = meta.story({
   render: () => (
     <Stack gap="6">
       {(["sm", "md", "lg"] as const).map((size) => (
@@ -76,9 +74,9 @@ export const TextTakesTheHeightOfItsText: Story = {
     await expect(heights[0]).toBeLessThan(heights[1] as number);
     await expect(heights[1]).toBeLessThan(heights[2] as number);
   },
-};
+});
 
-export const LastLineIsShorter: Story = {
+export const LastLineIsShorter = meta.story({
   render: () => (
     <Stack gap="6">
       <Skeleton lines={3} className="para" />
@@ -93,9 +91,9 @@ export const LastLineIsShorter: Story = {
     const single = bones(canvasElement.querySelector(".single") as Element).map(box)[0];
     await expect(single?.width).toBe(first?.width);
   },
-};
+});
 
-export const ShapesAndSizes: Story = {
+export const ShapesAndSizes = meta.story({
   tags: ["visual"],
   render: () => (
     <Stack gap="6">
@@ -127,17 +125,17 @@ export const ShapesAndSizes: Story = {
       0,
     );
   },
-};
+});
 
-export const SweepsWhileLoading: Story = {
+export const SweepsWhileLoading = meta.story({
   play: async ({ canvasElement }) => {
     for (const bone of bones(canvasElement)) {
       await expect(bone.getAnimations().length).toBeGreaterThan(0);
     }
   },
-};
+});
 
-export const StaysStillUnderReducedMotion: Story = {
+export const StaysStillUnderReducedMotion = meta.story({
   render: (args) => (
     <CynosureTheme theme={createTheme({ motion: "reduced" })}>
       <Skeleton {...args} />
@@ -148,9 +146,9 @@ export const StaysStillUnderReducedMotion: Story = {
       await expect(Number.parseFloat(getComputedStyle(bone).animationDuration)).toBe(0);
     }
   },
-};
+});
 
-export const SweepsWithTheTextDirection: Story = {
+export const SweepsWithTheTextDirection = meta.story({
   render: (args) => (
     <Stack gap="4">
       <div dir="ltr" className="ltr">
@@ -168,9 +166,9 @@ export const SweepsWithTheTextDirection: Story = {
     await waitFor(() => expect(direction(".ltr")).toBe("normal"));
     await waitFor(() => expect(direction(".rtl")).toBe("reverse"));
   },
-};
+});
 
-export const VisibleInLightAndDark: Story = {
+export const VisibleInLightAndDark = meta.story({
   render: (args) => (
     <Stack gap="4">
       {(["light", "dark"] as const).map((mode) => (
@@ -190,9 +188,9 @@ export const VisibleInLightAndDark: Story = {
       await expect(contrast(fill, page)).toBeGreaterThan(1.1);
     }
   },
-};
+});
 
-export const ReplacedWhenLoaded: Story = {
+export const ReplacedWhenLoaded = meta.story({
   render: () => {
     function Profile() {
       const [loaded, setLoaded] = useState(false);
@@ -216,9 +214,9 @@ export const ReplacedWhenLoaded: Story = {
     await waitFor(() => expect(region).toHaveAttribute("aria-busy", "false"));
     await expect(canvas.getByText("Ada Lovelace")).toBeVisible();
   },
-};
+});
 
-export const DefaultsAndBadInput: Story = {
+export const DefaultsAndBadInput = meta.story({
   render: () => (
     <Stack gap="4">
       <Skeleton className="plain" />
@@ -238,9 +236,9 @@ export const DefaultsAndBadInput: Story = {
     await expect(bones(canvasElement.querySelector(".nan") as Element)).toHaveLength(1);
     await expect(bones(canvasElement.querySelector(".fraction") as Element)).toHaveLength(2);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     for (const selector of [".cy-skeleton", ".cy-skeleton-bone"]) {
       const { clean, hostile } = computeUnderHostileHost(canvasElement, selector, [
@@ -255,4 +253,4 @@ export const StableUnderHostileHost: Story = {
       await expect(hostile).toEqual(clean);
     }
   },
-};
+});

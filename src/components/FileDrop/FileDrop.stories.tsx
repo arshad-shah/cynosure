@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, spyOn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { setInputFiles } from "../../foundations/FileInputBase/FileInputBase.js";
 import { contrast } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
@@ -8,7 +8,7 @@ import { CynosureTheme } from "../../theme/CynosureTheme.js";
 import { Stack } from "../Stack/Stack.js";
 import { FileDrop } from "./FileDrop.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/FileDrop",
   component: FileDrop,
   args: { multiple: true, name: "files", hint: "PNG or PDF, up to 5 MB", onFiles: fn(), onReject: fn() },
@@ -18,9 +18,7 @@ const meta = {
       <FileDrop {...args} />
     </form>
   ),
-} satisfies Meta<typeof FileDrop>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const file = (name: string, type: string, bytes = 5) => new File(["x".repeat(bytes)], name, { type });
 const zone = (el: Element) => el.querySelector(".cy-file-drop") as HTMLElement;
@@ -39,7 +37,7 @@ function drag(target: Element, files: File[], end: "drop" | "dragleave" = "drop"
   return () => fire(end);
 }
 
-export const ButtonOpensThePicker: Story = {
+export const ButtonOpensThePicker = meta.story({
   tags: ["visual"],
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const button = canvas.getByRole("button", { name: "Choose files" });
@@ -61,7 +59,7 @@ export const ButtonOpensThePicker: Story = {
     await expect(status).toHaveTextContent("1 file added");
     await expect(status.firstElementChild).not.toBe(first);
   },
-};
+});
 
 type Picked = readonly (File | string)[] | null;
 /**
@@ -87,7 +85,7 @@ const held = heldPicker();
 const pick = held.picker;
 const paths = fn();
 
-export const PickReplacesTheFileDialog: Story = {
+export const PickReplacesTheFileDialog = meta.story({
   args: { onPick: pick, onPaths: paths, accept: ".png,.csv" },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const open = spyOn(nativeInput(canvasElement), "click").mockImplementation(() => {});
@@ -116,14 +114,14 @@ export const PickReplacesTheFileDialog: Story = {
     await expect(paths).toHaveBeenCalledTimes(1);
     open.mockRestore();
   },
-};
+});
 
 const onlyPaths = fn();
 const cancelled = heldPicker();
 const failing = heldPicker();
 const pathsOnly = heldPicker();
 const unheard = heldPicker();
-export const PickCancelledFailedOrPathsOnly: Story = {
+export const PickCancelledFailedOrPathsOnly = meta.story({
   render: (args) => (
     <Stack gap="4" style={{ maxWidth: 420 }}>
       <FileDrop {...args} onPick={cancelled.picker} labels={{ choose: "Cancelled" }} />
@@ -163,7 +161,7 @@ export const PickCancelledFailedOrPathsOnly: Story = {
       window.removeEventListener("unhandledrejection", listen);
     }
   },
-};
+});
 
 /** A FileDrop whose chosen files and paths live in the app: browse adds a path, the remove buttons take items out. */
 function Chosen({ dir, ...args }: Parameters<typeof FileDrop>[0] & { dir?: "rtl" }) {
@@ -191,7 +189,7 @@ function Chosen({ dir, ...args }: Parameters<typeof FileDrop>[0] & { dir?: "rtl"
 const removed = fn();
 const shown = (el: Element) => [...el.querySelectorAll(".cy-file-drop-file-name")].map((n) => n.textContent);
 
-export const ControlledListOfChosenFiles: Story = {
+export const ControlledListOfChosenFiles = meta.story({
   tags: ["visual"],
   render: (args) => <Chosen {...args} />,
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -229,7 +227,7 @@ export const ControlledListOfChosenFiles: Story = {
     await expect(canvas.queryByRole("list", { name: "Chosen files" })).toBeNull();
     await waitFor(() => expect(canvas.getByRole("button", { name: "Choose files" })).toHaveFocus());
   },
-};
+});
 
 /** The app may keep an item it was asked to remove: focus is then left alone, then and later. */
 function KeepsItsItems(args: Parameters<typeof FileDrop>[0]) {
@@ -244,7 +242,7 @@ function KeepsItsItems(args: Parameters<typeof FileDrop>[0]) {
   );
 }
 
-export const RemoveTheAppRefusesMovesNoFocusLater: Story = {
+export const RemoveTheAppRefusesMovesNoFocusLater = meta.story({
   render: (args) => <KeepsItsItems {...args} />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Remove /home/me/report.pdf" }));
@@ -257,9 +255,9 @@ export const RemoveTheAppRefusesMovesNoFocusLater: Story = {
     await new Promise((r) => setTimeout(r, 50));
     await expect(chooser).toHaveFocus();
   },
-};
+});
 
-export const ChosenFilesWithoutRemoveOrDisabled: Story = {
+export const ChosenFilesWithoutRemoveOrDisabled = meta.story({
   render: (args) => (
     <Stack gap="4">
       <FileDrop {...args} value={["/a/one.txt"]} />
@@ -272,9 +270,9 @@ export const ChosenFilesWithoutRemoveOrDisabled: Story = {
     await expect(canvas.getByText("/a/two.txt")).toBeVisible();
     await expect(canvas.queryAllByRole("button", { name: /^Remove/ })).toEqual([]);
   },
-};
+});
 
-export const ChosenFilesRightToLeftAndLabels: Story = {
+export const ChosenFilesRightToLeftAndLabels = meta.story({
   render: (args) => (
     <Chosen
       {...args}
@@ -295,9 +293,9 @@ export const ChosenFilesRightToLeftAndLabels: Story = {
     await userEvent.click(remove);
     await expect(canvas.getByRole("status")).toHaveTextContent("photo.png entfernt");
   },
-};
+});
 
-export const DroppingFiles: Story = {
+export const DroppingFiles = meta.story({
   play: async ({ args, canvas, canvasElement }) => {
     const target = zone(canvasElement);
     const files = [file("a.png", "image/png"), file("b.pdf", "application/pdf")];
@@ -312,9 +310,9 @@ export const DroppingFiles: Story = {
     // Dropped files are in the form, like picked ones.
     await expect(submitted(canvasElement)).toEqual(["a.png", "b.pdf"]);
   },
-};
+});
 
-export const DraggingAwayOrNonFiles: Story = {
+export const DraggingAwayOrNonFiles = meta.story({
   play: async ({ args, canvasElement }) => {
     const target = zone(canvasElement);
     const leave = drag(target, [file("a.png", "image/png")], "dragleave");
@@ -328,7 +326,7 @@ export const DraggingAwayOrNonFiles: Story = {
     await expect(target).not.toHaveAttribute("data-over");
     await expect(args.onFiles).not.toHaveBeenCalled();
   },
-};
+});
 
 /** Fires one drag event of `data` at `el`. */
 const fireDrag = (type: string, el: Element, data: DataTransfer) =>
@@ -339,7 +337,7 @@ const textDrag = () => {
   return data;
 };
 
-export const OnlyFileDragsAreCountedOut: Story = {
+export const OnlyFileDragsAreCountedOut = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const target = zone(canvasElement);
     const button = canvas.getByRole("button", { name: "Choose files" });
@@ -356,11 +354,11 @@ export const OnlyFileDragsAreCountedOut: Story = {
     fireDrag("dragleave", button, files);
     await waitFor(() => expect(target).not.toHaveAttribute("data-over"));
   },
-};
+});
 
 const overlayOf = (el: Element) => el.querySelector(".cy-file-drop-overlay") as HTMLElement;
 
-export const WholeWindowTarget: Story = {
+export const WholeWindowTarget = meta.story({
   args: { target: "window" },
   play: async ({ args, canvas, canvasElement }) => {
     const overlay = overlayOf(canvasElement);
@@ -386,9 +384,9 @@ export const WholeWindowTarget: Story = {
     await expect(canvas.getByRole("status")).toHaveTextContent("1 file added");
     await expect(submitted(canvasElement)).toEqual(["a.png"]);
   },
-};
+});
 
-export const WholeWindowLeaveAndNonFiles: Story = {
+export const WholeWindowLeaveAndNonFiles = meta.story({
   args: { target: "window" },
   play: async ({ args, canvasElement }) => {
     const overlay = overlayOf(canvasElement);
@@ -412,9 +410,9 @@ export const WholeWindowLeaveAndNonFiles: Story = {
     await expect(overlay).not.toBeVisible();
     await expect(args.onFiles).not.toHaveBeenCalled();
   },
-};
+});
 
-export const WholeWindowOnlyFileDragsAreCountedOut: Story = {
+export const WholeWindowOnlyFileDragsAreCountedOut = meta.story({
   args: { target: "window" },
   play: async ({ canvasElement }) => {
     const overlay = overlayOf(canvasElement);
@@ -433,18 +431,18 @@ export const WholeWindowOnlyFileDragsAreCountedOut: Story = {
     await waitFor(() => expect(zone(canvasElement)).not.toHaveAttribute("data-over"));
     await waitFor(() => expect(overlay).not.toBeVisible());
   },
-};
+});
 
-export const WholeWindowDisabled: Story = {
+export const WholeWindowDisabled = meta.story({
   args: { target: "window", disabled: true },
   play: async ({ args, canvasElement }) => {
     drag(canvasElement.ownerDocument.documentElement, [file("a.png", "image/png")])();
     await expect(overlayOf(canvasElement)).not.toBeVisible();
     await expect(args.onFiles).not.toHaveBeenCalled();
   },
-};
+});
 
-export const ChecksTypeSizeAndCount: Story = {
+export const ChecksTypeSizeAndCount = meta.story({
   args: { accept: ".png,application/pdf", maxSize: 10, maxFiles: 2 },
   play: async ({ args, canvas, canvasElement }) => {
     const ok1 = file("one.png", "image/png");
@@ -467,9 +465,9 @@ export const ChecksTypeSizeAndCount: Story = {
     await expect(zone(canvasElement)).toHaveAttribute("data-invalid");
     await expect(submitted(canvasElement)).toEqual(["one.png", "two.pdf"]);
   },
-};
+});
 
-export const SameRefusalTwiceIsListedTwice: Story = {
+export const SameRefusalTwiceIsListedTwice = meta.story({
   args: { accept: ".png" },
   play: async ({ canvas, canvasElement }) => {
     const items = () => [...canvas.getByRole("alert").querySelectorAll("li")].map((li) => li.textContent);
@@ -483,9 +481,9 @@ export const SameRefusalTwiceIsListedTwice: Story = {
       ]),
     );
   },
-};
+});
 
-export const OneFile: Story = {
+export const OneFile = meta.story({
   args: { multiple: false },
   play: async ({ args, canvas, canvasElement }) => {
     await expect(canvas.getByRole("button", { name: "Choose a file" })).toBeVisible();
@@ -495,9 +493,9 @@ export const OneFile: Story = {
     await waitFor(() => expect(args.onFiles).toHaveBeenLastCalledWith([a]));
     await expect(args.onReject).toHaveBeenLastCalledWith([{ file: b, reason: "count" }]);
   },
-};
+});
 
-export const KeyboardReachesOnlyTheButton: Story = {
+export const KeyboardReachesOnlyTheButton = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.tab();
     await expect(canvas.getByRole("button", { name: "Choose files" })).toHaveFocus();
@@ -508,9 +506,9 @@ export const KeyboardReachesOnlyTheButton: Story = {
     await userEvent.tab();
     await expect(canvasElement.contains(document.activeElement)).toBe(false);
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true },
   play: async ({ args, canvas, canvasElement }) => {
     await expect(canvas.getByRole("button", { name: "Choose files" })).toBeDisabled();
@@ -519,9 +517,9 @@ export const Disabled: Story = {
     await expect(args.onFiles).not.toHaveBeenCalled();
     await expect(submitted(canvasElement)).toEqual([]);
   },
-};
+});
 
-export const LabelsOverride: Story = {
+export const LabelsOverride = meta.story({
   args: {
     labels: {
       prompt: "Dateien hierher ziehen, oder",
@@ -538,9 +536,9 @@ export const LabelsOverride: Story = {
     await waitFor(() => expect(canvas.getByRole("status")).toHaveTextContent("1 hinzugefügt"));
     await expect(canvas.getByRole("alert")).toHaveTextContent("b.txt abgelehnt");
   },
-};
+});
 
-export const PlainZoneAndNestedDrags: Story = {
+export const PlainZoneAndNestedDrags = meta.story({
   render: () => (
     <form data-testid="form" style={{ maxWidth: 420 }}>
       <FileDrop className="host-drop" accept=".png" />
@@ -572,9 +570,9 @@ export const PlainZoneAndNestedDrags: Story = {
     await waitFor(() => expect(canvas.getByRole("alert")).toHaveTextContent("a.txt"));
     await expect(canvas.getByRole("status")).toHaveTextContent("");
   },
-};
+});
 
-export const TouchButton: Story = {
+export const TouchButton = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas, canvasElement, userEvent }) => {
     const button = canvas.getByRole("button", { name: "Choose files" });
@@ -585,9 +583,9 @@ export const TouchButton: Story = {
     await expect(open).toHaveBeenCalled();
     open.mockRestore();
   },
-};
+});
 
-export const ReadableInLightAndDark: Story = {
+export const ReadableInLightAndDark = meta.story({
   render: (args) => (
     <Stack gap="4">
       {(["light", "dark"] as const).map((mode) => (
@@ -609,9 +607,9 @@ export const ReadableInLightAndDark: Story = {
       }
     }
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { value: ["/home/me/report.pdf"], onRemove: fn() },
   play: async ({ canvasElement }) => {
     const props = [
@@ -635,10 +633,10 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});
 
 /** `variant="button"`: only the picker button (no zone), for one action among others; checks and forms as before. */
-export const ButtonVariantPicksWithoutAZone: Story = {
+export const ButtonVariantPicksWithoutAZone = meta.story({
   tags: ["visual"],
   args: {
     variant: "button",
@@ -675,9 +673,9 @@ export const ButtonVariantPicksWithoutAZone: Story = {
     await userEvent.tab();
     await expect(button).toHaveFocus();
   },
-};
+});
 
-export const ButtonVariantRejectsAndDisables: Story = {
+export const ButtonVariantRejectsAndDisables = meta.story({
   args: { variant: "button", multiple: false, accept: ".txt", hint: undefined },
   render: (args) => (
     <Stack>
@@ -697,4 +695,4 @@ export const ButtonVariantRejectsAndDisables: Story = {
     );
     await expect((canvasElement.querySelector(".off button") as HTMLButtonElement).disabled).toBe(true);
   },
-};
+});

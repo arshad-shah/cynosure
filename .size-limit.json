@@ -195,7 +195,7 @@
       "dist/index.js": "{ TextArea }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "8.15 kB",
+    "limit": "8.17 kB",
     "gzip": true
   },
   {
@@ -309,7 +309,7 @@
       "dist/index.js": "{ Select }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.43 kB",
+    "limit": "6.45 kB",
     "gzip": true
   },
   {
@@ -726,7 +726,7 @@
       "dist/index.js": "{ Combobox }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "9.90 kB",
+    "limit": "9.91 kB",
     "gzip": true
   },
   {
@@ -778,7 +778,7 @@
       "dist/index.js": "{ CommandPalette }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "10.35 kB",
+    "limit": "10.72 kB",
     "gzip": true
   },
   {
@@ -792,9 +792,10 @@
       "dist/styles/highlighted-text.css",
       "dist/styles/kbd.css",
       "dist/styles/loading-dots.css",
+      "dist/styles/option-list.css",
       "dist/styles/tooltip.css"
     ],
-    "limit": "7.05 kB",
+    "limit": "7.62 kB",
     "gzip": true
   },
   {
@@ -1073,7 +1074,7 @@
       "dist/index.js": "{ TagInput }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "10.07 kB",
+    "limit": "10.08 kB",
     "gzip": true
   },
   {
@@ -1224,13 +1225,8 @@
   },
   {
     "name": "ColorSwatches CSS",
-    "path": [
-      "dist/styles/base.css",
-      "dist/styles/icon.css",
-      "dist/styles/color-field.css",
-      "dist/styles/color-swatches.css"
-    ],
-    "limit": "3.05 kB",
+    "path": ["dist/styles/base.css", "dist/styles/icon.css", "dist/styles/color-swatches.css"],
+    "limit": "2.13 kB",
     "gzip": true
   },
   {
@@ -1308,7 +1304,7 @@
       "dist/index.js": "{ KeyValueEditor }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "21.27 kB",
+    "limit": "21.29 kB",
     "gzip": true
   },
   {
@@ -1904,7 +1900,7 @@
       "dist/index.js": "{ Menubar }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.91 kB",
+    "limit": "6.95 kB",
     "gzip": true
   },
   {
@@ -2092,7 +2088,7 @@
       "dist/index.js": "{ DataGrid }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "22.88 kB",
+    "limit": "22.90 kB",
     "gzip": true
   },
   {
@@ -2252,12 +2248,11 @@
       "dist/styles/icon.css",
       "dist/styles/badge.css",
       "dist/styles/button.css",
-      "dist/styles/color-field.css",
       "dist/styles/color-sample.css",
       "dist/styles/loading-dots.css",
       "dist/styles/tooltip.css"
     ],
-    "limit": "6.53 kB",
+    "limit": "5.52 kB",
     "gzip": true
   },
   {
@@ -2310,7 +2305,7 @@
       "dist/styles/notice.css",
       "dist/styles/tooltip.css"
     ],
-    "limit": "5.51 kB",
+    "limit": "5.52 kB",
     "gzip": true
   },
   {
@@ -2334,7 +2329,7 @@
       "dist/index.js": "{ CameraView }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "12.74 kB",
+    "limit": "12.76 kB",
     "gzip": true
   },
   {
@@ -2363,7 +2358,7 @@
     "name": "icons/by-name (every Facet icon)",
     "path": "dist/icons/by-name.js",
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "27.40 kB",
+    "limit": "29.37 kB",
     "gzip": true
   }
 ]

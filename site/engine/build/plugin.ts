@@ -33,13 +33,18 @@ export function docs(config: DocsConfig, siteDir: string): Plugin {
     return scanned;
   };
   const stub = fileURLToPath(new URL("../app/story-stubs.ts", import.meta.url));
+  const previewStub = fileURLToPath(new URL("../app/preview-stub.ts", import.meta.url));
   return {
     name: "cynosure-docs",
     enforce: "pre",
     config: () => ({
       resolve: {
-        // Stories are rendered, never run as tests: their test helpers resolve to inert stand-ins.
-        alias: [{ find: /^storybook\/test$/, replacement: stub }],
+        alias: [
+          // Stories are rendered, never run as tests: their test helpers resolve to inert stand-ins.
+          { find: /^storybook\/test$/, replacement: stub },
+          // Story files build their stories from the Storybook preview (CSF Next); here it only keeps their input.
+          { find: /^(\.\.\/)+\.storybook\/preview(\.tsx)?$/, replacement: previewStub },
+        ],
         // The stories import the library's source, which must share the site's one copy of React.
         dedupe: ["react", "react-dom"],
       },

@@ -7,7 +7,7 @@ One small, themeable, accessible UI system, used by all my projects: browser ext
 - **Tiny and tree-shaken**: one module per component and icon, and one small runtime dependency ([Detent](https://github.com/arshad-shah/detent), for dragging).
 - **Looks identical anywhere**: pages, iframes, extension popups and shadow roots; host CSS can't break it.
 - **Every property is a token**: `createTheme({ accent, scale, radius, font, tokens, components })`.
-- **Icons**: 567 Facet stroke icons in 25 categories (softened-square geometry, built-in micro-animations), 98 official brand marks, and `iconToSvg` for pages without React.
+- **Icons**: 601 Facet stroke icons in 25 categories (softened-square geometry, built-in micro-animations), 98 official brand marks, and `iconToSvg` for pages without React.
 - **One prop vocabulary**: `size`, `tone`, `variant`, `color` on every component, so control is consistent.
 - **Tested in real browsers**: every story is a behavioural, accessibility and touch test on Chromium, Firefox and WebKit.
 
@@ -43,6 +43,7 @@ export const App = () => (
 | [Without React](docs/without-react.md)                         | Tokens and icons in Astro pages, static sites and plain TypeScript |
 | [Code editors](docs/code-editors.md)                           | Code colours for CodeMirror, Monaco, Shiki, Prism and highlight.js |
 | [Build adapters](docs/adapters.md)                             | The Vite and Astro adapters and shadow roots (`styles.inline`)     |
+| [Coding agents](docs/coding-agents.md)                         | Cynosure's Storybook as an MCP server for coding agents            |
 | [Migrating a product](docs/migration.md)                       | The order of work to move a product onto Cynosure                  |
 | [Architecture](docs/architecture.md)                           | How the package is put together                                    |
 | [Conventions](docs/conventions.md), [Testing](docs/testing.md) | The rules `pnpm check` enforces, and how components are tested     |

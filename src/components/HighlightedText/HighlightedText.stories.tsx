@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { contrast, rgb } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { emulateMedia } from "../../test/media.js";
@@ -7,7 +7,7 @@ import { CynosureTheme } from "../../theme/CynosureTheme.js";
 import { createTheme } from "../../tokens/index.js";
 import { HighlightedText } from "./HighlightedText.js";
 
-const meta = {
+const meta = preview.meta({
   tags: ["serial"],
   title: "Components/Feedback and display/HighlightedText",
   component: HighlightedText,
@@ -17,13 +17,11 @@ const meta = {
     query: { control: "text" },
     positions: { control: "object" },
   },
-} satisfies Meta<typeof HighlightedText>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const marks = (root: ParentNode) => [...root.querySelectorAll("mark")].map((m) => m.textContent);
 
-export const QueryMarksEveryOccurrenceIgnoringCase: Story = {
+export const QueryMarksEveryOccurrenceIgnoringCase = meta.story({
   tags: ["visual"],
   args: { text: "Order orders by ORDER date", query: "order" },
   play: async ({ canvasElement }) => {
@@ -33,39 +31,39 @@ export const QueryMarksEveryOccurrenceIgnoringCase: Story = {
       "Order orders by ORDER date",
     );
   },
-};
+});
 
-export const PositionsFromAFuzzyMatcher: Story = {
+export const PositionsFromAFuzzyMatcher = meta.story({
   args: { text: "customer_orders", query: undefined, positions: [9, 0, 1, 10, 99, -1] },
   play: async ({ canvasElement }) => {
     // Neighbouring positions join into one mark; order does not matter; indices outside the text are ignored.
     await expect(marks(canvasElement)).toEqual(["cu", "or"]);
   },
-};
+});
 
-export const PositionsWinOverQuery: Story = {
+export const PositionsWinOverQuery = meta.story({
   args: { text: "customer_orders", query: "orders", positions: [0] },
   play: async ({ canvasElement }) => {
     await expect(marks(canvasElement)).toEqual(["c"]);
   },
-};
+});
 
-export const SeveralTermsMarkEachOne: Story = {
+export const SeveralTermsMarkEachOne = meta.story({
   args: { text: "Toggle line comment", query: ["line", "", "tog"] },
   play: async ({ canvasElement }) => {
     await expect(marks(canvasElement)).toEqual(["Tog", "line"]);
   },
-};
+});
 
-export const QueryIsTextNotAPattern: Story = {
+export const QueryIsTextNotAPattern = meta.story({
   args: { text: "a.b axb (c) [d]", query: ["a.b", "(c)", "[d]"] },
   play: async ({ canvasElement }) => {
     // Characters that mean something in a regular expression are matched as themselves.
     await expect(marks(canvasElement)).toEqual(["a.b", "(c)", "[d]"]);
   },
-};
+});
 
-export const NothingMatchedIsPlainText: Story = {
+export const NothingMatchedIsPlainText = meta.story({
   render: () => (
     <div>
       <HighlightedText text="users" query="zzz" className="no-match" />
@@ -83,9 +81,9 @@ export const NothingMatchedIsPlainText: Story = {
       await expect(el.textContent).toBe("users");
     }
   },
-};
+});
 
-export const ScreenReadersReadTheWholeTextOnce: Story = {
+export const ScreenReadersReadTheWholeTextOnce = meta.story({
   render: () => (
     <div role="listbox" aria-label="Tables">
       <div role="option" aria-selected="false" tabIndex={-1}>
@@ -99,7 +97,7 @@ export const ScreenReadersReadTheWholeTextOnce: Story = {
     await expect(canvasElement.querySelector(".cy-highlighted-text")?.textContent).toBe("Select a table");
     await expect(marks(canvasElement)).toEqual(["Sel", "ta"]);
   },
-};
+});
 
 /** Paints colours over each other on one pixel and returns the result, so translucent marks are measured as seen. */
 function painted(...layers: string[]): string {
@@ -112,7 +110,7 @@ function painted(...layers: string[]): string {
   return `rgb(${r}, ${g}, ${b})`;
 }
 
-export const ReadableInLightAndDark: Story = {
+export const ReadableInLightAndDark = meta.story({
   render: (args) => (
     <div>
       {(["light", "dark"] as const).map((mode) => (
@@ -136,9 +134,9 @@ export const ReadableInLightAndDark: Story = {
       await expect(Number(style.fontWeight)).toBeGreaterThan(Number(getComputedStyle(surface).fontWeight));
     }
   },
-};
+});
 
-export const MarkCornersFollowTheTheme: Story = {
+export const MarkCornersFollowTheTheme = meta.story({
   render: (args) => (
     <>
       <HighlightedText {...args} className="default" />
@@ -160,9 +158,9 @@ export const MarkCornersFollowTheTheme: Story = {
     await expect(radius("square")).toBe(0);
     await expect(radius("token")).toBe(2);
   },
-};
+});
 
-export const TokensRestyleTheMark: Story = {
+export const TokensRestyleTheMark = meta.story({
   render: (args) => (
     <span
       style={
@@ -182,9 +180,9 @@ export const TokensRestyleTheMark: Story = {
     await expect(style.color).toBe("rgb(0, 0, 0)");
     await expect(style.fontWeight).toBe("400");
   },
-};
+});
 
-export const ForcedColoursUseTheSystemMark: Story = {
+export const ForcedColoursUseTheSystemMark = meta.story({
   tags: ["!dev"],
   play: async ({ canvasElement }) => {
     if (!(await emulateMedia({ forcedColors: "active" }))) return;
@@ -203,9 +201,9 @@ export const ForcedColoursUseTheSystemMark: Story = {
       await emulateMedia({ forcedColors: null });
     }
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     // The text inherits its font from where it sits (a row, a paragraph); what it sets itself is checked here.
     const cases = {
@@ -225,4 +223,4 @@ export const StableUnderHostileHost: Story = {
       await expect(hostile).toEqual(clean);
     }
   },
-};
+});

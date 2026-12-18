@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { createRef } from "react";
 import { expect, fn } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { Badge } from "../Badge/Badge.js";
 import { Breadcrumbs } from "../Breadcrumbs/Breadcrumbs.js";
@@ -24,7 +24,7 @@ const threeActions = (
     </Button>
   </>
 );
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/PageHeader",
   component: PageHeader,
   args: {
@@ -59,16 +59,14 @@ const meta = {
       </main>
     ),
   ],
-} satisfies Meta<typeof PageHeader>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const part = (root: ParentNode, name: string) => root.querySelector(`.cy-page-header${name}`) as HTMLElement;
 const box = (el: Element) => el.getBoundingClientRect();
 /** True when `a` comes before `b` in the document. */
 const before = (a: Node, b: Node) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
 
-export const Default: Story = {
+export const Default = meta.story({
   tags: ["visual"],
   args: {
     breadcrumbs: trail,
@@ -123,9 +121,9 @@ export const Default: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "New capture" }));
     await expect(create).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const TitleOnly: Story = {
+export const TitleOnly = meta.story({
   // The one-line usage: every default comes from the component, not from the story's args.
   render: () => <PageHeader title="Atlas" />,
   play: async ({ canvas, canvasElement }) => {
@@ -148,9 +146,9 @@ export const TitleOnly: Story = {
     // With only a title the header is exactly as tall as its heading.
     await expect(box(root).height).toBeCloseTo(box(canvas.getByRole("heading")).height, 0);
   },
-};
+});
 
-export const HeadingLevels: Story = {
+export const HeadingLevels = meta.story({
   render: (args) => (
     <div style={{ display: "grid", gap: 32 }}>
       {([1, 2, 3] as const).map((level) => (
@@ -171,9 +169,9 @@ export const HeadingLevels: Story = {
     await expect(px[0]).toBeGreaterThan(px[1] as number);
     await expect(px[1]).toBeGreaterThan(px[2] as number);
   },
-};
+});
 
-export const BuiltFromHeadingAndText: Story = {
+export const BuiltFromHeadingAndText = meta.story({
   // Heading's and Text's own tokens retune the header, which proves it renders those components, not copies.
   render: (args) => (
     <div
@@ -217,9 +215,9 @@ export const BuiltFromHeadingAndText: Story = {
     await expect(hero).toHaveAttribute("data-size", "display");
     await expect(getComputedStyle(hero).fontSize).toBe("77px");
   },
-};
+});
 
-export const LargeForLandingPages: Story = {
+export const LargeForLandingPages = meta.story({
   tags: ["visual"],
   args: {
     size: "lg",
@@ -250,9 +248,9 @@ export const LargeForLandingPages: Story = {
     );
     await expect(part(canvasElement, "")).toHaveAttribute("data-size", "lg");
   },
-};
+});
 
-export const ActionsMoveBelowWhenTheHeaderIsNarrow: Story = {
+export const ActionsMoveBelowWhenTheHeaderIsNarrow = meta.story({
   args: { actions: threeActions },
   render: (args) => (
     // The story area stays wide: only the header's own width changes.
@@ -286,9 +284,9 @@ export const ActionsMoveBelowWhenTheHeaderIsNarrow: Story = {
     frame.style.width = "575px";
     await expect(box(actions).top).toBeGreaterThanOrEqual(box(text).bottom);
   },
-};
+});
 
-export const NoOverflowAt320: Story = {
+export const NoOverflowAt320 = meta.story({
   args: {
     title:
       "Internationalisation and accessibility guidelines for Pneumonoultramicroscopicsilicovolcanoconiosis",
@@ -338,9 +336,9 @@ export const NoOverflowAt320: Story = {
       }
     }
   },
-};
+});
 
-export const Centered: Story = {
+export const Centered = meta.story({
   args: { align: "center", actions: threeActions, breadcrumbs: trail, meta: <Badge>Beta</Badge> },
   render: (args) => (
     <div style={{ width: 800 }}>
@@ -373,9 +371,9 @@ export const Centered: Story = {
       0,
     );
   },
-};
+});
 
-export const Divider: Story = {
+export const Divider = meta.story({
   args: { divider: true },
   render: (args) => (
     <div style={{ display: "grid", gap: 32 }}>
@@ -402,9 +400,9 @@ export const Divider: Story = {
     await expect(Number.parseFloat(style.paddingBlockEnd)).toBeGreaterThan(0);
     await expect(getComputedStyle(themed as HTMLElement).borderBlockEndColor).toBe("rgb(1, 2, 3)");
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   args: { actions: threeActions, title: "أطلس", eyebrow: "مشروع", description: "لقطات وملاحظات لفريق أطلس." },
   render: (args) => (
     <div dir="rtl" style={{ width: 800 }}>
@@ -420,9 +418,9 @@ export const RightToLeft: Story = {
     await expect(box(actions).right).toBeLessThanOrEqual(box(text).left);
     await expect(box(actions).left).toBeCloseTo(box(root).left, 0);
   },
-};
+});
 
-export const Elements: Story = {
+export const Elements = meta.story({
   render: (args) => (
     <div style={{ display: "grid", gap: 32 }}>
       <PageHeader {...args} title="Default element" />
@@ -438,10 +436,10 @@ export const Elements: Story = {
     for (const el of canvasElement.querySelectorAll(".cy-page-header"))
       await expect(el).not.toHaveAttribute("role");
   },
-};
+});
 
 const ref = createRef<HTMLElement>();
-export const RefClassNameAndStyle: Story = {
+export const RefClassNameAndStyle = meta.story({
   render: (args) => (
     <PageHeader
       {...args}
@@ -461,9 +459,9 @@ export const RefClassNameAndStyle: Story = {
       box(part(canvasElement, "-text")).bottom,
     );
   },
-};
+});
 
-export const FillsItsParent: Story = {
+export const FillsItsParent = meta.story({
   // The header is a size container, so it must not collapse where a parent sizes children to their content.
   render: (args) => (
     <div
@@ -476,9 +474,9 @@ export const FillsItsParent: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expect(box(part(canvasElement, "")).width).toBe(box(canvas.getByTestId("column")).width);
   },
-};
+});
 
-export const TokensSetTheSpacing: Story = {
+export const TokensSetTheSpacing = meta.story({
   args: { actions: threeActions, breadcrumbs: trail, meta: <Badge>Beta</Badge>, divider: true },
   render: (args) => (
     <div
@@ -512,9 +510,9 @@ export const TokensSetTheSpacing: Story = {
     );
     await expect(getComputedStyle(root).paddingBlockEnd).toBe("50px");
   },
-};
+});
 
-export const DescriptionLineLength: Story = {
+export const DescriptionLineLength = meta.story({
   args: {
     description:
       "A long lead that keeps going so that it has to wrap: the measure is capped so that lines stay readable on a wide page, however wide the header itself becomes on a large screen.",
@@ -535,9 +533,9 @@ export const DescriptionLineLength: Story = {
     await expect(box(lead).width).toBeCloseTo(cap, 0);
     await expect(box(lead).width).toBeLessThan(1000);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { actions: threeActions, meta: <Badge>Beta</Badge>, divider: true, children: <Text>Below</Text> },
   play: async ({ canvasElement }) => {
     for (const selector of [
@@ -573,9 +571,9 @@ export const StableUnderHostileHost: Story = {
       await expect(hostile, selector).toEqual(clean);
     }
   },
-};
+});
 
-export const BetweenMediumAndLarge: Story = {
+export const BetweenMediumAndLarge = meta.story({
   args: { title: "Prayer times", titleSize: "3xl", actions: undefined },
   render: (args) => (
     <div style={{ display: "grid", gap: 32 }}>
@@ -592,4 +590,4 @@ export const BetweenMediumAndLarge: Story = {
     await expect(px("Prayer times")).toBeLessThan(px("Large title"));
     await expect(canvas.getByRole("heading", { name: "Prayer times", level: 1 })).toBeInTheDocument();
   },
-};
+});

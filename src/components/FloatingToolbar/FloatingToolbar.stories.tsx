@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type CSSProperties, useRef, useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { bold } from "../../icons/bold.js";
 import { italic } from "../../icons/italic.js";
 import { trash } from "../../icons/trash.js";
@@ -49,20 +49,18 @@ function Field({ top = 160, onEscape }: { top?: number; onEscape?: () => void })
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Overlays/FloatingToolbar",
   component: FloatingToolbar,
   args: { label: "Field tools", anchor: null },
   render: () => <Field />,
-} satisfies Meta<typeof FloatingToolbar>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const bar = () => document.querySelector(".cy-floating-toolbar") as HTMLElement;
 const box = (el: Element) => el.getBoundingClientRect();
 const shown = () => bar().matches(":popover-open");
 
-export const AnchoredAboveItsBox: Story = {
+export const AnchoredAboveItsBox = meta.story({
   play: async ({ canvas, canvasElement }) => {
     await waitFor(() => expect(shown()).toBe(true));
     await shownFully(bar());
@@ -74,18 +72,18 @@ export const AnchoredAboveItsBox: Story = {
     // It does not take focus when it appears.
     await expect(bar().contains(document.activeElement)).toBe(false);
   },
-};
+});
 
-export const FlipsBelowWhenNoRoomAbove: Story = {
+export const FlipsBelowWhenNoRoomAbove = meta.story({
   render: () => <Field top={0} />,
   play: async ({ canvasElement }) => {
     await waitFor(() => expect(shown()).toBe(true));
     const field = box(canvasElement.querySelector(".box") as Element);
     await waitFor(() => expect(box(bar()).top).toBeGreaterThanOrEqual(field.bottom));
   },
-};
+});
 
-export const OffsetTokenInAnyLengthUnit: Story = {
+export const OffsetTokenInAnyLengthUnit = meta.story({
   render: () => (
     <div style={{ "--cy-floating-toolbar-offset": "calc(1rem + 8px)" } as CSSProperties}>
       <Field />
@@ -99,9 +97,9 @@ export const OffsetTokenInAnyLengthUnit: Story = {
     // The gap is the token resolved to pixels: rem and calc() included.
     await waitFor(() => expect(Math.abs(field.top - box(bar()).bottom - (rem + 8))).toBeLessThan(1));
   },
-};
+});
 
-export const FollowsItsBox: Story = {
+export const FollowsItsBox = meta.story({
   play: async ({ canvasElement }) => {
     await waitFor(() => expect(shown()).toBe(true));
     const field = canvasElement.querySelector(".box") as HTMLElement;
@@ -109,9 +107,9 @@ export const FollowsItsBox: Story = {
     // The box moved without a scroll or resize; the bar goes with it.
     await waitFor(() => expect(Math.abs(box(bar()).left - box(field).left)).toBeLessThan(2));
   },
-};
+});
 
-export const KeyboardInAndOut: Story = {
+export const KeyboardInAndOut = meta.story({
   render: () => {
     const onEscape = fn();
     (window as unknown as { escaped: typeof onEscape }).escaped = onEscape;
@@ -131,9 +129,9 @@ export const KeyboardInAndOut: Story = {
     await expect(editor).toHaveFocus();
     await expect((window as unknown as { escaped: ReturnType<typeof fn> }).escaped).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const EscapeClosesANestedMenuFirst: Story = {
+export const EscapeClosesANestedMenuFirst = meta.story({
   render: () => {
     function WithMenu() {
       const box = useRef<HTMLDivElement>(null);
@@ -180,9 +178,9 @@ export const EscapeClosesANestedMenuFirst: Story = {
     await userEvent.keyboard("{Escape}");
     await expect(canvas.getByTestId("escaped")).toHaveTextContent("1");
   },
-};
+});
 
-export const HiddenWhenClosed: Story = {
+export const HiddenWhenClosed = meta.story({
   play: async ({ canvas, userEvent }) => {
     await waitFor(() => expect(shown()).toBe(true));
     await userEvent.click(canvas.getByRole("button", { name: "Toggle bar" }));
@@ -192,7 +190,7 @@ export const HiddenWhenClosed: Story = {
     await userEvent.keyboard("{Alt>}{F10}{/Alt}");
     await expect(canvas.getByRole("textbox")).toHaveFocus();
   },
-};
+});
 
 function Bubble() {
   const text = useRef<HTMLDivElement>(null);
@@ -220,7 +218,7 @@ const select = (node: Node, from: number, to: number) => {
   return range;
 };
 
-export const FollowsATextSelection: Story = {
+export const FollowsATextSelection = meta.story({
   render: () => <Bubble />,
   play: async ({ canvasElement }) => {
     await expect(shown()).toBe(false);
@@ -235,7 +233,7 @@ export const FollowsATextSelection: Story = {
     select(words, 3, 3);
     await waitFor(() => expect(shown()).toBe(false));
   },
-};
+});
 
 function Docked() {
   const target = useRef<HTMLDivElement>(null);
@@ -262,7 +260,7 @@ function Docked() {
 
 const docked = () => document.querySelector(".cy-docked-toolbar") as HTMLElement;
 
-export const DockedAboveTheKeyboard: Story = {
+export const DockedAboveTheKeyboard = meta.story({
   render: () => <Docked />,
   play: async ({ canvas, canvasElement }) => {
     await waitFor(() => expect(docked().matches(":popover-open")).toBe(true));
@@ -279,9 +277,9 @@ export const DockedAboveTheKeyboard: Story = {
       expect(box(canvasElement.querySelector(".target") as Element).bottom).toBeLessThanOrEqual(b.top),
     );
   },
-};
+});
 
-export const DockedOpensAndCloses: Story = {
+export const DockedOpensAndCloses = meta.story({
   render: () => {
     function Toggle() {
       const target = useRef<HTMLDivElement>(null);
@@ -334,7 +332,7 @@ export const DockedOpensAndCloses: Story = {
     await userEvent.keyboard("{Alt>}{F10}{/Alt}");
     await expect(canvas.getByRole("button", { name: "Edit" })).toHaveFocus();
   },
-};
+});
 
 /** A focused editor's tool palette on one side, as the tools app has it. */
 function Palette({ dir }: { dir?: "rtl" }) {
@@ -372,7 +370,7 @@ function dragGrip(toX: number, pointerType = "mouse", release = true) {
     grip.dispatchEvent(new PointerEvent("pointerup", { ...init, buttons: 0, clientX: toX, clientY: y }));
 }
 
-export const ASidePaletteThatMoves: Story = {
+export const ASidePaletteThatMoves = meta.story({
   tags: ["visual"],
   render: () => <Palette />,
   play: async ({ canvas, userEvent }) => {
@@ -393,9 +391,9 @@ export const ASidePaletteThatMoves: Story = {
     await userEvent.keyboard("{Alt>}{ArrowLeft}{/Alt}");
     await expect(canvas.getByTestId("edge")).toHaveTextContent("start");
   },
-};
+});
 
-export const DragTheGripToTheOtherHalf: Story = {
+export const DragTheGripToTheOtherHalf = meta.story({
   render: () => <Palette />,
   play: async ({ canvas }) => {
     await waitFor(() => expect(docked().matches(":popover-open")).toBe(true));
@@ -412,9 +410,9 @@ export const DragTheGripToTheOtherHalf: Story = {
     await waitFor(() => expect(docked()).not.toHaveAttribute("data-moving"));
     await expect(canvas.getByTestId("edge")).toHaveTextContent("end");
   },
-};
+});
 
-export const SidesFollowTheReadingDirection: Story = {
+export const SidesFollowTheReadingDirection = meta.story({
   render: () => <Palette dir="rtl" />,
   play: async ({ canvas, userEvent }) => {
     await waitFor(() => expect(docked().matches(":popover-open")).toBe(true));
@@ -425,9 +423,9 @@ export const SidesFollowTheReadingDirection: Story = {
     await expect(canvas.getByTestId("edge")).toHaveTextContent("end");
     await waitFor(() => expect(onLeft()).toBe(true));
   },
-};
+});
 
-export const AFloatingPillForModes: Story = {
+export const AFloatingPillForModes = meta.story({
   render: () => {
     function Modes() {
       const [mode, setMode] = useState("edit");
@@ -466,9 +464,9 @@ export const AFloatingPillForModes: Story = {
     await userEvent.keyboard(" ");
     await expect(canvas.getByTestId("mode")).toHaveTextContent("review");
   },
-};
+});
 
-export const TouchFlipsAndDrags: Story = {
+export const TouchFlipsAndDrags = meta.story({
   tags: ["touch", "!dev"],
   render: () => <Palette />,
   play: async ({ canvas }) => {
@@ -481,18 +479,18 @@ export const TouchFlipsAndDrags: Story = {
     dragGrip(window.innerWidth * 0.1, "touch");
     await waitFor(() => expect(canvas.getByTestId("edge")).toHaveTextContent("start"));
   },
-};
+});
 
-export const TouchTargets: Story = {
+export const TouchTargets = meta.story({
   tags: ["touch", "!dev"],
   render: () => <Docked />,
   play: async ({ canvas }) => {
     const first = canvas.getAllByRole("button", { name: "Bold" })[0] as HTMLElement;
     await expect(Number.parseFloat(getComputedStyle(first, "::before").height)).toBeGreaterThanOrEqual(44);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async () => {
     await waitFor(() => expect(shown()).toBe(true));
     const { clean, hostile } = computeUnderHostileHost(document, ".cy-floating-toolbar", [
@@ -505,4 +503,4 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});

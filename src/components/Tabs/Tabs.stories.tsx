@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Activity, StrictMode, useState } from "react";
 import { expect, fn, waitFor, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { code, info, list, plus } from "../../icons/index.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { realHover } from "../../test/hover.js";
@@ -10,7 +10,7 @@ import { Button } from "../Button/Button.js";
 import { IconButton } from "../IconButton/IconButton.js";
 import { Tab, TabList, TabPanel, Tabs } from "./Tabs.js";
 
-const meta = {
+const meta = preview.meta({
   tags: ["serial"],
   title: "Components/Structure/Tabs",
   component: Tabs,
@@ -42,14 +42,12 @@ const meta = {
       <TabPanel value="info">Info panel</TabPanel>
     </Tabs>
   ),
-} satisfies Meta<typeof Tabs>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const selected = (canvas: { getAllByRole: (r: "tab") => HTMLElement[] }) =>
   canvas.getAllByRole("tab").find((t) => t.getAttribute("aria-selected") === "true")?.textContent;
 
-export const ArrowsSelectSkippingDisabled: Story = {
+export const ArrowsSelectSkippingDisabled = meta.story({
   tags: ["visual"],
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.tab();
@@ -68,9 +66,9 @@ export const ArrowsSelectSkippingDisabled: Story = {
     await userEvent.tab();
     await expect(canvas.getByRole("tabpanel")).toHaveFocus();
   },
-};
+});
 
-export const ManualActivationNeedsEnterOrSpace: Story = {
+export const ManualActivationNeedsEnterOrSpace = meta.story({
   args: { activation: "manual" },
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
@@ -82,9 +80,9 @@ export const ManualActivationNeedsEnterOrSpace: Story = {
     await userEvent.keyboard("{ArrowRight} ");
     await expect(selected(canvas)).toBe("Info");
   },
-};
+});
 
-export const AriaIsWired: Story = {
+export const AriaIsWired = meta.story({
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("tablist")).not.toHaveAttribute("data-more-end");
     await expect(canvas.getByRole("tablist", { name: "Document views" })).toHaveAttribute(
@@ -105,9 +103,9 @@ export const AriaIsWired: Story = {
     await expect(raw).not.toBeVisible();
     await expect(canvasElement.querySelectorAll('[role="tab"][tabindex="0"]').length).toBe(1);
   },
-};
+});
 
-export const PointerAndControlled: Story = {
+export const PointerAndControlled = meta.story({
   render: () => {
     function Controlled() {
       const [value, setValue] = useState("b");
@@ -138,7 +136,7 @@ export const PointerAndControlled: Story = {
     // The Tab stop follows a selection made from outside.
     await waitFor(() => expect(canvas.getByRole("tab", { name: "Alpha" }).tabIndex).toBe(0));
   },
-};
+});
 
 function Removable() {
   const [tabs, setTabs] = useState(["one", "two", "three"]);
@@ -164,7 +162,7 @@ function Removable() {
   );
 }
 
-export const RemovingTheSelectedTabSelectsTheNextOne: Story = {
+export const RemovingTheSelectedTabSelectsTheNextOne = meta.story({
   render: () => <Removable />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Close current" }));
@@ -174,9 +172,9 @@ export const RemovingTheSelectedTabSelectsTheNextOne: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Close current" }));
     await waitFor(() => expect(selected(canvas)).toBe("one"));
   },
-};
+});
 
-export const OverflowScrollsTheActiveTabIntoView: Story = {
+export const OverflowScrollsTheActiveTabIntoView = meta.story({
   render: () => (
     <div style={{ width: 260 }}>
       <Tabs defaultValue="t0">
@@ -221,9 +219,9 @@ export const OverflowScrollsTheActiveTabIntoView: Story = {
       expect(t.left).toBeGreaterThanOrEqual(l.left + fade - 1);
     });
   },
-};
+});
 
-export const RightToLeftFlipsArrows: Story = {
+export const RightToLeftFlipsArrows = meta.story({
   render: (args) => (
     <div dir="rtl">
       <Tabs {...args} defaultValue="a">
@@ -239,9 +237,9 @@ export const RightToLeftFlipsArrows: Story = {
     await userEvent.keyboard("{ArrowLeft}");
     await expect(selected(canvas)).toBe("Beta");
   },
-};
+});
 
-export const TouchSelects: Story = {
+export const TouchSelects = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas, userEvent }) => {
     const raw = canvas.getByRole("tab", { name: "Raw" });
@@ -252,9 +250,9 @@ export const TouchSelects: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: raw });
     await expect(selected(canvas)).toBe("Raw");
   },
-};
+});
 
-export const SelectedTabIsMarkedVisually: Story = {
+export const SelectedTabIsMarkedVisually = meta.story({
   args: { variant: "line" },
   play: async ({ canvas }) => {
     const on = getComputedStyle(canvas.getByRole("tab", { name: "Tree" }));
@@ -262,7 +260,7 @@ export const SelectedTabIsMarkedVisually: Story = {
     await expect(on.color).not.toBe(off.color);
     await expect(on.boxShadow).not.toBe(off.boxShadow);
   },
-};
+});
 
 /** An editor's open files: closable, reorderable document tabs. */
 function OpenFiles({ onClose }: { onClose?: (file: string) => void }) {
@@ -299,7 +297,7 @@ const orderOf = (el: Element) => (el.querySelector('[data-testid="order"]') as H
 const closeButton = (el: Element, name: string) =>
   el.querySelector(`[aria-label="Close ${name}"]`) as HTMLElement;
 
-export const ClosableTabs: Story = {
+export const ClosableTabs = meta.story({
   render: () => {
     const spy = fn();
     (window as unknown as { tabsClosed: typeof spy }).tabsClosed = spy;
@@ -328,9 +326,9 @@ export const ClosableTabs: Story = {
     await userEvent.tab();
     await expect(canvas.getByRole("tabpanel")).toHaveFocus();
   },
-};
+});
 
-export const ReorderWithTheKeyboard: Story = {
+export const ReorderWithTheKeyboard = meta.story({
   render: () => <OpenFiles />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.tab();
@@ -348,9 +346,9 @@ export const ReorderWithTheKeyboard: Story = {
     await expect(canvas.getByRole("tab", { name: "c.ts" })).toHaveFocus();
     await expect(orderOf(canvasElement)).toBe("b.ts,a.ts,c.ts");
   },
-};
+});
 
-export const DragToReorder: Story = {
+export const DragToReorder = meta.story({
   render: () => <OpenFiles />,
   play: async ({ canvas, canvasElement }) => {
     const a = canvas.getByRole("tab", { name: "a.ts" });
@@ -388,9 +386,9 @@ export const DragToReorder: Story = {
     );
     await expect(orderOf(canvasElement)).toBe("b.ts,c.ts,a.ts");
   },
-};
+});
 
-export const RightToLeftReorderAndBackspace: Story = {
+export const RightToLeftReorderAndBackspace = meta.story({
   render: () => (
     <div dir="rtl">
       <OpenFiles />
@@ -415,9 +413,9 @@ export const RightToLeftReorderAndBackspace: Story = {
     await userEvent.keyboard("x");
     await expect(orderOf(canvasElement)).toBe("b.ts,c.ts");
   },
-};
+});
 
-export const CloseLabelsOverride: Story = {
+export const CloseLabelsOverride = meta.story({
   render: () => (
     <Tabs defaultValue="x" labels={{ close: (n) => `Fermer ${n}` }}>
       <TabList label="Fichiers">
@@ -441,9 +439,9 @@ export const CloseLabelsOverride: Story = {
     // A label that is not plain text is named by its text, never by the tab's value; `closeLabel` names it outright.
     await waitFor(() => expect(closeNames()).toEqual(["Fermer x.ts", "Fermer la requête 3", "Fermer y.ts"]));
   },
-};
+});
 
-export const ValuesThatDifferOnlyInPunctuationGetTheirOwnIds: Story = {
+export const ValuesThatDifferOnlyInPunctuationGetTheirOwnIds = meta.story({
   render: () => (
     <Tabs defaultValue="a b">
       <TabList label="Queries">
@@ -473,17 +471,17 @@ export const ValuesThatDifferOnlyInPunctuationGetTheirOwnIds: Story = {
       await expect(document.getElementById(panel.getAttribute("aria-labelledby") as string)).toBe(tab);
     }
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const props = ["height", "font-size", "padding-left", "border-top-width", "background-color", "color"];
     const tab = computeUnderHostileHost(canvasElement, '[role="tab"]', props);
     await expect(tab.hostile).toEqual(tab.clean);
   },
-};
+});
 
-export const OverflowInRightToLeft: Story = {
+export const OverflowInRightToLeft = meta.story({
   render: () => (
     <div dir="rtl" style={{ width: 260 }}>
       <Tabs defaultValue="t0">
@@ -515,9 +513,9 @@ export const OverflowInRightToLeft: Story = {
     });
     await waitFor(() => expect(listEl).toHaveAttribute("data-more-start"));
   },
-};
+});
 
-export const DefaultsToTheFirstEnabledTab: Story = {
+export const DefaultsToTheFirstEnabledTab = meta.story({
   render: () => (
     <Tabs className="host-tabs">
       <TabList label="Defaults" className="host-list">
@@ -539,14 +537,14 @@ export const DefaultsToTheFirstEnabledTab: Story = {
     await expect(canvas.getByRole("tablist")).toHaveClass("host-list");
     await expect(canvas.getByRole("tabpanel")).toHaveClass("host-panel");
   },
-};
+});
 
 function Draft() {
   const [text, setText] = useState("");
   return <input aria-label="Draft" value={text} onChange={(e) => setText(e.target.value)} />;
 }
 
-export const KeepMountedPreservesPanelState: Story = {
+export const KeepMountedPreservesPanelState = meta.story({
   render: () => (
     <Tabs defaultValue="kept">
       <TabList label="State">
@@ -573,7 +571,7 @@ export const KeepMountedPreservesPanelState: Story = {
     await userEvent.click(canvas.getByRole("tab", { name: "Fresh" }));
     await expect(canvas.getByRole("textbox", { name: "Draft" })).toHaveValue("");
   },
-};
+});
 
 function RemovableBeforeDisabled() {
   const [tabs, setTabs] = useState(["a", "b"]);
@@ -595,7 +593,7 @@ function RemovableBeforeDisabled() {
   );
 }
 
-export const RemovalSkipsDisabledNeighbours: Story = {
+export const RemovalSkipsDisabledNeighbours = meta.story({
   render: () => <RemovableBeforeDisabled />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Close a" }));
@@ -604,9 +602,9 @@ export const RemovalSkipsDisabledNeighbours: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Close all" }));
     await expect(canvas.getByRole("tab", { name: "locked" })).toHaveAttribute("aria-selected", "false");
   },
-};
+});
 
-export const ManualActivationDoesNotSelectOnFocus: Story = {
+export const ManualActivationDoesNotSelectOnFocus = meta.story({
   args: { activation: "manual" },
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.tab();
@@ -617,9 +615,9 @@ export const ManualActivationDoesNotSelectOnFocus: Story = {
     await userEvent.keyboard("{Home}{Enter}");
     await expect(args.onChange).not.toHaveBeenCalled();
   },
-};
+});
 
-export const PrintsEveryPanel: Story = {
+export const PrintsEveryPanel = meta.story({
   render: () => (
     <Tabs defaultValue="one">
       <TabList label="Sections">
@@ -652,7 +650,7 @@ export const PrintsEveryPanel: Story = {
     await waitFor(() => expect(canvas.queryByText("Second panel")).toBeNull());
     await expect(canvas.getByRole("tab", { name: "One" })).toHaveAttribute("aria-selected", "true");
   },
-};
+});
 
 /** An editor's tab strip: closable, reorderable, some with unsaved changes. */
 function Editor({
@@ -707,7 +705,7 @@ const spied = () => {
 };
 const closedSpy = () => (window as unknown as { tabsClosed: ReturnType<typeof fn> }).tabsClosed;
 
-export const UnsavedTabShowsADotThatBecomesTheCloseButton: Story = {
+export const UnsavedTabShowsADotThatBecomesTheCloseButton = meta.story({
   tags: ["visual"],
   render: () => <Editor dirty={["a.ts", "b.ts"]} onClose={spied()} />,
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -744,9 +742,9 @@ export const UnsavedTabShowsADotThatBecomesTheCloseButton: Story = {
     await expect(closedSpy()).toHaveBeenLastCalledWith("b.ts");
     await expect(orderOf(canvasElement)).toBe("a.ts,c.ts");
   },
-};
+});
 
-export const HoverTurnsTheDotIntoTheCloseButton: Story = {
+export const HoverTurnsTheDotIntoTheCloseButton = meta.story({
   tags: ["!dev"],
   render: () => <Editor dirty={["a.ts", "b.ts"]} />,
   play: async ({ canvas }) => {
@@ -765,9 +763,9 @@ export const HoverTurnsTheDotIntoTheCloseButton: Story = {
       expect(shows(closeOf(b)), "close after hover").toBe(false);
     });
   },
-};
+});
 
-export const UnsavedLabelsOverride: Story = {
+export const UnsavedLabelsOverride = meta.story({
   render: () => (
     <Tabs defaultValue="x" labels={{ unsaved: "Modifié", closeUnsaved: (n) => `Fermer ${n} (modifié)` }}>
       <TabList label="Fichiers">
@@ -792,9 +790,9 @@ export const UnsavedLabelsOverride: Story = {
     await expect(closeOf(y)).toBeNull();
     await waitFor(() => expect(shows(dotOf(y))).toBe(true));
   },
-};
+});
 
-export const MiddleClickCloses: Story = {
+export const MiddleClickCloses = meta.story({
   render: () => <Editor onClose={spied()} />,
   play: async ({ canvas, canvasElement }) => {
     const b = canvas.getByRole("tab", { name: "b.ts" });
@@ -816,9 +814,9 @@ export const MiddleClickCloses: Story = {
     await expect(left.defaultPrevented).toBe(false);
     await expect(orderOf(canvasElement)).toBe("a.ts,c.ts");
   },
-};
+});
 
-export const MiddleClickLeavesTabsThatCannotClose: Story = {
+export const MiddleClickLeavesTabsThatCannotClose = meta.story({
   play: async ({ canvas }) => {
     const raw = canvas.getByRole("tab", { name: "Raw" });
     const press = new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 1, buttons: 4 });
@@ -828,9 +826,9 @@ export const MiddleClickLeavesTabsThatCannotClose: Story = {
     raw.dispatchEvent(new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 1 }));
     await expect(canvas.getAllByRole("tab")).toHaveLength(4);
   },
-};
+});
 
-export const TouchRevealsTheCloseButtonOfAnUnsavedTab: Story = {
+export const TouchRevealsTheCloseButtonOfAnUnsavedTab = meta.story({
   tags: ["touch", "!dev"],
   render: () => <Editor dirty={["b.ts"]} onClose={spied()} />,
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -849,9 +847,9 @@ export const TouchRevealsTheCloseButtonOfAnUnsavedTab: Story = {
     await expect(closedSpy()).toHaveBeenLastCalledWith("b.ts");
     await expect(orderOf(canvasElement)).toBe("a.ts,c.ts");
   },
-};
+});
 
-export const UnsavedTabsInRightToLeft: Story = {
+export const UnsavedTabsInRightToLeft = meta.story({
   render: () => <Editor dir="rtl" dirty={["b.ts"]} />,
   play: async ({ canvas }) => {
     const b = canvas.getByRole("tab", { name: "b.ts" });
@@ -861,16 +859,16 @@ export const UnsavedTabsInRightToLeft: Story = {
     const label = (b.querySelector(".cy-tab-label") as HTMLElement).getBoundingClientRect();
     await expect(dot.right).toBeLessThanOrEqual(label.left);
   },
-};
+});
 
-export const UnsavedTabStableUnderHostileHost: Story = {
+export const UnsavedTabStableUnderHostileHost = meta.story({
   render: () => <Editor dirty={["a.ts"]} />,
   play: async ({ canvasElement }) => {
     const props = ["width", "height", "background-color", "border-radius", "opacity", "inset-inline-end"];
     const dot = computeUnderHostileHost(canvasElement, ".cy-tab-dirty", props);
     await expect(dot.hostile).toEqual(dot.clean);
   },
-};
+});
 
 /** Many open files in a narrow strip, with a new-file button after the last tab. */
 function ManyFiles({ count = 12, width = 320, dir }: { count?: number; width?: number; dir?: "rtl" }) {
@@ -913,7 +911,7 @@ const visible = (el: HTMLElement) => el.checkVisibility({ visibilityProperty: tr
 /** How far along the strip has scrolled, from its start (RTL scrollLeft runs from 0 down to -max). */
 const along = (list: HTMLElement) => Math.abs(list.scrollLeft);
 
-export const ScrollableShowsChevronsTowardMoreTabs: Story = {
+export const ScrollableShowsChevronsTowardMoreTabs = meta.story({
   tags: ["visual"],
   render: () => <ManyFiles />,
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -956,9 +954,9 @@ export const ScrollableShowsChevronsTowardMoreTabs: Story = {
       expect(t.left).toBeGreaterThanOrEqual(l.left - 1);
     });
   },
-};
+});
 
-export const WheelScrollsTheStripSideways: Story = {
+export const WheelScrollsTheStripSideways = meta.story({
   render: () => <ManyFiles />,
   play: async ({ canvas }) => {
     const list = canvas.getByRole("tablist");
@@ -981,9 +979,9 @@ export const WheelScrollsTheStripSideways: Story = {
     await expect(wheel(120, { ctrlKey: true }).defaultPrevented).toBe(false);
     await expect(wheel(0, { deltaX: 120 }).defaultPrevented).toBe(false);
   },
-};
+});
 
-export const ScrollableInRightToLeft: Story = {
+export const ScrollableInRightToLeft = meta.story({
   render: () => <ManyFiles dir="rtl" />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const list = canvas.getByRole("tablist");
@@ -1008,9 +1006,9 @@ export const ScrollableInRightToLeft: Story = {
     await expect(event.defaultPrevented).toBe(true);
     await waitFor(() => expect(list.scrollLeft).toBeLessThanOrEqual(-100));
   },
-};
+});
 
-export const ScrollableThatFitsShowsNoChevrons: Story = {
+export const ScrollableThatFitsShowsNoChevrons = meta.story({
   render: () => <ManyFiles count={2} width={600} />,
   play: async ({ canvas, canvasElement }) => {
     const list = canvas.getByRole("tablist");
@@ -1024,9 +1022,9 @@ export const ScrollableThatFitsShowsNoChevrons: Story = {
       Math.abs(first.getBoundingClientRect().left - list.getBoundingClientRect().left),
     ).toBeLessThan(1);
   },
-};
+});
 
-export const EndSlotSitsAfterTheLastTab: Story = {
+export const EndSlotSitsAfterTheLastTab = meta.story({
   render: () => <ManyFiles count={2} width={600} />,
   play: async ({ canvas, userEvent }) => {
     const add = canvas.getByRole("button", { name: "New file" });
@@ -1046,9 +1044,9 @@ export const EndSlotSitsAfterTheLastTab: Story = {
       last().getBoundingClientRect().right,
     );
   },
-};
+});
 
-export const EndSlotStaysInViewWhenTabsOverflow: Story = {
+export const EndSlotStaysInViewWhenTabsOverflow = meta.story({
   render: () => <ManyFiles />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const add = canvas.getByRole("button", { name: "New file" });
@@ -1066,9 +1064,9 @@ export const EndSlotStaysInViewWhenTabsOverflow: Story = {
       expect(tab.getBoundingClientRect().right).toBeLessThanOrEqual(list.getBoundingClientRect().right + 1);
     });
   },
-};
+});
 
-export const TouchScrollsWithChevrons: Story = {
+export const TouchScrollsWithChevrons = meta.story({
   tags: ["touch", "!dev"],
   render: () => <ManyFiles />,
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -1083,9 +1081,9 @@ export const TouchScrollsWithChevrons: Story = {
     await waitFor(() => expect(along(list)).toBeGreaterThan(0));
     await expect(selected(canvas)).toBe("file-1.ts");
   },
-};
+});
 
-export const ScrollableStableUnderHostileHost: Story = {
+export const ScrollableStableUnderHostileHost = meta.story({
   render: () => <ManyFiles />,
   play: async ({ canvasElement }) => {
     const props = ["display", "height", "width", "padding-left", "gap", "overflow-x"];
@@ -1094,7 +1092,7 @@ export const ScrollableStableUnderHostileHost: Story = {
       await expect(result.hostile).toEqual(result.clean);
     }
   },
-};
+});
 
 /** Document tabs with the usual commands on each tab's context menu. */
 function FilesWithMenus({ onCommand }: { onCommand?: (command: string, file: string) => void }) {
@@ -1145,7 +1143,7 @@ const withCommands = () => {
   return <FilesWithMenus onCommand={spy} />;
 };
 
-export const RightClickOpensTheTabsMenu: Story = {
+export const RightClickOpensTheTabsMenu = meta.story({
   render: withCommands,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const c = canvas.getByRole("tab", { name: "c.ts" });
@@ -1159,9 +1157,9 @@ export const RightClickOpensTheTabsMenu: Story = {
     await waitFor(() => expect(selected(canvas)).toBe("c.ts"));
     await waitFor(() => expect(menuPanel()).toBeNull());
   },
-};
+});
 
-export const AnOpenMenuStaysOutsideTheTabList: Story = {
+export const AnOpenMenuStaysOutsideTheTabList = meta.story({
   render: withCommands,
   play: async ({ canvas, userEvent }) => {
     const b = canvas.getByRole("tab", { name: "b.ts" });
@@ -1172,9 +1170,9 @@ export const AnOpenMenuStaysOutsideTheTabList: Story = {
     await expect((menuPanel() as HTMLElement).closest('[role="tablist"]')).toBeNull();
     await expect(menuPanel()).toHaveAccessibleName("b.ts actions");
   },
-};
+});
 
-export const ShiftF10OpensTheMenuFromTheKeyboard: Story = {
+export const ShiftF10OpensTheMenuFromTheKeyboard = meta.story({
   render: withCommands,
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.tab();
@@ -1206,9 +1204,9 @@ export const ShiftF10OpensTheMenuFromTheKeyboard: Story = {
     // Arrows still move between tabs while no menu is open (they are not swallowed by the menu's target).
     await expect(selected(canvas)).toBe("a.ts");
   },
-};
+});
 
-export const ACommandThatKeepsTheTabLeavesFocusAlone: Story = {
+export const ACommandThatKeepsTheTabLeavesFocusAlone = meta.story({
   render: withCommands,
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
@@ -1225,9 +1223,9 @@ export const ACommandThatKeepsTheTabLeavesFocusAlone: Story = {
     await userEvent.keyboard("{ArrowLeft}");
     await expect(canvas.getByRole("tab", { name: "b.ts" })).toHaveFocus();
   },
-};
+});
 
-export const LongPressOpensTheMenuOnTouch: Story = {
+export const LongPressOpensTheMenuOnTouch = meta.story({
   tags: ["touch", "!dev"],
   render: withCommands,
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -1241,9 +1239,9 @@ export const LongPressOpensTheMenuOnTouch: Story = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(menuPanel()).toBeNull());
   },
-};
+});
 
-export const ContextMenuLabelsOverride: Story = {
+export const ContextMenuLabelsOverride = meta.story({
   render: () => (
     <Tabs defaultValue="x" labels={{ menu: (n) => `Actions de ${n}` }}>
       <TabList label="Fichiers">
@@ -1259,7 +1257,7 @@ export const ContextMenuLabelsOverride: Story = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(menuPanel()).toBeNull());
   },
-};
+});
 
 const LONG = "monthly-revenue-by-region-and-product-line-2026.sql";
 
@@ -1277,7 +1275,7 @@ function LongNames() {
 }
 const tipOf = (tab: HTMLElement) => tab.parentElement?.querySelector<HTMLElement>(".cy-tooltip") ?? null;
 
-export const LongLabelsTruncateWithTheFullTextInATooltip: Story = {
+export const LongLabelsTruncateWithTheFullTextInATooltip = meta.story({
   tags: ["visual"],
   render: () => <LongNames />,
   play: async ({ canvas, userEvent }) => {
@@ -1304,9 +1302,9 @@ export const LongLabelsTruncateWithTheFullTextInATooltip: Story = {
     await expect(short).toHaveFocus();
     await expect(document.querySelector(".cy-tooltip:popover-open")).toBeNull();
   },
-};
+});
 
-export const HoverShowsTheFullTextOfALongLabel: Story = {
+export const HoverShowsTheFullTextOfALongLabel = meta.story({
   render: () => <LongNames />,
   play: async ({ canvas, userEvent }) => {
     const long = canvas.getByRole("tab", { name: LONG });
@@ -1317,9 +1315,9 @@ export const HoverShowsTheFullTextOfALongLabel: Story = {
     await userEvent.unhover(long);
     await waitFor(() => expect((tipOf(long) as HTMLElement).matches(":popover-open")).toBe(false));
   },
-};
+});
 
-export const ALabelThatGrowsTooLongGetsItsTooltip: Story = {
+export const ALabelThatGrowsTooLongGetsItsTooltip = meta.story({
   render: () => {
     function Renaming() {
       const [name, setName] = useState("q.sql");
@@ -1342,9 +1340,9 @@ export const ALabelThatGrowsTooLongGetsItsTooltip: Story = {
     await waitFor(() => expect(tipOf(canvas.getByRole("tab", { name: LONG }))).toHaveTextContent(LONG));
     await expect(canvas.getByRole("tab", { name: LONG })).toBe(tab);
   },
-};
+});
 
-export const LongLabelsInRightToLeft: Story = {
+export const LongLabelsInRightToLeft = meta.story({
   render: () => (
     <div dir="rtl">
       <LongNames />
@@ -1358,16 +1356,16 @@ export const LongLabelsInRightToLeft: Story = {
     const close = (slotOf(long).querySelector(".cy-tab-close") as HTMLElement).getBoundingClientRect();
     await expect(close.right).toBeLessThanOrEqual(label.getBoundingClientRect().left + 1);
   },
-};
+});
 
-export const LongLabelsStableUnderHostileHost: Story = {
+export const LongLabelsStableUnderHostileHost = meta.story({
   render: () => <LongNames />,
   play: async ({ canvasElement }) => {
     const props = ["max-width", "overflow-x", "text-overflow", "white-space", "font-size"];
     const label = computeUnderHostileHost(canvasElement, ".cy-tab-label", props);
     await expect(label.hostile).toEqual(label.clean);
   },
-};
+});
 
 const MODES = [
   "Organise",
@@ -1407,7 +1405,7 @@ const shownTabs = (root: HTMLElement) =>
   [...root.querySelectorAll<HTMLElement>('[role="tab"]')].filter((t) => t.checkVisibility());
 
 /** `overflow="menu"`: the tabs that do not fit go into a More menu, in order, with their shortcuts; none scroll. */
-export const OverflowMenuHoldsTheTabsThatDoNotFit: Story = {
+export const OverflowMenuHoldsTheTabsThatDoNotFit = meta.story({
   render: () => <OverflowModes width={520} />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const list = canvas.getByRole("tablist", { name: "Mode" });
@@ -1432,20 +1430,20 @@ export const OverflowMenuHoldsTheTabsThatDoNotFit: Story = {
     await waitFor(() => expect(protect.checkVisibility()).toBe(true));
     await expect(canvas.getByText("Protect panel")).toBeVisible();
   },
-};
+});
 
 /** The selected tab always keeps a place in the row, even when it comes last. */
-export const OverflowMenuKeepsTheSelectedTabInTheRow: Story = {
+export const OverflowMenuKeepsTheSelectedTabInTheRow = meta.story({
   render: () => <OverflowModes width={420} initial="ocr" />,
   play: async ({ canvas, canvasElement }) => {
     await waitFor(() => expect(shownTabs(canvasElement).length).toBeLessThan(MODES.length));
     await expect(canvas.getByRole("tab", { name: "OCR" }).checkVisibility()).toBe(true);
     await expect(shownTabs(canvasElement)[0]?.textContent).toBe("Organise");
   },
-};
+});
 
 /** When every tab fits there is no More button; widening the box brings tabs back from the menu. */
-export const OverflowMenuFollowsTheWidth: Story = {
+export const OverflowMenuFollowsTheWidth = meta.story({
   render: () => <OverflowModes width={420} />,
   play: async ({ canvas, canvasElement }) => {
     await waitFor(() => expect(canvas.getByRole("button", { name: "More" })).toBeVisible());
@@ -1455,10 +1453,10 @@ export const OverflowMenuFollowsTheWidth: Story = {
     await expect(canvas.queryByRole("button", { name: "More" })).toBeNull();
     await expect(before).toBeLessThan(MODES.length);
   },
-};
+});
 
 /** Arrow keys move only through the tabs in the row (wrapping), never to one in the menu. */
-export const OverflowMenuArrowsStayInTheRow: Story = {
+export const OverflowMenuArrowsStayInTheRow = meta.story({
   render: () => <OverflowModes width={520} />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     await waitFor(() => expect(shownTabs(canvasElement).length).toBeLessThan(MODES.length));
@@ -1469,15 +1467,15 @@ export const OverflowMenuArrowsStayInTheRow: Story = {
     await userEvent.keyboard("{ArrowRight}");
     await expect(canvas.getByRole("tab", { name: "Organise" })).toHaveFocus();
   },
-};
+});
 
 /** `shortcut` is the tab's key combination for assistive tech (`aria-keyshortcuts`), and its hint in the menu. */
-export const TabShortcut: Story = {
+export const TabShortcut = meta.story({
   render: () => <OverflowModes width={1400} />,
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("tab", { name: "Annotate" })).toHaveAttribute("aria-keyshortcuts", "Alt+3");
   },
-};
+});
 
 /* StrictMode runs every effect twice on mount, and Activity runs them again each time a hidden page is shown. */
 function KeptAlivePage() {
@@ -1490,7 +1488,7 @@ function KeptAlivePage() {
   );
 }
 
-export const SurvivesEffectsRunningTwice: Story = {
+export const SurvivesEffectsRunningTwice = meta.story({
   render: () => <KeptAlivePage />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     await expect(canvas.getAllByRole("tab")).toHaveLength(4);
@@ -1506,4 +1504,4 @@ export const SurvivesEffectsRunningTwice: Story = {
     await expect(orderOf(canvasElement)).toBe("b.ts");
     await waitFor(() => expect(menuPanel()).toBeNull());
   },
-};
+});

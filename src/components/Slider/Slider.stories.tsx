@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, waitFor } from "storybook/test";
+import { expect, fn, mocked, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { Slider, type SliderProps } from "./Slider.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/Slider",
   component: Slider,
   args: {
@@ -27,9 +27,7 @@ const meta = {
     step: { control: "number" },
   },
   decorators: [(Story) => <div style={{ maxWidth: 360, padding: 8 }}>{Story()}</div>],
-} satisfies Meta<typeof Slider>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const trackOf = (canvasElement: HTMLElement) =>
   canvasElement.querySelector(".cy-slider-track") as HTMLElement;
@@ -64,7 +62,7 @@ function dragTrack(
   if (release) track.dispatchEvent(new PointerEvent("pointerup", { ...init, ...at(to), buttons: 0 }));
 }
 
-export const EscapeCancelsADrag: Story = {
+export const EscapeCancelsADrag = meta.story({
   play: async ({ args, canvas, canvasElement }) => {
     const thumb = canvas.getByRole("slider", { name: "Volume" });
     dragTrack(canvasElement, 0.4, 0.9, "mouse", false);
@@ -74,13 +72,13 @@ export const EscapeCancelsADrag: Story = {
     await waitFor(() => expect(thumb).toHaveAttribute("aria-valuenow", "40"));
     await expect(args.onCommit).toHaveBeenLastCalledWith(40);
   },
-};
+});
 
 /**
  * A held arrow key repeats (onChange each step) and commits once, when it is let go; with `commitDelay`, separate
  * presses commit once, after that long without a key, and leaving the slider commits at once.
  */
-export const KeysCommitOnReleaseOrAfterAPause: Story = {
+export const KeysCommitOnReleaseOrAfterAPause = meta.story({
   render: (args) => (
     <>
       <Slider {...args} label="Volume" />
@@ -103,12 +101,12 @@ export const KeysCommitOnReleaseOrAfterAPause: Story = {
     // A key that changes nothing (End twice at the end) commits nothing more.
     await userEvent.keyboard("{End}");
     await expect(commit).toHaveBeenLastCalledWith(100);
-    commit.mockClear();
+    mocked(commit).mockClear();
     await userEvent.keyboard("{End}");
     await expect(commit).not.toHaveBeenCalled();
 
     // commitDelay: three separate presses, one commit after the pause.
-    commit.mockClear();
+    mocked(commit).mockClear();
     const contrast = canvas.getByRole("slider", { name: "Contrast" });
     contrast.focus();
     await userEvent.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}");
@@ -123,9 +121,9 @@ export const KeysCommitOnReleaseOrAfterAPause: Story = {
     await expect(commit).toHaveBeenCalledTimes(2);
     await expect(commit).toHaveBeenLastCalledWith(42);
   },
-};
+});
 
-export const KeyboardFollowsTheApgSlider: Story = {
+export const KeyboardFollowsTheApgSlider = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     const thumb = canvas.getByRole("slider", { name: "Volume" });
     await expect(thumb).toHaveAttribute("aria-valuenow", "40");
@@ -159,9 +157,9 @@ export const KeyboardFollowsTheApgSlider: Story = {
     await userEvent.keyboard("{Shift>}{ArrowRight}{/Shift}");
     await expect(thumb).toHaveAttribute("aria-valuenow", "10");
   },
-};
+});
 
-export const PointerDragsAndCommitsOnRelease: Story = {
+export const PointerDragsAndCommitsOnRelease = meta.story({
   play: async ({ args, canvas, canvasElement }) => {
     const thumb = canvas.getByRole("slider", { name: "Volume" });
     dragTrack(canvasElement, 0.1, 0.75);
@@ -181,9 +179,9 @@ export const PointerDragsAndCommitsOnRelease: Story = {
     const fill = (canvasElement.querySelector(".cy-slider-fill") as HTMLElement).getBoundingClientRect();
     await expect(Math.abs(fill.left - (track.left - box.width / 2))).toBeLessThanOrEqual(1);
   },
-};
+});
 
-export const StepsAndDecimals: Story = {
+export const StepsAndDecimals = meta.story({
   args: { min: 0, max: 1, step: 0.05, defaultValue: 0.5, label: "Opacity" },
   play: async ({ canvas, userEvent }) => {
     const thumb = canvas.getByRole("slider", { name: "Opacity" });
@@ -192,9 +190,9 @@ export const StepsAndDecimals: Story = {
     // No floating-point drift (0.65, not 0.6500000000000001).
     await expect(thumb).toHaveAttribute("aria-valuenow", "0.65");
   },
-};
+});
 
-export const DecimalMinAndTinySteps: Story = {
+export const DecimalMinAndTinySteps = meta.story({
   render: (args: SliderProps) => (
     <>
       <Slider {...args} label="Half" min={0.5} max={10} step={1} defaultValue={3.5} />
@@ -219,9 +217,9 @@ export const DecimalMinAndTinySteps: Story = {
     await userEvent.keyboard("{End}");
     await expect(tiny).toHaveAttribute("aria-valuenow", "0.0000005");
   },
-};
+});
 
-export const ControlledOutOfRangeIsClamped: Story = {
+export const ControlledOutOfRangeIsClamped = meta.story({
   args: { value: 150, min: 0, max: 100 },
   play: async ({ args, canvas, userEvent }) => {
     const thumb = canvas.getByRole("slider", { name: "Volume" });
@@ -233,9 +231,9 @@ export const ControlledOutOfRangeIsClamped: Story = {
     await userEvent.keyboard("{ArrowLeft}");
     await expect(args.onChange).toHaveBeenLastCalledWith(99);
   },
-};
+});
 
-export const RangeThumbsNeverCross: Story = {
+export const RangeThumbsNeverCross = meta.story({
   args: { label: "Price", defaultValue: [20, 60], showValue: true },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     await expect(canvas.getByRole("group", { name: "Price" })).toBeInTheDocument();
@@ -258,9 +256,9 @@ export const RangeThumbsNeverCross: Story = {
     await waitFor(() => expect(low).toHaveAttribute("aria-valuenow", "10"));
     await expect(canvas.getByText("10 – 90")).toBeVisible();
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   render: (args: SliderProps) => (
     <div dir="rtl">
       <Slider {...args} />
@@ -278,9 +276,9 @@ export const RightToLeft: Story = {
     dragTrack(canvasElement, 0.9, 0.9);
     await waitFor(() => expect(thumb).toHaveAttribute("aria-valuenow", "10"));
   },
-};
+});
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: { orientation: "vertical", label: "Level" },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const thumb = canvas.getByRole("slider", { name: "Level" });
@@ -298,9 +296,9 @@ export const Vertical: Story = {
       Math.abs(box.top + box.height / 2 - (track.bottom - 0.8 * track.height)),
     ).toBeLessThanOrEqual(1);
   },
-};
+});
 
-export const FormValueAndReset: Story = {
+export const FormValueAndReset = meta.story({
   args: { name: "volume", defaultValue: 30 },
   render: (args: SliderProps) => (
     <form data-testid="form">
@@ -321,9 +319,9 @@ export const FormValueAndReset: Story = {
     );
     await expect(new FormData(form).get("volume")).toBe("30");
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true, name: "volume" },
   render: (args: SliderProps) => (
     <form data-testid="form">
@@ -342,9 +340,9 @@ export const Disabled: Story = {
     // Disabled values are not submitted, like native controls.
     await expect(new FormData(canvas.getByTestId("form") as HTMLFormElement).get("volume")).toBeNull();
   },
-};
+});
 
-export const LabelsMarksAndHiddenLabel: Story = {
+export const LabelsMarksAndHiddenLabel = meta.story({
   args: {
     label: "Quality",
     labelHidden: true,
@@ -369,9 +367,9 @@ export const LabelsMarksAndHiddenLabel: Story = {
     const label = canvas.getByText("High").getBoundingClientRect();
     await expect(label.top).toBeGreaterThanOrEqual(trackOf(canvasElement).getBoundingClientRect().bottom - 1);
   },
-};
+});
 
-export const ControlledStaysWithTheParent: Story = {
+export const ControlledStaysWithTheParent = meta.story({
   args: { value: 40 },
   play: async ({ args, canvas, userEvent }) => {
     const thumb = canvas.getByRole("slider", { name: "Volume" });
@@ -381,9 +379,9 @@ export const ControlledStaysWithTheParent: Story = {
     // The parent did not update `value`, so the slider stays where it was told.
     await expect(thumb).toHaveAttribute("aria-valuenow", "40");
   },
-};
+});
 
-export const GradientStops: Story = {
+export const GradientStops = meta.story({
   args: {
     label: "Gradient",
     defaultValue: [0, 40, 100],
@@ -418,9 +416,9 @@ export const GradientStops: Story = {
       trackOf(canvasElement).getBoundingClientRect().width,
     );
   },
-};
+});
 
-export const StopLabelsAndVerticalDrawing: Story = {
+export const StopLabelsAndVerticalDrawing = meta.story({
   args: {
     label: "Stops",
     orientation: "vertical",
@@ -437,9 +435,9 @@ export const StopLabelsAndVerticalDrawing: Story = {
     ).getBoundingClientRect();
     await expect(drawing.height).toBeGreaterThan(drawing.width);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     for (const selector of [".cy-slider", ".cy-slider-track", ".cy-slider-thumb", ".cy-slider-label"]) {
       const { clean, hostile } = computeUnderHostileHost(canvasElement, selector, [
@@ -454,9 +452,9 @@ export const StableUnderHostileHost: Story = {
       await expect(hostile).toEqual(clean);
     }
   },
-};
+});
 
-export const TouchDragsWithoutScrolling: Story = {
+export const TouchDragsWithoutScrolling = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas, canvasElement }) => {
     const thumb = canvas.getByRole("slider", { name: "Volume" });
@@ -469,9 +467,9 @@ export const TouchDragsWithoutScrolling: Story = {
     dragTrack(canvasElement, 0.2, 0.6, "touch");
     await waitFor(() => expect(thumb).toHaveAttribute("aria-valuenow", "60"));
   },
-};
+});
 
-export const IdAndNamedAndDescribedFromOutside: Story = {
+export const IdAndNamedAndDescribedFromOutside = meta.story({
   render: (args) => (
     <div>
       <span id="sl-heading">Master volume</span>
@@ -497,4 +495,4 @@ export const IdAndNamedAndDescribedFromOutside: Story = {
       "All outputs",
     );
   },
-};
+});

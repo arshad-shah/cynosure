@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { CopyButton } from "./CopyButton.js";
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/CopyButton",
   component: CopyButton,
   args: {
@@ -21,13 +21,11 @@ const meta = {
     timeout: { control: "number" },
     disabled: { control: "boolean" },
   },
-} satisfies Meta<typeof CopyButton>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const root = (el: HTMLElement) => el.closest(".cy-copy-button") as HTMLElement;
 
-export const CopiesAnnouncesAndReverts: Story = {
+export const CopiesAnnouncesAndReverts = meta.story({
   play: async ({ args, canvas, userEvent }) => {
     const button = canvas.getByRole("button", { name: "Copy" });
     const status = canvas.getByRole("status");
@@ -44,9 +42,9 @@ export const CopiesAnnouncesAndReverts: Story = {
     await expect(status).toHaveTextContent("");
     await expect(root(button)).toHaveAttribute("data-state", "idle");
   },
-};
+});
 
-export const KeyboardAndValueFunction: Story = {
+export const KeyboardAndValueFunction = meta.story({
   args: { value: () => "computed at click time" },
   play: async ({ args, canvas, userEvent }) => {
     canvas.getByRole("button", { name: "Copy" }).focus();
@@ -55,9 +53,9 @@ export const KeyboardAndValueFunction: Story = {
     await userEvent.keyboard(" ");
     await waitFor(() => expect(args.copy).toHaveBeenCalledTimes(2));
   },
-};
+});
 
-export const RejectedClipboardShowsFailure: Story = {
+export const RejectedClipboardShowsFailure = meta.story({
   args: {
     copy: fn(async () => {
       throw new DOMException("Write permission denied.", "NotAllowedError");
@@ -74,9 +72,9 @@ export const RejectedClipboardShowsFailure: Story = {
     await expect(args.onCopy).not.toHaveBeenCalled();
     await waitFor(() => expect(button).toHaveAccessibleName("Copy"), { timeout: 1500 });
   },
-};
+});
 
-export const SynchronousThrowShowsFailure: Story = {
+export const SynchronousThrowShowsFailure = meta.story({
   args: {
     copy: fn(() => {
       throw new Error("no clipboard in this context");
@@ -86,9 +84,9 @@ export const SynchronousThrowShowsFailure: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Copy" }));
     await waitFor(() => expect(canvas.getByRole("status")).toHaveTextContent("Could not copy"));
   },
-};
+});
 
-export const ThrowingValueShowsFailure: Story = {
+export const ThrowingValueShowsFailure = meta.story({
   args: {
     value: () => {
       throw new Error("editor not ready");
@@ -100,9 +98,9 @@ export const ThrowingValueShowsFailure: Story = {
     await expect(args.copy).not.toHaveBeenCalled();
     await expect(args.onError).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const RepeatedCopyIsAnnouncedAgain: Story = {
+export const RepeatedCopyIsAnnouncedAgain = meta.story({
   args: { timeout: 2000 },
   play: async ({ canvas, userEvent }) => {
     const status = canvas.getByRole("status");
@@ -115,7 +113,7 @@ export const RepeatedCopyIsAnnouncedAgain: Story = {
     await waitFor(() => expect(seen.filter((t) => t === "Copied")).toHaveLength(2));
     watch.disconnect();
   },
-};
+});
 
 /** Swaps navigator.clipboard for the duration of a story. */
 async function withClipboard(clipboard: unknown, run: () => Promise<void>) {
@@ -129,7 +127,7 @@ async function withClipboard(clipboard: unknown, run: () => Promise<void>) {
   }
 }
 
-export const DefaultUsesTheClipboardApi: Story = {
+export const DefaultUsesTheClipboardApi = meta.story({
   render: (args) => <CopyButton value={args.value} timeout={400} />,
   play: async ({ canvas, userEvent }) => {
     const writeText = fn(async () => {});
@@ -139,9 +137,9 @@ export const DefaultUsesTheClipboardApi: Story = {
       await waitFor(() => expect(canvas.getByRole("status")).toHaveTextContent("Copied"));
     });
   },
-};
+});
 
-export const MissingClipboardNeverThrows: Story = {
+export const MissingClipboardNeverThrows = meta.story({
   render: (args) => <CopyButton value={args.value} timeout={400} />,
   play: async ({ canvas, userEvent }) => {
     // Insecure context or an extension page without the API: navigator.clipboard is undefined.
@@ -150,9 +148,9 @@ export const MissingClipboardNeverThrows: Story = {
       await waitFor(() => expect(canvas.getByRole("status")).toHaveTextContent("Could not copy"));
     });
   },
-};
+});
 
-export const LabelsAndDisabled: Story = {
+export const LabelsAndDisabled = meta.story({
   args: { labels: { copy: "Copy link" }, disabled: true },
   play: async ({ args, canvas, userEvent }) => {
     const button = canvas.getByRole("button", { name: "Copy link" });
@@ -160,9 +158,9 @@ export const LabelsAndDisabled: Story = {
     await userEvent.click(button);
     await expect(args.copy).not.toHaveBeenCalled();
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     for (const selector of [".cy-copy-button", ".cy-copy-button-status"]) {
       const { clean, hostile } = computeUnderHostileHost(canvasElement, selector, [
@@ -176,9 +174,9 @@ export const StableUnderHostileHost: Story = {
       await expect(hostile).toEqual(clean);
     }
   },
-};
+});
 
-export const TouchCopies: Story = {
+export const TouchCopies = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ args, canvas, userEvent }) => {
     const button = canvas.getByRole("button", { name: "Copy" });
@@ -187,9 +185,9 @@ export const TouchCopies: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: button });
     await expect(args.copy).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const Defaults: Story = {
+export const Defaults = meta.story({
   render: () => (
     <CopyButton value="x" copy={async () => {}} className="host-copy" tooltipPlacement="bottom" />
   ),
@@ -204,4 +202,4 @@ export const Defaults: Story = {
     await new Promise((r) => setTimeout(r, 1000));
     await expect(button).toHaveAccessibleName("Copied");
   },
-};
+});

@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, waitFor, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { Icon } from "../../foundations/Icon/Icon.js";
 import { hash } from "../../icons/index.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
@@ -11,7 +11,7 @@ import { TagInput } from "./TagInput.js";
 
 const SUGGESTIONS = ["react", "preact", "astro", "design", "docs", "release"];
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/TagInput",
   component: TagInput,
   args: { label: "Topics", defaultValue: ["design"], onChange: fn() },
@@ -20,9 +20,7 @@ const meta = {
     variant: { control: "inline-radio", options: ["outline", "soft"] },
   },
   decorators: [(Story) => <div style={{ maxWidth: 360 }}>{Story()}</div>],
-} satisfies Meta<typeof TagInput>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /**
  * Fires a paste of `text`. Browsers protect clipboard data on synthetic events (Firefox ignores the constructor's
@@ -37,7 +35,7 @@ function paste(input: HTMLElement, text: string) {
 const tagsOf = (canvasElement: HTMLElement) =>
   [...canvasElement.querySelectorAll(".cy-tag-input-text")].map((t) => t.textContent);
 
-export const EnterAndCommaAddTags: Story = {
+export const EnterAndCommaAddTags = meta.story({
   tags: ["visual"],
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const input = canvas.getByRole("textbox", { name: "Topics" });
@@ -55,9 +53,9 @@ export const EnterAndCommaAddTags: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(tagsOf(canvasElement)).toHaveLength(3);
   },
-};
+});
 
-export const RemovingTags: Story = {
+export const RemovingTags = meta.story({
   args: { defaultValue: ["design", "docs", "release"] },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const input = canvas.getByRole("textbox", { name: "Topics" });
@@ -80,9 +78,9 @@ export const RemovingTags: Story = {
     await userEvent.tab();
     await expect(tagsOf(canvasElement)).toEqual(["design", "release notes"]);
   },
-};
+});
 
-export const CustomTagContentAndAnIcon: Story = {
+export const CustomTagContentAndAnIcon = meta.story({
   args: {
     defaultValue: ["design", "docs"],
     iconStart: hash,
@@ -114,9 +112,9 @@ export const CustomTagContentAndAnIcon: Story = {
     await expect(input).toHaveValue("docs");
     await expect(canvas.getByRole("status")).toHaveTextContent("docs is back in the field");
   },
-};
+});
 
-export const ArrowKeysThroughTags: Story = {
+export const ArrowKeysThroughTags = meta.story({
   args: { defaultValue: ["design", "docs", "release"] },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const input = canvas.getByRole("textbox", { name: "Topics" });
@@ -136,9 +134,9 @@ export const ArrowKeysThroughTags: Story = {
     await userEvent.keyboard("{ArrowLeft}{Escape}");
     await expect(input).toHaveFocus();
   },
-};
+});
 
-export const EscapeOnATagStaysInsideADialog: Story = {
+export const EscapeOnATagStaysInsideADialog = meta.story({
   render: (args) => (
     <Dialog title="Edit topics" defaultOpen>
       <TagInput {...args} />
@@ -160,9 +158,9 @@ export const EscapeOnATagStaysInsideADialog: Story = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(dialog.open).toBe(false));
   },
-};
+});
 
-export const RightToLeftFlipsArrowKeys: Story = {
+export const RightToLeftFlipsArrowKeys = meta.story({
   args: { defaultValue: ["design", "docs", "release"] },
   render: (args) => (
     <div dir="rtl">
@@ -182,9 +180,9 @@ export const RightToLeftFlipsArrowKeys: Story = {
     await userEvent.keyboard("{ArrowLeft}");
     await expect(input).toHaveFocus();
   },
-};
+});
 
-export const RefusalsAreExplained: Story = {
+export const RefusalsAreExplained = meta.story({
   args: {
     defaultValue: ["design"],
     maxTags: 3,
@@ -206,9 +204,9 @@ export const RefusalsAreExplained: Story = {
     await expect(tagsOf(canvasElement)).toEqual(["design", "a", "b"]);
     await expect(input).toHaveAccessibleDescription("Up to 3 tags");
   },
-};
+});
 
-export const PastingAList: Story = {
+export const PastingAList = meta.story({
   args: { defaultValue: [] },
   play: async ({ canvas, canvasElement }) => {
     const input = canvas.getByRole("textbox", { name: "Topics" });
@@ -218,9 +216,9 @@ export const PastingAList: Story = {
     await waitFor(() => expect(tagsOf(canvasElement)).toEqual(["react", "astro", "preact"]));
     await expect(input).toHaveAccessibleDescription("react is already added");
   },
-};
+});
 
-export const Suggestions: Story = {
+export const Suggestions = meta.story({
   args: { suggestions: SUGGESTIONS },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const input = canvas.getByRole("combobox", { name: "Topics" });
@@ -245,9 +243,9 @@ export const Suggestions: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(tagsOf(canvasElement)).toContain("zzz");
   },
-};
+});
 
-export const SuggestionKeysAndEdges: Story = {
+export const SuggestionKeysAndEdges = meta.story({
   args: { suggestions: ["alpha", "beta", "gamma"], defaultValue: ["one"] },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const input = canvas.getByRole("combobox", { name: "Topics" });
@@ -281,9 +279,9 @@ export const SuggestionKeysAndEdges: Story = {
     await waitFor(() => expect(input).toHaveFocus());
     await expect(tagsOf(canvasElement)).toEqual(["gamma", "zzz"]);
   },
-};
+});
 
-export const PlainFieldKeys: Story = {
+export const PlainFieldKeys = meta.story({
   args: { label: <span>Topics</span>, labelHidden: true, defaultValue: [] },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const input = canvas.getByRole("textbox");
@@ -296,17 +294,17 @@ export const PlainFieldKeys: Story = {
     paste(input, "solo");
     await expect(tagsOf(canvasElement)).toEqual([]);
   },
-};
+});
 
-export const LeavingTheFieldKeepsTheText: Story = {
+export const LeavingTheFieldKeepsTheText = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.type(canvas.getByRole("textbox", { name: "Topics" }), "pending");
     await userEvent.tab();
     await expect(tagsOf(canvasElement)).toEqual(["design", "pending"]);
   },
-};
+});
 
-export const InForms: Story = {
+export const InForms = meta.story({
   args: { name: "topic", defaultValue: ["design", "docs"] },
   render: (args) => (
     <form data-testid="form">
@@ -333,9 +331,9 @@ export const InForms: Story = {
     await waitFor(() => expect(new FormData(form).getAll("topic")).toEqual(["design", "docs"]));
     await expect(tagsOf(canvasElement)).toContain("docs");
   },
-};
+});
 
-export const Controlled: Story = {
+export const Controlled = meta.story({
   render: (args) => {
     function Controlled() {
       const [tags, setTags] = useState<string[]>(["one"]);
@@ -355,9 +353,9 @@ export const Controlled: Story = {
     await expect(tagsOf(canvasElement)).toEqual([]);
     await expect(canvas.queryByRole("list", { name: "Tags" })).toBeNull();
   },
-};
+});
 
-export const TouchRemove: Story = {
+export const TouchRemove = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas, canvasElement, userEvent }) => {
     const remove = canvas.getByRole("button", { name: "Remove design" });
@@ -365,9 +363,9 @@ export const TouchRemove: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: remove });
     await expect(tagsOf(canvasElement)).toEqual([]);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const props = [
       "display",
@@ -388,4 +386,4 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});

@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { createRef, type ReactElement } from "react";
 import { expect, waitFor } from "storybook/test";
+import preview from "../../.storybook/preview";
 import { Badge } from "../components/Badge/Badge.js";
 import { Button } from "../components/Button/Button.js";
 import { Checkbox } from "../components/Checkbox/Checkbox.js";
@@ -18,9 +18,7 @@ import { InputBase } from "../foundations/InputBase/InputBase.js";
 import { calendar, chevronDown } from "../icons/index.js";
 
 /** Cross-component contracts from docs/conventions.md: layout className/style, size defaults, ref forwarding. */
-const meta = { title: "Contracts/Layout props and refs" } satisfies Meta;
-export default meta;
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ title: "Contracts/Layout props and refs" });
 
 const layout = { className: "layout-hook", style: { marginInlineStart: 7 } };
 const cases: [string, string, ReactElement][] = [
@@ -55,7 +53,7 @@ const cases: [string, string, ReactElement][] = [
   ["checkbox", ".cy-choice", <Checkbox key="c" label="Agree" {...layout} />],
 ];
 
-export const EveryComponentMergesLayoutClassAndStyle: Story = {
+export const EveryComponentMergesLayoutClassAndStyle = meta.story({
   render: () => (
     <div style={{ display: "grid", gap: 12 }}>
       {cases.map(([id, , el]) => (
@@ -75,9 +73,9 @@ export const EveryComponentMergesLayoutClassAndStyle: Story = {
       await expect({ id, margin: getComputedStyle(el).marginInlineStart }).toEqual({ id, margin: "7px" });
     }
   },
-};
+});
 
-export const DefaultsFollowTheVocabulary: Story = {
+export const DefaultsFollowTheVocabulary = meta.story({
   render: () => (
     <div>
       <Badge>Default</Badge>
@@ -105,7 +103,7 @@ export const DefaultsFollowTheVocabulary: Story = {
       "inherit",
     ]);
   },
-};
+});
 
 const objectRefs = {
   button: createRef<HTMLButtonElement>(),
@@ -115,7 +113,7 @@ const objectRefs = {
 };
 const callbackSeen: Record<string, Element | null> = {};
 
-export const RefsForwardAsObjectsAndCallbacks: Story = {
+export const RefsForwardAsObjectsAndCallbacks = meta.story({
   render: () => (
     <div style={{ display: "grid", gap: 12, maxWidth: 320 }}>
       <Button ref={objectRefs.button}>Object</Button>
@@ -162,9 +160,9 @@ export const RefsForwardAsObjectsAndCallbacks: Story = {
       });
     await expect(canvasElement.querySelectorAll(".cy-text-field-icon").length).toBeGreaterThan(0);
   },
-};
+});
 
-export const TooltipDefaultsAndRtlStart: Story = {
+export const TooltipDefaultsAndRtlStart = meta.story({
   render: () => (
     <div dir="rtl" style={{ padding: 120, display: "flex", gap: 24 }}>
       <Tooltip content="Default placement">
@@ -192,4 +190,4 @@ export const TooltipDefaultsAndRtlStart: Story = {
       canvas.getByTestId("default").getBoundingClientRect().top,
     );
   },
-};
+});
