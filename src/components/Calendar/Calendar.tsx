@@ -1,15 +1,6 @@
 import { type CSSProperties, type KeyboardEvent, type ReactNode, useId, useRef, useState } from "react";
 import { useClientLayoutEffect } from "../../foundations/client-layout-effect.js";
 import { useControllableState } from "../../foundations/controllable.js";
-import { isRtl } from "../../foundations/dir.js";
-import { toneColour } from "../../foundations/edge.js";
-import { chevronDown } from "../../icons/chevron-down.js";
-import { chevronLeft } from "../../icons/chevron-left.js";
-import { chevronRight } from "../../icons/chevron-right.js";
-import type { Size, Tone } from "../../tokens/schema.js";
-import { Button } from "../Button/Button.js";
-import { IconButton } from "../IconButton/IconButton.js";
-import { Popover } from "../Popover/Popover.js";
 import {
   addDays,
   addMonths,
@@ -20,7 +11,16 @@ import {
   isISODate,
   toISODate,
   weekendDays,
-} from "./dates.js";
+} from "../../foundations/dates.js";
+import { isRtl } from "../../foundations/dir.js";
+import { toneColour } from "../../foundations/edge.js";
+import { chevronDown } from "../../icons/chevron-down.js";
+import { chevronLeft } from "../../icons/chevron-left.js";
+import { chevronRight } from "../../icons/chevron-right.js";
+import type { Size, Tone } from "../../tokens/schema.js";
+import { Button } from "../Button/Button.js";
+import { IconButton } from "../IconButton/IconButton.js";
+import { Popover } from "../Popover/Popover.js";
 
 export interface CalendarTokens {
   /** Size of a day cell (it never drops below the touch hit area). */
