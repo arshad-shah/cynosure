@@ -120,6 +120,10 @@
       "types": "./dist/adapters/vite/index.d.ts",
       "default": "./dist/adapters/vite/index.js"
     },
+    "./esbuild": {
+      "types": "./dist/adapters/esbuild/index.d.ts",
+      "default": "./dist/adapters/esbuild/index.js"
+    },
     "./astro": {
       "types": "./dist/adapters/astro/index.d.ts",
       "default": "./dist/adapters/astro/index.js"
