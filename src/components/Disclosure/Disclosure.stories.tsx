@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type CSSProperties, useState } from "react";
 import { expect, fn, waitFor, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { CynosureTheme } from "../../theme/CynosureTheme.js";
 import { createTheme } from "../../tokens/index.js";
@@ -11,7 +11,7 @@ import { Disclosure } from "./Disclosure.js";
 
 const retry = fn();
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/Disclosure",
   component: Disclosure,
   args: {
@@ -31,14 +31,12 @@ const meta = {
     summary: { control: "text" },
     edge: { control: "text" },
   },
-} satisfies Meta<typeof Disclosure>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const content = (el: HTMLElement) =>
   document.getElementById(el.getAttribute("aria-controls") as string) as HTMLElement;
 
-export const TogglesWithClickEnterAndSpace: Story = {
+export const TogglesWithClickEnterAndSpace = meta.story({
   tags: ["visual"],
   play: async ({ args, canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "Advanced options" });
@@ -53,9 +51,9 @@ export const TogglesWithClickEnterAndSpace: Story = {
     await userEvent.keyboard(" ");
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
   },
-};
+});
 
-export const ClosedContentIsUnreachable: Story = {
+export const ClosedContentIsUnreachable = meta.story({
   render: (args) => (
     <>
       <Disclosure {...args} />
@@ -72,9 +70,9 @@ export const ClosedContentIsUnreachable: Story = {
     await expect(canvas.getByRole("button", { name: "After" })).toHaveFocus();
     await expect(Math.round(content(trigger).getBoundingClientRect().height)).toBe(0);
   },
-};
+});
 
-export const OpenByDefaultAndControlled: Story = {
+export const OpenByDefaultAndControlled = meta.story({
   render: () => {
     function Controlled() {
       const [open, setOpen] = useState(true);
@@ -108,9 +106,9 @@ export const OpenByDefaultAndControlled: Story = {
     await expect(details).toHaveAttribute("aria-expanded", "false");
     await waitFor(() => expect(canvas.getByText("Controlled content")).not.toBeVisible());
   },
-};
+});
 
-export const HeightAnimatesAndRespectsReducedMotion: Story = {
+export const HeightAnimatesAndRespectsReducedMotion = meta.story({
   render: (args) => (
     <>
       <Disclosure {...args} summary="Animated" />
@@ -126,9 +124,9 @@ export const HeightAnimatesAndRespectsReducedMotion: Story = {
     await expect(Number.parseFloat(getComputedStyle(animated).transitionDuration)).toBeGreaterThan(0);
     await expect(Number.parseFloat(getComputedStyle(still).transitionDuration)).toBe(0);
   },
-};
+});
 
-export const ChevronTurnsWhenOpen: Story = {
+export const ChevronTurnsWhenOpen = meta.story({
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "Advanced options" });
     const chevron = trigger.querySelector(".cy-disclosure-chevron") as HTMLElement;
@@ -136,9 +134,9 @@ export const ChevronTurnsWhenOpen: Story = {
     await userEvent.click(trigger);
     await waitFor(() => expect(getComputedStyle(chevron).rotate).not.toBe(closed));
   },
-};
+});
 
-export const Variants: Story = {
+export const Variants = meta.story({
   tags: ["visual"],
   render: (args) => (
     <div style={{ display: "grid", gap: 16, maxWidth: 420 }}>
@@ -154,7 +152,7 @@ export const Variants: Story = {
     await expect(style("card").borderTopStyle).toBe("solid");
     await expect(style("card").backgroundColor).not.toBe(style("plain").backgroundColor);
   },
-};
+});
 
 /** The colour `value` resolves to on `el`. */
 function resolvedColor(el: Element, value: string): string {
@@ -166,7 +164,7 @@ function resolvedColor(el: Element, value: string): string {
   return out;
 }
 
-export const EdgeShowsAToneOrAnyColour: Story = {
+export const EdgeShowsAToneOrAnyColour = meta.story({
   tags: ["visual"],
   render: (args) => (
     <div style={{ display: "grid", gap: 16, maxWidth: 420 }}>
@@ -235,9 +233,9 @@ export const EdgeShowsAToneOrAnyColour: Story = {
     );
     await expect(hostile).toEqual(clean);
   },
-};
+});
 
-export const SummaryEndSitsOutsideTheTrigger: Story = {
+export const SummaryEndSitsOutsideTheTrigger = meta.story({
   render: (args) => (
     <div style={{ display: "grid", gap: 16, maxWidth: 420 }}>
       <Disclosure
@@ -320,9 +318,9 @@ export const SummaryEndSitsOutsideTheTrigger: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});
 
-export const TouchTarget: Story = {
+export const TouchTarget = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "Advanced options" });
@@ -330,9 +328,9 @@ export const TouchTarget: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: trigger });
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
   },
-};
+});
 
-export const TouchTargetWithASummaryEnd: Story = {
+export const TouchTargetWithASummaryEnd = meta.story({
   tags: ["touch", "!dev"],
   args: { trailing: <Badge>3</Badge> },
   play: async ({ canvas, userEvent }) => {
@@ -341,9 +339,9 @@ export const TouchTargetWithASummaryEnd: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: trigger });
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { defaultOpen: true },
   play: async ({ canvasElement }) => {
     const props = [
@@ -358,9 +356,9 @@ export const StableUnderHostileHost: Story = {
     const trigger = computeUnderHostileHost(canvasElement, ".cy-disclosure-trigger", props);
     await expect(trigger.hostile).toEqual(trigger.clean);
   },
-};
+});
 
-export const FocusRingClearsTheText: Story = {
+export const FocusRingClearsTheText = meta.story({
   render: (args) => (
     <div style={{ display: "grid", gap: 16, maxWidth: 420 }}>
       <Disclosure {...args} variant="line" summary="Line" />
@@ -380,4 +378,4 @@ export const FocusRingClearsTheText: Story = {
     await expect(card).toHaveFocus();
     await expect(getComputedStyle(card).boxShadow).toContain("inset");
   },
-};
+});

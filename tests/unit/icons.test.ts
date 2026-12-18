@@ -67,6 +67,27 @@ describe("Facet icon set", () => {
     }
     expect(tooClose).toEqual([]);
   });
+  it.each([
+    ["bell", 0, 1],
+    ["bell-ring", 0, 1],
+    ["user", 0, 1],
+    ["user-check", 0, 1],
+    ["user-minus", 0, 1],
+    ["user-plus", 0, 1],
+    ["user-x", 0, 1],
+    ["users", 0, 1],
+  ])("keeps %s's parts that do not meet 0.75 apart (element %i and %i)", (name, a, b) => {
+    const icon = shipped.find((i) => i.name === name) as IconData;
+    const points = (k: number) => {
+      const [tag, attrs] = icon.body[k] as [string, object];
+      return parsePath(elementPath(tag, attrs)).flatMap((segs) => samplePoints(segs, 0.05));
+    };
+    const pb = points(b);
+    let nearest = Number.POSITIVE_INFINITY;
+    for (const p of points(a))
+      for (const q of pb) nearest = Math.min(nearest, Math.hypot(p[0] - q[0], p[1] - q[1]));
+    expect(Number((nearest - STROKE).toFixed(2))).toBeGreaterThanOrEqual(0.73);
+  });
   it("covers commerce, nature, travel, health, development, charts, home and social", () => {
     const byName = Object.fromEntries(shipped.map((i) => [i.name, i.category]));
     const members: Record<string, string[]> = {

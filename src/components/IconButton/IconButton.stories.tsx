@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import * as icons from "../../icons/index.js";
 import { chevronRight, copy, trash } from "../../icons/index.js";
 import { IconButton } from "./IconButton.js";
@@ -8,7 +8,7 @@ const iconMapping: Record<string, unknown> = {};
 for (const value of Object.values(icons))
   if (typeof value === "object" && value && "body" in value) iconMapping[value.name] = value;
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/IconButton",
   component: IconButton,
   args: {
@@ -32,11 +32,9 @@ const meta = {
     iconColor: { control: "color" },
     wrapperClassName: { control: "text" },
   },
-} satisfies Meta<typeof IconButton>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const Default: Story = {
+export const Default = meta.story({
   tags: ["visual"],
   play: async ({ canvas, args, userEvent }) => {
     const button = canvas.getByRole("button", { name: "Copy document" });
@@ -46,14 +44,14 @@ export const Default: Story = {
     await userEvent.click(button);
     await expect(args.onClick).toHaveBeenCalledTimes(1);
   },
-};
+});
 
 const before = (el: Element) => {
   const s = getComputedStyle(el, "::before");
   return Math.min(Number.parseFloat(s.width), Number.parseFloat(s.height));
 };
 
-export const ExtraSmallForDenseToolbars: Story = {
+export const ExtraSmallForDenseToolbars = meta.story({
   args: { size: "xs", variant: "ghost" },
   render: (args) => (
     <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
@@ -78,9 +76,9 @@ export const ExtraSmallForDenseToolbars: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(args.onClick).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const ExtraSmallCoarsePointer: Story = {
+export const ExtraSmallCoarsePointer = meta.story({
   tags: ["touch", "!dev"],
   args: { size: "xs" },
   play: async ({ canvas, args, userEvent }) => {
@@ -90,14 +88,14 @@ export const ExtraSmallCoarsePointer: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: button });
     await expect(args.onClick).toHaveBeenCalledTimes(1);
   },
-};
+});
 
-export const Danger: Story = {
+export const Danger = meta.story({
   tags: ["visual"],
   args: { icon: trash, label: "Delete", variant: "soft", tone: "danger" },
-};
+});
 
-export const TooltipShowsAndDismisses: Story = {
+export const TooltipShowsAndDismisses = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     const button = canvas.getByRole("button", { name: "Copy document" });
     const tip = canvasElement.querySelector(".cy-tooltip") as HTMLElement;
@@ -114,9 +112,9 @@ export const TooltipShowsAndDismisses: Story = {
     await userEvent.tab();
     await waitFor(() => expect(tip.matches(":popover-open")).toBe(false));
   },
-};
+});
 
-export const InstantTooltipForToolbars: Story = {
+export const InstantTooltipForToolbars = meta.story({
   render: (args) => (
     <div style={{ display: "flex", gap: 8 }}>
       <IconButton {...args} icon={copy} label="Copy" tooltipDelay={0} />
@@ -138,9 +136,9 @@ export const InstantTooltipForToolbars: Story = {
     await expect(slow?.matches(":popover-open")).toBe(false);
     await waitFor(() => expect(slow?.matches(":popover-open")).toBe(true));
   },
-};
+});
 
-export const ForwardsConsumerHandlersAndClassName: Story = {
+export const ForwardsConsumerHandlersAndClassName = meta.story({
   args: {
     className: "toolbar-action",
     size: "lg",
@@ -168,9 +166,9 @@ export const ForwardsConsumerHandlersAndClassName: Story = {
     ])
       await expect(handler).toHaveBeenCalled();
   },
-};
+});
 
-export const CurrentPageInBothForms: Story = {
+export const CurrentPageInBothForms = meta.story({
   render: (args) => (
     <div style={{ display: "flex", gap: 8 }}>
       <IconButton {...args} icon={copy} label="Previous page" href="#page-1" />
@@ -185,9 +183,9 @@ export const CurrentPageInBothForms: Story = {
     await expect(canvas.getByRole("button", { name: "This step" })).toHaveAttribute("aria-current", "step");
     await expect(canvas.getByRole("link", { name: "Previous page" })).not.toHaveAttribute("aria-current");
   },
-};
+});
 
-export const MouseFocusDoesNotPinTooltip: Story = {
+export const MouseFocusDoesNotPinTooltip = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     const button = canvas.getByRole("button", { name: "Copy document" });
     const tip = canvasElement.querySelector(".cy-tooltip") as HTMLElement;
@@ -196,9 +194,9 @@ export const MouseFocusDoesNotPinTooltip: Story = {
     await userEvent.unhover(button);
     await waitFor(() => expect(tip.matches(":popover-open")).toBe(false));
   },
-};
+});
 
-export const NextPointsAlongTheReadingDirection: Story = {
+export const NextPointsAlongTheReadingDirection = meta.story({
   args: { icon: chevronRight, label: "Next page", flipRtl: true },
   render: (args) => (
     <div style={{ display: "flex", gap: 8 }}>
@@ -216,9 +214,9 @@ export const NextPointsAlongTheReadingDirection: Story = {
     // Mirrored in right-to-left text.
     await expect(getComputedStyle(icon("rtl")).scale).toBe("-1 1");
   },
-};
+});
 
-export const IconColourAndWrapperLayout: Story = {
+export const IconColourAndWrapperLayout = meta.story({
   args: { iconColor: "rgb(0, 128, 0)", wrapperClassName: "row-end" },
   render: (args) => (
     <div style={{ display: "grid", gridTemplateColumns: "1fr auto" }}>
@@ -236,4 +234,4 @@ export const IconColourAndWrapperLayout: Story = {
     await expect(getComputedStyle(wrapper).gridColumnStart).toBe("1");
     await expect(button).not.toHaveClass("row-end");
   },
-};
+});

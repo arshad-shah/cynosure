@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { DialogBase, type DialogBaseProps } from "./DialogBase.js";
 
 /** DialogBase driven by state, with buttons to open and close it from outside and inside. */
@@ -31,19 +31,17 @@ function Harness(props: Partial<DialogBaseProps>) {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Foundations/DialogBase",
   component: DialogBase,
   args: { open: false, modal: true, onCancel: fn(), onClose: fn() },
   argTypes: { open: { control: "boolean" }, modal: { control: "boolean" } },
   render: (args) => <Harness {...args} />,
-} satisfies Meta<typeof DialogBase>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const dialogEl = (root: ParentNode) => root.querySelector("dialog") as HTMLDialogElement;
 
-export const OpenPropDrivesShowModalAndClose: Story = {
+export const OpenPropDrivesShowModalAndClose = meta.story({
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const dialog = dialogEl(canvasElement);
     await expect(dialog.open).toBe(false);
@@ -56,9 +54,9 @@ export const OpenPropDrivesShowModalAndClose: Story = {
     // A close the page asked for is not reported as the browser closing it.
     await expect(args.onClose).not.toHaveBeenCalled();
   },
-};
+});
 
-export const NotModal: Story = {
+export const NotModal = meta.story({
   args: { modal: false },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const dialog = dialogEl(canvasElement);
@@ -66,9 +64,9 @@ export const NotModal: Story = {
     await waitFor(() => expect(dialog.open).toBe(true));
     await expect(dialog.matches(":modal")).toBe(false);
   },
-};
+});
 
-export const CancelBecomesOnCancelAndStaysOpen: Story = {
+export const CancelBecomesOnCancelAndStaysOpen = meta.story({
   args: { open: true },
   play: async ({ args, canvasElement }) => {
     const dialog = dialogEl(canvasElement);
@@ -79,9 +77,9 @@ export const CancelBecomesOnCancelAndStaysOpen: Story = {
     await expect(args.onCancel).toHaveBeenCalledTimes(1);
     await expect(dialog.open).toBe(true);
   },
-};
+});
 
-export const BrowserCloseBecomesOnClose: Story = {
+export const BrowserCloseBecomesOnClose = meta.story({
   args: { open: true },
   play: async ({ args, canvasElement }) => {
     const dialog = dialogEl(canvasElement);
@@ -91,4 +89,4 @@ export const BrowserCloseBecomesOnClose: Story = {
     await waitFor(() => expect(args.onClose).toHaveBeenCalledTimes(1));
     await expect(dialog.open).toBe(false);
   },
-};
+});

@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { expect } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { blockingStory } from "../../test/blocking.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { BREAKPOINT_NAMES, expectVisibilityFollowsTheWindow } from "../../test/visibility.js";
@@ -17,7 +17,7 @@ const paddingOf = (el: Element) => {
   return [style.paddingBlockStart, style.paddingInlineEnd, style.paddingBlockEnd, style.paddingInlineStart];
 };
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/Stack",
   component: Stack,
   args: { gap: "4", align: "stretch", as: "div" },
@@ -36,11 +36,9 @@ const meta = {
     justify: { control: "inline-radio", options: ["start", "center", "end", "between"] },
     as: { control: "select", options: ["div", "section", "ul", "ol", "nav", "aside", "header", "footer"] },
   },
-} satisfies Meta<typeof Stack>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const DirectionRowLaysOutARow: Story = {
+export const DirectionRowLaysOutARow = meta.story({
   render: () => (
     <>
       <Stack direction="row" gap="4" data-testid="row">
@@ -77,9 +75,9 @@ export const DirectionRowLaysOutARow: Story = {
     await expect(row).not.toHaveClass("cy-inline");
     await expect(getComputedStyle(canvas.getByTestId("baseline")).alignItems).toBe("baseline");
   },
-};
+});
 
-export const GapsUseSpaceTokens: Story = {
+export const GapsUseSpaceTokens = meta.story({
   tags: ["visual"],
   render: (args) => (
     <Stack {...args} data-testid="stack">
@@ -93,9 +91,9 @@ export const GapsUseSpaceTokens: Story = {
     await expect(getComputedStyle(stack).rowGap).toBe("8px");
     await expect(getComputedStyle(stack).flexDirection).toBe("column");
   },
-};
+});
 
-export const RendersTheRequestedElement: Story = {
+export const RendersTheRequestedElement = meta.story({
   args: { as: "ul", gap: "2" },
   render: (args) => (
     <Stack {...args} data-testid="stack">
@@ -107,9 +105,9 @@ export const RendersTheRequestedElement: Story = {
     await expect(canvas.getByTestId("stack").tagName).toBe("UL");
     await expect(canvas.getAllByRole("listitem")).toHaveLength(2);
   },
-};
+});
 
-export const InlineWrapsAndFlipsInRtl: Story = {
+export const InlineWrapsAndFlipsInRtl = meta.story({
   render: () => (
     <div dir="rtl" style={{ width: 160 }}>
       <Inline gap="3" wrap data-testid="inline">
@@ -126,9 +124,9 @@ export const InlineWrapsAndFlipsInRtl: Story = {
     const [first, second] = [canvas.getByText("First"), canvas.getByText("Second")];
     await expect(first.getBoundingClientRect().left).toBeGreaterThan(second.getBoundingClientRect().left);
   },
-};
+});
 
-export const InlineAlignsAndJustifies: Story = {
+export const InlineAlignsAndJustifies = meta.story({
   render: () => (
     <Inline gap="2" align="center" justify="between" data-testid="inline" style={{ width: 400 }}>
       <Badge>Left</Badge>
@@ -139,9 +137,9 @@ export const InlineAlignsAndJustifies: Story = {
     const style = getComputedStyle(canvas.getByTestId("inline"));
     await expect([style.alignItems, style.justifyContent]).toEqual(["center", "space-between"]);
   },
-};
+});
 
-export const DefaultsAndLayoutProps: Story = {
+export const DefaultsAndLayoutProps = meta.story({
   render: () => (
     <Stack className="host-layout" style={{ maxWidth: 200 }} data-testid="stack">
       <span>A</span>
@@ -155,9 +153,9 @@ export const DefaultsAndLayoutProps: Story = {
     await expect(getComputedStyle(stack).rowGap).toBe("8px");
     await expect(getComputedStyle(stack).maxWidth).toBe("200px");
   },
-};
+});
 
-export const PaddingUsesSpaceTokens: Story = {
+export const PaddingUsesSpaceTokens = meta.story({
   args: { padding: "6" },
   render: (args) => (
     <div style={{ inlineSize: 300 }}>
@@ -180,9 +178,9 @@ export const PaddingUsesSpaceTokens: Story = {
       0,
     );
   },
-};
+});
 
-export const InlineAndBlockPaddingWinOverPadding: Story = {
+export const InlineAndBlockPaddingWinOverPadding = meta.story({
   render: () => (
     <>
       <Stack padding="4" paddingInline="8" data-testid="inline-wins">
@@ -206,9 +204,9 @@ export const InlineAndBlockPaddingWinOverPadding: Story = {
     // "0" is a real value, not "unset": it removes the inline padding that `padding` asked for.
     await expect(paddingOf(canvas.getByTestId("zero-wins"))).toEqual(["8px", "0px", "8px", "0px"]);
   },
-};
+});
 
-export const NoPaddingUnlessAskedAndNoneInherited: Story = {
+export const NoPaddingUnlessAskedAndNoneInherited = meta.story({
   render: () => (
     <Stack padding="8" data-testid="outer">
       <Stack data-testid="inner">
@@ -229,9 +227,9 @@ export const NoPaddingUnlessAskedAndNoneInherited: Story = {
     // A layout without padding props carries no padding declaration at all.
     await expect(canvas.getByTestId("inner").getAttribute("style")).not.toContain("pad");
   },
-};
+});
 
-export const PaddingFollowsTheThemeAndStyleStillWins: Story = {
+export const PaddingFollowsTheThemeAndStyleStillWins = meta.story({
   render: () => (
     <div style={{ "--cy-space-6": "10px" } as React.CSSProperties}>
       <Stack padding="6" data-testid="themed">
@@ -247,9 +245,9 @@ export const PaddingFollowsTheThemeAndStyleStillWins: Story = {
     await expect(paddingOf(canvas.getByTestId("themed"))).toEqual(["10px", "10px", "10px", "10px"]);
     await expect(paddingOf(canvas.getByTestId("styled"))).toEqual(["10px", "10px", "10px", "3px"]);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   render: () => (
     <Stack padding="6" paddingBlock="4">
       <Inline padding="2">
@@ -274,9 +272,9 @@ export const StableUnderHostileHost: Story = {
       await expect(clean["padding-left"]).toBe(selector === ".cy-stack" ? "16px" : "4px");
     }
   },
-};
+});
 
-export const HidesByTheWindowWidth: Story = {
+export const HidesByTheWindowWidth = meta.story({
   render: () => (
     <div data-testid="root">
       {BREAKPOINT_NAMES.map((bp) => (
@@ -306,9 +304,9 @@ export const HidesByTheWindowWidth: Story = {
     );
     for (const box of flex) await expect(getComputedStyle(box).display).toBe("flex");
   },
-};
+});
 
-export const NamedAndLinkable: Story = {
+export const NamedAndLinkable = meta.story({
   render: () => (
     <>
       <Stack as="section" id="team" aria-labelledby="team-title">
@@ -326,9 +324,9 @@ export const NamedAndLinkable: Story = {
     const group = canvas.getByRole("group", { name: "Filters" });
     await expect(group).toHaveAccessibleDescription("Pick one");
   },
-};
+});
 
-export const StickyStaysInView: Story = {
+export const StickyStaysInView = meta.story({
   render: () => (
     <section
       data-testid="scroller"
@@ -363,10 +361,10 @@ export const StickyStaysInView: Story = {
     // A Stack inside a sticky one does not inherit its offset.
     await expect(getComputedStyle(canvas.getByTestId("long")).position).toBe("static");
   },
-};
+});
 
 /** A status bar: the grown middle takes the free space, so what follows it sits at the end of the row. */
-export const GrowPushesTheRestToTheEnd: Story = {
+export const GrowPushesTheRestToTheEnd = meta.story({
   render: () => (
     <div style={{ inlineSize: 400 }}>
       <Inline gap="2" data-testid="bar">
@@ -393,7 +391,7 @@ export const GrowPushesTheRestToTheEnd: Story = {
     // Nothing grows that did not ask to.
     await expect(getComputedStyle(fixed).flexGrow).toBe("0");
   },
-};
+});
 
 const longList = (n: number) =>
   Array.from({ length: n }, (_, i) => (
@@ -406,7 +404,7 @@ const longList = (n: number) =>
  * An app shell column: a header, a body that takes the rest and scrolls, and a footer that stays in view. The body
  * needs `minSize="0"`: a flex child is otherwise at least as tall as its content, and pushes the footer off.
  */
-export const FillAndMinSizeLetAChildScroll: Story = {
+export const FillAndMinSizeLetAChildScroll = meta.story({
   render: () => (
     <>
       <div style={{ blockSize: 240 }} data-testid="frame">
@@ -452,9 +450,9 @@ export const FillAndMinSizeLetAChildScroll: Story = {
     await expect(canvas.getByTestId("body-without").getBoundingClientRect().height).toBeGreaterThan(240);
     await expect(unshrunk.scrollHeight).toBeGreaterThan(unshrunk.clientHeight);
   },
-};
+});
 
-export const OverflowClipsOrScrolls: Story = {
+export const OverflowClipsOrScrolls = meta.story({
   render: () => (
     <>
       {(["hidden", "auto", "visible"] as const).map((overflow) => (
@@ -480,9 +478,9 @@ export const OverflowClipsOrScrolls: Story = {
     const plain = getComputedStyle(canvas.getByTestId("default"));
     await expect([plain.overflowY, plain.flexGrow, plain.flexShrink]).toEqual(["visible", "0", "1"]);
   },
-};
+});
 
-export const BoxPropsStableUnderHostileHost: Story = {
+export const BoxPropsStableUnderHostileHost = meta.story({
   render: () => (
     <div style={{ blockSize: 120, display: "flex", flexDirection: "column" }}>
       <Stack fill grow shrink={false} minSize="0" overflow="hidden">
@@ -508,9 +506,9 @@ export const BoxPropsStableUnderHostileHost: Story = {
       "120px",
     ]);
   },
-};
+});
 
-export const PassesHandlersDataAndRef: Story = {
+export const PassesHandlersDataAndRef = meta.story({
   render: () => {
     function Zone() {
       const ref = useRef<HTMLElement>(null);
@@ -555,11 +553,13 @@ export const PassesHandlersDataAndRef: Story = {
     await expect(canvas.getByTestId("log")).toHaveTextContent("enter-pointer,click,enter");
     await expect(zone).toHaveAttribute("data-state", "used");
   },
-};
+});
 
 /** `inert` blocks the region (no focus, no clicks); `disabled` also dims it; clearing them gives it back. */
-export const InertOrDisabledBlocksTheRegion: Story = blockingStory((p, inside) => (
-  <Stack data-testid="region" {...p}>
-    {inside}
-  </Stack>
-));
+export const InertOrDisabledBlocksTheRegion = meta.story(
+  blockingStory((p, inside) => (
+    <Stack data-testid="region" {...p}>
+      {inside}
+    </Stack>
+  )),
+);

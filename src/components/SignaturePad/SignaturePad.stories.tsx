@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { CynosureTheme } from "../../theme/CynosureTheme.js";
 import { Button } from "../Button/Button.js";
@@ -38,15 +38,13 @@ function Signing(props: Partial<SignaturePadProps> & { onChangeSpy?: (s: InkStro
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/SignaturePad",
   component: SignaturePad,
   args: { label: "Draw your signature", value: [], onChange: fn() },
   render: () => <Signing />,
   decorators: [(Story) => <div style={{ maxWidth: 420 }}>{Story()}</div>],
-} satisfies Meta<typeof SignaturePad>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const pad = (el: Element) => el.querySelector("canvas") as HTMLCanvasElement;
 
@@ -100,7 +98,7 @@ const ZIGZAG: [number, number][] = [
   [0.6, 0.3],
 ];
 
-export const DrawingAStroke: Story = {
+export const DrawingAStroke = meta.story({
   tags: ["visual"],
   play: async ({ canvas, canvasElement }) => {
     const c = pad(canvasElement);
@@ -116,9 +114,9 @@ export const DrawingAStroke: Story = {
     ])();
     await waitFor(() => expect(canvas.getByTestId("count")).toHaveTextContent("2"));
   },
-};
+});
 
-export const UndoAndClearAreYours: Story = {
+export const UndoAndClearAreYours = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     const c = pad(canvasElement);
     draw(c, ZIGZAG)();
@@ -133,9 +131,9 @@ export const UndoAndClearAreYours: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Clear" }));
     await waitFor(() => expect(inked(c)).toBe(0));
   },
-};
+});
 
-export const OnePointerAtATime: Story = {
+export const OnePointerAtATime = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const c = pad(canvasElement);
     const release = draw(c, ZIGZAG.slice(0, 3), "touch", { id: 1 });
@@ -162,9 +160,9 @@ export const OnePointerAtATime: Story = {
     release();
     await waitFor(() => expect(canvas.getByTestId("count")).toHaveTextContent("1"));
   },
-};
+});
 
-export const PalmRejection: Story = {
+export const PalmRejection = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const c = pad(canvasElement);
     // A pen stroke; then a resting palm (touch) right after is ignored.
@@ -184,9 +182,9 @@ export const PalmRejection: Story = {
     const first = JSON.parse(canvas.getByTestId("first").textContent as string);
     await expect(first.pressure).not.toBe(0.5);
   },
-};
+});
 
-export const InkShowsWhileDrawingAndAfterAResize: Story = {
+export const InkShowsWhileDrawingAndAfterAResize = meta.story({
   render: () => (
     <div data-testid="frame" style={{ inlineSize: 400 }}>
       <Signing />
@@ -208,7 +206,7 @@ export const InkShowsWhileDrawingAndAfterAResize: Story = {
     await expect(c.clientWidth).toBeLessThan(250);
     await expect(before).toBeGreaterThan(200);
   },
-};
+});
 
 /** Pretends the screen has `ratio` device pixels per CSS pixel. */
 const setRatio = (ratio: number) =>
@@ -216,7 +214,7 @@ const setRatio = (ratio: number) =>
 /** The density queries the pad watches, as fakes a test can fire (a real one fires only on a real screen change). */
 const densityWatches: EventTarget[] = [];
 
-export const SharpAfterMovingToADenserScreen: Story = {
+export const SharpAfterMovingToADenserScreen = meta.story({
   beforeEach: () => {
     const ratio = Object.getOwnPropertyDescriptor(window, "devicePixelRatio");
     const match = Object.getOwnPropertyDescriptor(window, "matchMedia");
@@ -259,9 +257,9 @@ export const SharpAfterMovingToADenserScreen: Story = {
     // It now watches for a change from the new density.
     await expect((densityWatches.at(-1) as unknown as MediaQueryList).media).toBe("(resolution: 2dppx)");
   },
-};
+});
 
-export const KeepsItsShapeAtAnySize: Story = {
+export const KeepsItsShapeAtAnySize = meta.story({
   render: () => <Signing space={{ width: 600, height: 200 }} width={300} height={100} />,
   play: async ({ canvas, canvasElement }) => {
     const c = pad(canvasElement);
@@ -275,9 +273,9 @@ export const KeepsItsShapeAtAnySize: Story = {
     await expect(Math.round(first.x)).toBe(300);
     await expect(Math.round(first.y)).toBe(100);
   },
-};
+});
 
-export const IgnoresOtherButtonsAndTinyMoves: Story = {
+export const IgnoresOtherButtonsAndTinyMoves = meta.story({
   render: () => <Signing className="host-pad" />,
   play: async ({ canvas, canvasElement }) => {
     await expect(canvasElement.querySelector(".host-pad")).not.toBeNull();
@@ -302,9 +300,9 @@ export const IgnoresOtherButtonsAndTinyMoves: Story = {
     await waitFor(() => expect(canvas.getByTestId("count")).toHaveTextContent("1"));
     await expect(canvas.getByTestId("points")).toHaveTextContent("1");
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   render: () => <Signing disabled />,
   play: async ({ canvas, canvasElement }) => {
     const c = pad(canvasElement);
@@ -312,7 +310,7 @@ export const Disabled: Story = {
     draw(c, ZIGZAG)();
     await expect(canvas.getByTestId("count")).toHaveTextContent("0");
   },
-};
+});
 
 function Removable() {
   const [shown, setShown] = useState(true);
@@ -324,7 +322,7 @@ function Removable() {
   );
 }
 
-export const RemovedMidStroke: Story = {
+export const RemovedMidStroke = meta.story({
   render: () => <Removable />,
   play: async ({ canvas, canvasElement }) => {
     const errors: unknown[] = [];
@@ -338,17 +336,17 @@ export const RemovedMidStroke: Story = {
     window.removeEventListener("error", onError);
     await expect(errors).toEqual([]);
   },
-};
+});
 
-export const LongPressKeepsDrawing: Story = {
+export const LongPressKeepsDrawing = meta.story({
   play: async ({ canvasElement }) => {
     const event = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
     // The context menu a long press would open (and which would cancel the stroke) is suppressed.
     await expect(pad(canvasElement).dispatchEvent(event)).toBe(false);
   },
-};
+});
 
-export const TouchDraws: Story = {
+export const TouchDraws = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas, canvasElement }) => {
     const c = pad(canvasElement);
@@ -357,9 +355,9 @@ export const TouchDraws: Story = {
     draw(c, ZIGZAG, "touch")();
     await waitFor(() => expect(canvas.getByTestId("count")).toHaveTextContent("1"));
   },
-};
+});
 
-export const InkFollowsTheMode: Story = {
+export const InkFollowsTheMode = meta.story({
   render: () => (
     <Stack gap="4">
       {(["light", "dark"] as const).map((mode) => (
@@ -377,9 +375,9 @@ export const InkFollowsTheMode: Story = {
     // Without an `ink` colour the ink token is used: dark ink on light, light ink on dark.
     await expect(ink("light")).not.toBe(ink("dark"));
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const props = [
       "display",
@@ -395,4 +393,4 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});

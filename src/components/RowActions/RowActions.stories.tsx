@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type CSSProperties, useRef, useState } from "react";
 import { expect, waitFor, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { copy, edit, trash } from "../../icons/index.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { realHover } from "../../test/hover.js";
@@ -25,7 +25,7 @@ const buttons = (
   </>
 );
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Controls/RowActions",
   component: RowActions,
   // Moves the real pointer (the reveal on hover).
@@ -42,15 +42,13 @@ const meta = {
       <RowActions {...args} />
     </div>
   ),
-} satisfies Meta<typeof RowActions>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const actionsIn = (root: HTMLElement) => root.querySelector(".cy-row-actions") as HTMLElement;
 const opacity = (el: HTMLElement) => getComputedStyle(el).opacity;
 const hover = () => matchMedia("(hover: hover)").matches;
 
-export const ShownWhileTheRowIsHovered: Story = {
+export const ShownWhileTheRowIsHovered = meta.story({
   tags: ["visual", "!dev"],
   play: async ({ canvas, canvasElement }) => {
     const actions = actionsIn(canvasElement);
@@ -67,9 +65,9 @@ export const ShownWhileTheRowIsHovered: Story = {
     await realHover(null);
     await waitFor(() => expect(opacity(actions)).toBe("0"));
   },
-};
+});
 
-export const ShownWhileTheRowHoldsFocus: Story = {
+export const ShownWhileTheRowHoldsFocus = meta.story({
   render: (args) => (
     <div style={row}>
       <Button size="sm">report.pdf</Button>
@@ -90,9 +88,9 @@ export const ShownWhileTheRowHoldsFocus: Story = {
     await userEvent.tab({ shift: true });
     if (hover()) await waitFor(() => expect(opacity(actions)).toBe("0"));
   },
-};
+});
 
-export const ShownWhileItsMenuIsOpenOrWhenAsked: Story = {
+export const ShownWhileItsMenuIsOpenOrWhenAsked = meta.story({
   args: {
     children: (
       <Menu
@@ -129,7 +127,7 @@ export const ShownWhileItsMenuIsOpenOrWhenAsked: Story = {
     await userEvent.keyboard("{Escape}");
     await expect(canvas.getByRole("button", { name: "More" })).toHaveFocus();
   },
-};
+});
 
 function FollowingTheTabStop() {
   const first = useRef<HTMLButtonElement>(null);
@@ -160,7 +158,7 @@ function FollowingTheTabStop() {
   );
 }
 
-export const InTheTabOrderOnlyOnTheTabStopRow: Story = {
+export const InTheTabOrderOnlyOnTheTabStopRow = meta.story({
   render: () => <FollowingTheTabStop />,
   play: async ({ canvas, userEvent }) => {
     const tabIndexes = (id: string) =>
@@ -183,9 +181,9 @@ export const InTheTabOrderOnlyOnTheTabStopRow: Story = {
     await userEvent.tab();
     await expect(within(canvas.getByTestId("row-1")).getByRole("button", { name: "Rename" })).toHaveFocus();
   },
-};
+});
 
-export const TouchShowsThemAlways: Story = {
+export const TouchShowsThemAlways = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas, canvasElement, userEvent }) => {
     // No hover on a touch screen: always shown, and big enough for a finger.
@@ -196,9 +194,9 @@ export const TouchShowsThemAlways: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: canvas.getByRole("button", { name: "Delete" }) });
     await expect(opacity(actions)).toBe("1");
   },
-};
+});
 
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   render: (args) => (
     <div dir="rtl" style={row}>
       <span style={{ flex: 1 }}>report.pdf</span>
@@ -210,9 +208,9 @@ export const RightToLeft: Story = {
     const actions = actionsIn(canvasElement).getBoundingClientRect();
     await expect(actions.right).toBeLessThan(canvas.getByText("report.pdf").getBoundingClientRect().left + 1);
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const { clean, hostile } = computeUnderHostileHost(canvasElement, ".cy-row-actions", [
       "display",
@@ -223,9 +221,9 @@ export const StableUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});
 
-export const ARowFurtherUp: Story = {
+export const ARowFurtherUp = meta.story({
   tags: ["!dev"],
   render: (args) => (
     <div data-row-actions-host="" style={{ ...row, justifyContent: "space-between" }}>
@@ -245,4 +243,4 @@ export const ARowFurtherUp: Story = {
     await realHover(null);
     await waitFor(() => expect(opacity(actions)).toBe("0"));
   },
-};
+});

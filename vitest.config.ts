@@ -1,6 +1,6 @@
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { playwright } from "@vitest/browser-playwright";
-import { defineConfig } from "vitest/config";
+import { defineConfig, type TestProjectInlineConfiguration } from "vitest/config";
 import type { BrowserCommand } from "vitest/node";
 import type { EmulatedMedia } from "./src/test/media";
 
@@ -28,17 +28,42 @@ const emulateMedia: BrowserCommand<[media: EmulatedMedia]> = async ({ page }, me
   );
 };
 
-/**
- * Storybook's test panel (addon-vitest) starts Vitest with VITEST_STORYBOOK=true and renames every project that uses
- * its plugin to `storybook:<configDir>`, so the three story projects below would collide ("Project name … is not
- * unique"). Under the panel there is one story project instead: Chromium, every story but the touch ones (those are
- * hidden from Storybook's sidebar anyway). The CLI and CI keep the split projects.
- */
-const inStorybook = process.env.VITEST_STORYBOOK === "true";
+const engines = (process.env.CY_BROWSERS ?? "chromium,firefox,webkit").split(",") as (
+  | "chromium"
+  | "firefox"
+  | "webkit"
+)[];
 
-const engines = (process.env.CY_BROWSERS ?? (inStorybook ? "chromium" : "chromium,firefox,webkit")).split(
-  ",",
-) as ("chromium" | "firefox" | "webkit")[];
+/**
+ * Storybook's own runs (the sidebar's test widget, and the MCP server's `test-run` tool that agents call) start Vitest
+ * with VITEST_STORYBOOK set and ask for the one project named after the config directory: addon-vitest gives every
+ * storybookTest project that name, so those runs get a single story project instead of the three below. It leaves out
+ * touch stories (they need the touch project's emulation) and runs one file at a time, as serial stories need.
+ */
+const inStorybook = /^(1|true)$/i.test(process.env.VITEST_STORYBOOK ?? "");
+const storybookRun: TestProjectInlineConfiguration = {
+  plugins: [storybookTest({ configDir: ".storybook", tags: { exclude: ["touch"] } })],
+  test: {
+    name: "storybook",
+    setupFiles: [".storybook/vitest.setup.ts"],
+    fileParallelism: false,
+    browser: {
+      enabled: true,
+      headless: true,
+      provider: playwright(),
+      instances: [{ browser: engines[0] ?? "chromium" }],
+      commands: { emulateMedia },
+    },
+  },
+};
+
+/*
+ * Screenshot runs (`test:visual`, and `--update` in visual-baselines.yml) write files: a new or refreshed baseline, and
+ * the actual and diff images of a failed comparison, which CI uploads. Storybook's Vitest plugin turns the browser
+ * API's file writes off unless the config allows them, so only these runs allow them; the API server stays on
+ * localhost.
+ */
+const visualRun = process.env.VITE_CY_VISUAL === "1";
 
 export default defineConfig({
   test: {
@@ -86,66 +111,66 @@ export default defineConfig({
           server: { deps: { inline: [/@testing-library/] } },
         },
       },
-      {
-        plugins: [
-          storybookTest({
-            configDir: ".storybook",
-            tags: { exclude: inStorybook ? ["touch"] : ["touch", "serial"] },
-          }),
-        ],
-        test: {
-          name: "stories",
-          setupFiles: [".storybook/vitest.setup.ts"],
-          browser: {
-            enabled: true,
-            headless: true,
-            provider: playwright(),
-            instances: engines.map((browser) => ({ browser })),
-            commands: { emulateMedia },
-          },
-        },
-      },
-      ...(inStorybook
-        ? []
-        : [
-            /*
-             * Story files that change the whole page (emulated media features, the real pointer, real keys) run here, one
-             * file at a time. Test files share one page per browser, in parallel frames: an emulated "reduce motion" or a
-             * real pointer move in one file reached every file running beside it (WebKit, 2026-11-13). `cy check` requires
-             * the "serial" tag on any story file that calls emulateMedia, realHover or pressKey.
-             */
-            {
-              plugins: [
-                storybookTest({ configDir: ".storybook", tags: { include: ["serial"], exclude: ["touch"] } }),
-              ],
-              test: {
-                name: "serial",
-                setupFiles: [".storybook/vitest.setup.ts"],
-                fileParallelism: false,
-                browser: {
-                  enabled: true,
-                  headless: true,
-                  provider: playwright(),
-                  instances: engines.map((browser) => ({ browser })),
-                  commands: { emulateMedia },
-                },
-              },
-            },
-            {
-              plugins: [storybookTest({ configDir: ".storybook", tags: { include: ["touch"] } })],
-              test: {
-                name: "touch",
-                setupFiles: [".storybook/vitest.setup.ts"],
-                browser: {
-                  enabled: true,
-                  headless: true,
-                  provider: playwright({ contextOptions: { hasTouch: true, isMobile: true } }),
-                  instances: [{ browser: "chromium" as const }],
-                  commands: { emulateMedia },
-                },
-              },
-            },
-          ]),
+      ...(inStorybook ? [storybookRun] : storyProjects()),
     ],
   },
 });
+
+/** The story projects of `pnpm test:stories`, `test:visual` and `coverage`. */
+function storyProjects(): TestProjectInlineConfiguration[] {
+  return [
+    {
+      plugins: [storybookTest({ configDir: ".storybook", tags: { exclude: ["touch", "serial"] } })],
+      test: {
+        name: "stories",
+        setupFiles: [".storybook/vitest.setup.ts"],
+        api: { allowWrite: visualRun },
+        browser: {
+          enabled: true,
+          headless: true,
+          provider: playwright(),
+          instances: engines.map((browser) => ({ browser })),
+          commands: { emulateMedia },
+        },
+      },
+    },
+    /*
+     * Story files that change the whole page (emulated media features, the real pointer, real keys) run here, one
+     * file at a time. Test files share one page per browser, in parallel frames: an emulated "reduce motion" or a
+     * real pointer move in one file reached every file running beside it (WebKit, 2026-11-13). `cy check` requires
+     * the "serial" tag on any story file that calls emulateMedia, realHover or pressKey.
+     */
+    {
+      plugins: [
+        storybookTest({ configDir: ".storybook", tags: { include: ["serial"], exclude: ["touch"] } }),
+      ],
+      test: {
+        name: "serial",
+        setupFiles: [".storybook/vitest.setup.ts"],
+        api: { allowWrite: visualRun },
+        fileParallelism: false,
+        browser: {
+          enabled: true,
+          headless: true,
+          provider: playwright(),
+          instances: engines.map((browser) => ({ browser })),
+          commands: { emulateMedia },
+        },
+      },
+    },
+    {
+      plugins: [storybookTest({ configDir: ".storybook", tags: { include: ["touch"] } })],
+      test: {
+        name: "touch",
+        setupFiles: [".storybook/vitest.setup.ts"],
+        browser: {
+          enabled: true,
+          headless: true,
+          provider: playwright({ contextOptions: { hasTouch: true, isMobile: true } }),
+          instances: [{ browser: "chromium" }],
+          commands: { emulateMedia },
+        },
+      },
+    },
+  ];
+}

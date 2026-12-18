@@ -1,13 +1,13 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { Button } from "../Button/Button.js";
 import { SplitPane } from "./SplitPane.js";
 
 const pane = (text: string) => <div style={{ padding: 12 }}>{text}</div>;
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Structure/SplitPane",
   component: SplitPane,
   args: {
@@ -41,9 +41,7 @@ const meta = {
       </div>
     ),
   ],
-} satisfies Meta<typeof SplitPane>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const box = (el: Element) => el.getBoundingClientRect();
 const startPane = (el: Element) => el.querySelector('[data-pane="start"]') as HTMLElement;
@@ -53,7 +51,7 @@ const share = (el: Element, vertical = false) =>
     ? box(startPane(el)).height / box(root(el)).height
     : box(startPane(el)).width / box(root(el)).width;
 
-export const AWindowSplitter: Story = {
+export const AWindowSplitter = meta.story({
   tags: ["visual"],
   play: async ({ canvas, canvasElement }) => {
     const divider = canvas.getByRole("separator", { name: "Resize the file list" });
@@ -69,9 +67,9 @@ export const AWindowSplitter: Story = {
     );
     await expect(share(canvasElement)).toBeCloseTo(0.5, 1);
   },
-};
+});
 
-export const KeyboardResizes: Story = {
+export const KeyboardResizes = meta.story({
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const divider = canvas.getByRole("separator");
     await userEvent.tab();
@@ -99,9 +97,9 @@ export const KeyboardResizes: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(divider).toHaveAttribute("aria-valuenow", "10");
   },
-};
+});
 
-export const DragWithThePointer: Story = {
+export const DragWithThePointer = meta.story({
   play: async ({ canvas, canvasElement, userEvent }) => {
     const divider = canvas.getByRole("separator");
     const area = box(root(canvasElement));
@@ -130,9 +128,9 @@ export const DragWithThePointer: Story = {
     // Its hit area is wider than the line.
     await expect(Number.parseFloat(getComputedStyle(divider, "::before").width)).toBeGreaterThanOrEqual(24);
   },
-};
+});
 
-export const TouchDrag: Story = {
+export const TouchDrag = meta.story({
   tags: ["touch", "!dev"],
   play: async ({ canvas, canvasElement, userEvent }) => {
     const divider = canvas.getByRole("separator");
@@ -150,9 +148,9 @@ export const TouchDrag: Story = {
     ]);
     await waitFor(() => expect(divider).toHaveAttribute("aria-valuenow", "70"));
   },
-};
+});
 
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: { orientation: "vertical", defaultSize: 40 },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const divider = canvas.getByRole("separator");
@@ -179,9 +177,9 @@ export const Vertical: Story = {
     ]);
     await waitFor(() => expect(divider).toHaveAttribute("aria-valuenow", "60"));
   },
-};
+});
 
-export const FollowsTheTextDirection: Story = {
+export const FollowsTheTextDirection = meta.story({
   decorators: [(Story) => <div dir="rtl">{Story()}</div>],
   play: async ({ canvas, canvasElement, userEvent }) => {
     const divider = canvas.getByRole("separator");
@@ -206,9 +204,9 @@ export const FollowsTheTextDirection: Story = {
     ]);
     await waitFor(() => expect(divider).toHaveAttribute("aria-valuenow", "25"));
   },
-};
+});
 
-export const CollapseAndRestore: Story = {
+export const CollapseAndRestore = meta.story({
   args: { collapsible: true, defaultSize: 35 },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const divider = canvas.getByRole("separator");
@@ -222,9 +220,9 @@ export const CollapseAndRestore: Story = {
     await expect(divider).toHaveAttribute("aria-valuenow", "35");
     await expect(canvas.getByText("Files")).toBeVisible();
   },
-};
+});
 
-export const Controlled: Story = {
+export const Controlled = meta.story({
   render: (args) => {
     function Panes() {
       const [size, setSize] = useState(25);
@@ -246,9 +244,9 @@ export const Controlled: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Wide list" }));
     await expect(divider).toHaveAttribute("aria-valuenow", "60");
   },
-};
+});
 
-export const PointerEdgeCases: Story = {
+export const PointerEdgeCases = meta.story({
   args: { min: 20, max: 80, step: 10, className: "host-split" },
   play: async ({ canvas, canvasElement }) => {
     const divider = canvas.getByRole("separator");
@@ -286,9 +284,9 @@ export const PointerEdgeCases: Story = {
     await waitFor(() => expect(divider).toHaveAttribute("aria-valuenow", "50"));
     await expect(root(canvasElement)).not.toHaveAttribute("data-dragging");
   },
-};
+});
 
-export const SizedInPixels: Story = {
+export const SizedInPixels = meta.story({
   args: { unit: "px", defaultSize: 200, min: 160, max: 320, step: 20 },
   decorators: [(Story) => <div style={{ inlineSize: 600, blockSize: 200 }}>{Story()}</div>],
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -325,9 +323,9 @@ export const SizedInPixels: Story = {
     );
     await waitFor(() => expect(divider).toHaveAttribute("aria-valuenow", "180"));
   },
-};
+});
 
-export const PixelDefaults: Story = {
+export const PixelDefaults = meta.story({
   args: { unit: "px", defaultSize: undefined },
   decorators: [(Story) => <div style={{ inlineSize: 800, blockSize: 200 }}>{Story()}</div>],
   play: async ({ canvas, userEvent }) => {
@@ -340,9 +338,9 @@ export const PixelDefaults: Story = {
     await userEvent.keyboard("{ArrowRight}");
     await expect(divider).toHaveAttribute("aria-valuenow", "256");
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const props = [
       "display",
@@ -358,11 +356,11 @@ export const StableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});
 
 const endPane = (el: Element) => el.querySelector('[data-pane="end"]') as HTMLElement;
 
-export const ToggledFromAButton: Story = {
+export const ToggledFromAButton = meta.story({
   args: { unit: "px", defaultSize: 200, onCollapsedChange: fn() },
   render: (args) => {
     function Shell() {
@@ -409,9 +407,9 @@ export const ToggledFromAButton: Story = {
     // The button's own toggles do not call onCollapsedChange: the parent made them.
     await expect(args.onCollapsedChange).toHaveBeenCalledTimes(2);
   },
-};
+});
 
-export const StartsCollapsed: Story = {
+export const StartsCollapsed = meta.story({
   args: { defaultCollapsed: true, defaultSize: 30, onCollapsedChange: fn() },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const divider = canvas.getByRole("separator");
@@ -423,9 +421,9 @@ export const StartsCollapsed: Story = {
     await expect(divider).toHaveAttribute("aria-valuenow", "30");
     await expect(share(canvasElement)).toBeCloseTo(0.3, 1);
   },
-};
+});
 
-export const ExpandFromCollapsed: Story = {
+export const ExpandFromCollapsed = meta.story({
   args: { collapsible: true, defaultCollapsed: true, defaultSize: 40, min: 20, onCollapsedChange: fn() },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const divider = canvas.getByRole("separator");
@@ -461,9 +459,9 @@ export const ExpandFromCollapsed: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(divider).toHaveAttribute("aria-valuenow", "20");
   },
-};
+});
 
-export const ResizeEndsOnce: Story = {
+export const ResizeEndsOnce = meta.story({
   args: { onResizeEnd: fn() },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const divider = canvas.getByRole("separator");
@@ -509,9 +507,9 @@ export const ResizeEndsOnce: Story = {
     await userEvent.keyboard("{ArrowRight}{a}");
     await expect(args.onResizeEnd).toHaveBeenCalledTimes(3);
   },
-};
+});
 
-export const TouchResizeEndsOnce: Story = {
+export const TouchResizeEndsOnce = meta.story({
   tags: ["touch", "!dev"],
   args: { onResizeEnd: fn(), unit: "px", anchor: "end", defaultSize: 200, min: 100, max: 400 },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
@@ -528,9 +526,9 @@ export const TouchResizeEndsOnce: Story = {
     await expect(args.onResizeEnd).toHaveBeenCalledTimes(1);
     await expect(args.onResizeEnd).toHaveBeenLastCalledWith(300);
   },
-};
+});
 
-export const AnchoredToTheEnd: Story = {
+export const AnchoredToTheEnd = meta.story({
   args: {
     unit: "px",
     anchor: "end",
@@ -584,9 +582,9 @@ export const AnchoredToTheEnd: Story = {
     await waitFor(() => expect(divider).toHaveAttribute("aria-valuenow", "250"));
     await expect(box(end).width).toBeCloseTo(250 - half, 0);
   },
-};
+});
 
-export const ABottomDock: Story = {
+export const ABottomDock = meta.story({
   args: {
     orientation: "vertical",
     unit: "px",
@@ -635,9 +633,9 @@ export const ABottomDock: Story = {
     ]);
     await waitFor(() => expect(divider).toHaveAttribute("aria-valuenow", "150"));
   },
-};
+});
 
-export const AnchoredToTheEndRightToLeft: Story = {
+export const AnchoredToTheEndRightToLeft = meta.story({
   args: { unit: "px", anchor: "end", defaultSize: 200, min: 120, max: 400, step: 20 },
   decorators: [(Story) => <div dir="rtl">{Story()}</div>],
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -660,9 +658,9 @@ export const AnchoredToTheEndRightToLeft: Story = {
     ]);
     await waitFor(() => expect(divider).toHaveAttribute("aria-valuenow", "300"));
   },
-};
+});
 
-export const AnchoredStableUnderHostileHost: Story = {
+export const AnchoredStableUnderHostileHost = meta.story({
   args: { unit: "px", anchor: "end", defaultSize: 200, defaultCollapsed: true },
   play: async ({ canvasElement }) => {
     const props = ["display", "grid-template-columns", "width", "visibility"];
@@ -671,7 +669,7 @@ export const AnchoredStableUnderHostileHost: Story = {
       await expect({ selector, ...hostile }).toEqual({ selector, ...clean });
     }
   },
-};
+});
 
 /* A container that narrows while the window stays wide: stacking follows the container, not the viewport. */
 function NarrowingContainer({ stackBelow = 480 }: { stackBelow?: number }) {
@@ -696,7 +694,7 @@ function NarrowingContainer({ stackBelow = 480 }: { stackBelow?: number }) {
   );
 }
 
-export const StacksOnANarrowContainer: Story = {
+export const StacksOnANarrowContainer = meta.story({
   render: () => <NarrowingContainer />,
   play: async ({ canvas, canvasElement, userEvent }) => {
     const split = root(canvasElement);
@@ -729,9 +727,9 @@ export const StacksOnANarrowContainer: Story = {
     await expect(split).not.toHaveAttribute("data-stacked");
     await expect(box(start).right).toBeLessThanOrEqual(box(end).left + 1);
   },
-};
+});
 
-export const StackedStableUnderHostileHost: Story = {
+export const StackedStableUnderHostileHost = meta.story({
   render: () => <NarrowingContainer stackBelow={2000} />,
   play: async ({ canvasElement }) => {
     await waitFor(() => expect(root(canvasElement)).toHaveAttribute("data-stacked"));
@@ -742,9 +740,9 @@ export const StackedStableUnderHostileHost: Story = {
     ]);
     await expect(hostile).toEqual(clean);
   },
-};
+});
 
-export const Labels: Story = {
+export const Labels = meta.story({
   render: (args) => (
     <div style={{ display: "grid", gridTemplateRows: "1fr 1fr", blockSize: "100%" }}>
       <SplitPane {...args} labels={{ percent: (n) => `${n} pour cent` }} />
@@ -768,4 +766,4 @@ export const Labels: Story = {
       "200 pixels de large",
     );
   },
-};
+});

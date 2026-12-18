@@ -22,6 +22,7 @@ describe("package manifest", () => {
       "./styles/manifest.json",
       "./styles.inline",
       "./vite",
+      "./esbuild",
       "./astro",
       "./fonts/*",
       "./package.json",

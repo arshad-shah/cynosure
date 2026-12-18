@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor } from "storybook/test";
+import preview from "../../.storybook/preview";
 import { LoadingDots } from "../components/LoadingDots/LoadingDots.js";
 import { emulateMedia } from "./media.js";
 
@@ -8,13 +8,11 @@ import { emulateMedia } from "./media.js";
  * and only its own. A host element whose class merely contains "cy-" (privacy-banner, legacy-box) keeps moving.
  * Tagged "!dev": the media feature is emulated through the Vitest run's Playwright command.
  */
-const meta = { title: "Contracts/Reduced motion", tags: ["!dev", "serial"] } satisfies Meta;
-export default meta;
-type Story = StoryObj<typeof meta>;
+const meta = preview.meta({ title: "Contracts/Reduced motion", tags: ["!dev", "serial"] });
 
 const moving = { animationName: "host-pulse", animationDuration: "1s", transitionDuration: "1s" };
 
-export const OnlyCynosureStops: Story = {
+export const OnlyCynosureStops = meta.story({
   render: () => (
     <div>
       <div className="privacy-banner" data-testid="banner" style={moving}>
@@ -49,4 +47,4 @@ export const OnlyCynosureStops: Story = {
       await emulateMedia({ reducedMotion: null });
     }
   },
-};
+});

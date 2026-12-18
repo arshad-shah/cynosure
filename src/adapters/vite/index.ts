@@ -1,13 +1,15 @@
 /**
  * Optional Vite adapter. The package works without it; this adds build-time conveniences:
  *  - `virtual:cynosure/theme.css`: the product theme as CSS (import it once next to styles.css)
- *  - `virtual:cynosure/inline`: all Cynosure CSS plus the theme as a string (shadow roots, extension getStyle())
+ *  - `virtual:cynosure/inline`: Cynosure CSS plus the theme as a string (shadow roots, extension getStyle()): all of it,
+ *    or with `components` only what those components need
  *  - `styles: "imports"`: each module that imports components from the package also imports the stylesheets those
  *    components need (from `styles/manifest.json`), instead of all of `styles.css`
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createTheme, type ThemeInput, themeToCss } from "../../tokens/index.js";
+import { inlineCss } from "../inline.js";
 
 export interface CynosureViteOptions {
   theme?: ThemeInput;
@@ -23,6 +25,13 @@ export interface CynosureViteOptions {
   styles?: "imports" | undefined;
   /** Path to `styles/manifest.json` (defaults to the installed package's). */
   manifest?: string;
+  /**
+   * Limit `virtual:cynosure/inline` to the stylesheets these components need (`["Button", "Tree"]`), each once, in
+   * `styles.css` order, after the theme. Leave it out for all of Cynosure's CSS. An unknown name fails the build.
+   */
+  components?: readonly string[] | undefined;
+  /** Folder of the per-component stylesheets, `manifest.json` and `order.json` (defaults to the installed package's). */
+  stylesDir?: string | undefined;
 }
 
 /** The subset of the Vite plugin contract this adapter uses (no dependency on Vite's types). */
@@ -87,7 +96,16 @@ export function cynosure(options: CynosureViteOptions = {}): CynosureVitePlugin 
     },
     load(id) {
       if (id === `\0${THEME}`) return themeCss;
-      if (id === `\0${INLINE}`) return `export default ${JSON.stringify(`${stylesheet()}\n${themeCss}`)};`;
+      if (id === `\0${INLINE}`)
+        return `export default ${JSON.stringify(
+          options.components
+            ? inlineCss({
+                components: options.components,
+                themeCss,
+                stylesDir: options.stylesDir ?? fileURLToPath(new URL("../../styles/", import.meta.url)),
+              })
+            : `${stylesheet()}\n${themeCss}`,
+        )};`;
       return undefined;
     },
   };

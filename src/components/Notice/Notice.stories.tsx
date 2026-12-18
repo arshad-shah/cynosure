@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useRef, useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { backdrop, contrast, textContrast } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { CynosureTheme } from "../../theme/CynosureTheme.js";
@@ -11,7 +11,7 @@ import { Notice } from "./Notice.js";
 
 const TONES: Tone[] = ["info", "success", "warning", "danger", "neutral", "accent"];
 
-const meta = {
+const meta = preview.meta({
   title: "Components/Feedback and display/Notice",
   component: Notice,
   args: {
@@ -27,11 +27,9 @@ const meta = {
     variant: { control: "inline-radio", options: ["soft", "solid"] },
     size: { control: "inline-radio", options: ["sm", "md"] },
   },
-} satisfies Meta<typeof Notice>;
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
-export const RolesByTone: Story = {
+export const RolesByTone = meta.story({
   render: (args) => (
     <Stack gap="4">
       {TONES.map((tone) => (
@@ -47,9 +45,9 @@ export const RolesByTone: Story = {
     const icon = canvas.getByRole("alert").querySelector(".cy-notice-icon");
     await expect(icon).toHaveAttribute("aria-hidden", "true");
   },
-};
+});
 
-export const ReadableInEveryToneAndMode: Story = {
+export const ReadableInEveryToneAndMode = meta.story({
   render: (args) => (
     <Stack gap="4">
       {(["light", "dark"] as const).map((mode) => (
@@ -72,7 +70,7 @@ export const ReadableInEveryToneAndMode: Story = {
       }
     }
   },
-};
+});
 
 /** The colour `value` resolves to as a background on `el`. */
 function resolvedBg(el: Element, value: string): string {
@@ -84,7 +82,7 @@ function resolvedBg(el: Element, value: string): string {
   return out;
 }
 
-export const SolidReadableInEveryToneAndMode: Story = {
+export const SolidReadableInEveryToneAndMode = meta.story({
   tags: ["visual"],
   args: { variant: "solid", dismissible: true },
   render: (args) => (
@@ -127,9 +125,9 @@ export const SolidReadableInEveryToneAndMode: Story = {
       }
     }
   },
-};
+});
 
-export const SmallSitsOnOneLineWhenItFits: Story = {
+export const SmallSitsOnOneLineWhenItFits = meta.story({
   args: { title: "Offline", children: "Changes will upload later." },
   render: (args) => (
     <Stack gap="4">
@@ -199,17 +197,17 @@ export const SmallSitsOnOneLineWhenItFits: Story = {
       }
     }
   },
-};
+});
 
-export const DismissHidesIt: Story = {
+export const DismissHidesIt = meta.story({
   args: { dismissible: true, labels: { dismiss: "Hide message" } },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Hide message" }));
     await expect(canvas.queryByRole("status")).toBeNull();
   },
-};
+});
 
-export const ControlledDismiss: Story = {
+export const ControlledDismiss = meta.story({
   args: { dismissible: true, onDismiss: fn() },
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Dismiss" }));
@@ -217,9 +215,9 @@ export const ControlledDismiss: Story = {
     // With onDismiss, the parent decides: it stays until unmounted.
     await expect(canvas.getByRole("status")).toBeInTheDocument();
   },
-};
+});
 
-export const ActionDropsUnderTheTextWhenNarrow: Story = {
+export const ActionDropsUnderTheTextWhenNarrow = meta.story({
   args: { tone: "warning", title: "Storage almost full", children: "You have used 95% of your space." },
   render: (args) => (
     <Stack gap="4">
@@ -264,9 +262,9 @@ export const ActionDropsUnderTheTextWhenNarrow: Story = {
       if (id === "narrow") await expect(Math.round(narrow.action.left)).toBe(Math.round(text.left));
     }
   },
-};
+});
 
-export const CustomOrNoIcon: Story = {
+export const CustomOrNoIcon = meta.story({
   render: (args) => (
     <Stack gap="4">
       <Notice {...args} icon={null} title="No icon" />
@@ -275,9 +273,9 @@ export const CustomOrNoIcon: Story = {
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector(".cy-notice-icon")).toBeNull();
   },
-};
+});
 
-export const StableUnderHostileHost: Story = {
+export const StableUnderHostileHost = meta.story({
   args: { dismissible: true, action: <Button size="sm">Retry</Button> },
   play: async ({ canvasElement }) => {
     for (const selector of [".cy-notice", ".cy-notice-title", ".cy-notice-body"]) {
@@ -293,9 +291,9 @@ export const StableUnderHostileHost: Story = {
       await expect(hostile).toEqual(clean);
     }
   },
-};
+});
 
-export const TouchDismiss: Story = {
+export const TouchDismiss = meta.story({
   tags: ["touch", "!dev"],
   args: { dismissible: true },
   play: async ({ canvas, userEvent }) => {
@@ -305,9 +303,9 @@ export const TouchDismiss: Story = {
     await userEvent.pointer({ keys: "[TouchA]", target: close });
     await expect(canvas.queryByRole("status")).toBeNull();
   },
-};
+});
 
-export const Defaults: Story = {
+export const Defaults = meta.story({
   render: () => <Notice className="host-notice">Saved on this device.</Notice>,
   play: async ({ canvas, canvasElement }) => {
     // Info tone (polite, with its icon), no close button, className for layout.
@@ -317,9 +315,9 @@ export const Defaults: Story = {
     await expect(canvasElement.querySelector(".cy-notice-icon")).not.toBeNull();
     await expect(canvas.queryByRole("button")).toBeNull();
   },
-};
+});
 
-export const PassesIdDataAndRef: Story = {
+export const PassesIdDataAndRef = meta.story({
   render: (args) => {
     function WithRef() {
       const ref = useRef<HTMLDivElement>(null);
@@ -342,4 +340,4 @@ export const PassesIdDataAndRef: Story = {
     await expect(root).toHaveAttribute("data-row", "3");
     await expect(canvas.getByTestId("ref")).toHaveTextContent("ready");
   },
-};
+});
