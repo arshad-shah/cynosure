@@ -208,6 +208,7 @@ export function FloatingPanel({
   const text = { ...DEFAULT_LABELS, ...labels };
   const panel = useRef<PopoverEl>(null);
   const bar = useRef<HTMLDivElement>(null);
+  const grip = useRef<HTMLButtonElement>(null);
   const titleId = `${useId()}-title`;
   const [view, setView] = useState(viewportSize);
   const [stored, store] = useControllableState<FrameBox>(rect, () =>
@@ -294,8 +295,15 @@ export function FloatingPanel({
   useDrag(bar, {
     distance: 3,
     onStart: ({ path }) => {
-      const actionsEl = bar.current?.querySelector(".cy-floating-panel-actions");
-      if (actionsEl && path.includes(actionsEl)) return false;
+      // The whole header drags, as a window's title bar does; a control in it (an action) stays a control. The grip
+      // is the one button that drags.
+      const control = path.find(
+        (t) =>
+          t instanceof Element &&
+          t !== grip.current &&
+          t.matches("button, a, input, select, textarea, [contenteditable]"),
+      );
+      if (control && bar.current?.contains(control as Node)) return false;
       const from = latest.current.stored;
       setLive({ rect: from, start: from, snap: null, kind: "move", leave: Boolean(latest.current.docked) });
     },
@@ -421,6 +429,7 @@ export function FloatingPanel({
     >
       <div ref={bar} className="cy-floating-panel-bar cy-reset">
         <IconButton
+          ref={grip}
           icon={gripIcon}
           label={text.move}
           variant="ghost"

@@ -98,6 +98,17 @@ export const DragTheTitleBarToMove = meta.story({
   },
 });
 
+export const TheWholeHeaderDrags = meta.story({
+  play: async ({ canvasElement }) => {
+    // Its empty end, beside the actions: any part of the header that is not a control.
+    const actions = (
+      panel().querySelector(".cy-floating-panel-actions") as HTMLElement
+    ).getBoundingClientRect();
+    await drag(bar(), 30, 40, "mouse", 0, true, { x: actions.left - 4, y: actions.top + actions.height / 2 });
+    await waitFor(() => expect(state(canvasElement)).toMatchObject({ x: 50, y: 60 }));
+  },
+});
+
 export const ThePenAndTheGripDragToo = meta.story({
   play: async ({ canvas, canvasElement }) => {
     await drag(canvas.getByRole("button", { name: "Move panel" }), 30, 0, "pen");
