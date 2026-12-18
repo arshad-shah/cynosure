@@ -311,6 +311,8 @@ export function TabList({
       keyboard: false,
       cancel: ".cy-tab-close",
       touchAction: "auto",
+      // Rule 4: the drag lock goes on the list, never on <body>.
+      lockTarget: el,
       get animation() {
         return motionMs(el);
       },
