@@ -2,6 +2,14 @@
 
 ## Status
 
+**Now (2026-12-18, later): audit, engineering framework and Notion tracker (branch `claude/project-thread-a0hk88`).** Arshad asked for a full audit, his engineering system imported, a Notion database for coverage, findings logged on GitHub and fixed with tests, and every new component, UI change or icon shown to him before merge.
+
+- **Framework:** the Ardkin framework is imported, pinned, into `.claude/engineering-framework/` (`import-manifest.json` holds the `agent-skills` commit) with the `engineering-*` skills; `CYNOSURE.md` is this repo's adapter (checks, approval gates, state of record). Re-import; never edit the framework files.
+- **Findings:** GitHub issues #199 to #210, each in the framework's finding format (severity, evidence at `7f3fb6c`, acceptance, tests). The Notion "Cynosure engineering tracker" indexes them; GitHub wins on any difference.
+- **Fixed here (#203):** `cy check` rule `hand-clamp`; eleven hand clamps in Rating, ProgressBar, SelectionFrame, TextArea, `qr.ts` and `resolve-color.ts` now use `clamp`. The rule's tests failed first. No behaviour change, except Rating with a `step` larger than `max` now settles on `step` (as `clamp` does) instead of `max`.
+- **Verification (Chromium, here):** lint, typecheck, check, unit (1077), and the stories of every changed component (141, `stories` + `touch` + `serial`). Firefox and WebKit: CI.
+- **Next:** #199 (overlay layout reads every frame, P2) and #210 (Storybook props tables under TS 7, P2), then the P3s. Batches 6 and 7 below are now these issues.
+
 **Now (2026-12-18): batches 1 to 5 of the audit, the new icons and the icon redraws are on `main`; 0.10.0 waits on Arshad's go-ahead.** Read "Next step" below; it lists every open pull request and what each still needs.
 
 **Now (2026-12-08): library audit, fixes in batches (see "Current task").** On `main`: #181 (site builds under a sub-path) and #182 (links point at docs.arshadshah.com/cynosure) merged, 0.9.0 released (#180, `bf67b5af`, tag `v0.9.0`). Work now goes on feature branches into `main`; `next` is retired.
