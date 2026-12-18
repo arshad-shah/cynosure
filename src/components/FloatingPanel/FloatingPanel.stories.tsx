@@ -252,6 +252,36 @@ export const DockAndUndockFromTheKeyboard = meta.story({
   },
 });
 
+export const DockedKeysResizeOnlyTheInnerEdge = meta.story({
+  args: { dockEdges: ["right", "bottom"], defaultDock: "right" },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const view = canvasElement.ownerDocument.documentElement;
+    // Docked right, the panel hugs the right edge at full height.
+    await waitFor(() => expect(panel().getBoundingClientRect().right).toBe(view.clientWidth));
+    await expect(panel().getBoundingClientRect().height).toBe(view.clientHeight);
+    // Its inner edge is the left one: left arrow widens it, up and down change nothing.
+    canvas.getByRole("button", { name: "Resize panel" }).focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(state(canvasElement)).toMatchObject({ width: 290, height: 220, dock: "right" });
+    await userEvent.keyboard("{ArrowUp}");
+    await expect(state(canvasElement)).toMatchObject({ width: 290, height: 220 });
+    await waitFor(() => expect(panel().getBoundingClientRect().width).toBe(290));
+  },
+});
+
+export const DockedToTheBottomKeysChangeItsHeight = meta.story({
+  args: { dockEdges: ["bottom"], defaultDock: "bottom" },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const view = canvasElement.ownerDocument.documentElement;
+    await waitFor(() => expect(panel().getBoundingClientRect().bottom).toBe(view.clientHeight));
+    await expect(panel().getBoundingClientRect().width).toBe(view.clientWidth);
+    // Its inner edge is the top one: up arrow makes it taller, left and right change nothing.
+    canvas.getByRole("button", { name: "Resize panel" }).focus();
+    await userEvent.keyboard("{ArrowUp}{ArrowLeft}");
+    await expect(state(canvasElement)).toMatchObject({ width: 280, height: 230, dock: "bottom" });
+  },
+});
+
 export const UncontrolledKeepsItsOwnPlace = meta.story({
   render: () => (
     <FloatingPanel title="Layers" defaultRect={{ x: 40, y: 30, width: 260, height: 180 }}>
