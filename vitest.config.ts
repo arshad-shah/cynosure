@@ -57,6 +57,14 @@ const storybookRun: TestProjectInlineConfiguration = {
   },
 };
 
+/*
+ * Screenshot runs (`test:visual`, and `--update` in visual-baselines.yml) write files: a new or refreshed baseline, and
+ * the actual and diff images of a failed comparison, which CI uploads. Storybook's Vitest plugin turns the browser
+ * API's file writes off unless the config allows them, so only these runs allow them; the API server stays on
+ * localhost.
+ */
+const visualRun = process.env.VITE_CY_VISUAL === "1";
+
 export default defineConfig({
   test: {
     coverage: {
@@ -116,6 +124,7 @@ function storyProjects(): TestProjectInlineConfiguration[] {
       test: {
         name: "stories",
         setupFiles: [".storybook/vitest.setup.ts"],
+        api: { allowWrite: visualRun },
         browser: {
           enabled: true,
           headless: true,
@@ -138,6 +147,7 @@ function storyProjects(): TestProjectInlineConfiguration[] {
       test: {
         name: "serial",
         setupFiles: [".storybook/vitest.setup.ts"],
+        api: { allowWrite: visualRun },
         fileParallelism: false,
         browser: {
           enabled: true,
