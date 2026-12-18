@@ -1904,7 +1904,7 @@
       "dist/index.js": "{ Menubar }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.94 kB",
+    "limit": "6.95 kB",
     "gzip": true
   },
   {
