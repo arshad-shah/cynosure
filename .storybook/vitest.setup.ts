@@ -69,11 +69,14 @@ if (visual) {
 globalThis.cyBeforeEach = () => window.focus();
 
 globalThis.cyAfterEach = async ({ tags, canvasElement, id }) => {
-  if (pointerMoved) {
+  // A screenshot never shows hover: a story's click can leave the real pointer over its control, and the hover colour
+  // and the icon's hover motion would be caught at whatever frame the hooks that ran first left them in.
+  const screenshot = visual && tags.includes("visual");
+  if (pointerMoved || screenshot) {
     pointerMoved = false;
     await parkPointer();
   }
-  if (!visual || !tags.includes("visual")) return;
+  if (!screenshot) return;
   await expect.element(page.elementLocator(canvasElement)).toMatchScreenshot(id);
   // Dark mode: flip the decorator's theme wrapper (light-dark() tokens follow color-scheme), then restore.
   const theme = canvasElement.querySelector(".cy-theme");
