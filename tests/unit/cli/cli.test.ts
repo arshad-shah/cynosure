@@ -204,6 +204,26 @@ describe("cy check", () => {
     write(root, "src/components/Button/T.stories.tsx", story(', tags: ["!dev", "serial"]'));
     expect(rules(root)).not.toContain("serial-stories");
   });
+  it.each([
+    ["Math.min(Math.max(…))", "export const f = (v: number) => Math.min(Math.max(v, 0), 10);\n"],
+    ["Math.max(Math.min(…))", "export const f = (v: number) => Math.max(Math.min(v, 10), 0);\n"],
+  ])("flags a hand-written clamp, %s, outside foundations/math.ts", (_, code) => {
+    const root = sandbox();
+    write(root, "src/components/Button/clampy.ts", code);
+    expect(rules(root)).toContain("hand-clamp");
+    write(root, "src/foundations/math.ts", code);
+    rmSync(join(root, "src/components/Button/clampy.ts"));
+    expect(rules(root)).not.toContain("hand-clamp");
+  });
+  it("allows Math.min and Math.max that do not clamp", () => {
+    const root = sandbox();
+    write(
+      root,
+      "src/components/Button/T.ts",
+      "export const f = (a: number, b: number) => Math.max(0, Math.min(a, b) - 1);\n",
+    );
+    expect(rules(root)).not.toContain("hand-clamp");
+  });
   it("flags title= attributes", () => {
     const root = sandbox();
     write(root, "src/components/Button/T.tsx", 'export const T = () => <span title="Saved">x</span>;\n');

@@ -1,4 +1,5 @@
 import { type CSSProperties, useId } from "react";
+import { clamp } from "../../foundations/math.js";
 import type { DenseSize, Tone } from "../../tokens/schema.js";
 
 export interface ProgressBarTokens {
@@ -112,12 +113,12 @@ export function ProgressBar({
   const top = max > 0 ? max : 100;
   // A meter always has a value; a missing one reads 0.
   const unknown = !meter && (indeterminate || value === undefined || Number.isNaN(value));
-  const now = unknown || value === undefined || Number.isNaN(value) ? 0 : Math.min(Math.max(value, 0), top);
+  const now = unknown || value === undefined || Number.isNaN(value) ? 0 : clamp(value, 0, top);
   const parts = segments?.length ? segments : null;
   const total = parts ? offset + parts.reduce((sum, p) => sum + Math.max(0, p.value), 0) : 0;
   const unknownBar = parts ? false : unknown;
   const shownNow = parts ? Math.min(total, top) : now;
-  const at = (v: number) => `${(Math.min(Math.max(v, 0), top) / top) * 100}%`;
+  const at = (v: number) => `${(clamp(v, 0, top) / top) * 100}%`;
   const pills = !parts && !unknownBar && steps && steps > 0 ? Math.floor(steps) : 0;
   const litPills = Math.round((now / top) * pills);
   const text = parts

@@ -4,7 +4,7 @@ export const radio: IconData = {
   name: "radio",
   category: "communication",
   body: [
-    ["circle", { cx: 12, cy: 12, r: 2 }],
+    ["circle", { cx: 12, cy: 12, r: 1.5 }],
     [
       "path",
       {

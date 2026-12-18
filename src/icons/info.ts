@@ -4,8 +4,8 @@ export const info: IconData = {
   name: "info",
   category: "status",
   body: [
-    ["rect", { x: 3.5, y: 3.5, width: 17, height: 17, rx: 5 }],
-    ["path", { d: "M12 11v5.5m0-8.75h.01" }],
+    ["circle", { cx: 12, cy: 12, r: 8.5 }],
+    ["path", { d: "M12 11.5V16m0-8h.01" }],
   ],
   motion: "pop",
 };

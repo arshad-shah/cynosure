@@ -5,7 +5,7 @@ export const fieldNext: IconData = {
   category: "editing",
   body: [
     ["rect", { x: 3, y: 7, width: 18, height: 10, rx: 2.5 }],
-    ["path", { d: "M7.5 12H16m-3-3 3 3-3 3", animate: true }],
+    ["path", { d: "M7.5 12H16m-2.25-2.25L16 12l-2.25 2.25", animate: true }],
   ],
   motion: "slide",
 };
