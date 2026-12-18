@@ -1,4 +1,4 @@
-import { bindPointer } from "@arshad-shah/detent";
+import type { DragSession } from "@arshad-shah/detent";
 import { type CSSProperties, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useDrag } from "../../foundations/drag.js";
 import { clamp } from "../../foundations/math.js";
@@ -250,39 +250,19 @@ export function SelectionFrame({
     },
     onEnd: end,
   });
-  const hasFrame = (live ?? box) !== null;
-  useEffect(() => {
-    const el = frame.current;
-    if (!el) return;
-    const bound = [...el.querySelectorAll<HTMLElement>("[data-handle]")].map((handle) =>
-      bindPointer(handle, {
-        distance: 0,
-        delay: 0,
-        onStart: () => begin(),
-        onMove: ({ delta, point, event }) => {
-          const { box: b0, rotate: r0 } = (liveRef.current as Live).start as {
-            box: FrameBox;
-            rotate: number;
-          };
-          const name = handle.dataset.handle as FrameHandle | "rotate";
-          if (name === "rotate") {
-            const r = el.getBoundingClientRect();
-            const deg = angleFrom(r.left + r.width / 2, r.top + r.height / 2, point.x, point.y);
-            change(b0, event.shiftKey ? Math.round(deg / 15) * 15 : deg);
-            return;
-          }
-          const k = props.current.scale;
-          const aspect = props.current.keepAspect || event.shiftKey;
-          change(resizeBy(b0, name, delta.x / k, delta.y / k, r0, aspect, limitsRef.current), r0);
-        },
-        onEnd: end,
-      }),
-    );
-    return () => {
-      for (const b of bound) b.destroy();
-    };
-    // Rebind when the set of handles changes.
-  }, [resizable, rotatable, hasFrame]);
+  // A handle resizes (or rotates) from the first pixel: no distance or delay, since a handle is never scrolled from.
+  const onHandleMove = (name: FrameHandle | "rotate", { delta, point, event }: DragSession) => {
+    const { box: b0, rotate: r0 } = (liveRef.current as Live).start as { box: FrameBox; rotate: number };
+    if (name === "rotate") {
+      const r = (frame.current as HTMLDivElement).getBoundingClientRect();
+      const deg = angleFrom(r.left + r.width / 2, r.top + r.height / 2, point.x, point.y);
+      change(b0, event.shiftKey ? Math.round(deg / 15) * 15 : deg);
+      return;
+    }
+    const k = props.current.scale;
+    const aspect = props.current.keepAspect || event.shiftKey;
+    change(resizeBy(b0, name, delta.x / k, delta.y / k, r0, aspect, limitsRef.current), r0);
+  };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget) return;
@@ -373,21 +353,38 @@ export function SelectionFrame({
       >
         {resizable &&
           HANDLES.map((name) => (
-            <span
-              key={name}
-              data-handle={name}
-              className="cy-selection-frame-handle cy-reset"
-              aria-hidden="true"
-            />
+            <Handle key={name} name={name} onStart={begin} onMove={onHandleMove} onEnd={end} />
           ))}
-        {rotatable && (
-          <span
-            data-handle="rotate"
-            className="cy-selection-frame-handle cy-selection-frame-rotate cy-reset"
-            aria-hidden="true"
-          />
-        )}
+        {rotatable && <Handle name="rotate" onStart={begin} onMove={onHandleMove} onEnd={end} />}
       </div>
     </>
+  );
+}
+
+/** One resize or rotate handle, dragged through `useDrag` like the body. */
+function Handle({
+  name,
+  onStart,
+  onMove,
+  onEnd,
+}: {
+  name: FrameHandle | "rotate";
+  onStart: () => void;
+  onMove: (name: FrameHandle | "rotate", session: DragSession) => void;
+  onEnd: (session: DragSession, cancelled: boolean) => void;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useDrag(ref, { distance: 0, delay: 0, onStart, onMove: (session) => onMove(name, session), onEnd });
+  return (
+    <span
+      ref={ref}
+      data-handle={name}
+      className={
+        name === "rotate"
+          ? "cy-selection-frame-handle cy-selection-frame-rotate cy-reset"
+          : "cy-selection-frame-handle cy-reset"
+      }
+      aria-hidden="true"
+    />
   );
 }

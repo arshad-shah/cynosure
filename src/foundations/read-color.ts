@@ -1,5 +1,5 @@
-import { clamp } from "../../foundations/math.js";
-import { parseColor, type Rgb } from "../../tokens/color.js";
+import { parseColor, type Rgb } from "../tokens/color.js";
+import { clamp } from "./math.js";
 
 /** Reads any CSS colour, alpha included. Named colours and other syntaxes go through the browser's own parser. */
 export function readColor(text: string): { rgb: Rgb; a: number } | null {

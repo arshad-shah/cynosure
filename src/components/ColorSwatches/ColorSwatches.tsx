@@ -1,11 +1,11 @@
 import { type CSSProperties, useRef } from "react";
 import { ButtonBase } from "../../foundations/ButtonBase/ButtonBase.js";
 import { Icon } from "../../foundations/Icon/Icon.js";
+import { readColor } from "../../foundations/read-color.js";
 import { useRovingFocus } from "../../foundations/roving-focus.js";
 import { check } from "../../icons/check.js";
 import { luminance } from "../../tokens/color.js";
 import type { Size } from "../../tokens/schema.js";
-import { readColor } from "../ColorField/read-color.js";
 
 export interface ColorSwatchesTokens {
   /** Swatch size at `md`. */
