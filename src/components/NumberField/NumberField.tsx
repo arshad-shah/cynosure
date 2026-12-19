@@ -60,7 +60,8 @@ export interface NumberFieldProps extends FieldLayoutProps {
   commit?: "blur" | "input" | undefined;
   /**
    * Text after the number, inside the field ("px", "ms", "×"), for a unit `formatOptions` cannot write. It is not part
-   * of the typed text, and is read with the value ("12 px"). With `units`, the chosen unit (controlled).
+   * of the shown text, and is read with the value ("12 px"); typed after the number ("12px") it is accepted and
+   * dropped. With `units`, the chosen unit (controlled).
    */
   unit?: string | undefined;
   /**
@@ -336,19 +337,21 @@ export function NumberField({
 
   /**
    * Reads typed text: a keyword (any case), else a number with an optional unit from `units` after it ("1.5rem"),
-   * longest unit first so "rem" is not read as "em". `null` when it is neither.
+   * longest unit first so "rem" is not read as "em". `null` when it is neither. A fixed `unit` may be typed too, but
+   * there is nothing to switch to, so only the number comes back.
    */
   const read = (typed: string): { keyword: string } | { number: number; unit?: string } | null => {
     const t = typed.trim();
     const word = keywords?.find((k) => k.toLowerCase() === t.toLowerCase());
     if (word) return { keyword: word };
-    const suffix = [...(units ?? [])]
+    // A fixed `unit` reads as a one-entry list, so a number pasted with its px unit still reads.
+    const suffix = [...(units ?? (unit ? [unit] : []))]
       .sort((a, b) => b.length - a.length)
       .find((u) => u && t.toLowerCase().endsWith(u.toLowerCase()));
     const numberText = suffix ? t.slice(0, t.length - suffix.length) : t;
     const n = parseNumber(numberText, locale, formatOptions);
     if (n === null) return null;
-    return suffix ? { number: n, unit: suffix } : { number: n };
+    return suffix && units ? { number: n, unit: suffix } : { number: n };
   };
   const parseTyped = (typed: string) => {
     const r = read(typed);

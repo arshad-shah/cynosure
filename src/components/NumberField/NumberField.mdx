@@ -35,7 +35,7 @@ import { NumberField } from "@arshad-shah/cynosure";
 
 ## Units, stepper icons and focusable steppers
 
-- **`unit`:** text after the number ("px", "ms") for a unit `formatOptions` cannot write. It is not part of the typed text, and is read with the value (`aria-valuetext` "12 px").
+- **`unit`:** text after the number ("px", "ms") for a unit `formatOptions` cannot write. It is not part of the shown text, and is read with the value (`aria-valuetext` "12 px"). Typed after the number ("900px", as people paste it) it is accepted and dropped.
 - **`decrementIcon` / `incrementIcon`:** Facet icons for the steppers (default minus and plus).
 - **`steppersFocusable`:** the steppers become Tab stops after the input, each showing its name as a tooltip on focus; a press keeps focus on the stepper, unless it is disabled at its limit, when focus goes to the input.
 

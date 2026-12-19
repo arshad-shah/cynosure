@@ -505,6 +505,23 @@ export const UnitStepperIconsAndFocusableSteppers = meta.story({
   },
 });
 
+/** A fixed `unit` may be typed after the number, as people paste it ("900px"); the number is what is kept. */
+export const FixedUnitTypedAfterTheNumber = meta.story({
+  args: { label: "Width", min: undefined, max: undefined, defaultValue: 768, unit: "px" },
+  play: async ({ args, canvas, userEvent }) => {
+    const input = canvas.getByRole("spinbutton", { name: "Width" });
+    await userEvent.clear(input);
+    await userEvent.type(input, "900PX{Enter}");
+    await expect(input).toHaveValue("900");
+    await expect(args.onChange).toHaveBeenLastCalledWith(900);
+    await expect(input).toHaveAttribute("aria-valuetext", "900 px");
+    // Another unit is not this field's: unreadable, so the last good value comes back.
+    await userEvent.clear(input);
+    await userEvent.type(input, "3rem{Enter}");
+    await expect(input).toHaveValue("900");
+  },
+});
+
 export const FocusableStepperAtItsLimitHandsFocusBack = meta.story({
   args: { defaultValue: 19, steppersFocusable: true },
   play: async ({ canvas, userEvent }) => {
