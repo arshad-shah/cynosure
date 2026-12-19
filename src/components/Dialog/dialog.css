@@ -4,6 +4,9 @@
  * so a narrow viewport, extension popup or side panel turns the centred dialog into a bottom sheet.
  */
 .cy-dialog.cy-dialog {
+  /* Inherited through the DOM, not the layer: inside a click-through host (an extension's page-wide host is
+     pointer-events: none) the surface would pass every click to the page. */
+  pointer-events: auto;
   --_w: var(--cy-dialog-width-md, 480px);
   --_radius: var(--cy-dialog-radius, var(--cy-radius-card));
   --_pad: var(--cy-dialog-padding, var(--cy-space-7));

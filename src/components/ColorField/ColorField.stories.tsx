@@ -4,6 +4,7 @@ import preview from "../../../.storybook/preview";
 import { backdrop, contrast } from "../../test/color.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { shownFully } from "../../test/settle.js";
+import { ColorSwatches } from "../ColorSwatches/ColorSwatches.js";
 import { ColorField, readColor } from "./ColorField.js";
 
 const meta = preview.meta({
@@ -11,7 +12,7 @@ const meta = preview.meta({
   component: ColorField,
   args: { label: "Accent", defaultValue: "rgb(51 102 255)", format: "hex", onChange: fn() },
   argTypes: {
-    format: { control: "inline-radio", options: ["hex", "rgb", "oklch"] },
+    format: { control: "inline-radio", options: ["hex", "rgb", "hsl", "oklch"] },
     alpha: { control: "boolean" },
     disabled: { control: "boolean" },
     size: { control: "inline-radio", options: ["sm", "md", "lg"] },
@@ -352,6 +353,96 @@ export const FormatsWithAlphaControlledAndDrag = meta.story({
   },
 });
 
+export const HslFormat = meta.story({
+  render: (args) => (
+    <>
+      <ColorField {...args} label="Hsl" defaultValue="red" format="hsl" />
+      <ColorField {...args} label="Hsl alpha" alpha defaultValue="rgb(0 0 255 / 0.5)" format="hsl" />
+    </>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("textbox", { name: "Hsl" })).toHaveValue("hsl(0 100% 50%)");
+    await expect(canvas.getByRole("textbox", { name: "Hsl alpha" })).toHaveValue("hsl(240 100% 50% / 0.5)");
+  },
+});
+
+export const CommitOnceAChangeSettles = meta.story({
+  args: { defaultValue: "red", format: "rgb", onChange: fn(), onCommit: fn() },
+  play: async ({ args, canvas, userEvent }) => {
+    // A drag previews through onChange as it goes and commits once, when it is let go.
+    await userEvent.click(canvas.getByRole("button", { name: "Choose colour" }));
+    const area = await canvas.findByRole("slider", { name: "Saturation and brightness" });
+    await shownFully(area);
+    const box = area.getBoundingClientRect();
+    const at = (type: string, x: number, y: number) =>
+      area.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          button: 0,
+          pointerId: 5,
+          isPrimary: true,
+          clientX: x,
+          clientY: y,
+        }),
+      );
+    at("pointerdown", box.right + 50, box.top - 50);
+    at("pointermove", box.left + box.width / 2, box.top + box.height / 2);
+    at("pointermove", box.left - 50, box.bottom + 50);
+    await waitFor(() => expect(args.onChange).toHaveBeenLastCalledWith("rgb(0 0 0)"));
+    await expect(args.onCommit).not.toHaveBeenCalled();
+    at("pointerup", box.left - 50, box.bottom + 50);
+    await waitFor(() => expect(args.onCommit).toHaveBeenCalledTimes(1));
+    await expect(args.onCommit).toHaveBeenLastCalledWith("rgb(0 0 0)");
+    // A drag that ends where it started commits nothing; Escape before letting go commits nothing.
+    at("pointerdown", box.left - 50, box.bottom + 50);
+    at("pointerup", box.left - 50, box.bottom + 50);
+    at("pointerdown", box.right + 50, box.top - 50);
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    await expect(args.onCommit).toHaveBeenCalledTimes(1);
+    // A key on the area is a whole change: it commits.
+    area.focus();
+    await userEvent.keyboard("{ArrowUp}");
+    await waitFor(() => expect(args.onCommit).toHaveBeenCalledTimes(2));
+    // Typed text commits on Enter.
+    const input = canvas.getByRole("textbox", { name: "Accent" });
+    await userEvent.clear(input);
+    await userEvent.type(input, "blue{Enter}");
+    await expect(args.onCommit).toHaveBeenLastCalledWith("rgb(0 0 255)");
+    await expect(args.onCommit).toHaveBeenCalledTimes(3);
+    // Letting go of the hue slider commits the hue it was let go at.
+    await userEvent.click(canvas.getByRole("button", { name: "Choose colour" }));
+    const hue = await canvas.findByRole("slider", { name: "Hue" });
+    hue.focus();
+    await userEvent.keyboard("{PageUp}");
+    await waitFor(() => expect(args.onCommit).toHaveBeenCalledTimes(4));
+    const changed = args.onChange as ReturnType<typeof fn>;
+    const committed = args.onCommit as ReturnType<typeof fn>;
+    await expect(committed).toHaveBeenLastCalledWith(changed.mock.lastCall?.[0]);
+    await expect(committed.mock.lastCall?.[0]).not.toBe("rgb(0 0 255)");
+  },
+});
+
+export const VerbatimKeepsTheAuthorsText = meta.story({
+  render: (args) => {
+    function Editor() {
+      const [value, setValue] = useState("rgb(255,0,0)");
+      return <ColorField {...args} label="color" verbatim format="hex" value={value} onChange={setValue} />;
+    }
+    return <Editor />;
+  },
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole("textbox", { name: "color" });
+    // Shown as it was written, not rewritten in the field's format: someone else's CSS is theirs until it changes.
+    await expect(input).toHaveValue("rgb(255,0,0)");
+    // A change is written in the format.
+    await userEvent.click(canvas.getByRole("button", { name: "Choose colour" }));
+    const hue = await canvas.findByRole("slider", { name: "Hue" });
+    hue.focus();
+    await userEvent.keyboard("{PageUp}");
+    await waitFor(() => expect(input).toHaveValue("#ff9900"));
+  },
+});
+
 export const ControlledKeepsSaturationAtBlack = meta.story({
   render: (args) => {
     function Controlled() {
@@ -402,6 +493,44 @@ export const SwatchesInThePicker = meta.story({
     // Arrow keys move along the swatches and choose.
     await userEvent.keyboard("{ArrowRight}");
     await expect(args.onChange).toHaveBeenLastCalledWith("#2f66b0");
+  },
+});
+
+export const MoreInThePicker = meta.story({
+  args: { label: "Accent" },
+  render: function Render(args) {
+    const [value, setValue] = useState("#3366ff");
+    return (
+      <ColorField {...args} value={value} onChange={setValue}>
+        <ColorSwatches
+          label="Shades"
+          size="sm"
+          value={value}
+          swatches={["#1a3380", "#3366ff", "#99b3ff"]}
+          onChange={setValue}
+        />
+      </ColorField>
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole("textbox", { name: "Accent" });
+    // Nothing extra on the page until the picker opens: it belongs to the picker.
+    await expect(canvas.queryByRole("radiogroup", { name: "Shades" })).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Choose colour" }));
+    const panel = await canvas.findByRole("dialog", { name: "Choose colour" });
+    await shownFully(panel);
+    const shades = canvas.getByRole("radiogroup", { name: "Shades" });
+    // After the picker's own controls, inside the panel.
+    await expect(panel).toContainElement(shades);
+    const hue = canvas.getByRole("slider", { name: "Hue" });
+    await expect(hue.compareDocumentPosition(shades) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The caller's own control drives the field through its controlled value.
+    await userEvent.click(canvas.getByRole("radio", { name: "#99b3ff" }));
+    await expect(input).toHaveValue("#99b3ff");
+    await expect(canvas.getByRole("slider", { name: "Saturation and brightness" })).toHaveAttribute(
+      "aria-valuetext",
+      "Saturation and brightness: 40%, 100%",
+    );
   },
 });
 

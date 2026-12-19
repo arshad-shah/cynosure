@@ -27,6 +27,8 @@ import { NumberField } from "@arshad-shah/cynosure";
 
 `onChange` fires when a value is committed: on each step, on Enter, and when leaving the field after typing. It receives a number, or `null` when the field is emptied.
 
+`onCommit` fires once a value is settled: a step, Enter or leaving the field with a new number, and the release of a scrub, never each move of it. Use `onChange` for a live preview and `onCommit` for what to keep, as with Slider: an undo history wants one entry per drag.
+
 ## Live values while typing
 
 `commit="input"` also applies the typed text as it is typed, whenever it reads as a number within `min` and `max`: a preview follows the keys. Emptying the field applies `null` at once, unless it is `required`, when the value stays until a number is typed. Text that is out of range or unreadable is not applied until it is again, and the text is left as typed until Enter or leaving the field, which clamp it and write it back in the field's format.
@@ -35,7 +37,7 @@ import { NumberField } from "@arshad-shah/cynosure";
 
 ## Units, stepper icons and focusable steppers
 
-- **`unit`:** text after the number ("px", "ms") for a unit `formatOptions` cannot write. It is not part of the typed text, and is read with the value (`aria-valuetext` "12 px").
+- **`unit`:** text after the number ("px", "ms") for a unit `formatOptions` cannot write. It is not part of the shown text, and is read with the value (`aria-valuetext` "12 px"). Typed after the number ("900px", as people paste it) it is accepted and dropped.
 - **`decrementIcon` / `incrementIcon`:** Facet icons for the steppers (default minus and plus).
 - **`steppersFocusable`:** the steppers become Tab stops after the input, each showing its name as a tooltip on focus; a press keeps focus on the stepper, unless it is disabled at its limit, when focus goes to the input.
 
@@ -69,6 +71,8 @@ With `name`, the form receives the plain number ("1234.5"), whatever the text sh
 ## Scrubbing the label
 
 `scrub` lets people drag the label sideways to change the value, as design tools do: one `step` every 4 pixels, ten with Shift. Escape during the drag puts the value back. The keys and steppers work as before, and a vertical swipe still scrolls on touch screens.
+
+With `labelHidden` there is no label to grab, so the box itself is the handle, an `addonStart` letter or icon included; a press that stays put is still a click into the text. Pass a ref instead of `true` to make another element the handle, such as a property name drawn beside the field. The handle carries `data-scrub`, so its own stylesheet can give it a cursor.
 
 ```tsx
 <NumberField label="Width" defaultValue={100} min={0} max={500} unit="px" scrub />

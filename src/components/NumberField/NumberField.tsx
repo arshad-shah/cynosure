@@ -1,4 +1,12 @@
-import { type CSSProperties, type KeyboardEvent, type ReactNode, useMemo, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+  type RefObject,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useClientLayoutEffect } from "../../foundations/client-layout-effect.js";
 import { useControllableState } from "../../foundations/controllable.js";
 import { useDrag } from "../../foundations/drag.js";
@@ -15,6 +23,8 @@ import { Select } from "../Select/Select.js";
 import { TextField } from "../TextField/TextField.js";
 
 export interface NumberFieldTokens {
+  startFontSize: string;
+  startColor: string;
   /** Colour of the `unit` text after the number. Default --cy-color-muted. */
   unitColor: string;
 }
@@ -52,6 +62,12 @@ export interface NumberFieldProps extends FieldLayoutProps {
    */
   onChange?: ((value: number | null) => void) | undefined;
   /**
+   * Called once a value is settled: a step, Enter or leaving the field with a new number, and the release of a scrub
+   * (never each move of it). Pair it with `onChange` as a live preview, as Slider does: preview on change, keep on
+   * commit (an undo history wants one entry per scrub).
+   */
+  onCommit?: ((value: number | null) => void) | undefined;
+  /**
    * When typed text becomes the value. `"blur"`: on Enter or leaving the field. `"input"`: also as it is typed, each
    * time the text reads as a number within `min` and `max` (a live preview), and as `null` when it is emptied unless
    * the field is `required`; the text is left as typed until Enter or leaving the field, which clamp and rewrite it
@@ -60,7 +76,8 @@ export interface NumberFieldProps extends FieldLayoutProps {
   commit?: "blur" | "input" | undefined;
   /**
    * Text after the number, inside the field ("px", "ms", "×"), for a unit `formatOptions` cannot write. It is not part
-   * of the typed text, and is read with the value ("12 px"). With `units`, the chosen unit (controlled).
+   * of the shown text, and is read with the value ("12 px"); typed after the number ("12px") it is accepted and
+   * dropped. With `units`, the chosen unit (controlled).
    */
   unit?: string | undefined;
   /**
@@ -125,10 +142,18 @@ export interface NumberFieldProps extends FieldLayoutProps {
   /** Replace the built-in English text: the stepper button names. */
   labels?: Partial<NumberFieldLabels>;
   /**
-   * Drag the label sideways to change the value, as design tools do: one `step` every few pixels, Shift for ten. Escape
-   * mid-drag puts it back. The keys and the steppers still work as before.
+   * Drag sideways to change the value, as design tools do: one `step` every few pixels, Shift for ten. Escape mid-drag
+   * puts it back. The keys and the steppers still work as before. `true` drags the label, or the number itself when
+   * the label is hidden (a press that does not travel still places the caret). A ref drags that element instead: a
+   * property name beside the field, a row heading.
    */
-  scrub?: boolean;
+  scrub?: boolean | RefObject<HTMLElement | null> | undefined;
+  /**
+   * Inside the box, before the number: an axis letter ("X", "T") or an `Icon` that says which value this is, where a
+   * row of fields has no room for labels. Decorative: the label still names the field. With a hidden label and
+   * `scrub`, it is part of the handle.
+   */
+  addonStart?: ReactNode;
   /** Id of the input; the label, description and error ids are built from it. Default: generated. */
   id?: string | undefined;
   /** Ids of the element(s) that name the field instead of its label (a column heading). Pair with `labelHidden`. */
@@ -272,6 +297,7 @@ export function NumberField({
   value,
   defaultValue = null,
   onChange,
+  onCommit,
   min,
   max,
   step = 1,
@@ -301,6 +327,7 @@ export function NumberField({
   variant = "outline",
   labels,
   scrub = false,
+  addonStart,
   id,
   "aria-labelledby": labelledBy,
   "aria-describedby": describedBy,
@@ -336,19 +363,21 @@ export function NumberField({
 
   /**
    * Reads typed text: a keyword (any case), else a number with an optional unit from `units` after it ("1.5rem"),
-   * longest unit first so "rem" is not read as "em". `null` when it is neither.
+   * longest unit first so "rem" is not read as "em". `null` when it is neither. A fixed `unit` may be typed too, but
+   * there is nothing to switch to, so only the number comes back.
    */
   const read = (typed: string): { keyword: string } | { number: number; unit?: string } | null => {
     const t = typed.trim();
     const word = keywords?.find((k) => k.toLowerCase() === t.toLowerCase());
     if (word) return { keyword: word };
-    const suffix = [...(units ?? [])]
+    // A fixed `unit` reads as a one-entry list, so a number pasted with its px unit still reads.
+    const suffix = [...(units ?? (unit ? [unit] : []))]
       .sort((a, b) => b.length - a.length)
       .find((u) => u && t.toLowerCase().endsWith(u.toLowerCase()));
     const numberText = suffix ? t.slice(0, t.length - suffix.length) : t;
     const n = parseNumber(numberText, locale, formatOptions);
     if (n === null) return null;
-    return suffix ? { number: n, unit: suffix } : { number: n };
+    return suffix && units ? { number: n, unit: suffix } : { number: n };
   };
   const parseTyped = (typed: string) => {
     const r = read(typed);
@@ -362,13 +391,24 @@ export function NumberField({
     if (next !== current) setCurrent(next);
     return next;
   };
+  /*
+   * The value last settled, so `onCommit` hears only a new one. With commit="input" the typed text is already the
+   * value by the time Enter settles it, so the comparison is with the value the edit started from (on focus).
+   */
+  const kept = useRef(current);
+  const settle = (next: number | null, from: number | null = current) => {
+    commit(next);
+    kept.current = next;
+    if (next !== from) onCommit?.(next);
+    return next;
+  };
   const stepBy = (delta: number): number | null => {
     if (disabled || readOnly) return current;
     const base = min ?? 0;
     const from = draft !== null ? (parseTyped(draft) ?? current) : current;
     const start = from ?? (delta > 0 ? (min ?? 0) : (max ?? 0));
     // Snap onto the step grid (counted from min), without floating-point noise (0.3, not 0.30000000000000004).
-    return commit(
+    return settle(
       limit(from === null ? roundLike(start, step, base) : snapToStep(start + delta, step, base)),
     );
   };
@@ -391,7 +431,8 @@ export function NumberField({
   };
   const commitDraft = () => {
     if (draft === null) return;
-    if (draft.trim() === "") return commit(null);
+    const from = commitOn === "input" ? kept.current : current;
+    if (draft.trim() === "") return settle(null, from);
     const typed = read(draft);
     // Unreadable text goes back to the last good value (or keyword).
     if (!typed) {
@@ -404,7 +445,7 @@ export function NumberField({
       return;
     }
     if (typed.unit && typed.unit !== chosenUnit) setChosenUnit(typed.unit);
-    commit(limit(typed.number));
+    settle(limit(typed.number), from);
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -418,39 +459,48 @@ export function NumberField({
       PageDown: () => stepBy(-big),
       Enter: commitDraft,
     };
-    if (min !== undefined) moves.Home = () => !disabled && !readOnly && commit(min);
-    if (max !== undefined) moves.End = () => !disabled && !readOnly && commit(max);
+    if (min !== undefined) moves.Home = () => !disabled && !readOnly && settle(min);
+    if (max !== undefined) moves.End = () => !disabled && !readOnly && settle(max);
     const move = moves[event.key];
     if (!move) return;
     if (event.key !== "Enter") event.preventDefault();
     move();
   };
 
-  // Scrubbing: the field's own <label> is the handle.
+  /*
+   * Scrubbing. The handle is the field's own <label>; with the label hidden there is nothing to grab, so the box
+   * itself is the handle, start addon and number together (detent only takes the pointer after a few pixels, so a
+   * press that stays put is still a click into the text). A ref puts the handle outside the field.
+   */
   const handle = useRef<HTMLElement | null>(null);
+  const box = useRef<HTMLDivElement | null>(null);
   useClientLayoutEffect(() => {
-    const el =
-      scrub && !disabled && !readOnly
-        ? ((input.current?.labels?.[0] as HTMLElement | undefined) ?? null)
-        : null;
+    const own = labelHidden ? box.current : ((input.current?.labels?.[0] as HTMLElement | undefined) ?? null);
+    const el = !scrub || disabled || readOnly ? null : scrub === true ? own : scrub.current;
     if (handle.current && handle.current !== el) delete handle.current.dataset.scrub;
     if (el) el.dataset.scrub = "";
     handle.current = el;
   });
   const scrubFrom = useRef<number | null>(null);
+  const scrubbed = useRef<number | null>(null);
   useDrag(handle, {
     distance: 3,
     touchAction: "css",
     onStart: () => {
       scrubFrom.current = current;
+      scrubbed.current = current;
     },
     onMove: ({ delta, event }) => {
       const steps = Math.round(delta.x / 4) * (event.shiftKey ? 10 : 1);
       const from = scrubFrom.current ?? min ?? 0;
-      commit(limit(roundLike(from + steps * step, step, min ?? 0)));
+      scrubbed.current = commit(limit(roundLike(from + steps * step, step, min ?? 0)));
     },
     onEnd: (_, cancelled) => {
       if (cancelled) commit(scrubFrom.current);
+      else {
+        kept.current = scrubbed.current;
+        if (scrubbed.current !== scrubFrom.current) onCommit?.(scrubbed.current);
+      }
       input.current?.focus({ preventScroll: true });
     },
   });
@@ -463,6 +513,14 @@ export function NumberField({
     <>
       <TextField
         ref={input}
+        boxRef={box}
+        addonStart={
+          addonStart === undefined ? undefined : (
+            <span className="cy-number-field-start" aria-hidden="true">
+              {addonStart}
+            </span>
+          )
+        }
         label={label}
         labelHidden={labelHidden}
         layout={layout}
@@ -494,6 +552,9 @@ export function NumberField({
         onChange={onType}
         onKeyDown={onKeyDown}
         onBlur={commitDraft}
+        onFocus={() => {
+          kept.current = current;
+        }}
         addonEnd={
           (unit || units || !hideSteppers) && (
             <>

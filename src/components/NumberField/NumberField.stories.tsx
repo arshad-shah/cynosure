@@ -394,6 +394,129 @@ export const ScrubTheLabel = meta.story({
   },
 });
 
+/** Pointer events a scrub needs, at `x` pixels into `el`. */
+const pressAt = (el: HTMLElement) => {
+  const r = el.getBoundingClientRect();
+  return (x: number, extra: object = {}) => ({
+    bubbles: true,
+    cancelable: true,
+    pointerId: 9,
+    pointerType: "mouse",
+    isPrimary: true,
+    button: 0,
+    buttons: 1,
+    clientX: r.left + x,
+    clientY: r.top + 4,
+    ...extra,
+  });
+};
+
+export const ScrubPreviewsThenCommitsOnce = meta.story({
+  args: { label: "Width", defaultValue: 100, min: 0, max: 500, step: 1, scrub: true, onCommit: fn() },
+  play: async ({ args, canvas, canvasElement }) => {
+    const field = canvas.getByRole("spinbutton", { name: "Width" });
+    const label = canvasElement.querySelector("label[data-scrub]") as HTMLElement;
+    const at = pressAt(label);
+    label.dispatchEvent(new PointerEvent("pointerdown", at(5)));
+    window.dispatchEvent(new PointerEvent("pointermove", at(25)));
+    window.dispatchEvent(new PointerEvent("pointermove", at(45)));
+    // Every move is a change (a live preview); nothing is settled yet.
+    await waitFor(() => expect(args.onChange).toHaveBeenLastCalledWith(110));
+    await expect(args.onCommit).not.toHaveBeenCalled();
+    window.dispatchEvent(new PointerEvent("pointerup", at(45, { buttons: 0 })));
+    await waitFor(() => expect(args.onCommit).toHaveBeenCalledTimes(1));
+    await expect(args.onCommit).toHaveBeenCalledWith(110);
+    // A cancelled scrub puts the value back and settles nothing.
+    label.dispatchEvent(new PointerEvent("pointerdown", at(5)));
+    window.dispatchEvent(new PointerEvent("pointermove", at(45)));
+    await waitFor(() => expect(field).toHaveAttribute("aria-valuenow", "120"));
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    await waitFor(() => expect(field).toHaveAttribute("aria-valuenow", "110"));
+    await expect(args.onCommit).toHaveBeenCalledTimes(1);
+  },
+});
+
+export const CommitSettlesStepsAndTyping = meta.story({
+  args: { onCommit: fn() },
+  play: async ({ args, canvas, userEvent }) => {
+    const input = canvas.getByRole("spinbutton", { name: "Seats" });
+    await userEvent.click(input);
+    await userEvent.keyboard("{ArrowUp}");
+    await expect(args.onCommit).toHaveBeenLastCalledWith(6);
+    await userEvent.clear(input);
+    await userEvent.type(input, "9");
+    await expect(args.onCommit).toHaveBeenCalledTimes(1);
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onCommit).toHaveBeenLastCalledWith(9);
+    // Text that changes nothing settles nothing.
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onCommit).toHaveBeenCalledTimes(2);
+  },
+});
+
+export const ScrubTheNumberWhenTheLabelIsHidden = meta.story({
+  args: {
+    label: "Top",
+    labelHidden: true,
+    defaultValue: 4,
+    min: 0,
+    step: 1,
+    scrub: true,
+    hideSteppers: true,
+    addonStart: "T",
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const field = canvas.getByRole("spinbutton", { name: "Top" });
+    // The letter is inside the box, before the number, and not read out: the label names the field.
+    const mark = canvasElement.querySelector(".cy-text-field .cy-number-field-start") as HTMLElement;
+    await expect(mark).toHaveTextContent("T");
+    await expect(mark).toHaveAttribute("aria-hidden", "true");
+    await expect(mark.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The box is the handle: a drag from the letter moves the number.
+    const box = canvasElement.querySelector(".cy-text-field[data-scrub]") as HTMLElement;
+    await expect(box).toContainElement(mark);
+    const at = pressAt(mark);
+    mark.dispatchEvent(new PointerEvent("pointerdown", at(2)));
+    window.dispatchEvent(new PointerEvent("pointermove", at(22)));
+    window.dispatchEvent(new PointerEvent("pointerup", at(22, { buttons: 0 })));
+    await waitFor(() => expect(field).toHaveAttribute("aria-valuenow", "9"));
+    // A press that does not travel is still a click: it puts the caret in the number.
+    (document.activeElement as HTMLElement | null)?.blur();
+    await userEvent.click(field);
+    await expect(field).toHaveFocus();
+    await expect(field).toHaveAttribute("aria-valuenow", "9");
+  },
+});
+
+export const ScrubFromAnotherHandle = meta.story({
+  render: (args) => {
+    const Demo = () => {
+      const [handle, setHandle] = useState<HTMLElement | null>(null);
+      return (
+        <Stack gap="2">
+          <span ref={setHandle} data-testid="handle">
+            margin-top
+          </span>
+          <NumberField {...args} label="margin-top" labelHidden scrub={{ current: handle }} />
+        </Stack>
+      );
+    };
+    return <Demo />;
+  },
+  args: { defaultValue: 0, min: undefined, max: undefined, step: 1 },
+  play: async ({ canvas }) => {
+    const field = canvas.getByRole("spinbutton", { name: "margin-top" });
+    const handle = canvas.getByTestId("handle");
+    await waitFor(() => expect(handle).toHaveAttribute("data-scrub"));
+    await expect(field).not.toHaveAttribute("data-scrub");
+    const at = pressAt(handle);
+    handle.dispatchEvent(new PointerEvent("pointerdown", at(30)));
+    window.dispatchEvent(new PointerEvent("pointermove", at(10)));
+    window.dispatchEvent(new PointerEvent("pointerup", at(10, { buttons: 0 })));
+    await waitFor(() => expect(field).toHaveAttribute("aria-valuenow", "-5"));
+  },
+});
+
 export const StableUnderHostileHost = meta.story({
   play: async ({ canvasElement }) => {
     const props = ["height", "font-size", "font-variant-numeric", "color", "padding-left", "box-sizing"];
@@ -502,6 +625,23 @@ export const UnitStepperIconsAndFocusableSteppers = meta.story({
     const tip = plusButton.closest(".cy-tooltip-anchor")?.querySelector(".cy-tooltip") as HTMLElement;
     await waitFor(() => expect(tip.matches(":popover-open")).toBe(true));
     await expect(tip).toHaveTextContent("Increase");
+  },
+});
+
+/** A fixed `unit` may be typed after the number, as people paste it ("900px"); the number is what is kept. */
+export const FixedUnitTypedAfterTheNumber = meta.story({
+  args: { label: "Width", min: undefined, max: undefined, defaultValue: 768, unit: "px" },
+  play: async ({ args, canvas, userEvent }) => {
+    const input = canvas.getByRole("spinbutton", { name: "Width" });
+    await userEvent.clear(input);
+    await userEvent.type(input, "900PX{Enter}");
+    await expect(input).toHaveValue("900");
+    await expect(args.onChange).toHaveBeenLastCalledWith(900);
+    await expect(input).toHaveAttribute("aria-valuetext", "900 px");
+    // Another unit is not this field's: unreadable, so the last good value comes back.
+    await userEvent.clear(input);
+    await userEvent.type(input, "3rem{Enter}");
+    await expect(input).toHaveValue("900");
   },
 });
 

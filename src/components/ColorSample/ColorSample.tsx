@@ -1,4 +1,4 @@
-import { type CSSProperties, forwardRef, type ReactNode } from "react";
+import { type CSSProperties, forwardRef, type ReactNode, type Ref } from "react";
 import type { RootAttributes } from "../../foundations/attributes.js";
 import { readColor } from "../../foundations/read-color.js";
 import { check } from "../../icons/check.js";
@@ -8,6 +8,8 @@ import type { Size } from "../../tokens/schema.js";
 import { Badge } from "../Badge/Badge.js";
 
 export interface ColorSampleTokens {
+  /** Side of an inline sample (default 1em, the line's own text size). */
+  inlineSize: string;
   /** Height of the surface at `size="md"` (`sm` is half of it, `lg` five thirds). */
   height: string;
   /** Corner radius of the surface. */
@@ -60,6 +62,11 @@ export interface ColorSampleProps extends RootAttributes {
   labels?: Partial<ColorSampleLabels>;
   /** Added to the root element, for layout. */
   className?: string;
+  /**
+   * A small square that sits in a line of text (a palette list, a token's value) instead of a surface that fills its
+   * width. Its side is `--cy-color-sample-inline-size`; `ink`, `children` and `size` are ignored. Default false.
+   */
+  inline?: boolean;
   /** Layout only. Restyle through --cy-color-sample-* tokens. */
   style?: CSSProperties;
 }
@@ -90,6 +97,9 @@ export function sampleContrast(ink: string, color: string): number | null {
 /** Two decimals, cut rather than rounded, so 4.499 never reads as 4.50; whole numbers lose their zeros. */
 const cut = (ratio: number) => String(Math.floor(ratio * 100 + 1e-9) / 100);
 
+/** A CSS image (a gradient, a `url()`) rather than a colour: painted as it is instead of as a flat layer. */
+const IMAGE = /\b(?:(?:repeating-)?(?:linear|radial|conic)-gradient|url|image-set|cross-fade)\(/i;
+
 /**
  * A colour shown as a surface (a palette entry, a picked colour), or text in one colour on another with its contrast
  * ratio and the WCAG levels it meets (a contrast preview). Read-only: to choose a colour use ColorSwatches or
@@ -105,6 +115,7 @@ export const ColorSample = forwardRef<HTMLDivElement, ColorSampleProps>(function
     largeText = false,
     size = "md",
     labels,
+    inline = false,
     className,
     style,
     ...rest
@@ -112,6 +123,24 @@ export const ColorSample = forwardRef<HTMLDivElement, ColorSampleProps>(function
   ref,
 ) {
   const text = { ...DEFAULT_LABELS, ...labels };
+  // The surface's first background layer: a colour has to be wrapped to be an image layer (so it sits over the
+  // checkerboard), and an image wrapped the same way would be invalid and drop the whole declaration.
+  const paint = IMAGE.test(color) ? color : `linear-gradient(${color}, ${color})`;
+  if (inline) {
+    return (
+      <span
+        ref={ref as unknown as Ref<HTMLSpanElement>}
+        {...rest}
+        role="img"
+        aria-label={label ?? color}
+        className={className ? `cy-color-sample ${className}` : "cy-color-sample"}
+        data-inline=""
+        style={style}
+      >
+        <span className="cy-color-sample-surface cy-reset" style={{ "--_paint": paint } as CSSProperties} />
+      </span>
+    );
+  }
   const ratio = ink === undefined ? null : sampleContrast(ink, color);
   const levels = [
     ["AA", largeText ? 3 : 4.5],
@@ -130,7 +159,7 @@ export const ColorSample = forwardRef<HTMLDivElement, ColorSampleProps>(function
     >
       <div
         className="cy-color-sample-surface cy-reset"
-        style={{ "--_bg": color, ...(ink !== undefined && { "--_ink": ink }) } as CSSProperties}
+        style={{ "--_paint": paint, ...(ink !== undefined && { "--_ink": ink }) } as CSSProperties}
       >
         {ink !== undefined && <span className="cy-color-sample-text">{children ?? text.sample}</span>}
       </div>

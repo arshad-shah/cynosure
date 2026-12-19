@@ -108,5 +108,13 @@
     "amazonwebservices": "https://aws.amazon.com/co-marketing/",
     "microsoft": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks",
     "microsoftazure": "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks"
-  }
+  },
+  "own": [
+    {
+      "slug": "aperture-css",
+      "title": "Aperture CSS",
+      "hex": "E8462E",
+      "source": "https://github.com/arshad-shah/aperture-css"
+    }
+  ]
 }

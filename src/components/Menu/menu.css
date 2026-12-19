@@ -1,4 +1,7 @@
 .cy-menu.cy-menu {
+  /* Inherited through the DOM, not the layer: inside a click-through host (an extension's page-wide host is
+     pointer-events: none) the surface would pass every click to the page. */
+  pointer-events: auto;
   --_row: var(--cy-menu-row-height, var(--cy-control-height-md));
   /* Gap from the trigger, read by the component when the menu opens. */
   --_offset: var(--cy-menu-offset, var(--cy-space-2));

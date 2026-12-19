@@ -5,6 +5,9 @@
  * size (44px on coarse pointers). Docked, it fills a side or the bottom, square, and only its inner edge resizes.
  */
 .cy-floating-panel.cy-floating-panel {
+  /* Inherited through the DOM, not the layer: inside a click-through host (an extension's page-wide host is
+     pointer-events: none) the surface would pass every click to the page. */
+  pointer-events: auto;
   --_hit: var(--cy-hit-min, 24px);
   --_in: var(--cy-space-1);
   box-sizing: border-box !important;
@@ -113,6 +116,16 @@
   padding: var(--cy-space-3);
   overflow: auto;
   font-size: inherit;
+}
+/* fitContent: as tall as the content, up to the rect's height. Docked panels fill their edge regardless. The body is
+   a column, so content that keeps its own scrolling middle and footer (flex: 1; min-block-size: 0) still can. */
+.cy-floating-panel.cy-floating-panel[data-fit]:not([data-dock]) {
+  block-size: auto;
+  max-block-size: var(--_h);
+  & > .cy-floating-panel-body {
+    display: flex;
+    flex-direction: column;
+  }
 }
 /* Resize strips: --_hit thick, all but --_in of it outside the border. Corners are --_hit squares. */
 .cy-floating-panel-edge.cy-floating-panel-edge {

@@ -3,7 +3,7 @@
 Cynosure ships two kinds of icon, both drawn by the same `Icon` component.
 
 - **Facet icons** (`@arshad-shah/cynosure/icons`): Cynosure's own set, 601 icons in 25 categories.
-- **Brand marks** (`@arshad-shah/cynosure/brands`): the official logos of 98 companies and projects, exactly as their owners publish them.
+- **Brand marks** (`@arshad-shah/cynosure/brands`): the official logos of 99 companies and projects, exactly as their owners publish them, including the marks of Arshad Shah's own products (Aperture CSS).
 
 ## Facet icons
 
@@ -55,7 +55,7 @@ Brands let their logos be used only as they publish them, so these are never red
 - **Don't** combine a mark with other shapes, or use it to suggest the brand endorses your product.
 - **Do** read the brand's own guidelines when you use its mark prominently. Each mark carries `brand.guidelines` (where published) and `brand.source`.
 
-The marks come from [Simple Icons](https://simpleicons.org) (CC0). The trademarks remain their owners'. The list is `tools/brands.json`; regenerate with `node --import tsx tools/brands.ts <unpacked simple-icons package>`.
+The marks come from [Simple Icons](https://simpleicons.org) (CC0). The trademarks remain their owners'. The list is `tools/brands.json`; regenerate with `node --import tsx tools/brands.ts <unpacked simple-icons package>`. Arshad Shah's own product marks (`own` in the list) are not in Simple Icons: each is one filled path in `tools/own-brands/<slug>.svg`, copied as it is.
 
 **Not included, at the owners' request:** some companies ask icon sets not to carry their marks. Use their own brand kits instead:
 

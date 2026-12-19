@@ -59,8 +59,19 @@ export interface ColorFieldProps extends FieldLayoutProps {
   defaultValue?: string;
   /** Called when the colour changes (typed, picked or chosen from a swatch), with the colour written in `format`. */
   onChange?: (value: string) => void;
-  /** How values are written: six-digit hex, `rgb(51 102 255)` or `oklch(55% 0.21 264)`. */
-  format?: "hex" | "rgb" | "oklch";
+  /**
+   * Called once a change settles, with the colour in `format`: when a drag in the area or on a slider is let go, on a
+   * key in the area, a swatch, the eyedropper, or typed text on Enter or blur. `onChange` still reports every step of a
+   * drag, so it can preview while this one keeps the history (an undo step, a save).
+   */
+  onCommit?: (value: string) => void;
+  /** How values are written: six-digit hex, `rgb(51 102 255)`, `hsl(225 100% 60%)` or `oklch(55% 0.21 264)`. */
+  format?: "hex" | "rgb" | "hsl" | "oklch";
+  /**
+   * Show a controlled `value` exactly as it is written (`rgb(255,0,0)`, `#F00`) instead of rewriting it in `format`,
+   * until the colour changes: for an editor of someone else's CSS, where the author's text is theirs. Default false.
+   */
+  verbatim?: boolean;
   /** Let people set opacity (adds an opacity slider and alpha to the value). */
   alpha?: boolean;
   /** Colours offered in the picker: brand colours, presets, or recent colours you keep. */
@@ -78,6 +89,11 @@ export interface ColorFieldProps extends FieldLayoutProps {
    * page whose job is picking a colour. It fills the field's width. Default false.
    */
   inline?: boolean;
+  /**
+   * More of the picker, after the swatches: a second swatch group, a note. It drives the field through `value`, so
+   * the field must be controlled for a control here to change the colour.
+   */
+  children?: ReactNode;
   /** Replace the built-in English text: the picker's controls and the error for text that is not a colour. */
   labels?: Partial<ColorFieldLabels>;
   /** Added to the root element, for layout. */
@@ -131,6 +147,16 @@ function write(c: Hsva, format: ColorFieldProps["format"], withAlpha: boolean): 
     const [r, g, b] = rgb.map((n) => Math.round(n * 255));
     return a < 1 ? `rgb(${r} ${g} ${b} / ${a})` : `rgb(${r} ${g} ${b})`;
   }
+  if (format === "hsl") {
+    const [r, g, b] = rgb;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const l = (max + min) / 2;
+    const d = max - min;
+    const sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+    const body = `${round(d === 0 ? 0 : c.h % 360)} ${round(sat * 100)}% ${round(l * 100)}%`;
+    return a < 1 ? `hsl(${body} / ${a})` : `hsl(${body})`;
+  }
   if (format === "oklch") {
     const [L, C, H] = rgbToOklch(rgb);
     const body = `${round(L * 100, 1)}% ${round(C, 3)} ${round(C < 0.0005 ? 0 : H, 1)}`;
@@ -162,7 +188,9 @@ export function ColorField({
   value,
   defaultValue = "black",
   onChange,
+  onCommit,
   format = "hex",
+  verbatim = false,
   alpha = false,
   swatches,
   name,
@@ -170,6 +198,7 @@ export function ColorField({
   disabled,
   size = "md",
   inline = false,
+  children,
   labels,
   className,
   style,
@@ -180,7 +209,12 @@ export function ColorField({
   const [inner, setInner] = useState(() => fromText(value ?? defaultValue) ?? { h: 0, s: 0, v: 0, a: 1 });
   const external = value === undefined ? null : fromText(value, inner.h);
   const color = external && write(external, "rgb", true) !== write(inner, "rgb", true) ? external : inner;
-  const current = write(color, format, alpha);
+  const written = write(color, format, alpha);
+  // With `verbatim`, the controlled text stands for as long as it is the colour shown.
+  const current =
+    verbatim && value !== undefined && external && write(external, "rgb", true) === write(color, "rgb", true)
+      ? value
+      : written;
   const input = useRef<HTMLInputElement>(null);
   // A form will not submit while the text is not a colour (the value it would submit is the last good one).
   const { draft, setDraft, problem, setProblem, settle } = useDraft(input, (typed) =>
@@ -191,11 +225,23 @@ export function ColorField({
   const [dropper, setDropper] = useState(false);
   useEffect(() => setDropper(typeof window !== "undefined" && "EyeDropper" in window), []);
 
-  const set = (next: Hsva) => {
+  // The colour last committed: a gesture (a drag in the area or on a slider) previews through onChange and commits
+  // once, when it ends, and only if it ended somewhere new. Outside a gesture it follows the value.
+  const committed = useRef(written);
+  const gesture = useRef(false);
+  if (!gesture.current) committed.current = written;
+  const finish = (out: string) => {
+    gesture.current = false;
+    if (out !== committed.current) onCommit?.(out);
+    committed.current = out;
+  };
+  const set = (next: Hsva, final = true) => {
     const out = write(next, format, alpha);
     setInner(next);
     settle();
-    if (out !== current) onChange?.(out);
+    if (out !== written) onChange?.(out);
+    if (final) finish(out);
+    else gesture.current = true;
   };
   const commit = () => {
     if (draft === null) return;
@@ -206,23 +252,29 @@ export function ColorField({
 
   const fromPoint = (point: { x: number; y: number }) => {
     const box = (area.current as HTMLDivElement).getBoundingClientRect();
-    set({
+    const next = {
       ...color,
       s: clamp((point.x - box.left) / box.width),
       v: 1 - clamp((point.y - box.top) / box.height),
-    });
+    };
+    set(next, false);
+    return next;
   };
+  const last = useRef<Hsva | null>(null);
   // Dragging in the area through detent; Escape puts the colour back.
   useDrag(area, {
     onStart: ({ point }) => {
       if (disabled) return false;
       dragFrom.current = color;
       area.current?.focus();
-      fromPoint(point);
+      last.current = fromPoint(point);
     },
-    onMove: ({ point }) => fromPoint(point),
+    onMove: ({ point }) => {
+      last.current = fromPoint(point);
+    },
     onEnd: (_, cancelled) => {
       if (cancelled) set(dragFrom.current as Hsva);
+      else finish(write(last.current ?? color, format, alpha));
     },
   });
   const onAreaKey = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -289,7 +341,8 @@ export function ColorField({
         max={360}
         value={round(color.h)}
         disabled={disabled === true}
-        onChange={(h) => set({ ...color, h: h as number })}
+        onChange={(h) => set({ ...color, h: h as number }, false)}
+        onCommit={(h) => finish(write({ ...color, h: h as number }, format, alpha))}
         className="cy-color-field-hue"
         trackContent={<span className="cy-color-field-strip cy-reset" data-strip="hue" />}
       />
@@ -302,7 +355,8 @@ export function ColorField({
           value={pct(color.a)}
           disabled={disabled === true}
           labels={{ value: (v) => `${v}%` }}
-          onChange={(a) => set({ ...color, a: (a as number) / 100 })}
+          onChange={(a) => set({ ...color, a: (a as number) / 100 }, false)}
+          onCommit={(a) => finish(write({ ...color, a: (a as number) / 100 }, format, alpha))}
           className="cy-color-field-alpha"
           trackContent={
             <span
@@ -332,6 +386,7 @@ export function ColorField({
           }}
         />
       )}
+      {children}
     </div>
   );
   const trigger = inline ? (

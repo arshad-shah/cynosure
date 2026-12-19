@@ -4,6 +4,11 @@
  * global fallback.
  */
 .cy-option-list.cy-option-list {
+  /* Opened as a popover it is in the top layer, and takes the pointer back from a click-through host (an extension's
+     page-wide host is pointer-events: none); drawn inline it follows its container. */
+  &[popover] {
+    pointer-events: auto;
+  }
   box-sizing: border-box !important;
   position: fixed;
   inset: auto;

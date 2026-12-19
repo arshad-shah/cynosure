@@ -35,11 +35,26 @@
   border: var(--cy-border-width) solid color-mix(in oklab, var(--cy-color-ink) 20%, transparent);
   border-radius: var(--cy-color-sample-radius, var(--cy-radius-md));
   background:
-    linear-gradient(var(--_bg), var(--_bg)),
+    var(--_paint),
     repeating-conic-gradient(var(--cy-color-soft) 0 25%, var(--cy-color-surface) 0 50%) 0 0 /
     var(--cy-space-5) var(--cy-space-5);
   font-size: var(--cy-font-size-md);
   overflow: hidden;
+}
+/* Inline: a square in a line of text, its side a token (default the line's own em, so it scales with the words). */
+.cy-color-sample.cy-color-sample[data-inline] {
+  display: inline-block;
+  vertical-align: middle;
+  inline-size: var(--cy-color-sample-inline-size, 1em);
+  block-size: var(--cy-color-sample-inline-size, 1em);
+}
+.cy-color-sample[data-inline] > .cy-color-sample-surface.cy-color-sample-surface {
+  display: block;
+  box-sizing: border-box !important;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 0;
+  border-radius: var(--cy-color-sample-radius, var(--cy-radius-sm));
 }
 .cy-color-sample-text.cy-color-sample-text {
   box-sizing: border-box !important;

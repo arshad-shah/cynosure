@@ -144,6 +144,55 @@ export const Sizes = meta.story({
   },
 });
 
+export const InlineSitsInALineOfText = meta.story({
+  render: () => (
+    <p style={{ margin: 0, inlineSize: 320 }}>
+      <span data-testid="before">Accent</span> <ColorSample color="#e8462e" inline label="Accent red" />{" "}
+      <span data-testid="after">#e8462e</span>
+    </p>
+  ),
+  play: async ({ canvas }) => {
+    const sample = canvas.getByRole("img", { name: "Accent red" });
+    const r = sample.getBoundingClientRect();
+    // A small square, not a full-width surface.
+    await expect(Math.abs(r.width - r.height)).toBeLessThan(1);
+    await expect(r.width).toBeGreaterThan(8);
+    await expect(r.width).toBeLessThan(24);
+    // On the same line as the words either side of it, between them.
+    const before = canvas.getByTestId("before").getBoundingClientRect();
+    const after = canvas.getByTestId("after").getBoundingClientRect();
+    await expect(r.left).toBeGreaterThan(before.right);
+    await expect(r.right).toBeLessThan(after.left);
+    await expect(r.top).toBeLessThan(before.bottom);
+    await expect(r.bottom).toBeGreaterThan(before.top);
+    // Still painted with the colour.
+    await expect(same(paint(surfaceOf(sample.parentElement as Element)), "#e8462e")).toBe(true);
+  },
+});
+
+export const InlineSizeIsAToken = meta.story({
+  render: () => (
+    <div style={{ ["--cy-color-sample-inline-size" as string]: "20px" }}>
+      <ColorSample color="gold" inline label="Gold" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const r = canvas.getByRole("img", { name: "Gold" }).getBoundingClientRect();
+    await expect(r.width).toBeCloseTo(20, 0);
+    await expect(r.height).toBeCloseTo(20, 0);
+  },
+});
+
+export const AGradientIsPaintedAsItIs = meta.story({
+  args: { color: "linear-gradient(90deg, rgb(255 0 0), rgb(0 0 255))", label: "Red to blue" },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole("img", { name: "Red to blue" })).toBeVisible();
+    // The gradient itself is the first layer, not dropped as an invalid colour.
+    const image = getComputedStyle(surfaceOf(canvasElement)).backgroundImage;
+    await expect(image.startsWith("linear-gradient(90deg, rgb(255, 0, 0), rgb(0, 0, 255))")).toBe(true);
+  },
+});
+
 export const ThemedThroughTokens = meta.story({
   args: { color: "gold", label: "Gold" },
   render: (args) => (

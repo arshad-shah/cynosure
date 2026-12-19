@@ -70,3 +70,9 @@ Tokens: `--cy-floating-panel-background`, `--cy-floating-panel-radius`, `--cy-fl
 ## Related
 
 [Dialog](?path=/docs/components-overlays-dialog--docs), [Sheet](?path=/docs/components-overlays-sheet--docs), [FloatingToolbar](?path=/docs/components-overlays-floatingtoolbar--docs), [SelectionFrame](?path=/docs/components-controls-selectionframe--docs) (moves and resizes objects with the same geometry).
+
+## Fit the content
+
+`fitContent` makes a floating panel as tall as what it holds, so a short view is a short window; the rect's height is the most it grows to, and the body scrolls past it. Resizing sets that limit. A docked panel fills its edge as before.
+
+<Canvas of={Stories.FitsItsContentUpToItsHeight} />

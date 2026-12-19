@@ -2,6 +2,21 @@
 
 ## Status
 
+**Now (2026-12-19, Aperture migration gaps, branch `feat/aperture-migration-gaps`):** what Aperture CSS needs to move onto Cynosure that Cynosure did not have. Each started from a failing test; none merges before Arshad has seen it.
+
+- **TextField `commit="blur"`:** `onChange` on Enter or blur, only when the text changed; Escape puts the last value back and stops there (stories `CommitOnEnterOrBlur`, `EscapeRevertsBeforeItClosesAnything`).
+- **Combobox `limit`:** draw at most that many matches and say how many more (`labels.more`) (story `LimitDrawsOnlyTheFirstMatches`).
+- **ColorSample `inline`:** a square the size of the text, for palette lists and token values (`--cy-color-sample-inline-size`); a gradient or `url()` is now painted as it is instead of being dropped (stories `InlineSitsInALineOfText`, `InlineSizeIsAToken`, `AGradientIsPaintedAsItIs`).
+- **ColorField `onCommit` and `format="hsl"`:** `onChange` previews every step of a drag; `onCommit` fires once it settles (stories `CommitOnceAChangeSettles`, `HslFormat`); `verbatim` keeps a controlled value's own text until the colour changes (`VerbatimKeepsTheAuthorsText`). Aperture's colour editors keep one undo step per change and offer hsl as a notation.
+- **Top-layer surfaces take the pointer back:** Dialog, Sheet, CommandPalette, Popover, Menu, the Select/Combobox list and FloatingPanel/FloatingToolbar set `pointer-events: auto` on their root. Inside an extension's page-wide `pointer-events: none` host they inherited `none` and every click went to the page (`src/test/TopLayer.stories.tsx`). HoverCard and Tooltip stay passive.
+- **Brand mark `apertureCss`:** Arshad's own product marks now live in `tools/own-brands` beside the Simple Icons ones; the generator copies them (unit test in `brands.test.tsx`).
+- **NumberField:** a fixed unit typed after the number is accepted (`12px` in a px field); `onCommit` settles a value once (Enter, blur, the end of a scrub) while `onChange` previews; `scrub` drags the number sideways, or another element given as the handle; `addonStart` puts a short prefix (W, H, A) in the box, and with the label hidden the box itself is the scrub handle.
+- **ColorField `children`:** more rows in the picker after the swatches (story `MoreInThePicker`). Aperture puts "On this page" and "Recent" ColorSwatches there.
+- **FloatingPanel `fitContent`:** the panel is as tall as its content, up to its height, and the body is a flex column so content can keep its own scrolling middle and a footer (stories `FitsItsContentUpToItsHeight`, `WithoutFitContentTheRectIsTheHeight`, `AFittedPanelKeepsItsFooter`). Docked panels ignore it.
+- **In the real extension (2026-12-19, Aperture CSS on Chromium, built from a local pack of this branch):** every button, field, dialog and the floating panel in Aperture is Cynosure's. Aperture's built-extension smoke test (28 checks: the command palette and Settings dialogs, the panel's tabs and Add-property Select, the popup's switches reaching the open tab) passes, and side-by-side screenshots against v4.3.1 in light and dark went to Arshad.
+- **Verification (here, Linux):** check, lint, typecheck, unit and Preact (1138), size (budgets raised to the measured sizes for TextField and the components built on it, Combobox and ColorSample), and the Chromium stories of every touched component and its dependents (188, then 197 for the overlay fix plus the 4 contract stories). CommandPalette CSS budget raised by 30 B for the fix. Firefox, WebKit and the real-extension checklist (`tests/extension`) were not run here: CI and Arshad's machine.
+- **Next:** Arshad reviews the PR; then 0.12.0 on his go-ahead, and Aperture's dependency moves from a local build to `^0.12.0`.
+
 **Now (2026-12-18, audit follow-up done):** every finding of the 2026-12-18 audit (#199–#210) is closed. #199–#206, #208 and #209 were fixed with tests in #217, #219, #220, #221, #223 and #225; #207 and #210 were closed with measurements. #224 fixed a Firefox-only miss in the overlay move watcher from #219 (two thresholds around the share the engine reports). The Notion tracker "Cynosure engineering tracker" matches GitHub. Next: publish 0.11.0 when Arshad gives the go-ahead.
 
 **Done (2026-12-18, DocumentViewport scrollbar flip, #231): Plan 10 item 33, the last of #166.**
