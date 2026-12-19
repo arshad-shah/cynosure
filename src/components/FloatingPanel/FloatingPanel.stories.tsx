@@ -282,6 +282,42 @@ export const DockedToTheBottomKeysChangeItsHeight = meta.story({
   },
 });
 
+function Growing(props: Partial<FloatingPanelProps>) {
+  const [rows, setRows] = useState(1);
+  return (
+    <FloatingPanel title="Inspector" defaultRect={START} {...props}>
+      <Button onClick={() => setRows((n) => n + 12)}>More</Button>
+      {Array.from({ length: rows }, (_, i) => (
+        <p key={i} style={{ margin: 0, blockSize: 20 }}>
+          Row {i + 1}
+        </p>
+      ))}
+    </FloatingPanel>
+  );
+}
+
+export const FitsItsContentUpToItsHeight = meta.story({
+  args: { fitContent: true },
+  render: (args) => <Growing {...args} />,
+  play: async ({ canvas, userEvent }) => {
+    // Short content: the panel is as tall as what it holds, not the 220 its rect says.
+    const short = panel().getBoundingClientRect().height;
+    await expect(short).toBeLessThan(START.height - 40);
+    // Long content: it grows to the rect's height and no further; the body scrolls.
+    await userEvent.click(canvas.getByRole("button", { name: "More" }));
+    await waitFor(() => expect(Math.round(panel().getBoundingClientRect().height)).toBe(START.height));
+    const body = panel().querySelector(".cy-floating-panel-body") as HTMLElement;
+    await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+  },
+});
+
+export const WithoutFitContentTheRectIsTheHeight = meta.story({
+  render: () => <Growing />,
+  play: async () => {
+    await expect(Math.round(panel().getBoundingClientRect().height)).toBe(START.height);
+  },
+});
+
 export const UncontrolledKeepsItsOwnPlace = meta.story({
   render: () => (
     <FloatingPanel title="Layers" defaultRect={{ x: 40, y: 30, width: 260, height: 180 }}>

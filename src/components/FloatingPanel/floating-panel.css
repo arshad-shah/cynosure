@@ -117,6 +117,11 @@
   overflow: auto;
   font-size: inherit;
 }
+/* fitContent: as tall as the content, up to the rect's height. Docked panels fill their edge regardless. */
+.cy-floating-panel.cy-floating-panel[data-fit]:not([data-dock]) {
+  block-size: auto;
+  max-block-size: var(--_h);
+}
 /* Resize strips: --_hit thick, all but --_in of it outside the border. Corners are --_hit squares. */
 .cy-floating-panel-edge.cy-floating-panel-edge {
   position: absolute;

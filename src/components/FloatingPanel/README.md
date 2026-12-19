@@ -22,22 +22,23 @@ const [dock, setDock] = useState<FloatingPanelDock | null>(null);
 </FloatingPanel>;
 ```
 
-| Prop                                    | Default                   | Notes                                                                                                  |
-| --------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `title`                                 | –                         | The title bar's heading and the panel's accessible name                                                |
-| `actions`                               | –                         | Buttons at the end of the title bar; a press on them never drags                                       |
-| `open`                                  | `true`                    | Hidden, it keeps its place for next time                                                               |
-| `rect` / `defaultRect`                  | 360 × 420, top end corner | `{ x, y, width, height }` in viewport pixels (`x` is the left side, in any direction)                  |
-| `onRectChange`                          | –                         | Every change while dragging or holding a key (a preview); docked, the size it keeps for floating again |
-| `onRectCommit`                          | –                         | The end of one move or resize (pointer up, key up, or the window shrinking around it): save it here    |
-| `minSize` / `maxSize`                   | 240 × 160 / –             | `{ width, height }`                                                                                    |
-| `resizable`                             | `true`                    | The resize edges and the corner button                                                                 |
-| `dockEdges`                             | `[]`                      | `left` · `right` · `bottom`: edges a dragged panel snaps to within 24px of                             |
-| `dock` / `defaultDock` / `onDockChange` | `null`                    | The edge it is docked to, or `null` to float                                                           |
-| `layer`                                 | `top`                     | `top`: the browser's top layer. `page`: a fixed element ordered by `--cy-floating-panel-z-index`       |
-| `step` / `largeStep`                    | 10 / 50                   | Pixels an arrow moves or resizes by; Shift for `largeStep`                                             |
-| `labels`                                | –                         | `move`, `resize`, `moved(rect)`, `resized(rect)`, `docked(edge)`, `undocked`                           |
-| `className` / `style`                   | –                         | Layout only                                                                                            |
+| Prop                                    | Default                   | Notes                                                                                                         |
+| --------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `title`                                 | –                         | The title bar's heading and the panel's accessible name                                                       |
+| `actions`                               | –                         | Buttons at the end of the title bar; a press on them never drags                                              |
+| `open`                                  | `true`                    | Hidden, it keeps its place for next time                                                                      |
+| `rect` / `defaultRect`                  | 360 × 420, top end corner | `{ x, y, width, height }` in viewport pixels (`x` is the left side, in any direction)                         |
+| `onRectChange`                          | –                         | Every change while dragging or holding a key (a preview); docked, the size it keeps for floating again        |
+| `onRectCommit`                          | –                         | The end of one move or resize (pointer up, key up, or the window shrinking around it): save it here           |
+| `minSize` / `maxSize`                   | 240 × 160 / –             | `{ width, height }`                                                                                           |
+| `resizable`                             | `true`                    | The resize edges and the corner button                                                                        |
+| `fitContent`                            | `false`                   | Floating, as tall as the content up to the rect's height (the body scrolls past it); resizing sets that limit |
+| `dockEdges`                             | `[]`                      | `left` · `right` · `bottom`: edges a dragged panel snaps to within 24px of                                    |
+| `dock` / `defaultDock` / `onDockChange` | `null`                    | The edge it is docked to, or `null` to float                                                                  |
+| `layer`                                 | `top`                     | `top`: the browser's top layer. `page`: a fixed element ordered by `--cy-floating-panel-z-index`              |
+| `step` / `largeStep`                    | 10 / 50                   | Pixels an arrow moves or resizes by; Shift for `largeStep`                                                    |
+| `labels`                                | –                         | `move`, `resize`, `moved(rect)`, `resized(rect)`, `docked(edge)`, `undocked`                                  |
+| `className` / `style`                   | –                         | Layout only                                                                                                   |
 
 ## Behaviour
 
