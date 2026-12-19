@@ -2,6 +2,15 @@
 
 ## Status
 
+**Now (2026-12-19, Aperture migration gaps, branch `feat/aperture-migration-gaps`):** what Aperture CSS needs to move onto Cynosure that Cynosure did not have. Each started from a failing test; none merges before Arshad has seen it.
+
+- **TextField `commit="blur"`:** `onChange` on Enter or blur, only when the text changed; Escape puts the last value back and stops there (stories `CommitOnEnterOrBlur`, `EscapeRevertsBeforeItClosesAnything`).
+- **Combobox `limit`:** draw at most that many matches and say how many more (`labels.more`) (story `LimitDrawsOnlyTheFirstMatches`).
+- **ColorSample `inline`:** a square the size of the text, for palette lists and token values (`--cy-color-sample-inline-size`); a gradient or `url()` is now painted as it is instead of being dropped (stories `InlineSitsInALineOfText`, `InlineSizeIsAToken`, `AGradientIsPaintedAsItIs`).
+- **Brand mark `apertureCss`:** Arshad's own product marks now live in `tools/own-brands` beside the Simple Icons ones; the generator copies them (unit test in `brands.test.tsx`).
+- **Verification (here, Linux):** check, lint, typecheck, unit and Preact (1138), size (budgets raised to the measured sizes for TextField and the components built on it, Combobox and ColorSample), and the Chromium stories of every touched component and its dependents (188). Firefox, WebKit and the real-extension checklist (`tests/extension`) were not run here: CI and Arshad's machine.
+- **Next:** Arshad reviews the PR; then 0.12.0 on his go-ahead, and Aperture's dependency moves from a local build to `^0.12.0`.
+
 **Now (2026-12-18, audit follow-up done):** every finding of the 2026-12-18 audit (#199–#210) is closed. #199–#206, #208 and #209 were fixed with tests in #217, #219, #220, #221, #223 and #225; #207 and #210 were closed with measurements. #224 fixed a Firefox-only miss in the overlay move watcher from #219 (two thresholds around the share the engine reports). The Notion tracker "Cynosure engineering tracker" matches GitHub. Next: publish 0.11.0 when Arshad gives the go-ahead.
 
 **Done (2026-12-18, DocumentViewport scrollbar flip, #231): Plan 10 item 33, the last of #166.**
