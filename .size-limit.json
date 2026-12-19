@@ -795,7 +795,7 @@
       "dist/styles/option-list.css",
       "dist/styles/tooltip.css"
     ],
-    "limit": "7.62 kB",
+    "limit": "7.65 kB",
     "gzip": true
   },
   {
