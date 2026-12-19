@@ -5,6 +5,9 @@
  * size (44px on coarse pointers). Docked, it fills a side or the bottom, square, and only its inner edge resizes.
  */
 .cy-floating-panel.cy-floating-panel {
+  /* Inherited through the DOM, not the layer: inside a click-through host (an extension's page-wide host is
+     pointer-events: none) the surface would pass every click to the page. */
+  pointer-events: auto;
   --_hit: var(--cy-hit-min, 24px);
   --_in: var(--cy-space-1);
   box-sizing: border-box !important;
