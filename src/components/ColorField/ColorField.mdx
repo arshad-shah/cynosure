@@ -51,6 +51,10 @@ With `alpha`, an opacity slider joins the picker and the value keeps opacity (`#
 
 <Canvas of={Stories.SwatchesInThePicker} />
 
+More groups, each with its own name, or a note, go in `children`: they sit after the swatches, inside the picker. They drive the field through `value`, so control it.
+
+<Canvas of={Stories.MoreInThePicker} />
+
 ## Inline picker
 
 `inline` puts the picker on the page above the text, as wide as the field: for a page whose job is picking a colour. The area, hue, opacity (with `alpha`) and swatches are always shown, as is the eyedropper where the browser has one; the swatch stays beside the text as a sample.

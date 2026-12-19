@@ -89,6 +89,11 @@ export interface ColorFieldProps extends FieldLayoutProps {
    * page whose job is picking a colour. It fills the field's width. Default false.
    */
   inline?: boolean;
+  /**
+   * More of the picker, after the swatches: a second swatch group, a note. It drives the field through `value`, so
+   * the field must be controlled for a control here to change the colour.
+   */
+  children?: ReactNode;
   /** Replace the built-in English text: the picker's controls and the error for text that is not a colour. */
   labels?: Partial<ColorFieldLabels>;
   /** Added to the root element, for layout. */
@@ -193,6 +198,7 @@ export function ColorField({
   disabled,
   size = "md",
   inline = false,
+  children,
   labels,
   className,
   style,
@@ -380,6 +386,7 @@ export function ColorField({
           }}
         />
       )}
+      {children}
     </div>
   );
   const trigger = inline ? (

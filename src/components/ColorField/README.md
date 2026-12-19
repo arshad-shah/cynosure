@@ -20,6 +20,7 @@ A colour input. Type any CSS colour (a hex code, `rgb()`, `hsl()`, `oklch()` or 
 | `swatches`                                     | –           | Colours offered in the picker (CSS colours or `{ value, label }`); see below     |
 | `size`                                         | `md`        | `sm` · `md` · `lg`                                                               |
 | `inline`                                       | `false`     | The picker (area, hue, opacity, swatches) on the page above the text, full width |
+| `children`                                     | –           | More of the picker after the swatches (another group, a note); see below         |
 | `name`, `required`, `disabled`                 | –           | Native form behaviour through a hidden value                                     |
 | `labels`                                       | –           | `pick`, `area`, `hue`, `alpha`, `eyedropper`, `swatches` ("Swatches"), `invalid` |
 | `className` / `style`                          | –           | Layout only                                                                      |
@@ -32,6 +33,8 @@ A colour input. Type any CSS colour (a hex code, `rgb()`, `hsl()`, `oklch()` or 
 - `readColor(text)` is exported: it reads any CSS colour (alpha included) into sRGB.
 
 Pass `swatches` (any CSS colours, or `{ value, label }`) to offer brand, preset or recent colours in the picker as a [ColorSwatches](../ColorSwatches/README.md) group; keep recent colours yourself.
+
+Anything more the picker should hold goes in `children`, after the swatches: a second swatch group with its own name (a tonal ramp, the colours on a page), or a note. It drives the field through `value`, so control the field.
 
 ## Tokens
 
