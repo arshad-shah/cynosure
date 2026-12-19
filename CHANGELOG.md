@@ -1,5 +1,40 @@
 # @arshad-shah/cynosure
 
+## 0.11.0
+
+### Minor Changes
+
+- b0f599f: 34 new Facet icons for CSS editing (560 in all), found by checking Aperture CSS's icons against Facet drawing by drawing:
+  - **layout:** justify-start, justify-center, justify-end, justify-evenly, justify-start-vertical, justify-center-vertical, justify-end-vertical, justify-between-vertical, distribute-vertical, justify-evenly-vertical, stretch-horizontal, stretch-vertical, collapse-horizontal, grid-3x3, columns-3
+  - **design:** rectangle-horizontal, square-dashed, square-inset, corner-radius, spline, droplets, eclipse, rainbow, swatch-book, component
+  - **editing:** wrap-text, text-cursor, text-size
+  - **arrows:** chevrons-left-right, move-diagonal
+  - **maths:** subscript
+  - **actions:** grip-horizontal
+  - **media:** aperture
+  - **social:** hand-grab
+
+  `sidebar` is also found as "panel left".
+- c10e337: CommandPalette draws its results with OptionList, so it shares one listbox with Select, Combobox, TagInput and TextArea's mentions. Its rows take the shared list's look: group headings in small capitals, a disabled command's reason under its label. OptionList gains `inline`, to draw the list in place rather than as a drop-down.
+- c7b47b3: FloatingPanel: a floating, non-modal window people drag by its title bar, resize from any edge, dock to a side or the bottom, and move or resize from the keyboard. Top layer by default, so it works on pages that are not yours and from an extension's shadow root. The box geometry SelectionFrame used moves to a shared helper, with per-side minimum and maximum sizes.
+- 91af421: Shadow roots can carry only the CSS they use: the Vite adapter's new `components` option limits `virtual:cynosure/inline` to the stylesheets those components need (each once, in `styles.css` order, after the theme), and the new esbuild adapter (`@arshad-shah/cynosure/esbuild`, also for extforge) serves the same `virtual:cynosure/inline` and `virtual:cynosure/theme.css`. The build writes `styles/order.json`.
+- 3968eb2: NumberField edits CSS lengths: `units` (a compact unit list after the number, and a unit typed after the number, such as "1.5rem", switches to it) with `defaultUnit` and `onUnitChange`, and `keywords` ("auto", "none") allowed in place of a number with `keyword`, `defaultKeyword` and `onKeywordChange`. With either, a form gets the CSS value ("12px", "auto").
+
+### Patch Changes
+
+- a43bef0: DataGrid measures its header when the header changes size instead of on every render, so scrolling no longer forces a layout read per step.
+- 46bfb66: Dragging no longer writes to `<body>`. With detent 0.4.0, the drag lock (`user-select: none` and detent's dragging attribute) goes on the element being dragged (Slider, SplitPane, CompareSlider, ColorField, TextArea, Toast, SelectionFrame and every other `useDrag` user) or on the list (SortableList, Tabs), so text elsewhere on the host page stays selectable mid-drag. `useDrag({ touchAction: "css" })` now asks detent to write no `touch-action` at all instead of clearing it afterwards.
+
+  The size budgets that include detent rise by 50 to 100 B for the two new options (detent's own growth, about 40 to 70 B gzipped per bundle).
+- 327c636: DocumentViewport no longer flickers between two sizes when a page fitted to the width only just fits the height on a system with classic scrollbars (Windows, or macOS set to always show them). It now keeps room for the scrollbar whether or not it shows; overlay scrollbars take no room, so nothing changes there.
+- 9c14138: Icons: `bell`'s clapper and the heads of `user`, `user-plus`, `user-check`, `user-minus` and `user-x` now keep a clear gap to the body (0.75, the set's rule); `clipboard-paste` no longer draws the board's edge through its clip.
+- 8556667: Menubar: Tab or Shift+Tab from an open menu now leaves the bar in Firefox too. There, focus went to the closing menu's item and came back to the menu's title.
+- ecfd9a7: Overlays (Popover, Tooltip, Menu, FloatingToolbar and the rest) keep following an anchor that moves when the anchor sits at a sub-pixel position and the browser rounds its edges differently (seen in Firefox).
+- a43bef0: Overlays (Popover, Menu, Tooltip, HoverCard, ContextMenu, FloatingToolbar, Select, Combobox) no longer measure their anchor every animation frame while open. They follow anchor moves and size changes through observers, so an open overlay that nothing moves costs nothing per frame.
+- bcf235c: Preact 10 is tested: `pnpm test:preact10` (and CI) runs Button, TextField, Select, Slider, Switch, Tabs and Tree on Preact 10.29 through `preact/compat`, beside the Preact 11 project. Cynosure supports both.
+- a43bef0: Table no longer sorts every row again when its parent re-renders with inline `columns` (for example after a selection change); it sorts when the rows or the sort change.
+- a43bef0: Kbd, Menu and HotkeyField render once on mount on the client: `useApple` reads the platform with `useSyncExternalStore` instead of a second render. Server rendering and hydration are unchanged.
+
 ## 0.10.0
 
 ### Minor Changes
