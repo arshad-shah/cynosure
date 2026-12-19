@@ -61,6 +61,12 @@ With `alpha`, an opacity slider joins the picker and the value keeps opacity (`#
 
 <Canvas of={Stories.InlinePicker} />
 
+## Preview and commit
+
+`onChange` reports every step of a drag in the area or on a slider, for a live preview; `onCommit` fires once when the change settles (a drag let go, a key, a swatch, the eyedropper, typed text on Enter or blur), and only if the colour ended somewhere new. An editor applies `onChange` to what it shows and records `onCommit` as one undo step. `format` writes `hex`, `rgb`, `hsl` or `oklch`.
+
+<Canvas of={Stories.CommitOnceAChangeSettles} />
+
 ## Props
 
 <ArgTypes of={Stories} />

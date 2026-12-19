@@ -804,7 +804,7 @@
       "dist/index.js": "{ ColorField }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "16.03 kB",
+    "limit": "16.17 kB",
     "gzip": true
   },
   {
