@@ -58,6 +58,89 @@ export const Controlled = meta.story({
   },
 });
 
+function CommitOnEnterField({ onChange }: { onChange: (value: string) => void }) {
+  const [value, setValue] = useState("12px");
+  return (
+    <div>
+      <TextField
+        label="Width"
+        commit="blur"
+        value={value}
+        onChange={(next) => {
+          onChange(next);
+          setValue(next);
+        }}
+      />
+      <span data-testid="committed">{value}</span>
+      <Button onClick={() => setValue("40px")}>Change from outside</Button>
+    </div>
+  );
+}
+
+export const CommitOnEnterOrBlur = meta.story({
+  render: (args) => <CommitOnEnterField onChange={args.onChange ?? (() => {})} />,
+  play: async ({ canvas, args, userEvent, step }) => {
+    const input = canvas.getByRole("textbox", { name: "Width" });
+    await step("typing is a draft: nothing is committed per keystroke", async () => {
+      await userEvent.clear(input);
+      await userEvent.type(input, "3rem");
+      await expect(input).toHaveValue("3rem");
+      await expect(args.onChange).not.toHaveBeenCalled();
+      await expect(canvas.getByTestId("committed")).toHaveTextContent("12px");
+    });
+    await step("Enter commits the draft once", async () => {
+      await userEvent.keyboard("{Enter}");
+      await expect(args.onChange).toHaveBeenCalledTimes(1);
+      await expect(args.onChange).toHaveBeenLastCalledWith("3rem");
+      await expect(canvas.getByTestId("committed")).toHaveTextContent("3rem");
+    });
+    await step("Escape drops the draft and keeps the committed value", async () => {
+      await userEvent.type(input, "!!");
+      await userEvent.keyboard("{Escape}");
+      await expect(input).toHaveValue("3rem");
+      await expect(args.onChange).toHaveBeenCalledTimes(1);
+    });
+    await step("leaving the field commits, and an unchanged draft commits nothing", async () => {
+      await userEvent.clear(input);
+      await userEvent.type(input, "auto");
+      await userEvent.tab();
+      await expect(args.onChange).toHaveBeenLastCalledWith("auto");
+      await expect(args.onChange).toHaveBeenCalledTimes(2);
+      await userEvent.click(input);
+      await userEvent.tab();
+      await expect(args.onChange).toHaveBeenCalledTimes(2);
+    });
+    await step("a new value from outside replaces the shown text when no draft is open", async () => {
+      await userEvent.click(canvas.getByRole("button", { name: "Change from outside" }));
+      await expect(input).toHaveValue("40px");
+    });
+  },
+});
+
+function EscapeInsideDialogLike() {
+  const [closed, setClosed] = useState(0);
+  return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: the test listens for Escape bubbling out, as a dialog does.
+    <div onKeyDown={(event) => event.key === "Escape" && setClosed((n) => n + 1)}>
+      <TextField label="Selector" commit="blur" defaultValue=".card" />
+      <span data-testid="closed">{closed}</span>
+    </div>
+  );
+}
+
+export const EscapeRevertsBeforeItClosesAnything = meta.story({
+  render: () => <EscapeInsideDialogLike />,
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole("textbox", { name: "Selector" });
+    await userEvent.type(input, " a");
+    await userEvent.keyboard("{Escape}");
+    await expect(input).toHaveValue(".card");
+    await expect(canvas.getByTestId("closed")).toHaveTextContent("0");
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.getByTestId("closed")).toHaveTextContent("1");
+  },
+});
+
 export const ClearButton = meta.story({
   args: { clearable: true, defaultValue: "draft", labels: { clear: "Empty field" } },
   play: async ({ canvas, args, userEvent }) => {

@@ -73,8 +73,16 @@ export interface TextFieldProps extends NativeInput, FieldLayoutProps {
   value?: string;
   /** Starting text when uncontrolled. */
   defaultValue?: string;
-  /** Called with the new text on every edit. */
+  /** Called with the new text on every edit, or with `commit="blur"` when an edit is committed. */
   onChange?: (value: string) => void;
+  /**
+   * When `onChange` runs. `"input"` (default): on every edit. `"blur"`: typing is a draft, committed by Enter or by
+   * leaving the field, and only when it differs from the value; Escape drops the draft (and is kept from closing an
+   * overlay around the field while there is one to drop). A new `value` from outside shows at once when no draft is
+   * open. For a property editor, where each committed value does work (a CSS inspector applying a style). As
+   * NumberField's `commit`.
+   */
+  commit?: "input" | "blur" | undefined;
   /** The native input type. Default "text". */
   type?: "text" | "email" | "url" | "tel" | "password" | "number" | "search";
   /**
@@ -131,6 +139,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
     value,
     defaultValue,
     onChange,
+    commit: commitOn = "input",
     type = "text",
     size = "md",
     variant = "outline",
@@ -149,6 +158,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
     className,
     style,
     onKeyDown,
+    onBlur,
     "aria-describedby": describedBy,
     ...rest
   },
@@ -161,6 +171,18 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
   const secret = type === "password" && revealable;
   const [filled, setFilled] = useState(Boolean(value ?? defaultValue));
   const controlled = value !== undefined;
+  const drafting = commitOn === "blur";
+  // commit="blur": the committed text (uncontrolled) and the open draft, if any.
+  const [own, setOwn] = useState(defaultValue ?? "");
+  const [draft, setDraft] = useState<string | null>(null);
+  const committed = controlled ? value : own;
+  const commitDraft = () => {
+    if (draft === null) return;
+    setDraft(null);
+    if (draft === committed) return;
+    if (!controlled) setOwn(draft);
+    onChange?.(draft);
+  };
   useEffect(() => {
     if (controlled) setFilled(Boolean(value));
   }, [controlled, value]);
@@ -168,14 +190,26 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
     const form = inner.current?.form;
     if (!form) return;
     // After the browser restores the default value on reset, sync the clear button.
-    const onReset = () => requestAnimationFrame(() => setFilled(Boolean(inner.current?.value)));
+    const onReset = () => {
+      setDraft(null);
+      setOwn(defaultValue ?? "");
+      requestAnimationFrame(() => setFilled(Boolean(inner.current?.value)));
+    };
     form.addEventListener("reset", onReset);
     return () => form.removeEventListener("reset", onReset);
   }, []);
   const ref = useMemo(() => mergeRefs(inner, forwarded), [forwarded]);
   const clear = () => {
     if (!inner.current) return;
-    setNativeValue(inner.current, "");
+    if (drafting) {
+      // Clearing is a deliberate edit, not typing: it commits at once.
+      setDraft(null);
+      setFilled(false);
+      if (committed !== "") {
+        if (!controlled) setOwn("");
+        onChange?.("");
+      }
+    } else setNativeValue(inner.current, "");
     inner.current.focus();
   };
 
@@ -217,12 +251,26 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
             invalid={field.invalid}
             required={required}
             disabled={disabled}
-            {...(controlled ? { value } : { defaultValue })}
+            {...(drafting ? { value: draft ?? committed } : controlled ? { value } : { defaultValue })}
             onChange={(e) => {
               setFilled(Boolean(e.currentTarget.value));
-              onChange?.(e.currentTarget.value);
+              if (drafting) setDraft(e.currentTarget.value);
+              else onChange?.(e.currentTarget.value);
             }}
-            onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => onKeyDown?.(e)}
+            onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
+              if (drafting && e.key === "Enter") commitDraft();
+              if (drafting && e.key === "Escape" && draft !== null) {
+                e.preventDefault();
+                e.stopPropagation();
+                setDraft(null);
+                setFilled(Boolean(committed));
+              }
+              onKeyDown?.(e);
+            }}
+            onBlur={(e) => {
+              if (drafting) commitDraft();
+              onBlur?.(e);
+            }}
           />
           {clearable && filled && !disabled && !rest.readOnly && (
             <IconButton
