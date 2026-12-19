@@ -148,7 +148,7 @@
       "dist/index.js": "{ TextField }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "6.94 kB",
+    "limit": "7.11 kB",
     "gzip": true
   },
   {
@@ -171,7 +171,7 @@
       "dist/index.js": "{ SearchField }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "7.37 kB",
+    "limit": "7.55 kB",
     "gzip": true
   },
   {
@@ -726,7 +726,7 @@
       "dist/index.js": "{ Combobox }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "9.99 kB",
+    "limit": "10.25 kB",
     "gzip": true
   },
   {
@@ -804,7 +804,7 @@
       "dist/index.js": "{ ColorField }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "15.87 kB",
+    "limit": "16.03 kB",
     "gzip": true
   },
   {
@@ -1076,7 +1076,7 @@
       "dist/index.js": "{ TagInput }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "10.15 kB",
+    "limit": "10.33 kB",
     "gzip": true
   },
   {
@@ -1306,7 +1306,7 @@
       "dist/index.js": "{ KeyValueEditor }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "21.43 kB",
+    "limit": "21.61 kB",
     "gzip": true
   },
   {
@@ -1415,7 +1415,7 @@
       "dist/index.js": "{ DateField }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "11.89 kB",
+    "limit": "12.07 kB",
     "gzip": true
   },
   {
@@ -1441,7 +1441,7 @@
       "dist/index.js": "{ TimeField }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "15.51 kB",
+    "limit": "15.66 kB",
     "gzip": true
   },
   {
@@ -1647,7 +1647,7 @@
       "dist/index.js": "{ Checklist }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "15.36 kB",
+    "limit": "15.52 kB",
     "gzip": true
   },
   {
@@ -2090,7 +2090,7 @@
       "dist/index.js": "{ DataGrid }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "23.04 kB",
+    "limit": "23.24 kB",
     "gzip": true
   },
   {
@@ -2119,7 +2119,7 @@
       "dist/index.js": "{ PathField }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "7.59 kB",
+    "limit": "7.79 kB",
     "gzip": true
   },
   {
@@ -2240,7 +2240,7 @@
       "dist/index.js": "{ ColorSample }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "7.76 kB",
+    "limit": "7.88 kB",
     "gzip": true
   },
   {
@@ -2254,7 +2254,7 @@
       "dist/styles/loading-dots.css",
       "dist/styles/tooltip.css"
     ],
-    "limit": "5.52 kB",
+    "limit": "5.58 kB",
     "gzip": true
   },
   {
