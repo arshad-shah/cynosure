@@ -30,3 +30,10 @@
   touch-action: pan-y;
   user-select: none;
 }
+/* With the label hidden the number is the handle until it has focus; then it is text to edit. */
+.cy-number-field input[data-scrub] {
+  touch-action: pan-y;
+}
+.cy-number-field input[data-scrub]:not(:focus) {
+  cursor: ew-resize;
+}

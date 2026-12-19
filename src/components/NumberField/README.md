@@ -16,6 +16,7 @@ import { NumberField } from "@arshad-shah/cynosure";
 | `id` / `aria-labelledby` / `aria-describedby`                 | –            | The input's id; named by other elements instead of the label (pair with `labelHidden`); your describing ids come before its own                                                           |
 | `value` / `defaultValue`                                      | – / `null`   | A number, or `null` for empty                                                                                                                                                             |
 | `onChange`                                                    | –            | Called when a value is committed: a step, Enter, or leaving the field                                                                                                                     |
+| `onCommit`                                                    | –            | Called once a value is settled: a step, Enter or leaving the field with a new number, the release of a scrub                                                                              |
 | `commit`                                                      | `"blur"`     | `"input"`: also applied as it is typed, whenever the text reads as a number within `min` and `max`, and as `null` when emptied unless `required` (text left as typed until Enter or blur) |
 | `min` / `max`                                                 | –            | Typed and stepped values are clamped; Home/End jump to them                                                                                                                               |
 | `step` / `largeStep`                                          | `1` / 10×    | Arrows and steppers / Page Up and Down; stepped values snap to `step` counted from `min`                                                                                                  |
@@ -36,7 +37,7 @@ Also takes TextField's `label`, `labelHidden`, `description`, `error`, `placehol
 - Percent values are typed as people say them (20 means 20%) and stored as fractions (0.2).
 - The steppers are not tab stops unless `steppersFocusable`; their hit areas are at least 24px, 44px on touch screens. A focusable stepper that reaches its limit hands focus to the input.
 
-- `scrub`: drag the label sideways to change the value, as design tools do: one `step` every 4 pixels, Shift for ten; Escape mid-drag puts it back. A vertical swipe still scrolls on touch screens.
+- `scrub`: drag the label sideways to change the value, as design tools do: one `step` every 4 pixels, Shift for ten; Escape mid-drag puts it back. A vertical swipe still scrolls on touch screens. With `labelHidden` the number itself is the handle (a press that does not travel still places the caret); a ref (`scrub={nameRef}`) makes another element the handle, such as a property name beside the field. Each move is an `onChange`; the release is one `onCommit`.
 
 ## Tokens
 
