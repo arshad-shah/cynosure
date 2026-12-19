@@ -463,14 +463,22 @@ export const ScrubTheNumberWhenTheLabelIsHidden = meta.story({
     step: 1,
     scrub: true,
     hideSteppers: true,
+    addonStart: "T",
   },
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas, canvasElement, userEvent }) => {
     const field = canvas.getByRole("spinbutton", { name: "Top" });
-    await expect(field).toHaveAttribute("data-scrub");
-    const at = pressAt(field);
-    field.dispatchEvent(new PointerEvent("pointerdown", at(5)));
-    window.dispatchEvent(new PointerEvent("pointermove", at(25)));
-    window.dispatchEvent(new PointerEvent("pointerup", at(25, { buttons: 0 })));
+    // The letter is inside the box, before the number, and not read out: the label names the field.
+    const mark = canvasElement.querySelector(".cy-text-field .cy-number-field-start") as HTMLElement;
+    await expect(mark).toHaveTextContent("T");
+    await expect(mark).toHaveAttribute("aria-hidden", "true");
+    await expect(mark.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The box is the handle: a drag from the letter moves the number.
+    const box = canvasElement.querySelector(".cy-text-field[data-scrub]") as HTMLElement;
+    await expect(box).toContainElement(mark);
+    const at = pressAt(mark);
+    mark.dispatchEvent(new PointerEvent("pointerdown", at(2)));
+    window.dispatchEvent(new PointerEvent("pointermove", at(22)));
+    window.dispatchEvent(new PointerEvent("pointerup", at(22, { buttons: 0 })));
     await waitFor(() => expect(field).toHaveAttribute("aria-valuenow", "9"));
     // A press that does not travel is still a click: it puts the caret in the number.
     (document.activeElement as HTMLElement | null)?.blur();

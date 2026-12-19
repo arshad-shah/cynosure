@@ -30,10 +30,20 @@
   touch-action: pan-y;
   user-select: none;
 }
-/* With the label hidden the number is the handle until it has focus; then it is text to edit. */
-.cy-number-field input[data-scrub] {
+/* With the label hidden the box is the handle; the number keeps a text cursor once it has focus. */
+.cy-number-field [data-scrub] {
+  cursor: ew-resize;
   touch-action: pan-y;
 }
-.cy-number-field input[data-scrub]:not(:focus) {
-  cursor: ew-resize;
+.cy-number-field [data-scrub] input:focus {
+  cursor: text;
+}
+
+/* The start addon: an axis letter or icon that says which value this is. Muted, like the unit after the number. */
+.cy-number-field-start.cy-number-field-start {
+  flex: none;
+  margin: 0;
+  color: var(--cy-number-field-start-color, var(--cy-color-muted));
+  font-size: var(--cy-number-field-start-font-size, var(--cy-font-size-xs));
+  user-select: none;
 }

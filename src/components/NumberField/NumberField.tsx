@@ -23,6 +23,8 @@ import { Select } from "../Select/Select.js";
 import { TextField } from "../TextField/TextField.js";
 
 export interface NumberFieldTokens {
+  startFontSize: string;
+  startColor: string;
   /** Colour of the `unit` text after the number. Default --cy-color-muted. */
   unitColor: string;
 }
@@ -146,6 +148,12 @@ export interface NumberFieldProps extends FieldLayoutProps {
    * property name beside the field, a row heading.
    */
   scrub?: boolean | RefObject<HTMLElement | null> | undefined;
+  /**
+   * Inside the box, before the number: an axis letter ("X", "T") or an `Icon` that says which value this is, where a
+   * row of fields has no room for labels. Decorative: the label still names the field. With a hidden label and
+   * `scrub`, it is part of the handle.
+   */
+  addonStart?: ReactNode;
   /** Id of the input; the label, description and error ids are built from it. Default: generated. */
   id?: string | undefined;
   /** Ids of the element(s) that name the field instead of its label (a column heading). Pair with `labelHidden`. */
@@ -319,6 +327,7 @@ export function NumberField({
   variant = "outline",
   labels,
   scrub = false,
+  addonStart,
   id,
   "aria-labelledby": labelledBy,
   "aria-describedby": describedBy,
@@ -459,15 +468,14 @@ export function NumberField({
   };
 
   /*
-   * Scrubbing. The handle is the field's own <label>; with the label hidden there is nothing to grab, so the number
-   * itself is the handle (detent only takes the pointer after a few pixels, so a press that stays put is still a click
-   * into the text). A ref puts the handle outside the field.
+   * Scrubbing. The handle is the field's own <label>; with the label hidden there is nothing to grab, so the box
+   * itself is the handle, start addon and number together (detent only takes the pointer after a few pixels, so a
+   * press that stays put is still a click into the text). A ref puts the handle outside the field.
    */
   const handle = useRef<HTMLElement | null>(null);
+  const box = useRef<HTMLDivElement | null>(null);
   useClientLayoutEffect(() => {
-    const own = labelHidden
-      ? input.current
-      : ((input.current?.labels?.[0] as HTMLElement | undefined) ?? null);
+    const own = labelHidden ? box.current : ((input.current?.labels?.[0] as HTMLElement | undefined) ?? null);
     const el = !scrub || disabled || readOnly ? null : scrub === true ? own : scrub.current;
     if (handle.current && handle.current !== el) delete handle.current.dataset.scrub;
     if (el) el.dataset.scrub = "";
@@ -505,6 +513,14 @@ export function NumberField({
     <>
       <TextField
         ref={input}
+        boxRef={box}
+        addonStart={
+          addonStart === undefined ? undefined : (
+            <span className="cy-number-field-start" aria-hidden="true">
+              {addonStart}
+            </span>
+          )
+        }
         label={label}
         labelHidden={labelHidden}
         layout={layout}

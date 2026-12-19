@@ -72,7 +72,7 @@ With `name`, the form receives the plain number ("1234.5"), whatever the text sh
 
 `scrub` lets people drag the label sideways to change the value, as design tools do: one `step` every 4 pixels, ten with Shift. Escape during the drag puts the value back. The keys and steppers work as before, and a vertical swipe still scrolls on touch screens.
 
-With `labelHidden` there is no label to grab, so the number itself is the handle; a press that stays put is still a click into the text. Pass a ref instead of `true` to make another element the handle, such as a property name drawn beside the field. The handle carries `data-scrub`, so its own stylesheet can give it a cursor.
+With `labelHidden` there is no label to grab, so the box itself is the handle, an `addonStart` letter or icon included; a press that stays put is still a click into the text. Pass a ref instead of `true` to make another element the handle, such as a property name drawn beside the field. The handle carries `data-scrub`, so its own stylesheet can give it a cursor.
 
 ```tsx
 <NumberField label="Width" defaultValue={100} min={0} max={500} unit="px" scrub />

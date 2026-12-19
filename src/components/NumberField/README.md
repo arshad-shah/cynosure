@@ -37,10 +37,13 @@ Also takes TextField's `label`, `labelHidden`, `description`, `error`, `placehol
 - Percent values are typed as people say them (20 means 20%) and stored as fractions (0.2).
 - The steppers are not tab stops unless `steppersFocusable`; their hit areas are at least 24px, 44px on touch screens. A focusable stepper that reaches its limit hands focus to the input.
 
-- `scrub`: drag the label sideways to change the value, as design tools do: one `step` every 4 pixels, Shift for ten; Escape mid-drag puts it back. A vertical swipe still scrolls on touch screens. With `labelHidden` the number itself is the handle (a press that does not travel still places the caret); a ref (`scrub={nameRef}`) makes another element the handle, such as a property name beside the field. Each move is an `onChange`; the release is one `onCommit`.
+- `addonStart`: inside the box, before the number: an axis letter ("X", "T") or an `Icon` saying which value this is, for rows with no room for labels. Decorative; the label still names the field.
+- `scrub`: drag the label sideways to change the value, as design tools do: one `step` every 4 pixels, Shift for ten; Escape mid-drag puts it back. A vertical swipe still scrolls on touch screens. With `labelHidden` the box itself is the handle, `addonStart` included (a press that does not travel still places the caret); a ref (`scrub={nameRef}`) makes another element the handle, such as a property name beside the field. Each move is an `onChange`; the release is one `onCommit`.
 
 ## Tokens
 
 Uses TextField's tokens (`--cy-text-field-*`), and:
 
 - `--cy-number-field-unit-color`: colour of the `unit` text. Default `--cy-color-muted`.
+- `--cy-number-field-start-color`: colour of the `addonStart` letter or icon. Default `--cy-color-muted`.
+- `--cy-number-field-start-font-size`: text size of the `addonStart` letter. Default `--cy-font-size-xs`.
