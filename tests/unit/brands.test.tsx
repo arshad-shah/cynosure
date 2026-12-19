@@ -21,6 +21,12 @@ describe("brand marks", () => {
     }
     expect(brands.github.brand?.guidelines).toBe("https://github.com/logos");
   });
+  it("include Arshad Shah's own product marks, kept beside the Simple Icons ones", () => {
+    // Not in Simple Icons, so the generator copies them from tools/own-brands rather than from that package.
+    expect(brands.apertureCss.name).toBe("aperture-css");
+    expect(brands.apertureCss.brand?.title).toBe("Aperture CSS");
+    expect(brands.apertureCss.brand?.hex).toBe("E8462E");
+  });
   it("are not Facet icons", () => {
     expect(validateIcon(brands.github)[0]).toMatch(/not Facet icons/);
   });
