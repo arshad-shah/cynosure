@@ -67,6 +67,11 @@ export interface ColorFieldProps extends FieldLayoutProps {
   onCommit?: (value: string) => void;
   /** How values are written: six-digit hex, `rgb(51 102 255)`, `hsl(225 100% 60%)` or `oklch(55% 0.21 264)`. */
   format?: "hex" | "rgb" | "hsl" | "oklch";
+  /**
+   * Show a controlled `value` exactly as it is written (`rgb(255,0,0)`, `#F00`) instead of rewriting it in `format`,
+   * until the colour changes: for an editor of someone else's CSS, where the author's text is theirs. Default false.
+   */
+  verbatim?: boolean;
   /** Let people set opacity (adds an opacity slider and alpha to the value). */
   alpha?: boolean;
   /** Colours offered in the picker: brand colours, presets, or recent colours you keep. */
@@ -180,6 +185,7 @@ export function ColorField({
   onChange,
   onCommit,
   format = "hex",
+  verbatim = false,
   alpha = false,
   swatches,
   name,
@@ -197,7 +203,12 @@ export function ColorField({
   const [inner, setInner] = useState(() => fromText(value ?? defaultValue) ?? { h: 0, s: 0, v: 0, a: 1 });
   const external = value === undefined ? null : fromText(value, inner.h);
   const color = external && write(external, "rgb", true) !== write(inner, "rgb", true) ? external : inner;
-  const current = write(color, format, alpha);
+  const written = write(color, format, alpha);
+  // With `verbatim`, the controlled text stands for as long as it is the colour shown.
+  const current =
+    verbatim && value !== undefined && external && write(external, "rgb", true) === write(color, "rgb", true)
+      ? value
+      : written;
   const input = useRef<HTMLInputElement>(null);
   // A form will not submit while the text is not a colour (the value it would submit is the last good one).
   const { draft, setDraft, problem, setProblem, settle } = useDraft(input, (typed) =>
@@ -210,9 +221,9 @@ export function ColorField({
 
   // The colour last committed: a gesture (a drag in the area or on a slider) previews through onChange and commits
   // once, when it ends, and only if it ended somewhere new. Outside a gesture it follows the value.
-  const committed = useRef(current);
+  const committed = useRef(written);
   const gesture = useRef(false);
-  if (!gesture.current) committed.current = current;
+  if (!gesture.current) committed.current = written;
   const finish = (out: string) => {
     gesture.current = false;
     if (out !== committed.current) onCommit?.(out);
@@ -222,7 +233,7 @@ export function ColorField({
     const out = write(next, format, alpha);
     setInner(next);
     settle();
-    if (out !== current) onChange?.(out);
+    if (out !== written) onChange?.(out);
     if (final) finish(out);
     else gesture.current = true;
   };

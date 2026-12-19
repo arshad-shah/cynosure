@@ -15,6 +15,7 @@ A colour input. Type any CSS colour (a hex code, `rgb()`, `hsl()`, `oklch()` or 
 | `value` / `defaultValue` / `onChange`          | `black`     | Any CSS colour in; `onChange` reports it in `format`, every step of a drag too   |
 | `onCommit`                                     | –           | Once a change settles: a drag let go, a key, a swatch, typed text on Enter       |
 | `format`                                       | `hex`       | `hex` (six digits, eight with opacity) · `rgb` · `hsl` · `oklch`                 |
+| `verbatim`                                     | `false`     | Show a controlled `value` as written (`rgb(255,0,0)`) until the colour changes   |
 | `alpha`                                        | `false`     | Adds the opacity slider and keeps opacity in the value                           |
 | `swatches`                                     | –           | Colours offered in the picker (CSS colours or `{ value, label }`); see below     |
 | `size`                                         | `md`        | `sm` · `md` · `lg`                                                               |

@@ -421,6 +421,27 @@ export const CommitOnceAChangeSettles = meta.story({
   },
 });
 
+export const VerbatimKeepsTheAuthorsText = meta.story({
+  render: (args) => {
+    function Editor() {
+      const [value, setValue] = useState("rgb(255,0,0)");
+      return <ColorField {...args} label="color" verbatim format="hex" value={value} onChange={setValue} />;
+    }
+    return <Editor />;
+  },
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole("textbox", { name: "color" });
+    // Shown as it was written, not rewritten in the field's format: someone else's CSS is theirs until it changes.
+    await expect(input).toHaveValue("rgb(255,0,0)");
+    // A change is written in the format.
+    await userEvent.click(canvas.getByRole("button", { name: "Choose colour" }));
+    const hue = await canvas.findByRole("slider", { name: "Hue" });
+    hue.focus();
+    await userEvent.keyboard("{PageUp}");
+    await waitFor(() => expect(input).toHaveValue("#ff9900"));
+  },
+});
+
 export const ControlledKeepsSaturationAtBlack = meta.story({
   render: (args) => {
     function Controlled() {
