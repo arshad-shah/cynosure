@@ -117,10 +117,15 @@
   overflow: auto;
   font-size: inherit;
 }
-/* fitContent: as tall as the content, up to the rect's height. Docked panels fill their edge regardless. */
+/* fitContent: as tall as the content, up to the rect's height. Docked panels fill their edge regardless. The body is
+   a column, so content that keeps its own scrolling middle and footer (flex: 1; min-block-size: 0) still can. */
 .cy-floating-panel.cy-floating-panel[data-fit]:not([data-dock]) {
   block-size: auto;
   max-block-size: var(--_h);
+  & > .cy-floating-panel-body {
+    display: flex;
+    flex-direction: column;
+  }
 }
 /* Resize strips: --_hit thick, all but --_in of it outside the border. Corners are --_hit squares. */
 .cy-floating-panel-edge.cy-floating-panel-edge {

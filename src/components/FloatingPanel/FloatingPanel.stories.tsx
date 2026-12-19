@@ -311,6 +311,46 @@ export const FitsItsContentUpToItsHeight = meta.story({
   },
 });
 
+/** A product's layout inside a fitted panel: a middle that scrolls and a footer that stays. */
+function WithFooter() {
+  const [rows, setRows] = useState(1);
+  return (
+    <FloatingPanel title="Inspector" defaultRect={START} fitContent>
+      <div style={{ display: "flex", flexDirection: "column", flex: 1, minBlockSize: 0 }}>
+        <section
+          data-testid="middle"
+          aria-label="Rows"
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard
+          tabIndex={0}
+          style={{ flex: 1, minBlockSize: 0, overflow: "auto" }}
+        >
+          {Array.from({ length: rows }, (_, i) => (
+            <p key={i} style={{ margin: 0, blockSize: 20 }}>
+              Row {i + 1}
+            </p>
+          ))}
+        </section>
+        <Button onClick={() => setRows((n) => n + 12)}>More</Button>
+      </div>
+    </FloatingPanel>
+  );
+}
+
+export const AFittedPanelKeepsItsFooter = meta.story({
+  render: () => <WithFooter />,
+  play: async ({ canvas, userEvent }) => {
+    const more = canvas.getByRole("button", { name: "More" });
+    await userEvent.click(more);
+    await waitFor(() => expect(Math.round(panel().getBoundingClientRect().height)).toBe(START.height));
+    // The content's own middle scrolls; its footer is still inside the panel, not scrolled out of it.
+    const middle = canvas.getByTestId("middle");
+    await expect(middle.scrollHeight).toBeGreaterThan(middle.clientHeight);
+    await expect(more.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      panel().getBoundingClientRect().bottom,
+    );
+  },
+});
+
 export const WithoutFitContentTheRectIsTheHeight = meta.story({
   render: () => <Growing />,
   play: async () => {
