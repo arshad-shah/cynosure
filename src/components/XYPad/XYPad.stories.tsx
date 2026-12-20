@@ -96,6 +96,51 @@ export const ArrowKeysMoveAPointAndCommitOnRelease = meta.story({
   },
 });
 
+export const WithoutARangeItRunsFromZeroToOne = meta.story({
+  args: {
+    defaultValue: [{ x: 0.5, y: 0.5 }],
+    xMin: undefined,
+    xMax: undefined,
+    yMin: undefined,
+    yMax: undefined,
+    step: undefined,
+    bigStep: undefined,
+    yDirection: undefined,
+    crosshair: undefined,
+    pointIcon: undefined,
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const point = canvas.getByRole("slider", { name: "Point 1" });
+    await expect(point).toHaveAttribute("aria-valuemin", "0");
+    await expect(point).toHaveAttribute("aria-valuemax", "1");
+    await expect(point.querySelector("svg")).toBeNull();
+    await userEvent.click(point);
+    // A step is 1% of the range; Up is a larger y unless told otherwise.
+    await userEvent.keyboard("{ArrowRight}{ArrowUp}");
+    await expect(point).toHaveAttribute("aria-valuetext", "0.51, 0.51");
+    await userEvent.keyboard("{Shift>}{ArrowLeft}{/Shift}");
+    await expect(point).toHaveAttribute("aria-valuetext", "0.41, 0.51");
+    // Any other key leaves the point alone and changes nothing.
+    const calls = (args.onChange as ReturnType<typeof fn>).mock.calls.length;
+    await userEvent.keyboard("a{Home}");
+    await expect(point).toHaveAttribute("aria-valuetext", "0.41, 0.51");
+    await expect(args.onChange).toHaveBeenCalledTimes(calls);
+  },
+});
+
+export const ARangeOfOneValuePinsThePointToTheStart = meta.story({
+  args: { xMin: 5, xMax: 5, yMin: 5, yMax: 5, defaultValue: [{ x: 5, y: 5 }], crosshair: undefined },
+  play: async ({ canvas }) => {
+    const pad = canvas.getByRole("group", { name: "Shadow offset" });
+    const point = canvas.getByRole("slider", { name: "Point 1" });
+    // y runs down here, so the start of both axes is the top left corner.
+    const p = point.getBoundingClientRect();
+    const b = pad.getBoundingClientRect();
+    await expect(Math.abs(p.left + p.width / 2 - b.left)).toBeLessThan(1.5);
+    await expect(Math.abs(p.top + p.height / 2 - b.top)).toBeLessThan(1.5);
+  },
+});
+
 export const UpIsLargerOnAChart = meta.story({
   args: {
     label: "Curve",

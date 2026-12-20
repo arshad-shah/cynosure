@@ -155,8 +155,8 @@ export const XYPad = forwardRef<HTMLDivElement, XYPadProps>(function XYPad(
   // A pointer position as a value: physical left to right, like ColorField's area, in every writing direction.
   const fromPoint = (point: { x: number; y: number }): XYPadPoint => {
     const box = (pad.current as HTMLDivElement).getBoundingClientRect();
-    const rx = clamp((point.x - box.left) / (box.width || 1));
-    const ry = clamp((point.y - box.top) / (box.height || 1));
+    const rx = clamp((point.x - box.left) / box.width);
+    const ry = clamp((point.y - box.top) / box.height);
     return {
       x: xMin + rx * (xMax - xMin),
       y: yMin + (yDirection === "up" ? 1 - ry : ry) * (yMax - yMin),
@@ -192,17 +192,16 @@ export const XYPad = forwardRef<HTMLDivElement, XYPadProps>(function XYPad(
         setPoints(last.current);
       } else last.current = null;
     },
+    // useDrag calls onMove and onEnd only after an onStart that set drag.current.
     onMove: ({ point }) => {
-      const d = drag.current;
-      if (!d) return;
+      const d = drag.current as NonNullable<typeof drag.current>;
       const at = fromPoint(point);
       last.current = withPoint(d.index, { x: at.x - d.grab.x, y: at.y - d.grab.y });
       setPoints(last.current);
     },
     onEnd: (_, cancelled) => {
-      const d = drag.current;
+      const d = drag.current as NonNullable<typeof drag.current>;
       drag.current = null;
-      if (!d) return;
       if (cancelled) {
         setPoints(d.from.map((p) => ({ ...p })));
         return;
