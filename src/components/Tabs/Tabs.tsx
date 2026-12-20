@@ -620,6 +620,11 @@ export interface TabProps {
    * focus moves to the tab then selected, as after Delete.
    */
   onCommand?: ((value: string) => void) | undefined;
+  /**
+   * A short hint about the view, beyond its label ("Which rule won"): a tooltip on hover and keyboard focus, and the
+   * tab's accessible description.
+   */
+  hint?: string | undefined;
   /** The tab's label. */
   children: ReactNode;
 }
@@ -634,6 +639,7 @@ export function Tab({
   dirty = false,
   contextMenu,
   onCommand,
+  hint,
   children,
 }: TabProps) {
   const { value: current, select, activation, tabId, panelId, panels, labels, refocus } = useTabs("Tab");
@@ -670,7 +676,9 @@ export function Tab({
       aria-controls={panels.has(value) ? panelId(value) : undefined}
       // The unsaved state is a description, not part of the name: the name stays the document's (what voice control,
       // the close button and the panel's label use), and screen readers read the state after it.
-      aria-describedby={dirty ? `${id}-unsaved` : undefined}
+      aria-describedby={
+        [hint && `${id}-hint`, dirty && `${id}-unsaved`].filter(Boolean).join(" ") || undefined
+      }
       aria-keyshortcuts={
         [
           shortcut && ariaKeyShortcuts(shortcutKeys(shortcut)),
@@ -715,11 +723,23 @@ export function Tab({
       <span ref={labelRef} className="cy-tab-label">
         {children}
       </span>
+      {/* The hint as a description: hidden, so it is out of the name, and a tab list may hold only tabs, so the
+          tooltip that shows it is for the eye only. */}
+      {hint && (
+        <span id={`${id}-hint`} hidden>
+          {hint}
+        </span>
+      )}
     </ButtonBase>
   );
   // A label cut short by `--cy-tabs-label-max-width` shows its full text in a tooltip, for the eye only (the name
   // already holds it). The tooltip is always there (off while the label fits), so the tab is never remounted.
-  const tab = (
+  // With a hint the tooltip is always on and describes the tab; the label rides along only when it is cut short.
+  const tab = hint ? (
+    <Tooltip content={hint} describe={false} placement="bottom" className="cy-tab-tip">
+      {button}
+    </Tooltip>
+  ) : (
     <Tooltip content={children} whenTruncated={labelOf} placement="bottom" className="cy-tab-tip">
       {button}
     </Tooltip>

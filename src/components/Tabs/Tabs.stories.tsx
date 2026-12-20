@@ -1576,3 +1576,37 @@ export const BarDestinationsAreEasyToHit = meta.story({
     }
   },
 });
+
+/** Tabs with a hint: what the view answers, beyond its one-word label. */
+function Hinted() {
+  return (
+    <Tabs defaultValue="styles" size="sm">
+      <TabList label="Panel sections">
+        <Tab value="styles" icon={list} hint="Edit what this element sets">
+          Styles
+        </Tab>
+        <Tab value="cascade" icon={code} hint="Which rule won">
+          Cascade
+        </Tab>
+      </TabList>
+    </Tabs>
+  );
+}
+
+export const AHintShowsOnHoverAndFocusAndDescribesTheTab = meta.story({
+  render: () => <Hinted />,
+  play: async ({ canvas, userEvent }) => {
+    const cascade = canvas.getByRole("tab", { name: "Cascade" });
+    // A description, not the name: the name stays the label.
+    await expect(cascade).toHaveAccessibleDescription("Which rule won");
+    await userEvent.hover(cascade);
+    await waitFor(() => expect((tipOf(cascade) as HTMLElement).matches(":popover-open")).toBe(true));
+    await expect(tipOf(cascade)).toHaveTextContent("Which rule won");
+    await userEvent.unhover(cascade);
+    await waitFor(() => expect((tipOf(cascade) as HTMLElement).matches(":popover-open")).toBe(false));
+    // Keyboard focus shows it too.
+    await userEvent.click(canvas.getByRole("tab", { name: "Styles" }));
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() => expect((tipOf(cascade) as HTMLElement).matches(":popover-open")).toBe(true));
+  },
+});
