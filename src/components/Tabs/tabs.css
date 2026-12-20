@@ -227,7 +227,10 @@
     }
   }
   & .cy-tab-icon {
-    box-sizing: content-box;
+    /* Every Cynosure element is border-box (the hostile-host reset forces it), so the pill is sized as the glyph
+       plus its padding rather than leaning on content-box. */
+    inline-size: calc(var(--_size) + 2 * var(--cy-space-5));
+    block-size: calc(var(--_size) + 2 * var(--cy-space-1));
     padding: var(--cy-space-1) var(--cy-space-5);
     border-radius: var(--cy-radius-full);
     transition:

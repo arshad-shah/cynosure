@@ -1543,6 +1543,15 @@ export const BarSharesTheWidthWithTheIconOverTheLabel = meta.story({
     const label = (tab.querySelector(".cy-tab-label") as Element).getBoundingClientRect();
     await expect(icon.bottom).toBeLessThanOrEqual(label.top + 1);
     await expect(Math.abs(icon.left + icon.width / 2 - (label.left + label.width / 2))).toBeLessThan(1.5);
+    // The pill's padding is around the glyph, not taken out of it: the hostile-host reset forces border-box on
+    // every Cynosure element, so a pill that relied on content-box squeezed its glyph to nothing.
+    const pill = getComputedStyle(tab.querySelector(".cy-tab-icon") as Element);
+    const glyphWidth =
+      icon.width - Number.parseFloat(pill.paddingLeft) - Number.parseFloat(pill.paddingRight);
+    const glyphHeight =
+      icon.height - Number.parseFloat(pill.paddingTop) - Number.parseFloat(pill.paddingBottom);
+    await expect(glyphHeight).toBeGreaterThanOrEqual(14);
+    await expect(Math.abs(glyphWidth - glyphHeight)).toBeLessThan(0.5);
   },
 });
 
