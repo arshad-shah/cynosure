@@ -27,3 +27,7 @@ What to show where content will be: no items yet, no search results, nothing sel
 | `id`, `role`, `aria-*`, `data-*`, `ref` | –       | Set on the root element (a link target, test or state hooks)                    |
 
 Tokens: `--cy-empty-state-gap`, `--cy-empty-state-padding`, `--cy-empty-state-max-width`.
+
+## Tokens
+
+- `--cy-empty-state-title-size`: The title's font size (lg; md at size sm).

@@ -40,7 +40,7 @@
   margin: 0;
   color: var(--cy-color-ink);
   font-family: var(--cy-font-display, var(--cy-font-sans));
-  font-size: var(--cy-font-size-lg);
+  font-size: var(--cy-empty-state-title-size, var(--cy-font-size-lg));
   font-weight: var(--cy-font-weight-bold);
   line-height: var(--cy-font-line-height);
   overflow-wrap: anywhere;
@@ -51,6 +51,15 @@
   color: var(--cy-color-muted);
   font-size: var(--cy-font-size-md);
   overflow-wrap: anywhere;
+}
+/* Panel-sized: a quieter title and description. */
+.cy-empty-state[data-size="sm"] {
+  & .cy-empty-state-title.cy-empty-state-title {
+    font-size: var(--cy-empty-state-title-size, var(--cy-font-size-md));
+  }
+  & .cy-empty-state-description.cy-empty-state-description {
+    font-size: var(--cy-font-size-sm);
+  }
 }
 .cy-empty-state-actions.cy-empty-state-actions {
   display: flex;

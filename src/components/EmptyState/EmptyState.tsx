@@ -5,6 +5,7 @@ import type { IconData } from "../../icons/types.js";
 import type { Size } from "../../tokens/schema.js";
 
 export interface EmptyStateTokens {
+  titleSize: string;
   gap: string;
   padding: string;
   maxWidth: string;

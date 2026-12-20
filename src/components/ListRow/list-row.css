@@ -218,7 +218,8 @@
 }
 /* With hover, they sit over the end of the row (over the trailing slot) while they show. */
 @media (hover: hover) {
-  .cy-list-row-actions.cy-list-row-actions {
+  /* Unless they are always shown (actionsShown): then they keep their own place, as on touch. */
+  .cy-list-row-actions.cy-list-row-actions:not([data-shown]) {
     position: absolute;
     /* Clear of the focus ring, which is drawn inside the row's edge. */
     inset-block: var(--cy-border-focus);
