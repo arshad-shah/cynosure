@@ -1,0 +1,85 @@
+import { ArgTypes, Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./XYPad.stories";
+
+<Meta of={Stories} />
+
+# XYPad
+
+Moves one or more points in two dimensions at once: an offset, a position, a curve's control points. Each point is its own focusable slider, moved by dragging or by the arrow keys.
+
+<Canvas of={Stories.Default} />
+
+## When to use
+
+- **Two numbers that are one idea:** a shadow's x and y offset, an element's position, a focal point.
+- **Handles on a drawing:** the two control points of a `cubic-bezier()` easing curve, drawn under the points as `children`.
+
+**Use something else when:**
+- there is one number: a [Slider](?path=/docs/components-controls-slider--docs)
+- the exact numbers matter more than the gesture: two [NumberField](?path=/docs/components-controls-numberfield--docs)s, or both beside the pad
+- the two dimensions are a colour: [ColorField](?path=/docs/components-controls-colorfield--docs)'s area
+
+## Usage
+
+```tsx
+import { XYPad } from "@arshad-shah/cynosure";
+import { move } from "@arshad-shah/cynosure/icons";
+
+<XYPad
+  label="Shadow offset"
+  value={[offset]}
+  onChange={([next]) => preview(next)}
+  onCommit={([next]) => save(next)}
+  xMin={-50} xMax={50} yMin={-50} yMax={50} step={1}
+  yDirection="down"
+  crosshair={{ x: 0, y: 0 }}
+  pointIcon={move}
+/>
+```
+
+`onChange` follows every frame of a drag and every arrow key; `onCommit` fires once the change settles: when the pointer is let go or the key is released. A cancelled drag (Escape) puts the points back and commits nothing.
+
+`yDirection="up"` (the default) draws larger values higher, as a chart or a curve does; `"down"` follows the screen, for offsets and positions on a page.
+
+A press on the pad takes the nearest point to the press; a press on a point drags it from where it is, so it stays under the pointer.
+
+<Canvas of={Stories.PressingThePadTakesTheNearestPointThere} />
+
+## A drawing under the points
+
+`children` is drawn across the pad's whole box, under the points, and never takes a press. An `svg` child fills the box.
+
+<Canvas of={Stories.ADrawingSitsUnderThePoints} />
+
+## Props
+
+<ArgTypes of={Stories} />
+
+## Behaviour and accessibility
+
+The pad is a group named by `label`. Each point is a `role="slider"` with `aria-roledescription` "2D slider" (`labels.roleDescription`), named "Point 1", "Point 2"… (`labels.point`, or `pointLabel`). Its `aria-valuetext` reads both numbers ("x, y", or `valueText`).
+
+| Key | Does |
+| --- | --- |
+| Left / Right | x by `step` |
+| Up / Down | y by `step` (Up adds with `yDirection="up"`, Down adds with `"down"`) |
+| Shift + arrow | by `bigStep` (default ten steps) |
+| Escape (while dragging) | puts every point back |
+
+x runs left to right in every writing direction, keys included, as a colour area does.
+
+Disabled points take no focus and no press.
+
+## Touch
+
+The pad owns the gesture (`touch-action: none`), so a drag never scrolls the page. Each point's hit area is at least 24px, and 44px on a coarse pointer, without changing the point's size.
+
+## Theming
+
+Tokens: `--cy-xy-pad-height`, `--cy-xy-pad-background`, `--cy-xy-pad-border`, `--cy-xy-pad-radius`, `--cy-xy-pad-crosshair`, `--cy-xy-pad-point-size`, `--cy-xy-pad-point-background`, `--cy-xy-pad-point-border`, `--cy-xy-pad-point-ink`.
+
+## Related
+
+- [Slider](?path=/docs/components-controls-slider--docs): one dimension, one or more thumbs.
+- [ColorField](?path=/docs/components-controls-colorfield--docs): a saturation and brightness area.
+- [NumberField](?path=/docs/components-controls-numberfield--docs): the exact numbers beside the gesture.
