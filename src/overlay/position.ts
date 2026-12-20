@@ -1,5 +1,5 @@
 import { clamp } from "../foundations/math.js";
-/** Pure overlay positioning: preferred side, flip when it does not fit, shift to stay inside the viewport. */
+/** Pure overlay positioning: preferred side, flip when it does not fit, shift to stay inside the viewport or a boundary. */
 
 export type Placement = "top" | "bottom" | "start" | "end";
 
@@ -13,6 +13,14 @@ export type Align = "start" | "center" | "end";
 export const crossAlign = (align: Align | undefined) =>
   align === undefined ? "start" : align === "start" ? "flush" : align;
 
+/** The edges an overlay stays inside, in viewport pixels. */
+export interface Bounds {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
 interface Box {
   left: number;
   top: number;
@@ -22,7 +30,8 @@ interface Box {
   height: number;
 }
 
-const MARGIN = 8;
+/** How far an overlay keeps from the edge of what it must fit in. */
+export const MARGIN = 8;
 const OPPOSITE: Record<Placement, Placement> = { top: "bottom", bottom: "top", start: "end", end: "start" };
 
 export function computePosition(
@@ -38,6 +47,8 @@ export function computePosition(
    * end edge for top/bottom and its bottom edge for start/end.
    */
   align: "center" | "start" | "flush" | "end" = "center",
+  /** Where it must fit: the viewport (default), or a boundary inside it. */
+  bounds: Bounds = { left: 0, top: 0, right: viewport.width, bottom: viewport.height },
 ): { x: number; y: number; placement: Placement } {
   const startX = dir === "rtl" ? anchor.right - floating.width : anchor.left;
   const endX = dir === "rtl" ? anchor.left : anchor.right - floating.width;
@@ -72,14 +83,14 @@ export function computePosition(
   const fits = (p: Placement) => {
     const { x, y } = place(p);
     return p === "top" || p === "bottom"
-      ? y >= MARGIN && y + floating.height <= viewport.height - MARGIN
-      : x >= MARGIN && x + floating.width <= viewport.width - MARGIN;
+      ? y >= bounds.top + MARGIN && y + floating.height <= bounds.bottom - MARGIN
+      : x >= bounds.left + MARGIN && x + floating.width <= bounds.right - MARGIN;
   };
   const chosen = fits(placement) || !fits(OPPOSITE[placement]) ? placement : OPPOSITE[placement];
   const { x, y } = place(chosen);
   return {
-    x: clamp(x, MARGIN, viewport.width - floating.width - MARGIN),
-    y: clamp(y, MARGIN, viewport.height - floating.height - MARGIN),
+    x: clamp(x, bounds.left + MARGIN, bounds.right - floating.width - MARGIN),
+    y: clamp(y, bounds.top + MARGIN, bounds.bottom - floating.height - MARGIN),
     placement: chosen,
   };
 }

@@ -22,6 +22,7 @@ A floating panel (non-modal dialog) anchored to its trigger, in the browser top 
 | `initialFocus`                          | `first`   | `first` control · the `panel` itself · `none` (focus stays where it is, such as a field being typed in)                   |
 | `modal`                                 | `false`   | Keep Tab inside the panel (cycling through its tab stops: a toolbar or radio group counts once)                           |
 | `closeOnFocusOut`                       | `true`    | A non-modal panel closes when focus moves outside it, its trigger and its anchor (Tab past its last control)              |
+| `boundary`                              | –         | An element or ref the panel must stay inside (flips, shifts and caps its height to it); overrides an `OverlayBoundary`    |
 | `children`                              | –         | The panel's content                                                                                                       |
 | `className` / `style`                   | –         | On the panel. Layout only                                                                                                 |
 - Focus moves to the first control inside that Tab reaches (or the panel itself) and returns to the trigger on close. `initialFocus="panel"` focuses the panel; `initialFocus="none"` leaves focus where it is, and Tab from the trigger (or from an anchor the panel follows in the document) moves into it.
@@ -33,3 +34,4 @@ A floating panel (non-modal dialog) anchored to its trigger, in the browser top 
 Tokens: `--cy-popover-padding`, `--cy-popover-radius`, `--cy-popover-width-{sm,md,lg}`.
 
 - `anchor`: place it at a point (`{ x, y }` in viewport pixels, such as where a canvas was clicked) or beside any element or virtual anchor. `trigger` is then optional; control it with `open`, and focus goes back to where it was when it closes.
+- `boundary`: keep the panel inside an element (a panel, a dialog, an extension's floating window) instead of the whole viewport. It flips, shifts and caps its height to that box, and its content scrolls when taller. Wrap a region in `<OverlayBoundary boundary={ref}>` to give the same box to every overlay inside it: popovers, menus, tooltips, hover cards and the lists of Select and Combobox.

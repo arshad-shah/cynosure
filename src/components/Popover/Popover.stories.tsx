@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { expect, fn, spyOn, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import { filter } from "../../icons/index.js";
+import { OverlayBoundary } from "../../overlay/boundary.js";
 import { createStyleSheet } from "../../styles/inline.js";
 import { computeUnderHostileHost } from "../../test/hostile.js";
 import { shownFully } from "../../test/settle.js";
@@ -863,5 +864,123 @@ export const CloseOnFocusOutFalseStaysOpen = meta.story({
     await userEvent.tab();
     await expect(canvas.getByRole("button", { name: "Next on the page" })).toHaveFocus();
     await expect(isOpen(dialog)).toBe(true);
+  },
+});
+
+/** A small fixed window with the trigger near its bottom end corner: the panel would spill out of it. */
+function Window({
+  children,
+  boxRef,
+}: {
+  children: React.ReactNode;
+  boxRef: React.RefObject<HTMLDivElement | null>;
+}) {
+  return (
+    <div
+      ref={boxRef}
+      data-testid="window"
+      style={{
+        position: "fixed",
+        insetBlockStart: 40,
+        insetInlineStart: 40,
+        inlineSize: 360,
+        blockSize: 260,
+        outline: "1px dashed",
+      }}
+    >
+      <div style={{ position: "absolute", insetBlockEnd: 70, insetInlineEnd: 8 }}>{children}</div>
+    </div>
+  );
+}
+
+const inside = (inner: DOMRect, outer: DOMRect) => {
+  expect(inner.left).toBeGreaterThanOrEqual(outer.left - 0.5);
+  expect(inner.top).toBeGreaterThanOrEqual(outer.top - 0.5);
+  expect(inner.right).toBeLessThanOrEqual(outer.right + 0.5);
+  expect(inner.bottom).toBeLessThanOrEqual(outer.bottom + 0.5);
+};
+
+function InABoundary(args: ComponentProps<typeof Popover>) {
+  const box = useRef<HTMLDivElement>(null);
+  return (
+    <Window boxRef={box}>
+      <Popover {...args} boundary={box} />
+    </Window>
+  );
+}
+
+/** `boundary`: the panel flips and shifts to stay inside the window, not just the viewport. */
+export const StaysInsideItsBoundary = meta.story({
+  args: { size: "sm", width: "fixed" },
+  render: (args) => <InABoundary {...args} />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
+    const dialog = await canvas.findByRole("dialog", { name: "Filters" });
+    await shownFully(dialog);
+    const box = canvas.getByTestId("window").getBoundingClientRect();
+    await waitFor(() => inside(dialog.getBoundingClientRect(), box));
+    // Below the trigger would cross the window's bottom edge, so it opened above.
+    await expect(dialog).toHaveAttribute("data-placement", "top");
+    await userEvent.keyboard("{Escape}");
+    await settledClosed(dialog);
+  },
+});
+
+/** A panel taller than its boundary is capped to it and scrolls, instead of hanging below the window. */
+export const CapsItsHeightToTheBoundary = meta.story({
+  args: {
+    size: "sm",
+    children: (
+      <Stack gap="4">
+        <Checkbox label="Only errors" />
+        <div data-testid="tall" style={{ blockSize: 600 }} />
+        <Button>Apply</Button>
+      </Stack>
+    ),
+  },
+  render: (args) => <InABoundary {...args} />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
+    const dialog = await canvas.findByRole("dialog", { name: "Filters" });
+    await shownFully(dialog);
+    const box = canvas.getByTestId("window").getBoundingClientRect();
+    await waitFor(() => inside(dialog.getBoundingClientRect(), box));
+    await expect(dialog.scrollHeight).toBeGreaterThan(dialog.clientHeight);
+    // The last control is still reachable: the panel scrolls to it.
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "Apply" })).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await settledClosed(dialog);
+    // Closed, the cap is lifted, so the next opening measures afresh.
+    await expect(dialog.style.maxBlockSize).toBe("");
+  },
+});
+
+function InheritedBoundary(args: ComponentProps<typeof Popover>) {
+  const box = useRef<HTMLDivElement>(null);
+  return (
+    <OverlayBoundary boundary={box}>
+      <Window boxRef={box}>
+        <Popover {...args} />
+      </Window>
+    </OverlayBoundary>
+  );
+}
+
+/** `OverlayBoundary`: every overlay inside keeps within it without a prop of its own. */
+export const OverlayBoundaryAppliesToOverlaysInside = meta.story({
+  args: { size: "sm", width: "fixed" },
+  render: (args) => <InheritedBoundary {...args} />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
+    const dialog = await canvas.findByRole("dialog", { name: "Filters" });
+    await shownFully(dialog);
+    await waitFor(() =>
+      inside(dialog.getBoundingClientRect(), canvas.getByTestId("window").getBoundingClientRect()),
+    );
+    await userEvent.keyboard("{Escape}");
+    await settledClosed(dialog);
   },
 });
