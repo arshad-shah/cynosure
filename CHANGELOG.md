@@ -1,5 +1,29 @@
 # @arshad-shah/cynosure
 
+## 0.12.0
+
+### Minor Changes
+
+- 22a1536: Brand marks: the Aperture CSS mark (`apertureCss`), the first of Arshad Shah's own product marks, kept in `tools/own-brands` beside the Simple Icons ones.
+- 22a1536: ColorField: `children` adds more to the picker after the swatches, such as a second named swatch group or a note.
+- 22a1536: ColorField: `onCommit` fires once a change settles (a drag let go, a key, a swatch, typed text), while `onChange` keeps reporting every step of a drag; `format="hsl"` writes `hsl()`; `verbatim` shows a controlled value as written until the colour changes.
+- 22a1536: ColorSample: `inline` draws a small square that sits in a line of text (`--cy-color-sample-inline-size`), and a gradient or `url()` is now painted as it is instead of being dropped.
+- 22a1536: Combobox: `limit` draws at most that many matches and says how many more there are (`labels.more`).
+- 22a1536: EmptyState at size `sm` has a quieter title (`md`) and description (`sm`), so it reads as a note inside a panel; `--cy-empty-state-title-size` sets the title's size.
+- 22a1536: FloatingPanel: `fitContent` makes a floating panel as tall as its content, up to the rect's height.
+- 22a1536: ListRow `actionsShown`: the row's actions are always shown, in their own place after the trailing slot, for rows whose actions are what the row is for.
+- 22a1536: NumberField: `onCommit` fires once a value is settled (a step, Enter or leaving the field with a new number, the release of a scrub), so a scrub can preview on `onChange` and keep one undo entry. `scrub` drags the box when the label is hidden, and takes a ref to drag another element, such as a property name beside the field. `addonStart` puts an axis letter or icon inside the box, before the number.
+- 22a1536: Tabs `variant="bar"`: a bottom navigation bar. The tabs share the width, each icon sits over its label, and the selected icon is in an accent pill. Keyboard and ARIA are the tab list's own.
+- 22a1536: Tab `hint`: a short hint about the view, shown as a tooltip on hover and keyboard focus and read as the tab's description.
+- 22a1536: TextField: `commit="blur"` calls `onChange` on Enter or blur, only when the text changed, and Escape puts the last value back.
+- 22a1536: XYPad: one or more points moved in two dimensions at once (an offset, a position, a curve's control points). Each point is a focusable 2D slider with arrow keys, Shift for bigger steps, drag through detent with Escape to cancel, `onChange` per frame and `onCommit` once settled, `yDirection` for chart or screen axes, an optional crosshair and point icon, and a drawing slot under the points.
+
+### Patch Changes
+
+- 22a1536: `cy new token` finds a component whose folder is not plain capitalised camel case (`xyPad.height` is XYPad's).
+- 22a1536: NumberField: a fixed `unit` may be typed after the number ("900px" in a px field reads as 900), as `units` already allowed; another unit is still unreadable and the last good value comes back.
+- 22a1536: Dialog, Sheet, CommandPalette, Popover, Menu, the Select and Combobox lists, FloatingPanel and FloatingToolbar take the pointer back on their own root. Opened inside a click-through host (a browser extension's page-wide host is `pointer-events: none`), they used to inherit `none` and pass every click to the page.
+
 ## 0.11.0
 
 ### Minor Changes
