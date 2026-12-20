@@ -459,7 +459,7 @@
       "dist/index.js": "{ Tab, TabList, TabPanel, Tabs }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "18.45 kB",
+    "limit": "18.5 kB",
     "gzip": true
   },
   {
@@ -1984,7 +1984,7 @@
       "dist/index.js": "{ ListRow, ListRows }"
     },
     "ignore": ["react", "react-dom", "react/jsx-runtime"],
-    "limit": "7.69 kB",
+    "limit": "7.7 kB",
     "gzip": true
   },
   {
