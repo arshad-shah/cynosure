@@ -637,7 +637,7 @@ export {
   type VirtualListTokens,
 } from "./components/VirtualList/index.js";
 export { VisuallyHidden, type VisuallyHiddenProps } from "./components/VisuallyHidden/index.js";
-export { XYPad, type XYPadProps } from "./components/XYPad/index.js";
+export { XYPad, type XYPadLabels, type XYPadPoint, type XYPadProps } from "./components/XYPad/index.js";
 export {
   type ZoomButton,
   ZoomControls,
