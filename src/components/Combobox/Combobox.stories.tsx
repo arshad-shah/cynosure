@@ -659,3 +659,30 @@ export const ControlledValueShowsItsLabel = meta.story({
     await waitFor(() => expect(input).toHaveValue("Grape"));
   },
 });
+
+const fonts: ComboboxOption[] = Array.from({ length: 1500 }, (_, i) => ({
+  value: `family-${i}`,
+  label: `Family ${String(i).padStart(4, "0")}`,
+}));
+
+export const LimitDrawsOnlyTheFirstMatches = meta.story({
+  args: { label: "Font", options: fonts, limit: 40, placeholder: "Search fonts" },
+  play: async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByRole("combobox", { name: "Font" });
+    await userEvent.click(input);
+    await waitFor(() => expect(isOpen()).toBe(true));
+    // A long list is drawn up to the limit, and says how much it left out.
+    await expect(optionNames()).toHaveLength(40);
+    await expect(listbox()).toHaveTextContent("1,460 more: type to narrow the list");
+    // Typing narrows the matches first, then the limit applies to them.
+    await userEvent.type(input, "Family 01");
+    await waitFor(() => expect(optionNames()).toHaveLength(40));
+    await expect(listbox()).toHaveTextContent("60 more: type to narrow the list");
+    await userEvent.type(input, "23");
+    await waitFor(() => expect(optionNames()).toEqual(["Family 0123"]));
+    await expect(listbox()).not.toHaveTextContent("more:");
+    // The arrow keys stay inside what is drawn.
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await expect(args.onChange).toHaveBeenLastCalledWith("family-123");
+  },
+});

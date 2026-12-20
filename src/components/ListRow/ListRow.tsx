@@ -168,6 +168,11 @@ export interface ListRowProps {
    * focus, and always shown where there is no hover (touch). Tab from the row, or Right, reaches them.
    */
   actions?: ReactNode;
+  /**
+   * The actions are part of the row rather than a reveal: always shown, in their own place after the trailing slot.
+   * For rows whose actions are what the row is for (locate and copy in a list of a page's fonts).
+   */
+  actionsShown?: boolean | undefined;
   /** The open or selected entry: an accent rail on the inline start and a tinted background; `aria-current`. */
   active?: boolean;
   /** Not read yet: a bold title and an accent dot, and "Unread" after the title for assistive technology. */
@@ -207,6 +212,7 @@ export const ListRow = forwardRef<HTMLLIElement, ListRowProps>(function ListRow(
     leading,
     trailing,
     actions,
+    actionsShown = false,
     active = false,
     unread = false,
     dimmed = false,
@@ -340,7 +346,7 @@ export const ListRow = forwardRef<HTMLLIElement, ListRowProps>(function ListRow(
       {/* The actions of the row holding the Tab stop (and of a row that cannot be pressed) are in the Tab order: Tab
           from a row reaches its actions, then leaves the list. Everyone else's are reached with the arrows. */}
       {actions != null && (
-        <RowActions className="cy-list-row-actions" tabbable={main}>
+        <RowActions className="cy-list-row-actions" tabbable={main} shown={actionsShown}>
           {actions}
         </RowActions>
       )}

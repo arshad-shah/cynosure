@@ -1,0 +1,116 @@
+/*
+ * xy-pad: a box the points move in. Positions are fractions of the box (--_x from the left, --_y from the top), set
+ * on each point by the component; physical left/top on purpose, because a pad's x runs left to right in every writing
+ * direction (as ColorField's area does). Root never carries .cy-reset.
+ */
+.cy-xy-pad.cy-xy-pad {
+  --_point: var(--cy-xy-pad-point-size, var(--cy-space-7));
+  --_hit: var(--cy-hit-min, 24px);
+  box-sizing: border-box !important;
+  margin: 0;
+  letter-spacing: normal;
+  text-transform: none;
+  position: relative;
+  display: block;
+  block-size: var(--cy-xy-pad-height, 160px);
+  border: var(--cy-border-width) solid var(--cy-xy-pad-border, var(--cy-color-line));
+  border-radius: var(--cy-xy-pad-radius, var(--cy-radius-sm));
+  background: var(--cy-xy-pad-background, var(--cy-color-soft));
+  color: var(--cy-color-ink);
+  font-family: var(--cy-font-sans);
+  font-size: var(--cy-font-size-md);
+  cursor: crosshair;
+  /* The whole gesture belongs to the pad: without this, a drag on a touch screen scrolls the page under it. */
+  touch-action: none;
+  user-select: none;
+  &[data-disabled] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  @media (pointer: coarse) {
+    --_hit: var(--cy-hit-coarse, 44px);
+  }
+}
+/* The product's drawing (a curve, a grid): the whole box, under the points, never the press's target. */
+.cy-xy-pad-drawing.cy-xy-pad-drawing {
+  position: absolute;
+  inset: 0;
+  font-size: var(--cy-font-size-md);
+  pointer-events: none;
+  & > svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+}
+/* Two hairlines through one value: where nothing is, which every offset is read against. */
+.cy-xy-pad-crosshair.cy-xy-pad-crosshair {
+  position: absolute;
+  inset: 0;
+  font-size: var(--cy-font-size-md);
+  pointer-events: none;
+  background:
+    linear-gradient(
+      var(--cy-xy-pad-crosshair, var(--cy-color-line)),
+      var(--cy-xy-pad-crosshair, var(--cy-color-line))
+    )
+    no-repeat var(--_x) 0 / var(--cy-border-width) 100%,
+    linear-gradient(
+      var(--cy-xy-pad-crosshair, var(--cy-color-line)),
+      var(--cy-xy-pad-crosshair, var(--cy-color-line))
+    )
+    no-repeat 0 var(--_y) / 100% var(--cy-border-width);
+}
+.cy-xy-pad-point.cy-xy-pad-point {
+  position: absolute;
+  left: var(--_x);
+  top: var(--_y);
+  display: grid;
+  place-items: center;
+  inline-size: var(--_point);
+  block-size: var(--_point);
+  margin: calc(var(--_point) / -2);
+  border: calc(2 * var(--cy-border-width)) solid var(--cy-xy-pad-point-border, var(--cy-color-accent-text));
+  border-radius: var(--cy-radius-full);
+  background: var(--cy-xy-pad-point-background, var(--cy-color-surface));
+  box-shadow: var(--cy-shadow-sm);
+  color: var(--cy-xy-pad-point-ink, var(--cy-color-accent-text));
+  font-size: var(--cy-font-size-md);
+  outline: none;
+  cursor: grab;
+  /* No transition on position: a point under a live drag never eases, or it falls behind the pointer. */
+  transition:
+    box-shadow var(--cy-motion-fast) var(--cy-motion-ease),
+    scale var(--cy-motion-fast) var(--cy-motion-ease);
+  /* Hit area: centred on the point, never moving it. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: max(100%, var(--_hit));
+    block-size: max(100%, var(--_hit));
+    translate: -50% -50%;
+  }
+  &:hover {
+    scale: 1.08;
+  }
+  &:focus-visible {
+    box-shadow:
+      var(--cy-shadow-sm),
+      0 0 0 var(--cy-border-focus) var(--cy-color-ring);
+  }
+  &:active {
+    cursor: grabbing;
+  }
+}
+.cy-xy-pad[data-disabled] .cy-xy-pad-point.cy-xy-pad-point {
+  cursor: not-allowed;
+  scale: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cy-xy-pad-point.cy-xy-pad-point {
+    transition: none;
+  }
+}

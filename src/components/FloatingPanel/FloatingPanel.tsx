@@ -86,6 +86,11 @@ export interface FloatingPanelProps {
   maxSize?: FrameSize;
   /** Show the resize edges and the corner button. Default true. */
   resizable?: boolean;
+  /**
+   * Floating, the panel is as tall as its content and the rect's height is the most it grows to (the body scrolls
+   * past it); resizing sets that limit. Docked, it fills its edge as usual. Default false: the rect is the height.
+   */
+  fitContent?: boolean;
   /** Edges a dragged panel snaps to when it comes within 24px of them. Default none. */
   dockEdges?: readonly FloatingPanelDock[];
   /** Controlled dock: an edge, or `null` to float. */
@@ -193,6 +198,7 @@ export function FloatingPanel({
   minSize = MIN,
   maxSize,
   resizable = true,
+  fitContent = false,
   dockEdges = [],
   dock,
   defaultDock = null,
@@ -413,6 +419,7 @@ export function FloatingPanel({
       className={className ? `cy-floating-panel ${className}` : "cy-floating-panel"}
       data-layer={layer}
       data-dock={shownDock ?? undefined}
+      data-fit={fitContent ? "" : undefined}
       data-snap={live?.snap ?? undefined}
       data-moving={live ? "" : undefined}
       {...(layer === "top" ? { popover: "manual" } : {})}

@@ -688,3 +688,39 @@ export const RendersYourRoutersLink = meta.story({
     await expect(visits).toEqual(["/reports/revenue"]);
   },
 });
+
+/** Fonts on a page: each row's locate and copy are part of the row, not a hover reveal. */
+function Families() {
+  return (
+    <div style={{ inlineSize: 380 }}>
+      <ListRows label="Font families" size="sm">
+        {["Georgia", "system-ui"].map((family) => (
+          <ListRow
+            key={family}
+            label={family}
+            trailing={<Badge tone="neutral">400</Badge>}
+            actionsShown
+            actions={actions(family)}
+          />
+        ))}
+      </ListRows>
+    </div>
+  );
+}
+
+export const ActionsShownStayInTheirOwnPlace = meta.story({
+  render: () => <Families />,
+  play: async ({ canvas }) => {
+    const row = rowOf(canvas.getByText("Georgia"));
+    // Shown without hover or focus…
+    await expect(actionsShown(row)).toBe(true);
+    // …and beside the trailing slot, never over it.
+    const actionsBox = box(row.querySelector(".cy-list-row-actions") as Element);
+    await expect(actionsBox.left).toBeGreaterThanOrEqual(
+      box(row.querySelector(".cy-list-row-trailing") as Element).right,
+    );
+    await expect(box(canvas.getByRole("button", { name: "Delete Georgia" })).right).toBeLessThanOrEqual(
+      box(row).right,
+    );
+  },
+});

@@ -59,6 +59,8 @@ export interface ComboboxLabels {
   loading: string;
   /** Error after a blocked submit when `required` and nothing is chosen. */
   required: string;
+  /** With `limit`: the note after the drawn options, given how many matches were left out. */
+  more: (count: number) => string;
 }
 
 export interface ComboboxProps extends FieldLayoutProps {
@@ -91,6 +93,12 @@ export interface ComboboxProps extends FieldLayoutProps {
   filter?: ((option: ComboboxOption, text: string) => boolean) | false;
   /** Accept text that matches no option as the value. */
   allowCustom?: boolean;
+  /**
+   * Draw at most this many matching options, with a note saying how many more there are. For a long catalogue (a font
+   * list, every CSS keyword), where drawing thousands of rows on open is slow and nobody scrolls them: typing narrows
+   * the matches, then the limit applies to them. Default: all.
+   */
+  limit?: number | undefined;
   /** Options are being fetched: the list says so and is `aria-busy`. */
   loading?: boolean;
   /** Hint shown in the input while it is empty. */
@@ -119,6 +127,7 @@ const DEFAULT_LABELS: ComboboxLabels = {
   empty: "No matches",
   loading: "Loading…",
   required: "Please choose a value.",
+  more: (count) => `${count.toLocaleString("en")} more: type to narrow the list`,
 };
 const contains = (option: ComboboxOption, text: string) => textMatches(option.label, text);
 
@@ -138,6 +147,7 @@ export function Combobox({
   inputValue,
   onInputChange,
   filter,
+  limit,
   allowCustom = false,
   loading = false,
   placeholder,
@@ -171,7 +181,10 @@ export function Combobox({
   const list = useRef<HTMLDivElement>(null);
 
   const match = filter === false ? null : (filter ?? contains);
-  const visible = match && typing ? options.filter((o) => match(o, typedText)) : options;
+  const matching = match && typing ? options.filter((o) => match(o, typedText)) : options;
+  const visible =
+    limit !== undefined && matching.length > limit ? matching.slice(0, Math.max(0, limit)) : matching;
+  const leftOut = matching.length - visible.length;
   // The arrow keys' stops: the enabled options, then the footer action (one more option, after the last). The active
   // option is followed by its value, so late or changed results keep it, else the first enabled one is active. Focus
   // never moves (it stays in the input; the list uses aria-activedescendant), so typing is never interrupted.
@@ -352,6 +365,7 @@ export function Combobox({
             onClick={() => choose(option)}
           />
         ))}
+        {!loading && leftOut > 0 && <OptionListNote>{text.more(leftOut)}</OptionListNote>}
       </OptionList>
       <HiddenValue
         name={name}

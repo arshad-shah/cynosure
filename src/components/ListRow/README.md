@@ -49,6 +49,7 @@ import { alert, play, trash } from "@arshad-shah/cynosure/icons";
 | `leading`                | –       | An `IconTile`, `Avatar`, `Icon` or `Badge` status dot                                     |
 | `trailing`               | –       | A time, a count, a `Badge`: content, never a control                                      |
 | `actions`                | –       | `IconButton`s or a `Menu`, shown on hover or focus, always shown on touch                 |
+| `actionsShown`           | `false` | Actions are part of the row: always shown, in their own place after the trailing slot     |
 | `active`                 | `false` | Accent rail on the inline start and a tint; `aria-current` (`page` for a link)            |
 | `unread`                 | `false` | Bold title and an accent dot; "Unread" is read after the title                            |
 | `dimmed`                 | `false` | Muted title and a grey leading slot                                                       |

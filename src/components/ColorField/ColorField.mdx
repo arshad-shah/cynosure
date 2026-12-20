@@ -51,6 +51,10 @@ With `alpha`, an opacity slider joins the picker and the value keeps opacity (`#
 
 <Canvas of={Stories.SwatchesInThePicker} />
 
+More groups, each with its own name, or a note, go in `children`: they sit after the swatches, inside the picker. They drive the field through `value`, so control it.
+
+<Canvas of={Stories.MoreInThePicker} />
+
 ## Inline picker
 
 `inline` puts the picker on the page above the text, as wide as the field: for a page whose job is picking a colour. The area, hue, opacity (with `alpha`) and swatches are always shown, as is the eyedropper where the browser has one; the swatch stays beside the text as a sample.
@@ -60,6 +64,14 @@ With `alpha`, an opacity slider joins the picker and the value keeps opacity (`#
 ```
 
 <Canvas of={Stories.InlinePicker} />
+
+## Preview and commit
+
+`onChange` reports every step of a drag in the area or on a slider, for a live preview; `onCommit` fires once when the change settles (a drag let go, a key, a swatch, the eyedropper, typed text on Enter or blur), and only if the colour ended somewhere new. An editor applies `onChange` to what it shows and records `onCommit` as one undo step. `format` writes `hex`, `rgb`, `hsl` or `oklch`.
+
+<Canvas of={Stories.CommitOnceAChangeSettles} />
+
+`verbatim` shows a controlled `value` exactly as it was written (`rgb(255,0,0)`, `#F00`) until the colour changes, for an editor of someone else's CSS. A change is written in `format`.
 
 ## Props
 

@@ -25,6 +25,9 @@
   }
 }
 .cy-floating-toolbar.cy-floating-toolbar {
+  /* Inherited through the DOM, not the layer: inside a click-through host (an extension's page-wide host is
+     pointer-events: none) the surface would pass every click to the page. */
+  pointer-events: auto;
   inset: auto;
   inline-size: max-content;
   max-inline-size: calc(100vw - 2 * var(--cy-space-4));

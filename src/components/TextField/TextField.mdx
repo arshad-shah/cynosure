@@ -61,6 +61,12 @@ import { mail } from "@arshad-shah/cynosure/icons";
 - **Named and described from outside:** `aria-labelledby` names the field by other elements (a column heading) instead of its label; pair it with `labelHidden`. Your `aria-describedby` ids are read first, then the field's own description and error: they are merged, never replaced.
 - Native input attributes such as `name`, `required`, `readOnly`, `maxLength`, `autoComplete` and `inputMode` pass through.
 
+## Commit on Enter or blur
+
+`commit="blur"` keeps what is typed as a draft and calls `onChange` once, on Enter or when focus leaves, and only if the text changed. Escape drops the draft and puts the last value back, and stops there, so it does not also close the dialog or panel around the field. Use it for a value that is applied as soon as it changes, such as a CSS length on a live page.
+
+<Canvas of={Stories.CommitOnEnterOrBlur} />
+
 ## Props
 
 <ArgTypes of={Stories} />

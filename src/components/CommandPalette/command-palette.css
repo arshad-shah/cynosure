@@ -3,6 +3,9 @@
  * top (where the eye already is) and is a search field over a scrolling list of grouped commands.
  */
 .cy-command-palette.cy-command-palette {
+  /* Inherited through the DOM, not the layer: inside a click-through host (an extension's page-wide host is
+     pointer-events: none) the surface would pass every click to the page. */
+  pointer-events: auto;
   box-sizing: border-box !important;
   position: fixed;
   inset: 0;

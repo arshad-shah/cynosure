@@ -190,3 +190,32 @@ export const PassesIdDataAndRef = meta.story({
     await expect(canvas.getByTestId("ref")).toHaveTextContent("ready");
   },
 });
+
+export const SmallIsQuieterAndTheTitleSizeIsAToken = meta.story({
+  args: {
+    icon: undefined,
+    actions: undefined,
+    title: "Nothing pinned",
+    description: "Select an element to hold it.",
+  },
+  render: (args) => (
+    <div style={{ inlineSize: 320 }}>
+      <EmptyState {...args} size="md" data-testid="md" />
+      <EmptyState {...args} size="sm" data-testid="sm" />
+      <div style={{ "--cy-empty-state-title-size": "11px" } as React.CSSProperties}>
+        <EmptyState {...args} size="sm" data-testid="token" />
+      </div>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const size = (id: string, part: string) =>
+      Number.parseFloat(getComputedStyle(canvas.getByTestId(id).querySelector(part) as Element).fontSize);
+    // A panel-sized empty state has a smaller title and description than a page-sized one.
+    await expect(size("sm", ".cy-empty-state-title")).toBeLessThan(size("md", ".cy-empty-state-title"));
+    await expect(size("sm", ".cy-empty-state-description")).toBeLessThan(
+      size("md", ".cy-empty-state-description"),
+    );
+    // And a product can set the title's size.
+    await expect(size("token", ".cy-empty-state-title")).toBe(11);
+  },
+});

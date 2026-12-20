@@ -1,6 +1,6 @@
 /** Generators behind `cy new …`. Deterministic: same input, same files; refuses to overwrite. */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -325,9 +325,20 @@ export function addComponentToken(root: string, path: string, doc: string): void
   const [component = "", token = ""] = path.split(".");
   if (!/^[a-z][A-Za-z0-9]*$/.test(component) || !/^[a-z][A-Za-z0-9]*$/.test(token))
     throw new Error(`Token paths look like "button.ringColor": got "${path}"`);
-  const Name = component.charAt(0).toUpperCase() + component.slice(1);
-  const dir = ["components", "foundations"].map((g) => join(root, "src", g, Name)).find(existsSync);
-  if (!dir) throw new Error(`No component named ${Name}`);
+  // The folder's own spelling: `xyPad` is XYPad, not XyPad.
+  const wanted = component.toLowerCase();
+  const found = ["components", "foundations"]
+    .map((g) => join(root, "src", g))
+    .flatMap((base) =>
+      existsSync(base)
+        ? readdirSync(base)
+            .filter((n) => n.toLowerCase() === wanted)
+            .map((n) => [base, n] as const)
+        : [],
+    )[0];
+  if (!found) throw new Error(`No component named ${component.charAt(0).toUpperCase() + component.slice(1)}`);
+  const [base, Name] = found;
+  const dir = join(base, Name);
   const file = join(dir, `${Name}.tsx`);
   const text = readFileSync(file, "utf8");
   const anchor = `export interface ${Name}Tokens {\n`;
