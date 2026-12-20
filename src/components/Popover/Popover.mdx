@@ -69,6 +69,18 @@ Popovers nest, and Escape closes one layer at a time: an inner popover first, th
 
 <Canvas of={Stories.OpenAtAPoint} />
 
+## Inside a smaller box
+
+`boundary` keeps the panel inside an element instead of the viewport: a floating tool window, a side panel, a dialog. The panel flips, shifts and caps its height to that box, and its content scrolls when it is taller. `OverlayBoundary` sets the box for every overlay inside it (popovers, menus, tooltips, hover cards, Select and Combobox lists), so a product sets it once around its window instead of on each component.
+
+```tsx
+<OverlayBoundary boundary={windowRef}>
+  <ToolWindow ref={windowRef}>…</ToolWindow>
+</OverlayBoundary>
+```
+
+<Canvas of={Stories.StaysInsideItsBoundary} />
+
 ## Props
 
 <ArgTypes of={Stories} />

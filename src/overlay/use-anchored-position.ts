@@ -2,7 +2,8 @@ import type { RefObject } from "react";
 import { useClientLayoutEffect } from "../foundations/client-layout-effect.js";
 import { isRtl } from "../foundations/dir.js";
 import { clamp } from "../foundations/math.js";
-import { computePosition, type Placement } from "./position.js";
+import { boundaryElement, type OverlayBoundaryTarget, useOverlayBoundary } from "./boundary.js";
+import { type Bounds, computePosition, MARGIN, type Placement } from "./position.js";
 
 /** Anything with a viewport rectangle: an element, or a point such as a right-click position. */
 export interface VirtualAnchor {
@@ -18,7 +19,10 @@ export function useAnchoredPosition(
   offset = 6,
   align: "center" | "start" | "flush" | "end" = "center",
   onPlace?: (placement: Placement) => void,
+  /** A box to stay inside besides the viewport. Default: the nearest `OverlayBoundary`'s. */
+  boundary?: OverlayBoundaryTarget,
 ) {
+  const within = useOverlayBoundary(boundary);
   useClientLayoutEffect(() => {
     if (!open) return;
     let frame = 0;
@@ -34,14 +38,20 @@ export function useAnchoredPosition(
       last = measure(r, f);
       // A virtual anchor has no direction of its own: use the floating element's.
       const dir = isRtl(a instanceof Element ? a : f) ? "rtl" : "ltr";
+      const viewport = { width: window.innerWidth, height: window.innerHeight };
+      const bounds = boundsOf(boundaryElement(within), viewport);
+      // Capped to the boundary's height before it is measured, so a tall surface scrolls inside the box instead of
+      // hanging below it. The stylesheet's own cap (the viewport) still applies without a boundary.
+      f.style.maxBlockSize = bounds ? `${Math.max(0, bounds.bottom - bounds.top - 2 * MARGIN)}px` : "";
       const pos = computePosition(
         r,
         { width: f.offsetWidth, height: f.offsetHeight },
-        { width: window.innerWidth, height: window.innerHeight },
+        viewport,
         placement,
         offset,
         dir,
         align,
+        bounds ?? undefined,
       );
       f.style.left = `${pos.x}px`;
       f.style.top = `${pos.y}px`;
@@ -60,10 +70,13 @@ export function useAnchoredPosition(
       const f = floating.current;
       if (r && f && measure(r, f) !== last) schedule();
     };
+    const box = boundaryElement(within);
     const a = anchor.current;
     const sized = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(changed);
     if (floating.current) sized?.observe(floating.current);
     if (a instanceof Element) sized?.observe(a);
+    // The boundary moving or resizing (a floating window dragged or resized) moves what fits.
+    if (box) sized?.observe(box);
     const stopMoves = a instanceof Element ? watchMoves(a, changed) : () => {};
     update();
     window.addEventListener("scroll", schedule, true);
@@ -74,8 +87,21 @@ export function useAnchoredPosition(
       stopMoves();
       window.removeEventListener("scroll", schedule, true);
       window.removeEventListener("resize", schedule);
+      if (floating.current) floating.current.style.maxBlockSize = "";
     };
-  }, [anchor, floating, open, placement, offset, align, onPlace]);
+  }, [anchor, floating, open, placement, offset, align, onPlace, within]);
+}
+
+/** A boundary element's box, cut to the viewport; `null` without one. */
+function boundsOf(el: Element | null, viewport: { width: number; height: number }): Bounds | null {
+  if (!el) return null;
+  const b = el.getBoundingClientRect();
+  return {
+    left: Math.max(0, b.left),
+    top: Math.max(0, b.top),
+    right: Math.min(viewport.width, b.right),
+    bottom: Math.min(viewport.height, b.bottom),
+  };
 }
 
 /**

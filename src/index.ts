@@ -688,6 +688,11 @@ export { type RovingOptions, useRovingFocus } from "./foundations/roving-focus.j
 export { TextAreaBase, type TextAreaBaseProps } from "./foundations/TextAreaBase/TextAreaBase.js";
 export { VideoBase, type VideoBaseProps } from "./foundations/VideoBase/index.js";
 export type { BrandInfo, IconCategory, IconData, IconMotion, IconNode } from "./icons/types.js";
+export {
+  OverlayBoundary,
+  type OverlayBoundaryProps,
+  type OverlayBoundaryTarget,
+} from "./overlay/boundary.js";
 export { type DismissOptions, type DismissReason, useDismiss } from "./overlay/dismiss.js";
 export * from "./theme/index.js";
 export * from "./tokens/index.js";

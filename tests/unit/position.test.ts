@@ -94,4 +94,18 @@ describe("computePosition alignment", () => {
       540 - 200,
     );
   });
+  it("keeps inside a boundary smaller than the viewport, flipping and shifting against its edges", () => {
+    const bounds = { left: 100, top: 100, right: 400, bottom: 300 };
+    // Below would cross the boundary's bottom (300), though the viewport has room: it flips above.
+    const pos = computePosition(rect(340, 250), tip, viewport, "bottom", 6, "ltr", "center", bounds);
+    expect(pos.placement).toBe("top");
+    // Centred it would end at 410; shifted, it ends 8 px inside the boundary's right edge.
+    expect(pos.x + tip.width).toBe(392);
+    expect(pos.y).toBe(250 - 6 - tip.height);
+  });
+  it("without a boundary, keeps to the viewport as before", () => {
+    expect(computePosition(rect(340, 250), tip, viewport, "bottom", 6, "ltr")).toMatchObject({
+      placement: "bottom",
+    });
+  });
 });

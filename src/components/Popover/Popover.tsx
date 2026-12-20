@@ -9,6 +9,7 @@ import {
 } from "react";
 import { useControllableState } from "../../foundations/controllable.js";
 import { deepActiveElement, tabStops } from "../../foundations/focus.js";
+import type { OverlayBoundaryTarget } from "../../overlay/boundary.js";
 import { useDismiss } from "../../overlay/dismiss.js";
 import { usePopover } from "../../overlay/floating.js";
 import { type Align, crossAlign, type Placement } from "../../overlay/position.js";
@@ -70,6 +71,12 @@ export interface PopoverProps {
    * the start edge above or below, centred beside.
    */
   align?: Align | undefined;
+  /**
+   * A box the panel keeps inside as well as the viewport: an element or a ref to one. It flips, shifts and caps its
+   * height to fit (a floating window's picker that should not spill onto the page beside it). Default: the nearest
+   * `OverlayBoundary`'s, or the viewport alone.
+   */
+  boundary?: OverlayBoundaryTarget | undefined;
   /** Gap between the trigger (or anchor) and the panel, in pixels. Default 6. */
   offset?: number | undefined;
   /** Panel width preset: the most it grows to (or, with `width="fixed"`, its width). */
@@ -113,6 +120,7 @@ export function Popover({
   onOpenChange,
   placement = "bottom",
   align,
+  boundary,
   offset = 6,
   size = "md",
   width = "content",
@@ -155,7 +163,16 @@ export function Popover({
     const first = initialFocus === "first" ? tabStops(el)[0] : undefined;
     (first ?? el).focus({ preventScroll: true });
   });
-  useAnchoredPosition(anchor ? placed : triggerRef, panel, isOpen, placement, offset, crossAlign(align));
+  useAnchoredPosition(
+    anchor ? placed : triggerRef,
+    panel,
+    isOpen,
+    placement,
+    offset,
+    crossAlign(align),
+    undefined,
+    boundary,
+  );
   useDismiss({
     open: isOpen,
     onClose: () => setOpen(false),
