@@ -18,7 +18,7 @@ const meta = preview.meta({
   argTypes: {
     activation: { control: "inline-radio", options: ["auto", "manual"] },
     size: { control: "inline-radio", options: ["sm", "md", "lg"] },
-    variant: { control: "inline-radio", options: ["line", "soft"] },
+    variant: { control: "inline-radio", options: ["line", "soft", "bar"] },
   },
   render: (args) => (
     <Tabs {...args}>
@@ -1503,5 +1503,76 @@ export const SurvivesEffectsRunningTwice = meta.story({
     await expect(commands()).toHaveBeenLastCalledWith("others", "b.ts");
     await expect(orderOf(canvasElement)).toBe("b.ts");
     await waitFor(() => expect(menuPanel()).toBeNull());
+  },
+});
+
+/** A bottom navigation bar: a few destinations that share the width, each an icon over a short label. */
+function Destinations() {
+  return (
+    <div style={{ inlineSize: 360 }}>
+      <Tabs variant="bar" size="sm" defaultValue="element">
+        <TabList label="Panel scopes">
+          <Tab value="element" icon={list}>
+            Element
+          </Tab>
+          <Tab value="page" icon={code}>
+            Page
+          </Tab>
+          <Tab value="session" icon={info}>
+            Session
+          </Tab>
+        </TabList>
+      </Tabs>
+    </div>
+  );
+}
+
+export const BarSharesTheWidthWithTheIconOverTheLabel = meta.story({
+  render: () => <Destinations />,
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole("tablist").getBoundingClientRect();
+    const tabs = canvas.getAllByRole("tab").map((t) => t.getBoundingClientRect());
+    // Three equal shares of the bar, edge to edge.
+    for (const t of tabs) await expect(Math.abs(t.width - list.width / 3)).toBeLessThan(2);
+    const [first, , last] = tabs as [DOMRect, DOMRect, DOMRect];
+    await expect(Math.abs(first.left - list.left)).toBeLessThan(1);
+    await expect(Math.abs(last.right - list.right)).toBeLessThan(1);
+    // The icon sits above its label, centred over it.
+    const tab = canvas.getByRole("tab", { name: "Page" });
+    const icon = (tab.querySelector(".cy-tab-icon") as Element).getBoundingClientRect();
+    const label = (tab.querySelector(".cy-tab-label") as Element).getBoundingClientRect();
+    await expect(icon.bottom).toBeLessThanOrEqual(label.top + 1);
+    await expect(Math.abs(icon.left + icon.width / 2 - (label.left + label.width / 2))).toBeLessThan(1.5);
+  },
+});
+
+export const BarMarksTheSelectedDestinationsIcon = meta.story({
+  render: () => <Destinations />,
+  play: async ({ canvas, userEvent }) => {
+    const iconOf = (name: string) =>
+      getComputedStyle(canvas.getByRole("tab", { name }).querySelector(".cy-tab-icon") as Element);
+    // The selected destination's icon sits in a filled pill; the others are bare.
+    const selectedFill = iconOf("Element").backgroundColor;
+    await expect(selectedFill).not.toBe(iconOf("Page").backgroundColor);
+    await expect(iconOf("Page").backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    await userEvent.click(canvas.getByRole("tab", { name: "Session" }));
+    await expect(canvas.getByRole("tab", { name: "Session" })).toHaveAttribute("aria-selected", "true");
+    // The pill fades between destinations, so wait for it to settle.
+    await waitFor(() => expect(iconOf("Session").backgroundColor).toBe(selectedFill));
+    await waitFor(() => expect(iconOf("Element").backgroundColor).toBe("rgba(0, 0, 0, 0)"));
+    // Still an APG tab list: the arrow keys move between destinations.
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(canvas.getByRole("tab", { name: "Page" })).toHaveFocus();
+  },
+});
+
+export const BarDestinationsAreEasyToHit = meta.story({
+  render: () => <Destinations />,
+  play: async ({ canvas }) => {
+    for (const tab of canvas.getAllByRole("tab")) {
+      const r = tab.getBoundingClientRect();
+      await expect(r.height).toBeGreaterThanOrEqual(24);
+      await expect(r.width).toBeGreaterThanOrEqual(24);
+    }
   },
 });

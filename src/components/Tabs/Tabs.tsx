@@ -92,7 +92,7 @@ interface TabsContext {
   tabId: (value: string) => string;
   panelId: (value: string) => string;
   size: Size;
-  variant: "line" | "soft";
+  variant: "line" | "soft" | "bar";
   /** Values that have a TabPanel; tabs without one (e.g. routed content) omit aria-controls. */
   panels: ReadonlySet<string>;
   registerPanel: (value: string) => () => void;
@@ -119,8 +119,8 @@ export interface TabsProps {
   activation?: "auto" | "manual";
   /** Height and text size of the tabs. Default "md". */
   size?: Size;
-  /** `line`: underline indicator. `soft`: tinted pill. */
-  variant?: "line" | "soft";
+  /** `line`: underline indicator. `soft`: tinted pill. `bar`: a bottom navigation bar, the tabs sharing the width with each icon over its label and the selected icon in an accent pill. */
+  variant?: "line" | "soft" | "bar";
   /**
    * Replace the built-in English text: the close button's name (saved and unsaved), the unsaved description, the
    * scroll chevrons' names, the context menu's name and the announcement after a move.

@@ -197,6 +197,53 @@
   }
 }
 
+/* bar: a bottom navigation bar. A few destinations share the width, each an icon over a short label, and the
+   selected destination's icon sits in an accent pill (the label alone would not carry it at a glance). */
+.cy-tab-list.cy-tab-list[data-variant="bar"] {
+  gap: var(--cy-tabs-gap, var(--cy-space-0));
+  overflow-x: hidden;
+  & > * {
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+  & .cy-tab-tip {
+    display: flex;
+  }
+  & .cy-tab {
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--cy-space-1);
+    min-inline-size: 0;
+    block-size: auto;
+    min-block-size: max(var(--_h), var(--_hit));
+    padding: var(--cy-space-2) var(--cy-space-2);
+    font-size: var(--cy-font-size-xs);
+    &:hover:not(:disabled) .cy-tab-icon {
+      background: var(--cy-color-soft);
+    }
+    &[aria-selected="true"] {
+      color: var(--cy-color-accent-text);
+    }
+  }
+  & .cy-tab-icon {
+    box-sizing: content-box;
+    padding: var(--cy-space-1) var(--cy-space-5);
+    border-radius: var(--cy-radius-full);
+    transition:
+      background-color var(--cy-motion-fast) var(--cy-motion-ease),
+      color var(--cy-motion-fast) var(--cy-motion-ease);
+  }
+  & .cy-tab[aria-selected="true"] .cy-tab-icon,
+  & .cy-tab[aria-selected="true"]:hover .cy-tab-icon {
+    background: var(--cy-tabs-indicator, var(--cy-color-accent));
+    color: var(--cy-color-on-accent);
+  }
+  & .cy-tab-label {
+    max-inline-size: 100%;
+  }
+}
+
 /* A closable tab: the close button sits over the end of the tab's own padding, so the indicator spans both. */
 .cy-tab-slot.cy-tab-slot {
   position: relative;
@@ -292,7 +339,8 @@
     scroll-behavior: auto;
   }
   .cy-tab.cy-tab,
-  .cy-tab-slot.cy-tab-slot > * {
+  .cy-tab-slot.cy-tab-slot > *,
+  .cy-tab-list[data-variant="bar"] .cy-tab-icon {
     transition: none;
   }
 }
